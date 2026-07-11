@@ -1,0 +1,33 @@
+# Unnecessary files
+/build
+/bibliography
+/source/testfiles
+*.zip
+*.pdf
+*.curlopt
+*Notes.bib
+
+# macOS DS
+.DS_Store
+
+# LaTeX aux files
+*.aux
+*.bbl
+*.bbl-SAVE-ERROR
+*.blg
+*.bcf
+*.fdb_latexmk
+*.fls
+*.log
+*.minted
+*.out
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.xml
+
+# Python aux files
+/**/__pycache__
+/**/moments/*.dat
+/**/mkct/*.dat
+/**/cache/

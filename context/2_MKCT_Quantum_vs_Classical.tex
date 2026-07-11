@@ -1,0 +1,946 @@
+\documentclass[aps, pra, reprint, showkeys]{revtex4-2}
+
+\usepackage{mathtools, bm, amssymb, fixdif, derivative, physics3, siunitx, microtype}
+\DeclareSIUnit \bohr {bohr}
+\usephxmodu{ab, ab.braket, operator}
+\usepackage[mono = false]{libertine}
+\usepackage[hidelinks, colorlinks]{hyperref}
+\usepackage{zref-clever, graphicx}
+\graphicspath{{./figure/}}
+\zcRefTypeSetup{figure}
+  {
+    Name-sg = FIG,  name-sg = FIG,
+    name-pl = FIGs, name-pl = FIGs,
+  }
+
+\begin{document}
+
+\title{MKCT: Note on Quantum Case v.s. Classical Case (?with Surface Hopping)}
+\author{Mingyu Xia}
+\email{xiamingyu@westlake.edu.cn}
+\affiliation{Department of Physics, Westlake University}
+\date{Released 2026-mm-dd}
+
+\begin{abstract}
+  This article talked about MKCT under quantum and classical cases, \dots
+  \keywords{Open Quantum System, Memory Kernel Coupling Theory,}
+\end{abstract}
+
+\maketitle
+
+\section{Open quantum system}
+
+The Hamiltonian for the model can be described by three terms,
+\begin{equation}\label{eq:tot.hamiltonian}
+  \begin{aligned}
+    \hat H & = \hat H_\text{sys} + \hat H_\text{bath} + \hat H_\text{sys-bath}\\
+  & = \hat H_\text{sys}
+    + \sum_j \frac{\hbar \omega_j}{2} (\hat p_j^2 + \hat q_j^2)
+    + \hat V U(\hat q)
+  \end{aligned}
+\end{equation}
+where $\hat H_\text{sys}$ represents the system,
+$\hat H_\text{bath}$ represents the harmonic bath, and
+$\hat H_\text{sys-bath}$ represents their interaction.
+The bath mode operators
+\[
+  \hat q_j \equiv \frac{\hat b_j^\dagger + \hat b_j}{\sqrt2}, \quad
+  \hat p_j \equiv \frac{\hat b_j - \hat b_j^\dagger}{\iu\sqrt2}
+\]
+are the position and momentum operators for the $j$th mode of a harmonic bath
+with frequency $\omega_j$,
+which can be represented in ladder operators
+\[
+  \hat H_\text{bath}
+= \sum_j \hbar \omega_j \ab(\hat b_j^\dagger \hat b_j + \frac12).
+\]
+The arbitrary potential energy expressed in polynomial
+\[
+  U(\hat q) = \alpha_0 + \alpha_1 \hat q + \alpha_2 \hat q^2 + \ldots,
+\]
+with $\hat q = \sum_j c_j \hat q_j$ stands for the collective mode.
+
+The system term will be chosen as the linear, quadratic, and~linear-quadratic
+Spin-Boson model within this article.
+\emph{We take the God-given unit ($\hbar = 1$) for simplification in the
+  following derivations.}
+
+\section{Application of the Liouvillian}
+
+In the Application of the Liouvillian,
+to compute $(\iu\mathcal L)^n\hat A$ to arbitrary order,
+write down the first few terms, which satisfy
+\begin{equation}\label{eq:act.Liouvillian}
+  (\iu\mathcal L)^n\hat A = \sum_\text{all terms}
+    \hat O \otimes \prod_j \hat Q_{m_j} \prod_k \hat P_{n_k},
+\end{equation}
+with the generalized bath mode operators
+\begin{align*}
+  \hat P_n = \sum_j c_j \omega_j^n \hat p_j,\quad
+  \hat Q_m = \sum_j c_j \omega_j^m \hat q_j.
+\end{align*}
+
+Given the generator,
+\begin{equation}\label{eq:generator}
+  \hat G = \sum_\text{all terms} \hat O \otimes
+    \prod_j \hat Q_{m_j} \prod_k \hat P_{n_k}
+= \hat O \prod_j \hat Q_{m_j} \prod_k \hat P_{n_k},
+\end{equation}
+where each generic term $\hat O \prod_j \hat Q_{m_j} \prod_k \hat P_{n_k}$
+in the sum is a product of a system operator $\hat O$ and a polynomial
+of bath operators.
+
+By acting the Liouvillian on the Hamiltonian, we can obtain the moments.
+The quantum case with harmonic oscillator
+and the classical (with harmonic oscillator or anharmonic potential)
+will be discussed.
+
+\subsection{Quantum case (Harmonic)}
+
+In quantum case, acting the Liouvillian on the generator, we have
+\begin{equation}\label{eq:quantum.Liouvillian}
+  \iu\mathcal L\hat G = \iu[\hat H, \hat G],\quad
+  \iu\mathcal L \mathord\cdot = \iu[\hat H, \mathord\cdot].
+\end{equation}
+
+The Liouvillian can be also split into three corresponding terms,
+\begin{equation}\label{eq:quantum.Liouvillian.act}
+  \begin{aligned}
+    \iu\mathcal L \hat G & =
+    \iu\mathcal L_\text{sys}      \hat G
+    + \iu\mathcal L_\text{bath}     \hat G
+    + \iu\mathcal L_\text{sys-bath} \hat G\\
+  & = \iu[\hat H_\text{sys},      \hat G]
+    + \iu[\hat H_\text{bath},     \hat G]
+    + \iu[\hat H_\text{sys-bath}, \hat G],
+  \end{aligned}
+\end{equation}
+which will be discussed respectively.
+
+\subsubsection{The System term in quantum case}
+
+Substituting $\hat G$ into the first (system) term,
+it is straightforward that
+\begin{equation}\label{eq:quantum.Liouvillian.sys}
+  \iu\mathcal L_\text{sys} \hat G
+= \iu[\hat H_\text{sys}, \hat G]
+= \iu[\hat H_\text{sys}, \hat O] \prod_j \hat Q_{m_j} \prod_k \hat P_{n_k},
+\end{equation}
+which has also been demonstrated in~\cite{10.1063/5.0273707}.
+
+\subsubsection{The bath term in quantum case}
+
+For the second (bath) term, act the Liouvillian on $\hat p_j$ first
+\begin{align*}
+  \iu\mathcal L_\text{bath} \hat p_j & = \iu[\hat H_\text{bath}, \hat p_j]
+= \frac{\iu}{2} \omega_j [\hat p_j^2 + \hat q_j^2, \hat p_j]
+= -\omega_j \hat q_j,\\
+\intertext{where the relation
+  $[AB, C] = A[B, C] + [A, C]B$ is applied. Similarly, act it on $\hat q_j$}
+  \iu\mathcal L_\text{bath} \hat q_j & = \iu[\hat H_\text{bath}, \hat q_j]
+= \frac{\iu}{2} \omega_j [\hat p_j^2 + \hat q_j^2, \hat q_j]
+= +\omega_j \hat p_j.
+\end{align*}
+
+Furthermore, act the Liouvillian on on the generalized coordinates
+$\hat P_n$ and $\hat Q_m$, one can obtain
+\begin{equation}\label{eq:quantum.Liouvillian.act.coordinate_momentum}
+  \iu\mathcal L_\text{bath} \hat P_n = -\hat Q_{n+1},\quad
+  \iu\mathcal L_\text{bath} \hat Q_m = +\hat P_{m+1}.
+\end{equation}
+
+Next, by substituting~\zcref{eq:quantum.Liouvillian.act.coordinate_momentum}
+and $H_\text{bath}$ in~\zcref{eq:quantum.Liouvillian},
+making use of the general commutation relation,
+\[
+  \ab[A, \prod_{i=1}^N B_i]
+= \sum_{i=1}^N \prod_{\mu=0}^{i-1} B_\mu [A, B_i]
+               \prod_{\nu=i+1}^N   B_\nu,\quad
+  B_0 \equiv \identity,
+\]
+one can obtain the result of acting the Liouvillian on the bath term
+in quantum case and expanding into two terms via BCH identity
+\begin{equation}\label{eq:quantum.Liouvillian.act.bath}
+  \begin{aligned}
+  \iu\mathcal L_\text{bath} \hat G
+& = \hat O \Biggl(\sum_j
+    \prod_{\mu<j} \hat Q_{m_\mu} \hat P_{m_j+1}
+    \prod_{\nu>j} \hat Q_{m_\nu}
+    \prod_k \hat P_{n_k}\\
+& \quad - \prod_j \hat Q_{m_j} \sum_k
+    \prod_{\mu<k} \hat P_{n_\mu} \hat Q_{n_k+1}
+    \prod_{\nu>k} \hat P_{n_\nu}\Biggr),
+  \end{aligned}
+\end{equation}
+which satisfies the expression in~\cite{10.1063/5.0273707}.
+The derivation of acting the Liouvillian on the bath term
+used $[\hat H_\text{bath}, \hat O] = 0$.
+
+\subsubsection{The system-bath term in quantum case}
+
+Since there exists
+\[
+  [\hat O, \hat q_j] = [\hat O, \hat p_j]
+= [\hat V, \hat q_j] = [\hat V, \hat p_j] = 0, \quad [\hat O, \hat V] \neq 0,
+\]
+then acting the Liouvillian on the system-bath term, i.e.,
+$\iu\mathcal L_\text{sys-bath} \hat G = \iu[\hat H_\text{sys-bath}, \hat G]$.
+Expanding the commutator
+\begin{equation}\label{eq:quantum.Liouvillian.act.sys-bath}
+  \begin{aligned}
+    \iu\mathcal L_\text{sys-bath} \hat G
+  & = \iu \hat V \hat O U(\hat q) \prod_j \hat Q_{m_j} \prod_k \hat P_{n_k}\\
+  & \quad - \iu \hat O \hat V \prod_j \hat Q_{m_j}
+                                \prod_k \hat P_{n_k} U(\hat q)
+  \end{aligned}
+\end{equation}
+which satisfies the expression in~\cite{10.1063/5.0273707}.
+
+\subsection{Classical case (Harmonic)}
+
+In the classical case, the bath modes are described by canonical coordinates
+$q_j$ and momenta $p_j$ with Poisson bracket $\{q_j, p_k\} = \delta_{jk}$,
+all products are ordinary commutative multiplication.
+
+The system Hamiltonian depends only on the system variables,
+the bath and system-bath Hamiltonians are
+\[
+  H_\text{bath}^\text{I} = \sum_j \frac{\omega_j}{2}(p_j^2 + q_j^2),\quad
+  H_\text{sys-bath} = V U(q),
+\]
+where $V$ is a function of the system variables, $U(q)$ is a smooth function
+of the collective bath coordinate, and $q = \sum_j c_j q_j$.
+The bath term remains harmonic bath only with the operators become functions.
+
+The generator (a generic term) is now a classical function
+\[
+  G = O \prod_j Q_{m_j} \prod_k P_{n_k},
+\]
+with $O$ a function of the system variables and
+\[
+  Q_m = \sum_j c_j \omega_j^m q_j,\quad
+  P_n = \sum_j c_j \omega_j^n p_j,
+\]
+
+In contrast to the quantum case,
+the Liouvillian in \zcref{eq:quantum.Liouvillian} will become
+\begin{equation}\label{eq:classical.Liouvillian.Poisson}
+  \iu\mathcal L \cdot = \{\cdot, H\}
+= \sum_i \ab(\pdv{\,\mathord\cdot}{q_i} \pdv H {p_i}
+  - \pdv H {q_i} \pdv{\,\mathord\cdot}{p_i}),
+\end{equation}
+similarly, it can be splited into three corresponding terms,
+\begin{equation}\label{eq:classical.Liouvillian.act}
+  \iu\mathcal LG = \iu\mathcal L_\text{sys}G
+  + \iu\mathcal L_\text{bath}G + \iu\mathcal L_\text{sys-bath}G.
+\end{equation}
+which will be discussed respectively.
+
+\subsubsection{The system term in classical case}
+
+Substituting $\hat G$ into the first (system) term,
+it is straightforward that
+\begin{equation}\label{eq:classical.Liouvillian.sys}
+  \iu\mathcal L_\text{sys}G
+  = \{O, H_\text{sys}\} \prod_j Q_{m_j} \prod_k P_{n_k}.
+\end{equation}
+
+\subsubsection{The bath term in classical case}
+
+For the second (bath) term, act the Liouvillian on $q_j$ and $p_j$
+respectively first using~\zcref{eq:classical.Liouvillian.Poisson}
+\begin{equation}\label{eq:classical.Liouvillian.act.qp}
+  \begin{aligned}
+    \iu \mathcal L_\text{bath}^\text{I} q_j & = \{q_j, H_\text{bath}^\text{I}\}
+  = \omega_j p_j,\\
+    \iu \mathcal L_\text{bath}^\text{I} p_j & = \{p_j, H_\text{bath}^\text{I}\}
+  = -\omega_j q_j,
+  \end{aligned}
+\end{equation}
+where the filtering property of the $\delta$-function is applied.
+
+Furthermore, act the Liouvillian on the generalized coordinates
+$P_n$ and $Q_m$, one can obtain
+\begin{equation}\label{eq:classical.Liouvillian.act.QP}
+  \iu\mathcal L_\text{bath}^\text{I} Q_m = +P_{m+1},\quad
+  \iu\mathcal L_\text{bath}^\text{I} P_n = -Q_{n+1}.
+\end{equation}
+
+Since the Poisson brackets satisfy the identity
+$\{fh, g\} = \{f, g\}h + f\{h, g\}$, which is similar to the commutator,
+then, we can also obtain the general product rule,
+\[
+  \ab\{\prod_{i=1}^N g_n, f\}
+= \sum_{i=1}^N \{g_i, f\} \prod_{\alpha=0,\,\alpha\neq i}^N g_\alpha,\quad
+  g_0 = 1,
+\]
+one can obtain the result of acting the Liouvillian on the bath term
+in classical case
+\begin{equation}\label{eq:classical.Liouvillian.act.bath}
+  \begin{aligned}
+  \iu\mathcal L_\text{bath}^\text{I} G
+& = O \sum_j \{Q_{m_j}, H_\text{bath}^\text{I}\}
+    \prod_{\alpha\neq j} Q_{m_\alpha} \prod_k P_{n_k}\\
+& \quad+ O \prod_j Q_{m_j} \sum_k \{P_{n_k}, H_\text{bath}^\text{I}\}
+    \prod_{\alpha\neq k} P_{n_\alpha}\\
+& = O \biggl(\sum_j P_{m_j+1} \prod_{\alpha\neq j} Q_{m_\alpha}
+                                \prod_k P_{n_k}\\
+&     \quad- \sum_k Q_{n_k+1} \prod_j Q_{m_j}
+                                \prod_{\alpha\neq k} P_{n_\alpha}\biggr).
+  \end{aligned}
+\end{equation}
+The result is much more elegant than that of the quantum case,
+since the order of $P$ and $Q$ can be exchanged freely.
+
+\subsubsection{The system-bath term in classical case}
+
+Since only the Poisson brackets of $q$, $O$, $V$ to $U(q)$ are zero,
+we only have to expanding the Poisson bracket
+of the generalized bath mode function.
+
+Using the general product rule and filtering property of the $\delta$-function
+\begin{align*}
+  \ab\{P_{n_k}, U(q)\}
+& = \ab\{\sum_j c_j \omega_j^{n_k} p_j,
+      \sum_{i=0} \alpha_i \sum_{j'} c_{j'}^i q_{j'}^i\}\\
+& = -\sum_j c_j^2 \omega_j^{n_k} \sum_{i=1} i \alpha_i c_j^{i-1} q_j^{i-1}
+  = -U'(q) \tilde\omega_{n_k},
+\end{align*}
+where $\tilde\omega_n \equiv \sum_j c_j^2 \omega_j^n$ denotes the bath
+spectral moments. Then, using the general product rule,
+\[
+  \ab\{\prod_k P_{n_k}, U(q)\}
+= -U'(q) \sum_k \tilde\omega_{n_k} \prod_{\alpha\neq k} P_{n_\alpha}.
+\]
+
+Finally, acting the Liouvillian on the third (system-bath) term
+by substituting the result above
+into $\iu\mathcal L_\text{sys-bath}G = \{G, H_\text{sys-bath}\}$
+\begin{equation}\label{eq:classical.Liouvillian.act.sys-bath}
+  \begin{aligned}
+    \iu\mathcal L_\text{sys-bath}G
+  & = \{O, V\} U(q) \prod_j Q_{m_j} \prod_k P_{n_k}\\
+  & \quad - O V U'(q) \prod_j Q_{m_j}
+    \sum_k \tilde\omega_{n_k} \prod_{\alpha\neq k} P_{n_\alpha}.
+  \end{aligned}
+\end{equation}
+Then, we can evaluate the higher-order moments $\Omega_n$ in
+Memory kernel coupling theory (MKCT).
+
+\subsection{Classical case (Anharmonic)}
+
+One important thing need to be declared is that the anharmonic is only
+avaliable in the classical case. Because it is easy to handle with the partial
+derivative of the Poisson bracket unlike the commutator in the quantum case.
+
+Replacing the harmonic potential of each bath mode with a Morse potential yields
+\begin{equation}
+  \begin{aligned}
+    H_\text{bath}^\text{II} & = \sum_j
+      \ab[\frac{\hbar \omega_j}{2} p_j^2 + D_j (1 - \upe^{-aq_j})^2]\\
+    & = \sum_j \frac{\hbar \omega_j}2
+        \ab[p_j^2 + \frac1{a^2} (1 - \upe^{-a q_j})^2]
+  \end{aligned}
+\end{equation}
+with $D_j = \hbar\omega_j/2a^2$. The exponential term makes the anharmonic is
+\emph{only} computable in the classical case.
+Because after calculating the commutator in the action of Liouvillian, it is
+hard to evaluate $P$ and $Q$; but it is easy to do for the classical case since
+it uses Poisson bracket (to take the derivative) instead of the commutator.
+
+In the calculation, we sightly take $a = \qty{0.2}{\per\bohr}$ for mildly
+anharmonic and $a = \qty{0.8}{\per\bohr}$ for strongly anharmonic
+as~\cite{baird2025anharmonic} did.
+
+Similarly to~\zcref{eq:classical.Liouvillian.act.qp}, by acting the anharmonic
+bath Liouvillian on $q_j$ and $p_j$, we can obtain
+\begin{equation}\label{eq:anharmonic.Liouvillian.act.qp}
+  \begin{aligned}
+    \iu \mathcal L_\text{bath}^\text{II} q_j & = \{q_j, H_\text{bath}^\text{II}\}
+  = +\omega_j p_j,\\
+    \iu \mathcal L_\text{bath}^\text{II} p_j & = \{p_j, H_\text{bath}^\text{II}\}
+  = -\frac{\omega_j}{a} (\upe^{-aq_j} - \upe^{-2aq_j}).
+  \end{aligned}
+\end{equation}
+
+Furthermore, the generalized coordinates satisfy
+\begin{equation}\label{eq:anharmonic.Liouvillian.act.QP}
+  \begin{aligned}
+    \iu\mathcal L_\text{bath}^\text{II} Q_m & = +P_{m+1},\\
+    \iu\mathcal L_\text{bath}^\text{II} P_n &
+    = -\frac1a \sum_j \ab[c_j \omega_j^{n+1} (\upe^{-aq_j} - \upe^{-2aq_j})]\\
+  & = -Q_{n+1} \frac{\upe^{-aq_j} - \upe^{-2aq_j}}{aq_j} = - Q_{n+1} f(aq_j).
+  \end{aligned}
+\end{equation}
+
+Replacing the Poisson brackets in~\zcref{eq:classical.Liouvillian.act.bath},
+\begin{multline}
+  \iu \mathcal L_\text{bath}^\text{II} G
+= O \biggl(\sum_j P_{m_j+1}          \prod_{\alpha\neq j} Q_{m_\alpha}
+                                     \prod_k P_{n_k}\\
+    \quad- \sum_k  Q_{n_k+1} f(aq_j) \prod_j Q_{m_j}
+                                     \prod_{\alpha\neq k} P_{n_\alpha}\biggr).
+\end{multline}
+
+For simplification, we consider the quartic term instead of the Morse term,
+then the Hamiltonian will be
+\[
+  H = H_\text{sys} + \sum_j \ab[ \frac{\omega_j}{2}(p_j^2 + q_j^2) + \frac a4 q_j^4 ] + V_\text{int}(q)
+\]
+The equations of motion for the bath variables dictate how the Liouvillian transforms the bath operators $q_k$ and $p_k$:
+\[
+  \begin{aligned}
+    \iu \mathcal L_\text{bath}^\text{II} q_j & = \{q_j, H_\text{bath}\}
+  = +\omega_j p_j,\\
+    \iu \mathcal L_\text{bath}^\text{II} p_j & = \{p_j, H_\text{bath}\}
+  = -\omega_j q_j - aq_j^3
+  \end{aligned}
+\]
+Consider higher orders,
+\[
+  \begin{aligned}
+    (\iu \mathcal L_\text{bath}^\text{II})^2 q_j & = \{q_j, H_\text{bath}\}
+  = -\omega_j (\omega_j q_j + aq_j^3),\\
+    (\iu \mathcal L_\text{bath}^\text{II})^2 p_j & = \{p_j, H_\text{bath}\}
+  = -\omega_j^2 (p_j - a \omega_j p_j^3)
+  \end{aligned}
+\]
+\[
+  \begin{aligned}
+    (\iu \mathcal L_\text{bath}^\text{II})^3 q_j & = \{q_j, H_\text{bath}\}
+  = -\omega_j^3 (p_j + ap_j^3),\\
+    (\iu \mathcal L_\text{bath}^\text{II})^3 p_j & = \{p_j, H_\text{bath}\}
+  = -\omega_j^2 (-\omega_j q_j - aq_j^3 - a \omega_j (-\omega_j q_j - aq_j^3)^3)
+  \end{aligned}
+\]
+
+
+
+
+
+% It looks like you are working on a higher-order expansion of the Liouvillian for a non-linear bath system! There is a subtle but highly important algebraic catch in your manual derivations for the higher orders.
+
+% Because of the quartic perturbation ($a q_j^4$), the operator algebra does not close cleanly. Let's look at where the calculation shifts, find the true pattern, and see how the terms actually branch out.
+
+% ---
+
+% ## The Catch: The Product Rule for Poisson Brackets
+
+% In your derivation for $(\iu \mathcal L_\text{bath}^\text{II})^2 p_j$, you arrived at $-\omega_j^2 (p_j - a \omega_j p_j^3)$. However, when taking the Poisson bracket of a nonlinear term like $q_j^3$, you must apply the **product rule** (or Leibniz rule) for differentiation:
+
+% $$\{q_j^3, H\} = 3q_j^2 \{q_j, H\}$$
+
+% Because $\{q_j, H\} = \omega_j p_j$, this introduces mixed terms of both positions and momenta rather than transforming cleanly into $p_j^3$.
+
+% Let's recalculate the second and third orders correctly (dropping the $j$ index for clarity):
+
+% ### 1. Second Order
+
+% * **For $q$:** 
+% $$(\iu \mathcal L)^2 q = \iu \mathcal L (\omega p) = \omega \{p, H\} = -\omega^2 q - a\omega q^3$$
+
+
+% * **For $p$:** 
+% $$(\iu \mathcal L)^2 p = \iu \mathcal L (-\omega q - a q^3) = -\omega \{q, H\} - 3a q^2 \{q, H\}$$
+
+
+% $$(\iu \mathcal L)^2 p = -\omega^2 p - 3a\omega q^2 p$$
+
+
+
+% ### 2. Third Order
+Third order:
+% * **For $q$:** 
+$$(\iu \mathcal L)^3 q = \iu \mathcal L (-\omega^2 q - a\omega q^3) = -\omega^2(\omega p) - 3a\omega q^2 (\omega p)$$
+$$(\iu \mathcal L)^3 q = -\omega^3 p - 3a\omega^2 q^2 p$$
+Evaluating the derivatives gives the general operator recurrence relation:
+% $$\iu \mathcal L (q^n p^m) = n\omega q^{n-1} p^{m+1} - m\omega q^{n+1} p^{m-1} - ma q^{n+3} p^{m-1}$$
+$$\iu \mathcal L (q^n) = n\omega q^{n-1} - \omega q^{n+1} - a q^{n+3} $$
+$$\iu \mathcal L (p^m) = \omega  p^{m+1} - m\omega p^{m-1} - ma p^{m-1}$$
+
+
+
+
+\section{Bath averages}
+
+Because the bath equilibrium is a product of independent Gaussians
+for each mode, the variables $\{q_j\}$ and $\{p_j\}$ are independent.
+Consequently, the sets $\{Q_m\}$ and $\{P_n\}$ are independent as well,
+and each set is jointly Gaussian with zero mean. Their covariance matrices are
+\begin{align*}
+  \expval{Q_m Q_n} & = \sum_j c_j^2 \omega_j^{m+n} \expval{q_j^2}
+  = \frac1\beta \sum_j c_j^2 \omega_j^{m+n-1},\\
+  \expval{P_m P_n} & = \frac1\beta \sum_j c_j^2 \omega_j^{m+n-1}
+  = \expval{Q_m Q_n},
+\end{align*}
+and $\expval{Q_m P_n} = 0$.
+
+Introduce the classical bath spectral moments
+\[
+  \tilde\omega_n = \sum_j c_j^2 \omega_j^n,\enspace
+  \eta_n^{\text{class}} = \frac{1}{\beta} \tilde\omega_{n-1}
+= \frac{2}{\pi\beta}\int_0^\infty \d\omega J(\omega) \omega^{n-1},
+\]
+where $J(\omega) = \frac{\pi}{2}\sum_j c_j^2 \delta(\omega-\omega_j)$
+is the spectral density. Then
+\[
+  \expval{Q_m Q_n} = \eta_{m+n}^{\text{class}},\quad
+  \expval{P_m P_n} = \eta_{m+n}^{\text{class}}.
+\]
+
+\section{Population}
+
+\section{Surface Hopping Term}
+
+To be continued ...
+
+\clearpage
+
+\section{Numerical Results}
+
+Parameters are chosen as ...
+
+\ExplSyntaxOn
+\clist_const:Nn \l__figs_clist
+  {
+    01-spin_boson_linear,
+    02-spin_boson_quad,
+    03-spin_boson_linear_quad,
+    X0-base_line,               % Neutral  Results
+    X1-slow_system,             % Neutral  Results
+    X2-no_bias,                 % Neutral  Results
+    X3-fast_bath,               % Negative Results
+    X4-slow_bath,               % Positive Results
+    X5-lowT,                    % Negative Results
+    X6-highT,                   % Positive Results
+    X6-hhighT,                  % Positive Results
+    X7-weak_coupling,           % Positive Results
+    X8-strong_coupling,         % Positive Results
+  }
+\clist_const:Nn \l__caption_clist
+  {
+    {
+      Linear ~ coupling ~ for ~ Spin-Boson ~ model.
+    },
+    {
+      Quadratic ~ coupling ~ for ~ Spin-Boson ~ model.
+    },
+    {
+      Both ~ linear ~ and ~ quadratic ~ coupling ~ for ~ Spin-Boson ~ model.
+    },
+    {
+      Reference ~ scenario ~ with ~ comparable ~ time ~ scales ~ between ~
+      the ~ system ~ and ~ the ~ bath.~ The ~ left ~ panel ~ shows ~ the ~
+      real ~ and ~ imaginary ~ parts ~ of ~ the ~ kernel ~ function ~ and ~
+      the ~ correlation ~ function ~ respectively, ~ the ~ right ~ panel ~
+      shows ~ the ~ absorption ~ lineshape.
+    },
+    {
+      Minimal ~        bias ~ system ~ (shown ~ in ~ (a) ~ -- ~ (b)),~
+      completely ~ unbiased ~ system ~ (shown ~ in ~ (c) ~ -- ~ (d)).
+    },
+    {
+      Fast ~ and ~ slow ~ bath ~ dynamics, ~ shown ~ in ~ (a) ~ -- ~ (b) ~
+      and ~ (c) ~ -- ~ (d) ~ respectively.
+    },
+    {
+      Low, ~ high, ~ and ~ ultra ~ high ~ temperatures, ~ shown ~ in ~
+      (a) ~ -- ~ (b), ~ (c) ~ -- ~ (d), ~ and ~ (e) ~ -- ~ (f) ~ respectively.
+    },
+    {
+      Strong ~ and ~ weak ~ bath ~ dynamics, ~ shown ~ in ~ (a) ~ -- ~ (b) ~
+      and ~ (c) ~ -- ~ (d) ~ respectively.
+    },
+  }
+\DeclareDocumentCommand \figpath { m m }
+  { #1@ \clist_item:Nn \l__figs_clist {#2} .pdf }
+\DeclareDocumentCommand \figcaption { m }
+  { \clist_item:Nn \l__caption_clist {#1} }
+\newcounter{fig}
+\newcounter{cap}
+\ExplSyntaxOff
+
+\subsection{Spin-boson model with linear and quadratic interactions}
+
+Parameters are chosen as ...
+
+\onecolumngrid
+
+\stepcounter{fig}
+\stepcounter{cap}
+\begin{figure}[htbp]
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 3]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+\end{figure}
+
+\stepcounter{fig}
+\stepcounter{cap}
+\begin{figure}[htbp]
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 3]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+\end{figure}
+
+\stepcounter{fig}
+\stepcounter{cap}
+\begin{figure}[htbp]
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.32\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 3]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+\end{figure}
+
+\twocolumngrid \null
+
+\clearpage
+
+\subsection{Robustness of MKCT across parameter regimes}
+
+To demonstrate the robustness of MKCT, parameters are chosen under extreme
+conditions for benchmarking it.
+\zcref[S]{fig:roubustness.ref} shows the reference scenario,
+parameters are chosen as $\Delta = 1$, $\Omega = 0$, $\lambda = 1$,
+$\omega_D = 1$, $\beta = 1$.
+The overall trend of the classical line matches that of the quantum line,
+only with a slight shift.
+
+\stepcounter{cap}
+\stepcounter{fig}
+\begin{figure}[htbp]
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+  \label{fig:roubustness.ref}
+\end{figure}
+
+Similarly to~\zcref{fig:roubustness.ref}, the minimal bias~($\Delta = 0.01$),
+as well as the completely unbiased system~($\Delta = 0.0$) also show a
+sightly shift in the classical lines, which has been demonstrated
+in~\zcref{fig:roubustness.bias}.
+
+By comparing the right panels
+in~\zcref{fig:roubustness.ref, fig:roubustness.bias},
+the classical lines have the same trend as the quantum lines:
+the absorption lineshapes gradually become sharper.
+
+\stepcounter{cap}
+\stepcounter{fig}
+\begin{figure}[htbp]
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}\\
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+  \label{fig:roubustness.bias}
+\end{figure}
+
+Additionally, fast and slow bath dynamics are benchmarked
+in~\zcref{fig:roubustness.dynamics} with modified parameters $\omega_D = 10$
+and $\omega_D = 0.1$ respectively.
+In the fast bath dynamic, the classical lines of the kernel function and
+the correlation function show a striking fluctuation in
+real and imaginary parts, which has been reflected in the horizontal
+deviation of the absorption lineshape.
+
+In contrast to the slow bath dynamic, the classical lines of the
+kernel function, correlation function, and the absorption lineshape all
+fit the quantum lines accurately.
+We conclude that the classical case holds true under slow dynamics.
+
+\stepcounter{cap}
+\begin{figure}[htbp]
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}\\
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+  \label{fig:roubustness.dynamics}
+\end{figure}
+
+Furthermore, different temperatures are taken to simulate the
+low temperature~($\beta = 10$) limitation,
+high temperature ultra-high temperature limits~($\beta = 0.1$, $0.01$)
+in~\zcref{fig:roubustness.temperatures}.
+
+In the low temperature limitation, the classical lines shows obvious deviations
+in comparison with the quantum lines.
+
+As the temperature goes higher, the classical lines gradually
+coincide with the quantum lines.
+We conclude that the classical case holds true under high temperatures.
+
+\stepcounter{cap}
+\begin{figure}[htbp]
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}\\
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}\\
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+  \label{fig:roubustness.temperatures}
+\end{figure}
+
+Finally, strong and weak strengths for system-bath
+coupling~($\lambda = 0.1$ and $10$ respectively) are varied
+in~\zcref{fig:roubustness.couplings}.
+The classical lines are sightly shifted in contrast to the quantum lines.
+The deviation under the weak coupling is sightly larger than that
+under the strong coupling.
+
+\stepcounter{cap}
+\begin{figure}[htbp]
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}\\
+  \stepcounter{fig}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 2]{\figpath{MKCT}\thefig}
+  \end{minipage}
+  \caption{\figcaption\thecap}
+  \label{fig:roubustness.couplings}
+\end{figure}
+
+\newpage \appendix
+
+\section{Evaluation of the Mori products}
+
+In~\cite{10.1063/5.0273707}, the Mori-product has been defined as
+\begin{equation}\label{eq:quantum.mori.product}
+  (\hat A, \hat B) =
+  \Tr(\hat A\hat B^\dagger \hat\sigma_0 \otimes \hat\rho_\text{eq}^\text{bath})
+\end{equation}
+for two arbitrary system operators $\hat A$ and $\hat B$,
+$\hat\sigma_0$ is the initial system density operator,
+and $\hat\rho_\text{eq}^\text{bath}$ is the equilibrium bath density operator,
+with $\beta = 1/T$ being the inverse temperature.
+
+As the instruction in~\cite{10.1063/5.0273707},
+we need to evaluate the Mori-product of the generator $\hat G$
+and an arbitrary system operator $\hat A$, it can be expressed as
+\begin{equation}\label{eq:quantum.generator.mori-product}
+  (\hat G, \hat A)
+= \Tr(\hat O \hat A \hat\sigma_0)
+  \Tr\ab(\prod_j \hat Q_{m_j} \prod_k \hat P_{n_k}
+         \hat \rho_\text{eq}^\text{bath}),
+\end{equation}
+this evaluation is in the quantum case.
+Now, we evaluate the product in the classical case.
+
+In the classical case, the Mori product for two phase-space functions $X$
+and $Y$ is defined as the average over the initial factorised distribution:
+\[
+  (X, Y) = \int \d\Gamma \rho_0(\Gamma) X(\Gamma) Y(\Gamma),
+\]
+where
+\[
+  \rho_0 = \sigma_0(\text{sys}) \times \rho_\text{eq}^\text{bath}(\text{bath}).
+\]
+Here $\sigma_0$ is an arbitrary initial system distribution
+(e.g., a pure state or a thermal state) and $\rho_\text{eq}^\text{bath}$
+is the classical canonical distribution of the harmonic bath:
+\[
+  \rho_\text{eq}^\text{bath}
+  = \prod_j \frac{\beta\omega_j}{2\pi} \upe^{-\beta\omega_j(p_j^2+q_j^2)/2},
+\]
+with $\beta = 1/T$.
+The bath modes are independent Gaussian variables with zero mean
+and variances $\expval*{q_j^2} = \expval*{p_j^2} = 1/(\beta\omega_j)$.
+
+\subsection{Factorisation of the Mori product}
+
+Consider a generic term of the generator
+(as obtained from repeated action of the Liouvillian)
+\[
+  G = O(\text{sys}) \prod_j Q_{m_j} \prod_k P_{n_k},
+\]
+where $O$ depends only on the system variables, and
+\[
+  Q_m = \sum_j c_j \omega_j^m q_j,\quad
+  P_n = \sum_j c_j \omega_j^n p_j.
+\]
+
+For an arbitrary system function $A$ (depending only on system variables),
+the Mori product factorises because the system and bath distributions
+are independent:
+\begin{multline*}
+  (G, A) = \ab(\int \d(\text{sys}) \sigma_0(\text{sys})
+               O(\text{sys}) A(\text{sys}))\\
+  \times \expval{\prod\nolimits_j Q_{m_j} \prod\nolimits_k P_{n_k}}_\text{bath},
+\end{multline*}
+where $\expval{\cdot}_\text{bath}$ denotes
+the average over $\rho_\text{eq}^\text{bath}$.
+
+\subsection{Generating function}
+
+To compute the average of a product of several $Q$'s and $P$'s,
+we use the Gaussian generating function. For the $Q$'s,
+\begin{multline*}
+  \expval{\exp\ab(\sum_a \lambda_a Q_{m_a})}_\text{bath}\\
+  = \exp\ab(\frac12 \sum_{a,b} \lambda_a\lambda_b \expval{Q_{m_a}Q_{m_b}}),
+\end{multline*}
+and similarly for the $P$'s with independent variables $\{\lambda'_c\}$.
+Because $Q$ and $P$ are independent, the joint generating function factorises:
+\begin{multline*}
+  f(\{\lambda_a\},\{\lambda'_c\}) =
+  \exp\ab
+    (\frac12 \sum_{a,b} \lambda_a\lambda_b \eta_{m_a+m_b}^\text{class})\\
+  \times \exp\ab
+    (\frac12 \sum_{c,d} \lambda'_c\lambda'_d \eta_{n_c+n_d}^\text{class}).
+\end{multline*}
+
+The desired average is then
+\begin{multline*}
+  \expval{\prod\nolimits_j Q_{m_j} \prod\nolimits_k P_{n_k}}_\text{bath}\\
+  = \ab(\prod\nolimits_j \frac{\partial}{\partial\lambda_j})
+    \ab(\prod\nolimits_k \frac{\partial}{\partial\lambda'_k})
+    f(\{\lambda\},\{\lambda'\}) \Big|_{\lambda=\lambda'=0}.
+\end{multline*}
+Because the generating function is even, the average vanishes
+unless the number of $Q$ factors and the number of $P$ factors are both even.
+When they are even, the result factorises into a product
+of two independent Gaussian moments:
+\begin{align*}
+  \expval{\prod\nolimits_j Q_{m_j}}_\text{bath} &
+= \sum_\text{pairings of $\{j\}$}
+  \prod_\text{pairs $(a,b)$} \eta_{m_a+m_b}^{\text{class}},\\
+  \expval{\prod\nolimits_k P_{n_k}}_\text{bath} &
+= \sum_\text{pairings of $\{k\}$}
+  \prod_\text{pairs $(c,d)$} \eta_{n_c+n_d}^\text{class},
+\end{align*}
+and the full average is the product of these two.
+
+\subsection{System part}
+
+The system part is simply the correlation of $O$ and $A$
+under the initial system distribution:
+\[
+  \int \d(\text{sys})\,\sigma_0(\text{sys}) O(\text{sys}) A(\text{sys}).
+\]
+
+This can be evaluated analytically or numerically depending on the system.
+
+Finally, we obtain the evaluation in the classical case
+\begin{multline}\label{eq:classical.generator.mori-product}
+  (\hat G, \hat A)
+= \ab(\int \d(\text{sys})\,\sigma_0(\text{sys}) OA)\\
+  \times \expval{\prod\nolimits_j Q_{m_j}}_\text{bath}
+  \times \expval{\prod\nolimits_j P_{n_k}}_\text{bath}
+\end{multline}
+with the bath averages given by the pair-sum formulas above.
+This is the classical analogue of Eq. (29) in the quantum paper.
+The absence of cross terms between $Q$ and $P$
+and the simplicity of Gaussian moments
+make the classical evaluation significantly more straightforward.
+
+\section{Code Implementation}
+
+This work is based on the exists code
+on~\href{https://zenodo.org/records/15393237}{Zenodo}, based on it,
+some \verb|quantum| Booleans are added to the following functions,
+and the higher-level functions will be called recursively:
+
+\bibliography{reference}
+
+\end{document}

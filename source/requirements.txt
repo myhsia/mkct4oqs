@@ -1,0 +1,13 @@
+# MKCT
+joblib
+matplotlib
+mpmath
+numpy
+pyyaml
+scipy
+sympy
+
+# # DEOM
+# cvxopt
+# structlog
+# pandas
