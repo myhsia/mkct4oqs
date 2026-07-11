@@ -1,0 +1,10 @@
+xorder: 1.0
+Pade_m: 10
+Pade_n: 13
+Nmax_tilde_Omega: 1
+Omega: 0.0
+Delta: 1.0
+beta: 1.0
+lambd: 1.0
+scale: 0.1
+wD: 0.1
