@@ -42,6 +42,7 @@ wD = params["wD"]
 Omega = params["Omega"]
 Delta = params["Delta"]
 beta = params["beta"]
+a_sq = params["a_sq"]
 
 # rescale the parameters to avoid numerical issues
 beta /= rescale
@@ -128,7 +129,7 @@ def main():
             lambda n: eta(n, quantum = _quantum),
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
             njobs = njobs, innermax = inner_max_num_threads,
-            quantum = _quantum, anharmonic = _anharmonic)
+            quantum = _quantum, anharmonic = _anharmonic, a_sq = a_sq)
 
 if __name__ == "__main__":
     main()

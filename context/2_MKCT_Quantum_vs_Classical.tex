@@ -383,82 +383,25 @@ Replacing the Poisson brackets in~\zcref{eq:classical.Liouvillian.act.bath},
 \end{multline}
 
 For simplification, we consider the quartic term instead of the Morse term,
-then the Hamiltonian will be
+by using Taylor expansion
 \[
-  H = H_\text{sys} + \sum_j \ab[ \frac{\omega_j}{2}(p_j^2 + q_j^2) + \frac a4 q_j^4 ] + V_\text{int}(q)
+    V_\text{Morse}(q_j)
+  = \frac{\omega_j}{2} \ab(q_j^2 - a' q_j^3 + \frac{7a'^2}{12} q_j^4 + o(q_j^5))
 \]
+Taking $a^2 = 7a'^2/6$, yields the Hamiltonian
+\begin{equation}
+  H_\text{bath}^\text{II}
+= \sum_j \ab[\frac{\omega_j}{2} (p_j^2 + q_j^2) + \frac14 \omega_j a^2q_j^4]
+\end{equation}
 The equations of motion for the bath variables dictate how the Liouvillian transforms the bath operators $q_k$ and $p_k$:
 \[
   \begin{aligned}
     \iu \mathcal L_\text{bath}^\text{II} q_j & = \{q_j, H_\text{bath}\}
   = +\omega_j p_j,\\
     \iu \mathcal L_\text{bath}^\text{II} p_j & = \{p_j, H_\text{bath}\}
-  = -\omega_j q_j - aq_j^3
+  = -\omega_j (q_j + a^2 q_j^3).
   \end{aligned}
 \]
-Consider higher orders,
-\[
-  \begin{aligned}
-    (\iu \mathcal L_\text{bath}^\text{II})^2 q_j & = \{q_j, H_\text{bath}\}
-  = -\omega_j (\omega_j q_j + aq_j^3),\\
-    (\iu \mathcal L_\text{bath}^\text{II})^2 p_j & = \{p_j, H_\text{bath}\}
-  = -\omega_j^2 (p_j - a \omega_j p_j^3)
-  \end{aligned}
-\]
-\[
-  \begin{aligned}
-    (\iu \mathcal L_\text{bath}^\text{II})^3 q_j & = \{q_j, H_\text{bath}\}
-  = -\omega_j^3 (p_j + ap_j^3),\\
-    (\iu \mathcal L_\text{bath}^\text{II})^3 p_j & = \{p_j, H_\text{bath}\}
-  = -\omega_j^2 (-\omega_j q_j - aq_j^3 - a \omega_j (-\omega_j q_j - aq_j^3)^3)
-  \end{aligned}
-\]
-
-
-
-
-
-% It looks like you are working on a higher-order expansion of the Liouvillian for a non-linear bath system! There is a subtle but highly important algebraic catch in your manual derivations for the higher orders.
-
-% Because of the quartic perturbation ($a q_j^4$), the operator algebra does not close cleanly. Let's look at where the calculation shifts, find the true pattern, and see how the terms actually branch out.
-
-% ---
-
-% ## The Catch: The Product Rule for Poisson Brackets
-
-% In your derivation for $(\iu \mathcal L_\text{bath}^\text{II})^2 p_j$, you arrived at $-\omega_j^2 (p_j - a \omega_j p_j^3)$. However, when taking the Poisson bracket of a nonlinear term like $q_j^3$, you must apply the **product rule** (or Leibniz rule) for differentiation:
-
-% $$\{q_j^3, H\} = 3q_j^2 \{q_j, H\}$$
-
-% Because $\{q_j, H\} = \omega_j p_j$, this introduces mixed terms of both positions and momenta rather than transforming cleanly into $p_j^3$.
-
-% Let's recalculate the second and third orders correctly (dropping the $j$ index for clarity):
-
-% ### 1. Second Order
-
-% * **For $q$:** 
-% $$(\iu \mathcal L)^2 q = \iu \mathcal L (\omega p) = \omega \{p, H\} = -\omega^2 q - a\omega q^3$$
-
-
-% * **For $p$:** 
-% $$(\iu \mathcal L)^2 p = \iu \mathcal L (-\omega q - a q^3) = -\omega \{q, H\} - 3a q^2 \{q, H\}$$
-
-
-% $$(\iu \mathcal L)^2 p = -\omega^2 p - 3a\omega q^2 p$$
-
-
-
-% ### 2. Third Order
-Third order:
-% * **For $q$:** 
-$$(\iu \mathcal L)^3 q = \iu \mathcal L (-\omega^2 q - a\omega q^3) = -\omega^2(\omega p) - 3a\omega q^2 (\omega p)$$
-$$(\iu \mathcal L)^3 q = -\omega^3 p - 3a\omega^2 q^2 p$$
-Evaluating the derivatives gives the general operator recurrence relation:
-% $$\iu \mathcal L (q^n p^m) = n\omega q^{n-1} p^{m+1} - m\omega q^{n+1} p^{m-1} - ma q^{n+3} p^{m-1}$$
-$$\iu \mathcal L (q^n) = n\omega q^{n-1} - \omega q^{n+1} - a q^{n+3} $$
-$$\iu \mathcal L (p^m) = \omega  p^{m+1} - m\omega p^{m-1} - ma p^{m-1}$$
-
-
 
 
 \section{Bath averages}
@@ -501,7 +444,7 @@ To be continued ...
 Parameters are chosen as ...
 
 \ExplSyntaxOn
-\clist_const:Nn \l__figs_clist
+\clist_const:Nn \c__MKCT_figs_clist
   {
     01-spin_boson_linear,
     02-spin_boson_quad,
@@ -517,7 +460,7 @@ Parameters are chosen as ...
     X7-weak_coupling,           % Positive Results
     X8-strong_coupling,         % Positive Results
   }
-\clist_const:Nn \l__caption_clist
+\clist_const:Nn \c__MKCT_caption_clist
   {
     {
       Linear ~ coupling ~ for ~ Spin-Boson ~ model.
@@ -553,9 +496,9 @@ Parameters are chosen as ...
     },
   }
 \DeclareDocumentCommand \figpath { m m }
-  { #1@ \clist_item:Nn \l__figs_clist {#2} .pdf }
+  { #1@ \clist_item:Nn \c__MKCT_figs_clist {#2} .pdf }
 \DeclareDocumentCommand \figcaption { m }
-  { \clist_item:Nn \l__caption_clist {#1} }
+  { \clist_item:Nn \c__MKCT_caption_clist {#1} }
 \newcounter{fig}
 \newcounter{cap}
 \ExplSyntaxOff
