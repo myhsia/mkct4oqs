@@ -264,8 +264,7 @@ class BathPolynomial:
         self,
         theta_func: Callable[[int], complex],
         quantum: bool = True,
-        anharmonic: bool = False,
-        a_sq: float = 0.0
+        anharmon: float = 0.0
     ) -> List['BathPolynomial']:
         # apply the iLB superoperator to the current polynomial
         # iLB = 1/2 \sum_j [p_j^2, BathPolynomial]
@@ -286,7 +285,7 @@ class BathPolynomial:
             modes_before = all_modes[:ii]
             modes_after = all_modes[ii+1:]
             coeff, new_mode = apply_iLB(
-                mode, anharmonic = anharmonic, a_sq = a_sq)
+                mode, anharmon = anharmon)
             if tp == 0:
                 # The new mode is a momentum operator
                 # For normal ordering, we need to move the new momentum operator to the left

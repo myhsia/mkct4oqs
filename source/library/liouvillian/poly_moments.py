@@ -26,11 +26,10 @@ def poly_moments(
     njobs: int = -1,
     innermax: int = 1,
     quantum: bool = True,
-    anharmonic: bool = False,
-    a_sq: float = 0.0
+    anharmon: float = 0.0
 ) -> None:
     # Fast fail if invalid state
-    assert not (quantum and anharmonic), "Anharmonic mode is only defined for classical dynamics."
+    assert not (quantum and anharmon != 0.0), "Anharmonic mode is only defined for classical dynamics."
 
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
@@ -76,8 +75,7 @@ def poly_moments(
         poly_coeffs,
         njobs, innermax,
         quantum = quantum,
-        anharmonic = anharmonic,
-        a_sq = a_sq)  # iLv (QiLv)^n mu, n = 0 at this point
+        anharmon = anharmon)  # iLv (QiLv)^n mu, n = 0 at this point
 
     # On-the-fly writers
     # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
@@ -87,18 +85,19 @@ def poly_moments(
         OmegaWriter      = MomentsWriter(
             "moments_quantum.dat",          flag = 'moments_quantum')
         case_str = "Quantum Case"
-    elif anharmonic:
-        tildeOmegaWriter = MomentsWriter(
-            "tilde_moments_anharmonic.dat", flag = 'tilde_moments_anharmonic')
-        OmegaWriter      = MomentsWriter(
-            "moments_anharmonic.dat",       flag = 'moments_anharmonic')
-        case_str = "Classical Anharmonic Case"
     else:
-        tildeOmegaWriter = MomentsWriter(
-            "tilde_moments_classical.dat",  flag = 'tilde_moments_classical')
-        OmegaWriter      = MomentsWriter(
-            "moments_classical.dat",        flag = 'moments_classical')
-        case_str = "Classical Harmonic Case"
+        if anharmon != 0:
+            tildeOmegaWriter = MomentsWriter("tilde_moments_anharmonic.dat",
+                flag = 'tilde_moments_anharmonic')
+            OmegaWriter      = MomentsWriter("moments_anharmonic.dat",
+                flag = 'moments_anharmonic')
+            case_str = "Classical Anharmonic Case"
+        else:
+            tildeOmegaWriter = MomentsWriter("tilde_moments_classical.dat",
+                flag = 'tilde_moments_classical')
+            OmegaWriter      = MomentsWriter("moments_classical.dat",
+                flag = 'moments_classical')
+            case_str = "Classical Harmonic Case"
     
     do_omega       = Nmax_Omega > 1
     do_tilde_omega = Nmax_tilde_Omega > 1
@@ -114,7 +113,7 @@ def poly_moments(
 
     start_prog = time.perf_counter()
     case_str = "Quantum Case" if quantum else \
-        ("Anharmonic Case" if anharmonic else "Classical Case")
+        ("Anharmonic Case" if anharmon != 0.0 else "Classical Case")
     print(tab_str(f"Timings ({case_str})"))
     for order in range(1, Nmax + 1):
         if do_omega:
@@ -127,8 +126,7 @@ def poly_moments(
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmonic = anharmonic,
-                    a_sq = a_sq)
+                    anharmon = anharmon)
                 time_comm_and_project_Omega = time.perf_counter() - start
                 OmegaWriter.write_line(Omega_n)
                 # logging
@@ -148,8 +146,7 @@ def poly_moments(
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmonic = anharmonic,
-                    a_sq = a_sq)
+                    anharmon = anharmon)
                 time_comm_and_proj_K1 = time.perf_counter() - start
                 tildeOmegaWriter.write_line(tilde_Omega_n)
                 # logging

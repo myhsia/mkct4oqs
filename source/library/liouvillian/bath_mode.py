@@ -39,8 +39,7 @@ def BathModeCommute(
 
 def apply_iLB(
         mode: BathMode,
-        anharmonic: bool = False,
-        a_sq: float = 0.0
+        anharmon: float = 0.0
     ) -> Tuple[int, BathMode]:
     # apply i [H_B, BathMode(sig, n)]
     if mode.sig == 1:
