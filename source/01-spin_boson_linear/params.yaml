@@ -8,3 +8,4 @@ beta: 5.0
 lambd: 0.5
 scale: 0.01
 wD: 1.0
+a_sq: 0.1

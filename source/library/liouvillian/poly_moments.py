@@ -26,7 +26,8 @@ def poly_moments(
     njobs: int = -1,
     innermax: int = 1,
     quantum: bool = True,
-    anharmonic: bool = False
+    anharmonic: bool = False,
+    a_sq: float = 0.0
 ) -> None:
     # Fast fail if invalid state
     assert not (quantum and anharmonic), "Anharmonic mode is only defined for classical dynamics."
@@ -75,7 +76,8 @@ def poly_moments(
         poly_coeffs,
         njobs, innermax,
         quantum = quantum,
-        anharmonic = anharmonic)  # iLv (QiLv)^n mu, n = 0 at this point
+        anharmonic = anharmonic,
+        a_sq = a_sq)  # iLv (QiLv)^n mu, n = 0 at this point
 
     # On-the-fly writers
     # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
@@ -125,7 +127,8 @@ def poly_moments(
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmonic = anharmonic)
+                    anharmonic = anharmonic,
+                    a_sq = a_sq)
                 time_comm_and_project_Omega = time.perf_counter() - start
                 OmegaWriter.write_line(Omega_n)
                 # logging
@@ -145,7 +148,8 @@ def poly_moments(
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmonic = anharmonic)
+                    anharmonic = anharmonic,
+                    a_sq = a_sq)
                 time_comm_and_proj_K1 = time.perf_counter() - start
                 tildeOmegaWriter.write_line(tilde_Omega_n)
                 # logging
