@@ -42,7 +42,7 @@ wD = params["wD"]
 Omega = params["Omega"]
 Delta = params["Delta"]
 beta = params["beta"]
-a_sq = params["a_sq"]
+anharmon = params["anharmon"]
 
 # rescale the parameters to avoid numerical issues
 beta /= rescale
@@ -115,11 +115,11 @@ def main():
     inner_max_num_threads = args.inner_max_num_threads
 
     cases = [
-        (True,  False),
-        (False, False),
-        (False, True)
+        (True,  0.0),
+        (False, 0.0),
+        (False, anharmon)
     ]
-    for _quantum, _anharmonic in cases:
+    for _quantum, _anharmon in cases:
         poly_moments(
             poly_coeffs,
             Nmax_Omega, Nmax_tilde_Omega,
@@ -129,7 +129,7 @@ def main():
             lambda n: eta(n, quantum = _quantum),
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
             njobs = njobs, innermax = inner_max_num_threads,
-            quantum = _quantum, anharmonic = _anharmonic, a_sq = a_sq)
+            quantum = _quantum, anharmon = _anharmon)
 
 if __name__ == "__main__":
     main()
