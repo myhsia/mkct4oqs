@@ -45,11 +45,10 @@ class SBGeneralTerm:
         self,
         theta_func: Callable[[int], complex],
         quantum: bool = True,
-        anharmonic: bool = False,
-        a_sq: float = 0.0
+        anharmon: float = 0.0
     ) -> List['SBGeneralTerm']:
         new_bathpoly_list = self.bathpoly.apply_iLB(
-            theta_func, quantum = quantum, anharmonic = anharmonic, a_sq = a_sq)
+            theta_func, quantum = quantum, anharmon = anharmon)
         new_general_list = []
         for poly in new_bathpoly_list:
             coeff = poly.coeff
@@ -200,13 +199,10 @@ class SBGeneralTerm:
         mu: np.ndarray,
         theta_func: Callable[[int], complex],
         quantum: bool = True,
-        anharmonic: bool = False,
-        a_sq: float = 0.0
+        anharmon: float = 0.0
     ) -> List['SBGeneralTerm']:
         terms = []
         terms += self.apply_iLS(Hs)
-        terms += self.apply_iLB(theta_func,
-                                quantum = quantum, anharmonic = anharmonic,
-                                a_sq = a_sq)
+        terms += self.apply_iLB(theta_func, quantum = quantum, anharmon = anharmon)
         terms += self.apply_iLSB(poly_coeffs, V, theta_func, quantum = quantum)
         return terms
