@@ -29,15 +29,15 @@ def poly_moments(
     anharmon: float = 0.0
 ) -> None:
     # Fast fail if invalid state
-    assert not (quantum and anharmon != 0.0), "Anharmonic mode is only defined for classical dynamics."
+    assert not (quantum and anharmon != 0.0), \
+        "Anharmonic mode is only defined for classical dynamics."
 
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
-    This script will return nothing but will always write the four files:
-        - moments_quantum.dat: the moments Omega_n in quantum case
-        - tilde_moments.dat: the moments tilde_Omega_n in quantum case
-        - moments_classical.dat: the moments Omega_n in classical case
-        - tilde_moments_classical.dat: the moments tilde_Omega_n in classical case
+    This script will return nothing but will always write the files:
+        - (tilde_)moments_quantum.dat:    The moments Omega_n in quantum case
+        - (tilde_)moments_classical.dat:  The moments Omega_n in classical case
+        - (tilde_)moments_anharmonic.dat: The moments Omega_n in anharmonic case
 
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
 
@@ -98,7 +98,7 @@ def poly_moments(
             OmegaWriter      = MomentsWriter("moments_classical.dat",
                 flag = 'moments_classical')
             case_str = "Classical Harmonic Case"
-    
+
     do_omega       = Nmax_Omega > 1
     do_tilde_omega = Nmax_tilde_Omega > 1
     if do_omega and do_tilde_omega:
