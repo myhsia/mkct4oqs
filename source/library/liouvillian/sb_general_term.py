@@ -45,10 +45,11 @@ class SBGeneralTerm:
         self,
         theta_func: Callable[[int], complex],
         quantum: bool = True,
-        anharmon: float = 0.0
+        anharmon: float = 0.0,
+        beta: float = 1.0
     ) -> List['SBGeneralTerm']:
         new_bathpoly_list = self.bathpoly.apply_iLB(
-            theta_func, quantum = quantum, anharmon = anharmon)
+            theta_func, quantum = quantum, anharmon = anharmon, beta = beta)
         new_general_list = []
         for poly in new_bathpoly_list:
             coeff = poly.coeff
@@ -61,7 +62,7 @@ class SBGeneralTerm:
         self,
         poly_coeffs: List[complex],
         V: np.ndarray,
-        theta_func: Callable[[int], complex],
+        mu_func: Callable[[int], complex],
         quantum: bool = True
     ) -> List['SBGeneralTerm']:
         # apply the iLSB superoperator to the current term
@@ -82,12 +83,12 @@ class SBGeneralTerm:
 
         new_general_list = []
         if quantum:
-            # Term 1
+            # --- Quantum   Term 1: 1.j * [V, op] * U(q) * bathpoly ---
             _new_op1 = 1.j * np.dot(V, self.op)
             new_bathpoly1_list = []
             for poly in poly_interactions:
                 new_bathpoly1_list += self.bathpoly.left_multiply_poly(
-                    poly, theta_func, quantum = quantum)
+                    poly, mu_func, quantum = quantum)
 
             for poly in new_bathpoly1_list:
                 new_op1 = _new_op1 * poly.coeff
@@ -96,12 +97,12 @@ class SBGeneralTerm:
                     SBGeneralTerm(op = new_op1, bathpoly = poly))
 
             # Term 2
-            # new_bathpoly2_list = self.bathpoly.apply_comm_rho0(theta_func)
+            # new_bathpoly2_list = self.bathpoly.apply_comm_rho0(mu_func)
             _new_op2 = -1.j * np.dot(self.op, V)
             new_bathpoly2_list = []
             for poly in poly_interactions:
                 new_bathpoly2_list += self.bathpoly.right_multiply_poly(
-                    poly, theta_func, quantum = quantum)
+                    poly, mu_func, quantum = quantum)
 
             for poly in new_bathpoly2_list:
                 new_op2 = _new_op2 * poly.coeff
@@ -110,7 +111,7 @@ class SBGeneralTerm:
                     SBGeneralTerm(op = new_op2, bathpoly = poly))
 
         else:
-            # --- Term 1: 1.j * [V, op] * U(q) * bathpoly ---
+            # --- Classical Term 1:       {O, V}    U(q)   bathpoly ---
             _new_op1 = 1.j * comm(V, self.op)
             for a, n in zip(a_n, order_list):
                 new_poly = deepcopy(self.bathpoly)
@@ -130,7 +131,7 @@ class SBGeneralTerm:
 
                 # Sum over all momenta to remove one by one and multiply by \mu_k
                 for k, pk in enumerate(self.bathpoly.mom_modes):
-                    mu_k = theta_func(pk.n) # theta_func computes \mu_n
+                    mu_k = mu_func(pk.n) # mu_func computes \mu_n
                     new_mom_modes = self.bathpoly.mom_modes[:k] + self.bathpoly.mom_modes[k+1:]
 
                     # Multiply by U'(q) = \sum n * a_n * q^{n-1}
@@ -197,12 +198,14 @@ class SBGeneralTerm:
         Hs: np.ndarray,
         V: np.ndarray,
         mu: np.ndarray,
-        theta_func: Callable[[int], complex],
+        mu_func: Callable[[int], complex],
         quantum: bool = True,
-        anharmon: float = 0.0
+        anharmon: float = 0.0,
+        beta: float = 1.0
     ) -> List['SBGeneralTerm']:
         terms = []
         terms += self.apply_iLS(Hs)
-        terms += self.apply_iLB(theta_func, quantum = quantum, anharmon = anharmon)
-        terms += self.apply_iLSB(poly_coeffs, V, theta_func, quantum = quantum)
+        terms += self.apply_iLB(
+            mu_func, quantum = quantum, anharmon = anharmon, beta = beta)
+        terms += self.apply_iLSB(poly_coeffs, V, mu_func, quantum = quantum)
         return terms
