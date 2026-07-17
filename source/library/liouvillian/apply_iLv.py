@@ -19,7 +19,8 @@ def apply_iLv(
     njobs: int = -1,
     innermax: int = 1,
     quantum: bool = True,
-    anharmon: float = 0.0
+    anharmon: float = 0.0,
+    beta: float = 1.0
 ) -> List[SBGeneralTerm]:
 
     if poly_coeffs is None:
@@ -28,7 +29,7 @@ def apply_iLv(
     def single_term_iLv(term: SBGeneralTerm) -> List[SBGeneralTerm]:
         return term.apply_iLv(
             poly_coeffs, Hs, V, mu, theta_func,
-            quantum = quantum, anharmon = anharmon)
+            quantum = quantum, anharmon = anharmon, beta = beta)
 
     def single_term_proj(term: SBGeneralTerm) -> complex:
         return term.project_to_mu(mu, sigma_0, expval_func)
@@ -65,7 +66,8 @@ def apply_QiLv(
     njobs: int = -1,
     innermax: int = 1,
     quantum: bool = True,
-    anharmon: float = 0.0
+    anharmon: float = 0.0,
+    beta: float = 1.0
 ) -> List[SBGeneralTerm]:
     p_term = SBGeneralTerm(op=-mu*tilde_Omega, bathpoly=BathPolynomial())
     QiLv_QiLv_n_mu = SBGeneralTerm.combine_pure_system(iLv_QiLv_nth_mu, p_term)
@@ -74,4 +76,4 @@ def apply_QiLv(
                      theta_func, eta_func, expval_func,
                      poly_coeffs=poly_coeffs,
                      njobs=njobs, innermax=innermax,
-                     quantum = quantum, anharmon = anharmon)
+                     quantum = quantum, anharmon = anharmon, beta = beta)

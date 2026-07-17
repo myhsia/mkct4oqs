@@ -1,4 +1,4 @@
-xorder: .6
+xorder: 1.6
 Pade_m: 7
 Pade_n: 15
 Nmax_tilde_Omega: 1

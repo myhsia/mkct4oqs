@@ -39,10 +39,24 @@ def BathModeCommute(
 
 def apply_iLB(
         mode: BathMode,
-        anharmon: float = 0.0
-    ) -> Tuple[int, BathMode]:
-    # apply i [H_B, BathMode(sig, n)]
+        anharmon: float = 0.0,
+        beta: float = 1.0
+    ):
+    """
+    # apply i [H_B, BathMode(sig, n)] or {H_B, BathMode(sig, n)}
+    Bath Liouvillian.
+    - Harmonic (Quantum / Classical):
+        Q_n -> P_{n+1}
+        P_n -> -Q_{n+1}
+    - Anharmonic approximation:
+        P_n -> -Q_{n+1} - 3*a^2/beta Q_n
+    """
     if mode.sig == 1:
-        return 1, BathMode(sig=-1, n=mode.n+1)
+        # q_n -> p_{n+1}
+        return [(1.0, BathMode(sig=-1, n=mode.n+1))]
     else:
-        return -1, BathMode(sig=1, n=mode.n+1)
+        result = [(-1.0, BathMode(sig = 1, n = mode.n+1))]
+        if anharmon != 0.0:
+            result.append(
+                (-3.0 * anharmon ** 2 / beta, BathMode(sig = 1, n = mode.n)))
+        return result

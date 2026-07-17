@@ -35,7 +35,7 @@ def main():
         Delta = params["Delta"]
         xorder = params["xorder"]
         pade_m = floor(xorder * params["Pade_m"])
-        pade_n = ceil(xorder * params["Pade_n"])
+        pade_n = ceil (xorder * params["Pade_n"])
 
 
     solver_quantum    = MKCT_solver.init(Omega_quantum,     rescale = rescale)

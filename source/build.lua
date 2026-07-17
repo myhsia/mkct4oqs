@@ -15,20 +15,20 @@ if #arg == 0 then
   scheme      = "full"
 else
   for _, flag in ipairs(arg) do
-    if flag == "--moments" then
+    if     flag == "--moments"      then
       clean_data = true
       run_moments = true
-    elseif flag == "--mkct" then
+    elseif flag == "--mkct"         then
       run_mkct   = true
-    elseif flag == "--push" then
+    elseif flag == "--push"         then
       push       = true
-    elseif flag == "--clean" then
+    elseif flag == "--clean"        then
       clean_data = true
-    elseif flag == "--scheme=full" then
+    elseif flag == "--scheme=full"  then
       scheme      = "full"
     elseif flag == "--scheme=basic" then
       scheme      = "basic"
-    elseif flag == "--all" then
+    elseif flag == "--all"          then
       clean_data  = true
       run_moments = true
       run_mkct    = true
@@ -83,8 +83,10 @@ if clean_data then
       string.format("cd %q/moments && " .. clean_cmd, path))
     os.execute(
       string.format("cd %q/mkct    && " .. clean_cmd, path))
+    --[======================================[--
     os.execute(
       string.format("cd %q/CF-MKCT && " .. clean_cmd, path))
+    --]======================================]--
   end
 end
 
@@ -106,11 +108,15 @@ if run_mkct then
     print(string.format("[%02d/%02d] MKCT Plotting", i, #model_list))
     os.execute(string.format("cd %q/mkct &&    " .. clean_cmd .. " && " ..
                              "python run_mkct.py", path))
+    --[======================================[--
     os.execute(string.format("cd %q/CF-MKCT && " .. clean_cmd .. " && "..
                              "python cf.py",       path))
+    --]======================================]--
     if push then
       os.execute(string.format("cp %q/mkct/*.pdf ../context/figure/", path))
+      --[====================================[--
       os.execute(string.format("cp %q/CF-MKCT/*.pdf ../context/figure/", path))
+      --]====================================]--
     end
   end
   print("Finished plotting (MKCT). Time used: " ..
