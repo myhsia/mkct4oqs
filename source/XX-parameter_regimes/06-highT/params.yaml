@@ -1,6 +1,8 @@
 xorder: 1.0
-Pade_m: 10
-Pade_n: 14
+# Pade_m: 12
+# Pade_n: 17
+Pade_m: 7
+Pade_n: 18
 Nmax_tilde_Omega: 1
 Omega: 0.0
 Delta: 1.0
