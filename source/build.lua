@@ -40,8 +40,8 @@ end
 
 local function format_time(seconds)
   local hours = math.floor(seconds / 3600)
-  local mins = math.floor((seconds % 3600) / 60)
-  local secs = seconds % 60
+  local mins  = math.floor(seconds % 3600 / 60)
+  local secs  = seconds % 60
   return string.format("%02d:%02d:%02d", hours, mins, secs)
 end
 
@@ -57,10 +57,8 @@ local model_para_robust = {
   "XX-parameter_regimes/02-no_bias",
   "XX-parameter_regimes/03-fast_bath",
   "XX-parameter_regimes/04-slow_bath",
-  "XX-parameter_regimes/05-llowT",
   "XX-parameter_regimes/05-lowT",
   "XX-parameter_regimes/06-highT",
-  "XX-parameter_regimes/06-hhighT",
   "XX-parameter_regimes/07-weak_coupling",
   "XX-parameter_regimes/08-strong_coupling"
 }
