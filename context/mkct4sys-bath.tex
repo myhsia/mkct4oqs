@@ -1,6 +1,10 @@
-\documentclass[aps, pra, reprint, showkeys]{revtex4-2}
+\documentclass[aps, pra, reprint, floatfix, showkeys]{revtex4-2}
 
-\usepackage{mathtools, bm, amssymb, fixdif, derivative, physics3, siunitx, microtype}
+\usepackage{mathtools, bm, amssymb, fixdif, derivative, physics3, siunitx,
+            microtype, tcolorbox, tikz}
+\tcbset{fonttitle = \bfseries\ttfamily, valign = center}
+\usetikzlibrary{arrows}
+\tikzset{> = stealth', every picture/.style = {line cap = round}}
 \DeclareSIUnit \bohr {bohr}
 \usephxmodu{ab, ab.braket, operator}
 \usepackage[mono = false]{libertine}
@@ -64,6 +68,16 @@ The system term will be chosen as the linear, quadratic, and~linear-quadratic
 Spin-Boson model within this article.
 \emph{We take the God-given unit ($\hbar = 1$) for simplification in the
   following derivations.}
+
+\subsection{Correlatoin Function}
+
+The two-time correlation function
+\begin{equation}\label{eq:two-time-corr}
+  C_{AA}(t) = C_{AA}(t, 0)
+\equiv \Tr\ab(\upe^{\iu\hat Ht} \hat A \upe^{-\iu\hat Ht} \hat A \hat\rho_0)
+\end{equation}
+captures the quantum dynamics of the operator $\hat A$ under the Hamiltonian
+$\hat H$, starting from an initial state $\hat \rho_0$~\cite{10.1063/5.0273707}.
 
 \section{Application of the Liouvillian}
 
@@ -433,9 +447,125 @@ is the spectral density. Then
 
 \section{Population}
 
-\section{Surface Hopping Term}
+\subsection{Population in Quantum Dynamics}
 
-To be continued ...
+In an open quantum system, population refers to the probability of finding the
+system in a specific quantum state at time $t$. The population $P_i(t)$ of
+state $\ket|i>$ is defined as the diagonal element of the density matrix 
+\[
+  P_i(t) = \rho_{ii}(t) = \braket<i|\hat{\rho}_S(t)|i>
+= \Tr_S \ab(\hat{\rho}_S(t) \ketbra|i><i|)
+\]
+where $\hat{\rho}_S(t)$ denotes the reduced density matrix of a system.
+
+For a standard two-level system, like the spin-boson model which contains the
+ground state $\ket|0>$ and the excited state $\ket|1>$
+\begin{equation}
+  \begin{cases*}
+    P_0(t) = \braket<0|\hat{\rho}_S(t)|0> &
+    Population of state $\ket|0>$\\
+    P_1(t) = \braket<1|\hat{\rho}_S(t)|1> &
+    Population of state $\ket|1>$
+  \end{cases*}
+\end{equation}
+with the conservation of probability valid here
+\[
+  P_0(t) + P_1(t) = 1.
+\]
+
+Since the projection operators are related to the Pauli $\hat{\sigma}_z$ matrix
+\begin{alignat}{2}
+  \ketbra|0><0| & = \frac12(\identity + \hat\sigma_z),       & \quad
+  \ketbra|1><1| & = \frac12(\identity - \hat\sigma_z),       \\
+\intertext{then, populations can be expressed as}
+  P_0(t)        & = \frac12(1 + \expval{\hat{\sigma}_z(t)}), & \quad
+  P_1(t)        & = \frac12(1 - \expval{\hat{\sigma}_z(t)}).
+  \label{eq:pop-pauli}
+\end{alignat}
+
+\subsection{Connecting Population to the Correlatioin Functions}
+
+The calculation of time correlation functions are demonstrated by calculating
+the dipole autocorrelation function $C_{\mu\mu}(t)$
+where $\hat A = \hat \mu = \sigma_x$ using MKCT.
+
+Calculating populations using MKCT uses the exact same pipeline.
+Simply change the observable operator $\hat A = \sigma_z$.
+
+Since $\sigma_z \ketbra|0><0| = \ketbra|0><0|$, the correlation function
+$C_{zz}(t)$ defined in~\zcref{eq:two-time-corr} simplifies directly to the
+expectation value $\expval{\sigma_z(t)}$
+\begin{equation}\label{eq:autocorr-pop}
+  C_{zz}(t)
+= \Tr \ab(\upe^{\iu \hat H t} \sigma_z \upe^{-\iu \hat H t} \hat \sigma_0
+  \otimes \hat \rho_\text{eq}^B) = \expval{\sigma_z(t)}
+\end{equation}
+
+Thus, calculating $C_{zz}(t)$ gives the population difference directly.
+The calculation shares the same workflow as that of the dipole
+autocorrelation function in~\cite{10.1063/5.0273707}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[every node/.style = {inner sep = 0pt, outer sep = auto}]
+    \node (step1)
+      {
+        \begin{tcolorbox}[title = Input Modification]
+            From $\hat A = \sigma_x$ (Dipole)
+            to $\hat A = \sigma_z$ (Population)
+        \end{tcolorbox}
+      };
+    \node [below right] (step2) at ([yshift = -4em]step1.south west)
+      {
+        \begin{tcolorbox}[height = 3em, width = .42\linewidth]
+          Moments $\Omega_n$
+        \end{tcolorbox}
+      };
+    \node [below left] (step3) at ([yshift = -4em]step1.south east)
+      {
+        \begin{tcolorbox}[height = 3em, width = .42\linewidth]
+          Kernel $K_1(t)$
+        \end{tcolorbox}
+      };
+    \node [below left] (step4) at ([yshift = -4em]step3.south east)
+      {
+        \begin{tcolorbox}[height = 4em, width = .57\linewidth]
+          Populationon Autocorrelation Function
+          $C_{\mu\mu}(t) = \expval{\sigma_z(t)}$
+        \end{tcolorbox}
+      };
+    \node [below right] (step5) at ([yshift = -4em]step2.south west)
+      {
+        \begin{tcolorbox}[height = 4em, width = .24\linewidth]
+          $P_{0,1}(t)$
+        \end{tcolorbox}
+      };
+    \coordinate (step1to2) at (step2.north |- step1.south);
+    \coordinate (step3to4) at (step3.south |- step4.north);
+    \draw [->, ultra thick]
+      ([yshift = -.5em]step1to2) -- node
+      [inner sep = 4.5pt, midway, right, font = \ttfamily]
+      {Liouvillian Recursion}
+      ([yshift = +.5em]step2.north);
+    \draw [->, ultra thick]
+      ([xshift = +.5em]step2.east) -- node
+      [inner sep = 4.5pt, above, font = \ttfamily] {Pad\'e}
+      ([xshift = -.5em]step3.west);
+    \draw [->, ultra thick]
+      ([yshift = -.5em]step3.south) -- node
+      [inner sep = 4.5pt, midway, left, font = \ttfamily]
+      {GQME}
+      ([yshift = +.5em]step3to4);
+    \draw [->, ultra thick]
+      ([xshift = -.5em]step4.west) -- node
+      [inner sep = 4.5pt, midway, above, font = \ttfamily]
+      {Eq.\,\eqref{eq:pop-pauli}}     node
+      [inner sep = 4.5pt, midway, below, font = \ttfamily]
+      {Eq.\,\eqref{eq:autocorr-pop}}
+      ([xshift = +.5em]step5.east);
+  \end{tikzpicture}
+  \caption{Workflow of the calculation of population.}
+\end{figure}
 
 \clearpage
 
@@ -498,8 +628,8 @@ Parameters are chosen as ...
   { #1@ \clist_item:Nn \c__MKCT_figs_clist {#2} .pdf }
 \DeclareDocumentCommand \figcaption { m }
   { \clist_item:Nn \c__MKCT_caption_clist {#1} }
-\newcounter{fig}
-\newcounter{cap}
+\newcounter { fig }
+\newcounter { cap }
 \ExplSyntaxOff
 
 \subsection{Spin-boson model with linear and quadratic interactions}
@@ -734,7 +864,7 @@ under the strong coupling.
   \label{fig:roubustness.couplings}
 \end{figure}
 
-\newpage \appendix
+\appendix
 
 \section{Evaluation of the Mori products}
 

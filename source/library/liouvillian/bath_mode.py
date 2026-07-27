@@ -1,7 +1,6 @@
 # %%
-import math
 from dataclasses import dataclass
-from typing import Tuple, Callable, List
+from typing import Tuple, Callable
 
 
 @dataclass
