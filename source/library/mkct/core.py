@@ -20,7 +20,7 @@ def autocorr_from_K1_freq(
     eta: float = 1E-5,
 ) -> NDArray[np.complex128]:
     """ The laplace transform of the autocorrelation convolution equation is:
-        C_AA(s) = C_{AA}(0) / (s - Omega_1 - K1(s))
+        C_{AA}(s) = C_{AA}(0) / (s - Omega_1 - K1(s))
     we will always assume C_{AA}(0) = 1
     """
     return 1.0 / (s_vals - Omega_1 - K1_s + eta)

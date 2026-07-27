@@ -24,7 +24,7 @@ def apply_iLv(
 ) -> List[SBGeneralTerm]:
 
     if poly_coeffs is None:
-        poly_coeffs = [1.0, 0.0]  # meaning H_SB = V q
+        poly_coeffs = [1.0, 0.0] # meaning H_SB = V q
 
     def single_term_iLv(term: SBGeneralTerm) -> List[SBGeneralTerm]:
         return term.apply_iLv(
