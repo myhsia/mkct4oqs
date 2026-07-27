@@ -1,4 +1,4 @@
-# MKCT
+# Padé
 joblib
 matplotlib
 mpmath
@@ -6,6 +6,9 @@ numpy
 pyyaml
 scipy
 sympy
+
+# +Population
+numba
 
 # # DEOM
 # cvxopt
