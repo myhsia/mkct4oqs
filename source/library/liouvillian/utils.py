@@ -11,8 +11,14 @@ def parse_reps(m_list):
     return m_set, m_reps
 
 
+def _comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
+    return np.dot(A, B) - np.dot(B, A) 
+
 def comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
-    return np.dot(A, B) - np.dot(B, A)
+    if B.ndim == 2:
+        return _comm(A, B)
+    elif B.ndim == 3:
+        return np.array([_comm(A, b) for b in B])
 
 
 def tab_str(s, N = 80, char = '=', border = '!'):
