@@ -30,10 +30,20 @@ class MomentsWriter:
         self.f.write(self.HEADER)
 
     def write_line(self, val):
-        re, im = np.real(val), np.imag(val)
-        re_str = f"{re:20.10E}"
-        im_str = f"{im:20.10E}"
-        self.f.write(f"{re_str} {im_str}\n")
+        if np.isscalar(val):
+            re, im = np.real(val), np.imag(val)
+            re_str = f"{re:20.10E}"
+            im_str = f"{im:20.10E}"
+            self.f.write(f"{re_str} {im_str}\n")
+        else:
+            s = ''
+            for v in val:
+                re, im = np.real(v), np.imag(v)
+                re_str = f"{re:20.10E}"
+                im_str = f"{im:20.10E}"
+                s += f"{re_str} {im_str} "
+            s = s[:-1]
+            self.f.write(f"{s}\n")
         # Manually flush the buffer
         self.f.flush()
 

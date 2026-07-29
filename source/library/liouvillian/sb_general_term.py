@@ -3,14 +3,15 @@ from liouvillian.bath_mode import BathMode
 from liouvillian.bath_polynomial import BathPolynomial
 from liouvillian.utils import comm
 from dataclasses import dataclass
-from typing import List, Callable
+from typing import List, Callable, Literal
+from numpy.typing import NDArray
 from copy import deepcopy
 
 
 @dataclass
 class SBGeneralTerm:
     # op: NDArray[np.complex128]
-    op: np.ndarray
+    op: List[np.ndarray]
     bathpoly: BathPolynomial
 
     def __str__(self):
@@ -23,16 +24,57 @@ class SBGeneralTerm:
         out_str += "===\n"
         return out_str
 
-    def project_to_mu(
+    def project_to_A_list(
         self,
-        mu: np.ndarray,
-        sigma_0: np.ndarray,
-        expval_func: Callable[[str], complex]
-    ) -> np.ndarray:
-        denominator = np.trace(mu @ mu @ sigma_0)
-        expval_sys = np.trace(self.op @ mu @ sigma_0) / denominator
+        A_list: np.ndarray,
+        sigma_0_list: np.ndarray,
+        expval_func: Callable[[str], complex],
+        projection: Literal["scalar", "matrix"] = "scalar",
+    ) -> complex | NDArray[np.complex128]:
+        """
+        Projection onto the system operator(s).
+        projection : {"scalar", "matrix"}
+        - scalar: Standard MKCT projection
+            Ω = (O, A) / (A, A)
+          using the Mori inner product
+            (X,Y) = Tr(X Y† σ0) Tr_B(...).
+        - matrix: Population MKCT projection.
+            Ω_ij = (O_j, A_i)
+          in an operator basis {A_i}.
+          No explicit denominator, since the population formulation projects
+          onto an operator basis rather than a single normalized operator.
+        """
+        # Bath contribution is common to both cases
         expval_bath = self.bathpoly.expval(expval_func)
-        return expval_sys * expval_bath
+        if projection == "scalar":
+            if A_list.ndim       != 2 or self.op.ndim != 2:
+                raise ValueError("A and O must be single operators.")
+            if sigma_0_list.ndim != 2:
+                raise ValueError("sigma_0 must be a density matrix.")
+            if sigma_0_list.shape != A_list.shape:
+                raise ValueError(
+                    "sigma_0 and A must have identical matrix dimension.")
+            denominator = np.trace(A_list  @ A_list.conj().T @ sigma_0_list)
+            expval_sys  = np.trace(self.op @ A_list.conj().T @ sigma_0_list)
+            Omega = expval_sys / denominator * expval_bath
+        elif projection == "matrix":
+            dim = A_list.shape[0]
+            if A_list.ndim      != 3:
+                raise ValueError("The shape (N, d, d) of A is expected.")
+            if self.op.ndim     != 3:
+                raise ValueError("The shape (N, d, d) of O is expected.")
+            if self.op.shape    != A_list.shape:
+                raise ValueError("A and O must have identical shape (N, d, d).")
+            Omega = np.zeros((dim, dim), dtype = np.complex128)
+            # Omega = np.einsum(
+            #     "jab,iba->ji", self.op, A_list.conj()) * expval_bath
+            for i in range(dim):
+                for j in range(dim):
+                    expval_sys = np.trace(self.op[j] @ A_list[i].conj().T)
+                    Omega[j, i] = expval_sys * expval_bath
+        else:
+            raise ValueError(f"Unknown projection mode: {projection}")
+        return Omega
 
     def apply_iLS(
         self,
@@ -83,8 +125,14 @@ class SBGeneralTerm:
 
         new_general_list = []
         if quantum:
-            # --- Quantum   Term 1: 1.j * [V, op] * U(q) * bathpoly ---
-            _new_op1 = 1.j * np.dot(V, self.op)
+            # --- Quantum Term 1: 1.j * [V, op] * U(q) * bathpoly ---
+            # Tensor: Using `np.einsum('ij,ajk->aik', V, self.op)` for matrix
+            #         to perform a sum-of-products iteration
+            #         Using `np.dot(V, self.op)` for scalar
+            if self.op.ndim == 2:
+                _new_op1 = 1.j * np.dot(V, self.op)
+            else:
+                _new_op1 = 1.j * np.einsum('ij,ajk->aik', V, self.op)
             new_bathpoly1_list = []
             for poly in poly_interactions:
                 new_bathpoly1_list += self.bathpoly.left_multiply_poly(
@@ -96,9 +144,15 @@ class SBGeneralTerm:
                 new_general_list.append(
                     SBGeneralTerm(op=new_op1, bathpoly=poly))
 
-            # Term 2
+            # --- Quantum Term 2 ---
+            # Tensor: Using `np.einsum('ij,ajk->aik', self.op, V)` for matrix
+            #         to perform a sum-of-products iteration
+            #         Using `np.dot(self.op, V)` for scalar
             # new_bathpoly2_list = self.bathpoly.apply_comm_rho0(mu_func)
-            _new_op2 = -1.j * np.dot(self.op, V)
+            if self.op.ndim == 2:
+                _new_op2 = -1.j * np.dot(self.op, V)
+            else:
+                _new_op2 = -1.j * np.einsum('aij,jk->aik', self.op, V)
             new_bathpoly2_list = []
             for poly in poly_interactions:
                 new_bathpoly2_list += self.bathpoly.right_multiply_poly(
@@ -111,7 +165,7 @@ class SBGeneralTerm:
                     SBGeneralTerm(op=new_op2, bathpoly=poly))
 
         else:
-            # --- Classical Term 1:       {O, V}    U(q)   bathpoly ---
+            # --- Classical Term 1: {O, V} U(q) bathpoly ---
             _new_op1 = 1.j * comm(V, self.op)
             for a, n in zip(a_n, order_list):
                 new_poly = deepcopy(self.bathpoly)
@@ -127,7 +181,10 @@ class SBGeneralTerm:
             # --- Term 2: - (op @ V) * U'(q) * \sum_k \mu_{n_k} P_{n_k...} ---
             # Notice no 1.j here. The Poisson bracket naturally spits out the classical real term.
             if len(self.bathpoly.mom_modes) > 0:
-                _new_op2 = -np.dot(self.op, V)
+                if self.op.ndim == 2:
+                    _new_op2 = -np.dot(self.op, V)
+                else:
+                    _new_op2 = -np.einsum('aij,jk->aik', self.op, V)
 
                 # Sum over all momenta to remove one by one and multiply by \mu_k
                 for k, pk in enumerate(self.bathpoly.mom_modes):
