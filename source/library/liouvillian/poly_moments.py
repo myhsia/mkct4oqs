@@ -7,7 +7,7 @@ from liouvillian.apply_iLv import apply_iLv, apply_QiLv
 from liouvillian.writer import MomentsWriter
 import time
 from math import ceil, floor
-from typing import List, Tuple, Callable
+from typing import List, Tuple, Callable, Literal
 from copy import deepcopy
 
 
@@ -18,8 +18,8 @@ def poly_moments(
     xorder: 1.0,
     Hs: np.ndarray,
     V: np.ndarray,
-    mu: np.ndarray,
-    sigma_0: np.ndarray,
+    A_list: List[np.ndarray],
+    sigma_0_list: np.ndarray,
     theta_func: Callable[[int], complex],
     eta_func: Callable[[int], complex],
     expval_func: Callable[[str], complex],
@@ -27,7 +27,8 @@ def poly_moments(
     innermax: int = 1,
     quantum: bool = True,
     anharmon: float = 0.0,
-    beta: float = 1.0
+    beta: float = 1.0,
+    projection: Literal["scalar", "matrix"] = "scalar"
 ) -> None:
     # Fast fail if invalid state
     assert not (quantum and anharmon != 0.0), \
@@ -48,8 +49,8 @@ def poly_moments(
         Nmax_tilde_Omega (int): maximum order of tilde_Omega_n to compute
         Hs (np.ndarray): the system Hamiltonian
         V (np.ndarray): the system-bath interaction mode
-        mu (np.ndarray): the interested system operator
-        sigma_0 (np.ndarray): the initial system density matrix
+        A_list (np.ndarray): the interested system operator
+        sigma_0_list (np.ndarray): the initial system density matrix
         theta_func (Callable[[int], complex]): theta function
         eta_func (Callable[[int], complex]): eta function
         expval_func (Callable[[str], complex]): expectation value wrapper function
@@ -60,7 +61,9 @@ def poly_moments(
     Hsp = Hs + poly_coeffs[-1] * V
 
     # The zeroth order term, the mu operator
-    zeroth_terms = [SBGeneralTerm(op = mu, bathpoly = BathPolynomial())]
+    zeroth_terms = [SBGeneralTerm(op = A_list, bathpoly = BathPolynomial())] \
+    if projection == "scalar" \
+    else [SBGeneralTerm(op = np.array(A_list), bathpoly = BathPolynomial())]
 
     # The iLv_nth_mu terms
     iLv_nth_mu = deepcopy(zeroth_terms)
@@ -71,12 +74,13 @@ def poly_moments(
     # The iLv_QiLv_nth_mu terms
     iLv_QiLv_nth_mu, tilde_Omega_n = apply_iLv(
         QiLv_nth_mu,
-        Hsp, V, mu, sigma_0,
+        Hsp, V, A_list, sigma_0_list,
         theta_func, eta_func, expval_func,
         poly_coeffs,
         njobs, innermax,
         quantum = quantum,
-        anharmon = anharmon, beta = beta)
+        anharmon = anharmon, beta = beta,
+        projection = projection)
         # iLv (QiLv)^n mu, n = 0 at this point
 
     # On-the-fly writers
@@ -123,14 +127,17 @@ def poly_moments(
                 start = time.perf_counter()
                 iLv_nth_mu, Omega_n = apply_iLv(
                     iLv_nth_mu,
-                    Hsp, V, mu, sigma_0,
+                    Hsp, V, A_list, sigma_0_list,
                     theta_func, eta_func, expval_func,
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmon = anharmon, beta = beta)
+                    anharmon = anharmon, beta = beta,
+                    projection = projection)
                 time_comm_and_project_Omega = time.perf_counter() - start
-                OmegaWriter.write_line(Omega_n)
+                Omega_n_flat = Omega_n \
+                    if projection == "scalar" else Omega_n.flatten()
+                OmegaWriter.write_line(Omega_n_flat)
                 # logging
                 s = "Ω"                                                     \
                     + f"[{order:02d}/{ceil(Nmax_Omega * xorder):02d}]:"     \
@@ -143,14 +150,17 @@ def poly_moments(
                 start = time.perf_counter()
                 iLv_QiLv_nth_mu, tilde_Omega_n = apply_QiLv(
                     iLv_QiLv_nth_mu, tilde_Omega_n,
-                    Hsp, V, mu, sigma_0,
+                    Hsp, V, A_list, sigma_0_list,
                     theta_func, eta_func, expval_func,
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmon = anharmon, beta = beta)
+                    anharmon = anharmon, beta = beta,
+                    projection = projection)
                 time_comm_and_proj_K1 = time.perf_counter() - start
-                tildeOmegaWriter.write_line(tilde_Omega_n)
+                tilde_Omega_n_flat = tilde_Omega_n \
+                    if projection == "scalar" else tilde_Omega_n.flatten()
+                tildeOmegaWriter.write_line(tilde_Omega_n_flat)
                 # logging
                 s = "℧"                                                      \
                     + f"[{order:02d}/{ceil(Nmax_tilde_Omega * xorder):02d}]:"\

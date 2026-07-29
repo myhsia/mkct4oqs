@@ -447,6 +447,27 @@ is the spectral density. Then
 
 \section{Population}
 
+\subsection{Mori Project}
+
+In the population calculation, we introduce an operator basis
+$\{A_0, A_1, \ldots, A_{N^2-1}\}$. The projectioin becomes
+\[
+  \mathcal P\, \mathord\cdot = \sum_i \hat A_i (\,\mathord\cdot, \hat A_i)
+\]
+Therefore each matrix element is $\Omega_{ij} = (\hat O_j, \hat A_i)$.
+Liouville basis vectors $\hat A_i = \ketbra|m><n|$ are chosen,
+then the matrix $\sigma_0$ is absorbed into the basis construction.
+Equivalently, instead of
+\[
+  (\hat A, \hat B) = \Tr(\hat A\hat B^\dagger \hat \sigma_0),
+\]
+we use
+\[
+  (\hat A_i, \hat A_j) = \delta_{ij}.
+\]
+The operator basis are normalized separately, no denominator is used.
+
+
 \subsection{Population in Quantum Dynamics}
 
 In an open quantum system, population refers to the probability of finding the
@@ -483,88 +504,84 @@ Since the projection operators are related to the Pauli $\hat{\sigma}_z$ matrix
   \label{eq:pop-pauli}
 \end{alignat}
 
-\subsection{Connecting Population to the Correlatioin Functions}
-
-The calculation of time correlation functions are demonstrated by calculating
-the dipole autocorrelation function $C_{\mu\mu}(t)$
-where $\hat A = \hat \mu = \sigma_x$ using MKCT.
-
-Calculating populations using MKCT uses the exact same pipeline.
-Simply change the observable operator $\hat A = \sigma_z$.
-
-Since $\sigma_z \ketbra|0><0| = \ketbra|0><0|$, the correlation function
-$C_{zz}(t)$ defined in~\zcref{eq:two-time-corr} simplifies directly to the
-expectation value $\expval{\sigma_z(t)}$
-\begin{equation}\label{eq:autocorr-pop}
-  C_{zz}(t)
-= \Tr \ab(\upe^{\iu \hat H t} \sigma_z \upe^{-\iu \hat H t} \hat \sigma_0
-  \otimes \hat \rho_\text{eq}^B) = \expval{\sigma_z(t)}
-\end{equation}
-
-Thus, calculating $C_{zz}(t)$ gives the population difference directly.
-The calculation shares the same workflow as that of the dipole
-autocorrelation function in~\cite{10.1063/5.0273707}.
+To calculate the population dynamics, we take a similar workflow as the
+calculation of correlation functions' moments in~\cite{10.1063/5.0273707}.
+They differ as the following flowchart.
 
 \begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}[every node/.style = {inner sep = 0pt, outer sep = auto}]
-    \node (step1)
-      {
-        \begin{tcolorbox}[title = Input Modification]
-            From $\hat A = \sigma_x$ (Dipole)
-            to $\hat A = \sigma_z$ (Population)
-        \end{tcolorbox}
-      };
-    \node [below right] (step2) at ([yshift = -4em]step1.south west)
-      {
-        \begin{tcolorbox}[height = 3em, width = .42\linewidth]
-          Moments $\Omega_n$
-        \end{tcolorbox}
-      };
-    \node [below left] (step3) at ([yshift = -4em]step1.south east)
-      {
-        \begin{tcolorbox}[height = 3em, width = .42\linewidth]
-          Kernel $K_1(t)$
-        \end{tcolorbox}
-      };
-    \node [below left] (step4) at ([yshift = -4em]step3.south east)
-      {
-        \begin{tcolorbox}[height = 4em, width = .57\linewidth]
-          Populationon Autocorrelation Function
-          $C_{\mu\mu}(t) = \expval{\sigma_z(t)}$
-        \end{tcolorbox}
-      };
-    \node [below right] (step5) at ([yshift = -4em]step2.south west)
-      {
-        \begin{tcolorbox}[height = 4em, width = .24\linewidth]
-          $P_{0,1}(t)$
-        \end{tcolorbox}
-      };
-    \coordinate (step1to2) at (step2.north |- step1.south);
-    \coordinate (step3to4) at (step3.south |- step4.north);
-    \draw [->, ultra thick]
-      ([yshift = -.5em]step1to2) -- node
-      [inner sep = 4.5pt, midway, right, font = \ttfamily]
-      {Liouvillian Recursion}
-      ([yshift = +.5em]step2.north);
-    \draw [->, ultra thick]
-      ([xshift = +.5em]step2.east) -- node
-      [inner sep = 4.5pt, above, font = \ttfamily] {Pad\'e}
-      ([xshift = -.5em]step3.west);
-    \draw [->, ultra thick]
-      ([yshift = -.5em]step3.south) -- node
-      [inner sep = 4.5pt, midway, left, font = \ttfamily]
-      {GQME}
-      ([yshift = +.5em]step3to4);
-    \draw [->, ultra thick]
-      ([xshift = -.5em]step4.west) -- node
-      [inner sep = 4.5pt, midway, above, font = \ttfamily]
-      {Eq.\,\eqref{eq:pop-pauli}}     node
-      [inner sep = 4.5pt, midway, below, font = \ttfamily]
-      {Eq.\,\eqref{eq:autocorr-pop}}
-      ([xshift = +.5em]step5.east);
-  \end{tikzpicture}
-  \caption{Workflow of the calculation of population.}
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \begin{tikzpicture}[every node/.style = {inner sep = 0pt, outer sep = auto}]
+      \node (step1)
+        {
+          \begin{tcolorbox}[title = Scalar]
+            Single operator $\hat A$
+          \end{tcolorbox}
+        };
+      \node [below] (step2) at ([yshift = -3em]step1.south)
+        {
+          \begin{tcolorbox}
+            Mori product
+          \end{tcolorbox}
+        };
+      \node [below] (step3) at ([yshift = -3em]step2.south)
+        {
+          \begin{tcolorbox}
+            Scalar $\Omega_n$
+          \end{tcolorbox}
+        };
+      \node [below] (step4) at ([yshift = -3em]step3.south)
+        {
+          \begin{tcolorbox}
+            Correlation function
+          \end{tcolorbox}
+        };
+      \draw [->, ultra thick]
+        ([yshift = -.5em]step1.south) -- ([yshift = +.5em]step2.north);
+      \draw [->, ultra thick]
+        ([yshift = -.5em]step2.south) -- ([yshift = +.5em]step3.north);
+      \draw [->, ultra thick]
+        ([yshift = -.5em]step3.south) -- ([yshift = +.5em]step4.north);
+    \end{tikzpicture}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{.48\linewidth}
+    \centering
+    \begin{tikzpicture}[every node/.style = {inner sep = 0pt, outer sep = auto}]
+      \node (step1)
+        {
+          \begin{tcolorbox}[title = Matrix]
+            Operator basis $\{\hat A_i\}$
+          \end{tcolorbox}
+        };
+      \node [below] (step2) at ([yshift = -3em]step1.south)
+        {
+          \begin{tcolorbox}
+            Liouville projection
+          \end{tcolorbox}
+        };
+      \node [below] (step3) at ([yshift = -3em]step2.south)
+        {
+          \begin{tcolorbox}
+            Matrix $\bm \Omega_n$
+          \end{tcolorbox}
+        };
+      \node [below] (step4) at ([yshift = -3em]step3.south)
+        {
+          \begin{tcolorbox}
+            Populatioin dynamics
+          \end{tcolorbox}
+        };
+      \draw [->, ultra thick]
+        ([yshift = -.5em]step1.south) -- ([yshift = +.5em]step2.north);
+      \draw [->, ultra thick]
+        ([yshift = -.5em]step2.south) -- ([yshift = +.5em]step3.north);
+      \draw [->, ultra thick]
+        ([yshift = -.5em]step3.south) -- ([yshift = +.5em]step4.north);
+    \end{tikzpicture}
+  \end{minipage}
+  \caption{Comparison of the calculation of correlation function
+    and population dynamics.}
 \end{figure}
 
 \clearpage

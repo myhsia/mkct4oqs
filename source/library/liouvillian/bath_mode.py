@@ -1,6 +1,6 @@
 # %%
 from dataclasses import dataclass
-from typing import Tuple, Callable
+from typing import List, Tuple, Callable
 
 
 @dataclass
@@ -40,7 +40,7 @@ def apply_iLB(
         mode: BathMode,
         anharmon: float = 0.0,
         beta: float = 1.0
-    ):
+    ) -> List[Tuple[float, BathMode]]:
     """
     # apply i [H_B, BathMode(sig, n)] or {H_B, BathMode(sig, n)}
     Bath Liouvillian.
@@ -52,7 +52,8 @@ def apply_iLB(
     """
     if mode.sig == 1:
         # q_n -> p_{n+1}
-        return [(1.0, BathMode(sig = -1, n = mode.n+1))]
+        result = [(+1.0, BathMode(sig = -1, n = mode.n+1))]
+        return result
     else:
         result = [(-1.0, BathMode(sig = 1, n = mode.n+1))]
         if anharmon != 0.0:

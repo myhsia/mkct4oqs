@@ -3,15 +3,15 @@ from joblib import Parallel, delayed, parallel_config
 from liouvillian.sb_general_term import SBGeneralTerm
 from liouvillian.bath_polynomial import BathPolynomial
 from liouvillian.utils import comm
-from typing import List, Callable
+from typing import List, Callable, Literal
 
 
 def apply_iLv(
     terms: List[SBGeneralTerm],
     Hs: np.ndarray,
     V: np.ndarray,
-    mu: np.ndarray,
-    sigma_0: np.ndarray,
+    A_list: List[np.ndarray],
+    sigma_0_list: np.ndarray,
     theta_func: Callable[[int], complex],
     eta_func: Callable[[int], complex],
     expval_func: Callable[[str], complex],
@@ -20,7 +20,8 @@ def apply_iLv(
     innermax: int = 1,
     quantum: bool = True,
     anharmon: float = 0.0,
-    beta: float = 1.0
+    beta: float = 1.0,
+    projection: Literal["scalar", "matrix"] = "scalar"
 ) -> List[SBGeneralTerm]:
 
     if poly_coeffs is None:
@@ -28,11 +29,12 @@ def apply_iLv(
 
     def single_term_iLv(term: SBGeneralTerm) -> List[SBGeneralTerm]:
         return term.apply_iLv(
-            poly_coeffs, Hs, V, mu, theta_func,
+            poly_coeffs, Hs, V, A_list, theta_func,
             quantum = quantum, anharmon = anharmon, beta = beta)
 
     def single_term_proj(term: SBGeneralTerm) -> complex:
-        return term.project_to_mu(mu, sigma_0, expval_func)
+        return term.project_to_A_list(
+            A_list, sigma_0_list, expval_func, projection = projection)
 
     with parallel_config(backend = "loky", inner_max_num_threads = innermax):
         tmp = Parallel(n_jobs = njobs, return_as = 'generator_unordered')(
@@ -67,7 +69,8 @@ def apply_QiLv(
     innermax: int = 1,
     quantum: bool = True,
     anharmon: float = 0.0,
-    beta: float = 1.0
+    beta: float = 1.0,
+    projection: Literal["scalar", "matrix"] = "scalar"
 ) -> List[SBGeneralTerm]:
     p_term = SBGeneralTerm(op = -mu*tilde_Omega, bathpoly = BathPolynomial())
     QiLv_QiLv_n_mu = SBGeneralTerm.combine_pure_system(iLv_QiLv_nth_mu, p_term)
@@ -76,4 +79,5 @@ def apply_QiLv(
                      theta_func, eta_func, expval_func,
                      poly_coeffs = poly_coeffs,
                      njobs = njobs, innermax = innermax,
-                     quantum = quantum, anharmon = anharmon, beta = beta)
+                     quantum = quantum, anharmon = anharmon, beta = beta,
+                     projection = projection)

@@ -1,22 +1,10 @@
 # %%
 import mpmath as mp
 mp.dps = 31
-
 import numpy as np
-import matplotlib.pyplot as plt
-import sympy as sp
-import yaml
+# import sympy as sp
+import yaml, os, sys, argparse
 from joblib import Memory
-
-
-import os
-import sys
-import time
-import argparse
-from dataclasses import dataclass, field
-from typing import List, Tuple, Callable
-from copy import deepcopy
-
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../../library"))
 from liouvillian.expval_bath_poly import expval_BathPoly
 # from linear_moments import linear_moments
@@ -119,11 +107,11 @@ def main():
     inner_max_num_threads = args.inner_max_num_threads
 
     cases = [
-        (True,  0.0),
-        (False, 0.0),
-        (False, anharmon)
+        (True,  0.0,      "scalar"),
+        (False, 0.0,      "scalar"),
+        (False, anharmon, "scalar")
     ]
-    for _quantum, _anharmon in cases:
+    for _quantum, _anharmon, _projection in cases:
         poly_moments(
             poly_coeffs,
             Nmax_Omega, Nmax_tilde_Omega,
@@ -133,7 +121,8 @@ def main():
             lambda n: eta(n, quantum = _quantum),
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
             njobs = njobs, innermax = inner_max_num_threads,
-            quantum = _quantum, anharmon = _anharmon, beta = beta)
+            quantum = _quantum, anharmon = _anharmon, beta = beta,
+            projection = _projection)
 
 
 if __name__ == "__main__":
