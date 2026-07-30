@@ -43,37 +43,33 @@ class SBGeneralTerm:
           in an operator basis {A_i}.
           No explicit denominator, since the population formulation projects
           onto an operator basis rather than a single normalized operator.
+          Here, sigma_0 is absorbed into the basis definition.
         """
-        # Bath contribution is common to both cases
-        expval_bath = self.bathpoly.expval(expval_func)
         if projection == "scalar":
-            if A_list.ndim       != 2 or self.op.ndim != 2:
+            if A_list.ndim        != 2 or self.op.ndim != 2:
                 raise ValueError("A and O must be single operators.")
-            if sigma_0_list.ndim != 2:
+            if sigma_0_list.ndim  != 2:
                 raise ValueError("sigma_0 must be a density matrix.")
             if sigma_0_list.shape != A_list.shape:
                 raise ValueError(
                     "sigma_0 and A must have identical matrix dimension.")
             denominator = np.trace(A_list  @ A_list.conj().T @ sigma_0_list)
             expval_sys  = np.trace(self.op @ A_list.conj().T @ sigma_0_list)
-            Omega = expval_sys / denominator * expval_bath
+            Omega = expval_sys / denominator
         elif projection == "matrix":
-            dim = A_list.shape[0]
-            if A_list.ndim      != 3:
+            if A_list.ndim        != 3:
                 raise ValueError("The shape (N, d, d) of A is expected.")
-            if self.op.ndim     != 3:
+            if self.op.ndim       != 3:
                 raise ValueError("The shape (N, d, d) of O is expected.")
-            if self.op.shape    != A_list.shape:
+            if self.op.shape      != A_list.shape:
                 raise ValueError("A and O must have identical shape (N, d, d).")
-            Omega = np.zeros((dim, dim), dtype = np.complex128)
-            # Omega = np.einsum(
-            #     "jab,iba->ji", self.op, A_list.conj()) * expval_bath
-            for i in range(dim):
-                for j in range(dim):
-                    expval_sys = np.trace(self.op[j] @ A_list[i].conj().T)
-                    Omega[j, i] = expval_sys * expval_bath
+            # Ω[j, i] = Tr(O[j] * A[i]†)
+            Omega = np.einsum(
+                "jab,iab->ji", self.op, np.conj(A_list))
         else:
             raise ValueError(f"Unknown projection mode: {projection}")
+        # Expectation <bath> contribution is common to both cases
+        Omega *= self.bathpoly.expval(expval_func)
         return Omega
 
     def apply_iLS(

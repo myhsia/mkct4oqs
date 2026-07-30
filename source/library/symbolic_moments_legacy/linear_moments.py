@@ -14,7 +14,7 @@ from copy import deepcopy
         
 def linear_moments(
     Nmax_Omega: int,
-    Nmax_tilde_Omega: int,
+    Nmax_auxOmega: int,
     Hs: np.ndarray,
     V: np.ndarray,
     mu: np.ndarray,
@@ -35,7 +35,7 @@ def linear_moments(
     QiLv_nth_mu = deepcopy(zeroth_terms)
     
     # The iLv_QiLv_nth_mu terms
-    iLv_QiLv_nth_mu, tilde_Omega_n = apply_iLv(
+    iLv_QiLv_nth_mu, auxOmega_n = apply_iLv(
         QiLv_nth_mu, 
         Hs, V, mu, sigma_0, 
         theta_func, eta_func, expval_func,
@@ -43,15 +43,15 @@ def linear_moments(
     
     # On-the-fly writers
     # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
-    tildeOmegaWriter = MomentsWriter(
-        "tilde_moments_quantum.dat",    flag = 'tilde_moments_quantum')
+    auxOmegaWriter = MomentsWriter(
+        flag = 'auxmoments_quantum')
     OmegaWriter      = MomentsWriter(
-        "moments_quantum.dat",          flag = 'moments_quantum')
+        flag = 'moments_quantum')
     
-    print("Start Computing moments Omega_n and tilde_Omega_n")
+    print("Start Computing moments Omega_n and auxOmega_n")
     print()
 
-    Nmax = max(Nmax_Omega, Nmax_tilde_Omega)
+    Nmax = max(Nmax_Omega, Nmax_auxOmega)
     start_prog = time.perf_counter()
     print(tab_str("Timings"))
     for order in range(1, Nmax+1): 
@@ -72,16 +72,16 @@ def linear_moments(
             s = f"{sheader:>20s}{stime:<}"
             print(tab_str(s, char = ' '))
 
-        if order <= Nmax_tilde_Omega:
+        if order <= Nmax_auxOmega:
             start = time.perf_counter()
-            iLv_QiLv_nth_mu, tilde_Omega_n = apply_QiLv(
-                iLv_QiLv_nth_mu, tilde_Omega_n, 
+            iLv_QiLv_nth_mu, auxOmega_n = apply_QiLv(
+                iLv_QiLv_nth_mu, auxOmega_n, 
                 Hs, V, mu, sigma_0, 
                 theta_func, eta_func, expval_func,
                 njobs, innermax)  
             time_comm_and_proj_K1 = time.perf_counter() - start
-            tildeOmegaWriter.write_line(tilde_Omega_n)
-            sheader = f"[tilde_Omega_{order:02d}]: "
+            auxOmegaWriter.write_line(auxOmega_n)
+            sheader = f"[auxOmega_{order:02d}]: "
             stime = f"Terms = {len(iLv_QiLv_nth_mu):8d}. Time = {time_comm_and_proj_K1:8.1f}"
             s = f"{sheader:>20s}{stime:<}"
             print(tab_str(s, char = ' '))
@@ -90,7 +90,7 @@ def linear_moments(
 
     # Close the writers
     OmegaWriter.close()
-    tildeOmegaWriter.close()
+    auxOmegaWriter.close()
 
     # Total time for the program
     total_time = time.perf_counter() - start_prog
