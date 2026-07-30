@@ -18,8 +18,8 @@ def poly_moments(
     xorder: 1.0,
     Hs: np.ndarray,
     V: np.ndarray,
-    A_list: List[np.ndarray],
-    sigma_0_list: np.ndarray,
+    A: List[np.ndarray],
+    sigma_0: np.ndarray,
     theta_func: Callable[[int], complex],
     eta_func: Callable[[int], complex],
     expval_func: Callable[[str], complex],
@@ -49,8 +49,8 @@ def poly_moments(
         Nmax_auxOmega (int): maximum order of auxOmega_n to compute
         Hs (np.ndarray): the system Hamiltonian
         V (np.ndarray): the system-bath interaction mode
-        A_list (np.ndarray): the interested system operator
-        sigma_0_list (np.ndarray): the initial system density matrix
+        A (np.ndarray): the interested system operator
+        sigma_0 (np.ndarray): the initial system density matrix
         theta_func (Callable[[int], complex]): theta function
         eta_func (Callable[[int], complex]): eta function
         expval_func (Callable[[str], complex]): expectation value wrapper function
@@ -61,9 +61,9 @@ def poly_moments(
     Hsp = Hs + poly_coeffs[-1] * V
 
     # The zeroth order term, the mu operator
-    zeroth_terms = [SBGeneralTerm(op = A_list, bathpoly = BathPolynomial())] \
-    if projection == "scalar" \
-    else [SBGeneralTerm(op = np.array(A_list), bathpoly = BathPolynomial())]
+    zeroth_terms = [SBGeneralTerm(op = A, bathpoly = BathPolynomial())] \
+        if projection == "scalar" \
+        else [SBGeneralTerm(op = np.array(A), bathpoly = BathPolynomial())]
 
     # The iLv_nth_mu terms
     iLv_nth_mu = deepcopy(zeroth_terms)
@@ -74,7 +74,7 @@ def poly_moments(
     # The iLv_QiLv_nth_mu terms
     iLv_QiLv_nth_mu, auxOmega_n = apply_iLv(
         QiLv_nth_mu,
-        Hsp, V, A_list, sigma_0_list,
+        Hsp, V, A, sigma_0,
         theta_func, eta_func, expval_func,
         poly_coeffs,
         njobs, innermax,
@@ -127,7 +127,7 @@ def poly_moments(
                 start = time.perf_counter()
                 iLv_nth_mu, Omega_n = apply_iLv(
                     iLv_nth_mu,
-                    Hsp, V, A_list, sigma_0_list,
+                    Hsp, V, A, sigma_0,
                     theta_func, eta_func, expval_func,
                     poly_coeffs,
                     njobs, innermax,
@@ -150,7 +150,7 @@ def poly_moments(
                 start = time.perf_counter()
                 iLv_QiLv_nth_mu, auxOmega_n = apply_QiLv(
                     iLv_QiLv_nth_mu, auxOmega_n,
-                    Hsp, V, A_list, sigma_0_list,
+                    Hsp, V, A, sigma_0,
                     theta_func, eta_func, expval_func,
                     poly_coeffs,
                     njobs, innermax,
