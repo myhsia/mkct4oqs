@@ -26,7 +26,7 @@ with open("../params.yaml", "r") as f:
 
 # Define the parameters
 Nmax_Omega = params["Pade_m"] + params["Pade_n"] + 2
-Nmax_tilde_Omega = params["Nmax_tilde_Omega"]
+Nmax_auxOmega = params["Nmax_auxOmega"]
 xorder = params["xorder"]
 
 lambd = params["lambd"]
@@ -130,7 +130,7 @@ def main():
     for _quantum, _anharmon, _projection in cases:
         poly_moments(
             poly_coeffs,
-            Nmax_Omega, Nmax_tilde_Omega,
+            Nmax_Omega, Nmax_auxOmega,
             xorder,
             Hs, V, mu, sigma_0,
             lambda n: theta(n),

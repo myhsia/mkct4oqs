@@ -220,16 +220,16 @@ def get_K1s(
     else:
         raise ValueError("Kn_plus1 should be a function or None")
 
-def tilde_Omega_from_Omega_recursive(
+def auxOmega_from_Omega_recursive(
     Omega_n: NDArray[np.complex128],
 ) -> NDArray[np.complex128]:
-    tilde_Omega_n = np.zeros_like(Omega_n)
-    tilde_Omega_n[0] = Omega_n[0]
+    auxOmega_n = np.zeros_like(Omega_n)
+    auxOmega_n[0] = Omega_n[0]
     for m in range(1, Omega_n.size):
-        tilde_Omega_n[m] = Omega_n[m+1-1]
+        auxOmega_n[m] = Omega_n[m+1-1]
         for k in range(1, m+1):
-            tilde_Omega_n[m] -= tilde_Omega_n[m-k] * Omega_n[k-1]
-    return tilde_Omega_n
+            auxOmega_n[m] -= auxOmega_n[m-k] * Omega_n[k-1]
+    return auxOmega_n
 
 def pade_dispatcher(Kn_poly, m1, m2):
     if isinstance(Kn_poly[0], np.complex128):
@@ -250,7 +250,7 @@ def pade_dispatcher(Kn_poly, m1, m2):
 
 def pade_approx_Knt_func(
     Omega_n: NDArray[np.complex128],
-    tilde_Omega_n: NDArray[np.complex128],
+    auxOmega_n: NDArray[np.complex128],
     n: int,
     m: Union[int, Tuple[int, int]],
     return_pq: bool = False,
@@ -264,16 +264,16 @@ def pade_approx_Knt_func(
 
     Args:
         Omega_n (NDArray[np.complex128]): higher order moments of the correlation function
-        tilde_Omega_n (NDArray[np.complex128]): higher order of auxiliary moments
+        auxOmega_n (NDArray[np.complex128]): higher order of auxiliary moments
         n (int): order of the memory kernel
         m (Union[int, Tuple[int, int]]): maximum derivatives of Kn(t) to use in the approximation
 
     Returns:
         CvalFunc: Pade approximant of the n-th order memory kernel
     """
-    # First assert that tilde_Omega_0 == Omega_1
-    if tilde_Omega_n[0] != Omega_n[0]:
-        raise ValueError("tilde_Omega_n[0] should be equal to Omega_n[1]")
+    # First assert that auxOmega_0 == Omega_1
+    if auxOmega_n[0] != Omega_n[0]:
+        raise ValueError("auxOmega_n[0] should be equal to Omega_n[1]")
 
     if isinstance(m, int):
         m1 = m2 = None
@@ -283,7 +283,7 @@ def pade_approx_Knt_func(
     else:
         raise ValueError("m should be an integer or a tuple of integers")
 
-    # assert that the length of Omega_n and tilde_Omega_n
+    # assert that the length of Omega_n and auxOmega_n
     # suffice to compute Knt with order m and n
     if len(Omega_n) < m + n + 1:
         raise ValueError("Omega_n should have at least m + n + 1 elements")
@@ -304,7 +304,7 @@ def pade_approx_Knt_func(
         else:
             Kn_poly[i] = Omega_n[n+i+1-1]
             for j in range(i+1):
-                Kn_poly[i] -= tilde_Omega_n[i-j] * Omega_n[n+j-1]
+                Kn_poly[i] -= auxOmega_n[i-j] * Omega_n[n+j-1]
 
     # Scale the polynomial by the factorial
     for i in range(m):

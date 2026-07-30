@@ -14,7 +14,7 @@ from copy import deepcopy
 def poly_moments(
     poly_coeffs: List[complex],
     Nmax_Omega: int,
-    Nmax_tilde_Omega: int,
+    Nmax_auxOmega: int,
     xorder: 1.0,
     Hs: np.ndarray,
     V: np.ndarray,
@@ -37,16 +37,16 @@ def poly_moments(
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
     This script will return nothing but will always write the files:
-        - (tilde_)moments_quantum.dat:    The moments Omega_n in quantum case
-        - (tilde_)moments_classical.dat:  The moments Omega_n in classical case
-        - (tilde_)moments_anharmonic.dat: The moments Omega_n in anharmonic case
+        - (aux)moments_quantum(_corr|_pop).dat:    Moments case: quantum
+        - (aux)moments_classical(_corr|_pop).dat:  Moments case: classical
+        - (aux)moments_anharmonic(_corr|_pop).dat: Moments case: anharmonic
 
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
 
     Args:
         poly_coeffs (List[complex]): bath polynomial coefficients in reverse order (numpy convention)
         Nmax_Omega (int): maximum order of Omega_n to compute
-        Nmax_tilde_Omega (int): maximum order of tilde_Omega_n to compute
+        Nmax_auxOmega (int): maximum order of auxOmega_n to compute
         Hs (np.ndarray): the system Hamiltonian
         V (np.ndarray): the system-bath interaction mode
         A_list (np.ndarray): the interested system operator
@@ -72,7 +72,7 @@ def poly_moments(
     QiLv_nth_mu = deepcopy(zeroth_terms)
 
     # The iLv_QiLv_nth_mu terms
-    iLv_QiLv_nth_mu, tilde_Omega_n = apply_iLv(
+    iLv_QiLv_nth_mu, auxOmega_n = apply_iLv(
         QiLv_nth_mu,
         Hsp, V, A_list, sigma_0_list,
         theta_func, eta_func, expval_func,
@@ -85,37 +85,37 @@ def poly_moments(
 
     # On-the-fly writers
     # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
+    do_omega    = Nmax_Omega    > 1
+    do_auxOmega = Nmax_auxOmega > 1
     if quantum:
-        tildeOmegaWriter = MomentsWriter(
-            "tilde_moments_quantum.dat",    flag = 'tilde_moments_quantum')
-        OmegaWriter      = MomentsWriter(
-            "moments_quantum.dat",          flag = 'moments_quantum')
-        case_str = "Quantum Case"
+        if anharmon != 0:
+            raise ValueError("Anharmonic is unavailable under quantum case.")
+        else:
+            auxOmegaWriter = MomentsWriter(
+                flag = 'auxmoments_quantum',    projection = projection)
+            OmegaWriter    = MomentsWriter(
+                flag = 'moments_quantum',       projection = projection)
     else:
         if anharmon != 0:
-            tildeOmegaWriter = MomentsWriter("tilde_moments_anharmonic.dat",
-                flag = 'tilde_moments_anharmonic')
-            OmegaWriter      = MomentsWriter("moments_anharmonic.dat",
-                flag = 'moments_anharmonic')
-            case_str = "Classical Anharmonic Case"
+            auxOmegaWriter = MomentsWriter(
+                flag = 'auxmoments_anharmonic', projection = projection)
+            OmegaWriter    = MomentsWriter(
+                flag = 'moments_anharmonic',    projection = projection)
         else:
-            tildeOmegaWriter = MomentsWriter("tilde_moments_classical.dat",
-                flag = 'tilde_moments_classical')
-            OmegaWriter      = MomentsWriter("moments_classical.dat",
-                flag = 'moments_classical')
-            case_str = "Classical Harmonic Case"
+            auxOmegaWriter = MomentsWriter(
+                flag = 'auxmoments_classical',  projection = projection)
+            OmegaWriter    = MomentsWriter(
+                flag = 'moments_classical',     projection = projection)
 
-    do_omega       = Nmax_Omega > 1
-    do_tilde_omega = Nmax_tilde_Omega > 1
-    if do_omega and do_tilde_omega:
+    if do_omega and do_auxOmega:
         print("Start Computing moments Ω[n] and ℧[n]\n")
     elif do_omega:
         print("Start Computing moments Ω[n]\n")
-    elif do_tilde_omega:
+    elif do_auxOmega:
         print("Start Computing moments ℧[n]\n")
     else:
         print("Warning: Calculation of moments has been halted\n")
-    Nmax = ceil(max(Nmax_Omega * xorder, Nmax_tilde_Omega * xorder))
+    Nmax = ceil(max(Nmax_Omega * xorder, Nmax_auxOmega * xorder))
 
     start_prog = time.perf_counter()
     case_str = "Quantum Case" if quantum else \
@@ -145,11 +145,11 @@ def poly_moments(
                     + " " * 8 + f"Time = {time_comm_and_project_Omega:8.1f}s."
                 print(tab_str(s, char = ' '))
 
-        if do_tilde_omega:
-            if order <= ceil(Nmax_tilde_Omega * xorder):
+        if do_auxOmega:
+            if order <= ceil(Nmax_auxOmega * xorder):
                 start = time.perf_counter()
-                iLv_QiLv_nth_mu, tilde_Omega_n = apply_QiLv(
-                    iLv_QiLv_nth_mu, tilde_Omega_n,
+                iLv_QiLv_nth_mu, auxOmega_n = apply_QiLv(
+                    iLv_QiLv_nth_mu, auxOmega_n,
                     Hsp, V, A_list, sigma_0_list,
                     theta_func, eta_func, expval_func,
                     poly_coeffs,
@@ -158,12 +158,12 @@ def poly_moments(
                     anharmon = anharmon, beta = beta,
                     projection = projection)
                 time_comm_and_proj_K1 = time.perf_counter() - start
-                tilde_Omega_n_flat = tilde_Omega_n \
-                    if projection == "scalar" else tilde_Omega_n.flatten()
-                tildeOmegaWriter.write_line(tilde_Omega_n_flat)
+                auxOmega_n_flat = auxOmega_n \
+                    if projection == "scalar" else auxOmega_n.flatten()
+                auxOmegaWriter.write_line(auxOmega_n_flat)
                 # logging
                 s = "℧"                                                      \
-                    + f"[{order:02d}/{ceil(Nmax_tilde_Omega * xorder):02d}]:"\
+                    + f"[{order:02d}/{ceil(Nmax_auxOmega * xorder):02d}]:"\
                     + " " * 8 + f"Terms = {len(iLv_QiLv_nth_mu):8d}"         \
                     + " " * 8 + f"Time = {time_comm_and_proj_K1:8.1f}s."
                 print(tab_str(s, char = ' '))
@@ -173,7 +173,7 @@ def poly_moments(
 
     # Close the writers
     OmegaWriter.close()
-    tildeOmegaWriter.close()
+    auxOmegaWriter.close()
 
     # Total time for the program
     total_time = time.perf_counter() - start_prog

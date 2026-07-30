@@ -36,7 +36,7 @@ rescale = params["scale"]
 
 # Define the parameters
 Nmax_Omega = params["Nmax_Omega"]
-Nmax_tilde_Omega = params["Nmax_tilde_Omega"]
+Nmax_auxOmega = params["Nmax_auxOmega"]
 
 beta = params["beta"]
 Omega = params["Omega"]
