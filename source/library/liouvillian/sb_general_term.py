@@ -24,10 +24,10 @@ class SBGeneralTerm:
         out_str += "===\n"
         return out_str
 
-    def project_to_A_list(
+    def project_to_A(
         self,
-        A_list: np.ndarray,
-        sigma_0_list: np.ndarray,
+        A: np.ndarray,
+        sigma_0: np.ndarray,
         expval_func: Callable[[str], complex],
         projection: Literal["scalar", "matrix"] = "scalar",
     ) -> complex | NDArray[np.complex128]:
@@ -46,26 +46,26 @@ class SBGeneralTerm:
           Here, sigma_0 is absorbed into the basis definition.
         """
         if projection == "scalar":
-            if A_list.ndim        != 2 or self.op.ndim != 2:
+            if A.ndim        != 2 or self.op.ndim != 2:
                 raise ValueError("A and O must be single operators.")
-            if sigma_0_list.ndim  != 2:
+            if sigma_0.ndim  != 2:
                 raise ValueError("sigma_0 must be a density matrix.")
-            if sigma_0_list.shape != A_list.shape:
+            if sigma_0.shape != A.shape:
                 raise ValueError(
                     "sigma_0 and A must have identical matrix dimension.")
-            denominator = np.trace(A_list  @ A_list.conj().T @ sigma_0_list)
-            expval_sys  = np.trace(self.op @ A_list.conj().T @ sigma_0_list)
+            denominator = np.trace(A  @ A.conj().T @ sigma_0)
+            expval_sys  = np.trace(self.op @ A.conj().T @ sigma_0)
             Omega = expval_sys / denominator
         elif projection == "matrix":
-            if A_list.ndim        != 3:
+            if A.ndim        != 3:
                 raise ValueError("The shape (N, d, d) of A is expected.")
             if self.op.ndim       != 3:
                 raise ValueError("The shape (N, d, d) of O is expected.")
-            if self.op.shape      != A_list.shape:
+            if self.op.shape      != A.shape:
                 raise ValueError("A and O must have identical shape (N, d, d).")
             # Ω[j, i] = Tr(O[j] * A[i]†)
             Omega = np.einsum(
-                "jab,iab->ji", self.op, np.conj(A_list))
+                "jab,iab->ji", self.op, np.conj(A))
         else:
             raise ValueError(f"Unknown projection mode: {projection}")
         # Expectation <bath> contribution is common to both cases

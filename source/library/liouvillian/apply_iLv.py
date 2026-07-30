@@ -10,8 +10,8 @@ def apply_iLv(
     terms: List[SBGeneralTerm],
     Hs: np.ndarray,
     V: np.ndarray,
-    A_list: List[np.ndarray],
-    sigma_0_list: np.ndarray,
+    A: List[np.ndarray],
+    sigma_0: np.ndarray,
     theta_func: Callable[[int], complex],
     eta_func: Callable[[int], complex],
     expval_func: Callable[[str], complex],
@@ -29,12 +29,12 @@ def apply_iLv(
 
     def single_term_iLv(term: SBGeneralTerm) -> List[SBGeneralTerm]:
         return term.apply_iLv(
-            poly_coeffs, Hs, V, A_list, theta_func,
+            poly_coeffs, Hs, V, A, theta_func,
             quantum = quantum, anharmon = anharmon, beta = beta)
 
     def single_term_proj(term: SBGeneralTerm) -> complex:
-        return term.project_to_A_list(
-            A_list, sigma_0_list, expval_func, projection = projection)
+        return term.project_to_A(
+            A, sigma_0, expval_func, projection = projection)
 
     with parallel_config(backend = "loky", inner_max_num_threads = innermax):
         tmp = Parallel(n_jobs = njobs, return_as = 'generator_unordered')(
