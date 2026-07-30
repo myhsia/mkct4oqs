@@ -1,18 +1,12 @@
+# %%
 import mpmath as mp
 mp.dps = 31
 import numpy as np
-# import sympy as sp
 import yaml, os, sys, argparse
 from joblib import Memory
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../../library"))
-from liouvillian.expval_bath_poly import expval_BathPoly
-# from linear_moments import linear_moments
 from liouvillian.poly_moments import poly_moments
-
-sys.path.append(os.path.join(os.path.dirname(__file__), "../../library"))
 from liouvillian.expval_bath_poly import expval_BathPoly
-# from linear_moments import linear_moments
-from liouvillian.poly_moments import poly_moments
 
 
 cache_dir = "cache"
@@ -44,6 +38,11 @@ beta /= rescale
 wD, wB, Omega, Delta, lambd = [
     x * rescale for x in [wD, wB, Omega, Delta, lambd]]
 
+# Quadratic coupling
+# parameters adapted from https://doi.org/10.1063/5.0134700.
+# In the convention of this file, poly_coeffs has the dimension of
+# energy, hence the J(w) will have the dimension of 1/[w]
+# So we rescaled the spectral density here
 alp0 = lambd * theta_B**2
 alp1 = -(2.0 * lambd * wB)**0.5 * theta_B**2
 alp2 = 0.5 * wB * (theta_B**2 - 1.0)
@@ -54,23 +53,26 @@ INF = np.inf
 sx = np.array([[0, 1], [1, 0]])
 sz = np.array([[1, 0], [0, -1]])
 Hs = np.array([[0, 0], [0, Delta]])
-V = np.array([[0, 0], [0, 1]])
-mu = sx
+V  = np.array([[0, 0], [0, 1]])
 
-# Quadratic coupling
-# parameters adapted from https://doi.org/10.1063/5.0134700.
-# In the convention of this file, poly_coeffs has the dimension of
-# energy, hence the J(w) will have the dimension of 1/[w]
-# So we rescaled the spectral density here
-poly_coeffs = [alp2, alp1, alp0]
-
-
-# The initial system density matrix
-# This basically assmues the initial time density matrix is rho = sigma_0 \otimes rho_B
-# where sigma_0 is the initial system density matrix and rho_B is the bath density matrix
-sigma_0 = np.diagflat([1+0.j, 0])
-
-denominator = np.trace(mu @ mu @ sigma_0)
+# Basis operators: single
+A_mono = sx
+# Basis operators: spans the entire 2x2 space
+A_list = np.zeros((4, 2, 2), dtype = np.float64)
+A_list[0, 0, 0] = 1
+A_list[1, 0, 1] = 1
+A_list[2, 1, 0] = 1
+A_list[3, 1, 1] = 1
+n = A_list.shape[0]
+# Initial system density matrix: single
+# This basically assmues the initial time density matrix is ρ = σ_0 ⊗ ρ_B
+# σ_0 is the initial system density matrix and ρ_B is the bath density matrix
+sigma_0_mono = np.diagflat([1+0.j, 0])
+# Initial system density matrix: spans the entire 2x2 space
+sigma_0_list = np.zeros((n, n, 2, 2), dtype = np.float64)
+for i in range(n):
+    for j in range(n):
+        sigma_0_list[i, j] = np.dot(A_list[i], A_list[j].T.conj()).T
 
 
 def J_mp(w):
@@ -123,16 +125,19 @@ def main():
     inner_max_num_threads = args.inner_max_num_threads
 
     cases = [
-        (True,  0.0,      "scalar"),
-        (False, 0.0,      "scalar"),
-        (False, anharmon, "scalar")
+        (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
+        (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
+        (False, anharmon, A_mono, sigma_0_mono, "scalar"),
+        (True,  0.0,      A_list, sigma_0_list, "matrix"),
+        (False, 0.0,      A_list, sigma_0_list, "matrix"),
+        (False, anharmon, A_list, sigma_0_list, "matrix")
     ]
-    for _quantum, _anharmon, _projection in cases:
+    for _quantum, _anharmon, _A, _sigma_0, _projection in cases:
         poly_moments(
             poly_coeffs,
             Nmax_Omega, Nmax_auxOmega,
             xorder,
-            Hs, V, mu, sigma_0,
+            Hs, V, _A, _sigma_0,
             lambda n: theta(n),
             lambda n: eta(n, quantum = _quantum),
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
