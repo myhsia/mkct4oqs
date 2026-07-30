@@ -56,7 +56,7 @@ def apply_iLv(
 
 def apply_QiLv(
     iLv_QiLv_nth_mu: List[SBGeneralTerm],
-    tilde_Omega: complex,
+    auxOmega: complex,
     Hs: np.ndarray,
     V: np.ndarray,
     mu: np.ndarray,
@@ -72,7 +72,7 @@ def apply_QiLv(
     beta: float = 1.0,
     projection: Literal["scalar", "matrix"] = "scalar"
 ) -> List[SBGeneralTerm]:
-    p_term = SBGeneralTerm(op = -mu*tilde_Omega, bathpoly = BathPolynomial())
+    p_term = SBGeneralTerm(op = -mu*auxOmega, bathpoly = BathPolynomial())
     QiLv_QiLv_n_mu = SBGeneralTerm.combine_pure_system(iLv_QiLv_nth_mu, p_term)
     return apply_iLv(QiLv_QiLv_n_mu,
                      Hs, V, mu, sigma_0,

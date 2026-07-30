@@ -10,7 +10,7 @@ from mkct.core import get_Kn_initial
 from mkct.core import get_K_propagator
 from mkct.core import get_K1s
 from mkct.core import pade_approx_Knt_func
-from mkct.core import tilde_Omega_from_Omega_recursive
+from mkct.core import auxOmega_from_Omega_recursive
 
 from dataclasses import dataclass
 from typing import List, Tuple, Callable, Union
@@ -20,7 +20,7 @@ import math
 @dataclass
 class MKCT_solver:
     Omega_n: NDArray[np.complex128]
-    tilde_Omega_n: NDArray[np.complex128]
+    auxOmega_n: NDArray[np.complex128]
     Kn_0: NDArray[np.complex128]
     L_K: NDArray[np.complex128]
     rescale: float
@@ -40,9 +40,9 @@ class MKCT_solver:
         # propagator matrix
         L_K = get_K_propagator(Omega_n)
 
-        tilde_Omega_n = tilde_Omega_from_Omega_recursive(Omega_n)
+        auxOmega_n = auxOmega_from_Omega_recursive(Omega_n)
 
-        return cls(Omega_n, tilde_Omega_n, Kn_0, L_K, rescale)
+        return cls(Omega_n, auxOmega_n, Kn_0, L_K, rescale)
 
     @property
     def max_kernel_order(self) -> int:
@@ -50,7 +50,7 @@ class MKCT_solver:
 
     @property
     def max_deriv_order(self) -> int:
-        return len(self.tilde_Omega_n) - 1
+        return len(self.auxOmega_n) - 1
 
     @staticmethod
     def tab_str(
@@ -73,10 +73,10 @@ class MKCT_solver:
         n_max = n_plus_m_plus_1 - m_max - 1
 
         hint_str = self.tab_str(" Size Hint ", fill_tab = '=')
-        hint_str += self.tab_str(f"Given {n_plus_m_plus_1} Ω_n, and {m_max} tilde_Ω_n,")
+        hint_str += self.tab_str(f"Given {n_plus_m_plus_1} Ω_n, and {m_max} ℧_n,")
         # hint_str += self.tab_str(f"You can compute the Pade approximant up to order {n_max},")
         # hint_str += self.tab_str(f"with a maximum Pade approximant order of {m_max}.")
-        # hint_str += self.tab_str(f"Highest order kernel which can use all the tilde_Ω_n is {m_max}.")
+        # hint_str += self.tab_str(f"Highest order kernel which can use all the ℧_n is {m_max}.")
         hint_str += self.tab_str(f"You can evaluate K_1(t) to K_{n_max}(t) with {m_max} derivatives,")
         hint_str += self.tab_str(f"or K_n(t), n < {n_plus_m_plus_1-1}, with less than {m_max} derivatives.")
         hint_str += self.tab_str("=", fill_tab = '=')
@@ -84,7 +84,7 @@ class MKCT_solver:
 
     def __str__(self) -> str:
         cls_name = self.__class__.__name__
-        cls_str = f"{cls_name}({self.Omega_n.size} Ω_n, {self.tilde_Omega_n.size} tilde_Ω_n, rescale={self.rescale})\n"
+        cls_str = f"{cls_name}({self.Omega_n.size} Ω_n, {self.auxOmega_n.size} ℧_n, rescale={self.rescale})\n"
         size_hint = self.give_size_hint_str()
         return cls_str + "\n" + size_hint
 
@@ -143,12 +143,12 @@ class MKCT_solver:
         redundent_ratio: float = 0.0,
     ) -> Tuple[NDArray[np.float64], NDArray[np.complex128]]:
         m = sum(pade_order) if isinstance(pade_order, tuple) else pade_order
-        assert m <= self.max_deriv_order, f"With {self.max_deriv_order} tilde_Ω_n, the maximum Pade order is {self.max_deriv_order}."
+        assert m <= self.max_deriv_order, f"With {self.max_deriv_order} ℧_n, the maximum Pade order is {self.max_deriv_order}."
 
         if kernel_order == 1:
             K1_func = pade_approx_Knt_func(
                 Omega_n = self.Omega_n,
-                tilde_Omega_n = self.tilde_Omega_n,
+                auxOmega_n = self.auxOmega_n,
                 n = 1,
                 m = pade_order,
                 backend = pade_backend,
@@ -162,7 +162,7 @@ class MKCT_solver:
         else:
             Km_func, p, q = pade_approx_Knt_func(
                 Omega_n = self.Omega_n,
-                tilde_Omega_n = self.tilde_Omega_n,
+                auxOmega_n = self.auxOmega_n,
                 n = kernel_order,
                 m = pade_order,
                 return_pq = True,
