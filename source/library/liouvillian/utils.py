@@ -12,7 +12,7 @@ def parse_reps(m_list):
 
 
 def _comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
-    return np.dot(A, B) - np.dot(B, A) 
+    return np.dot(A, B) - np.dot(B, A)
 
 def comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     if B.ndim == 2:
