@@ -4,8 +4,6 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 plt.rcParams.update({'font.size': 14})
 import yaml
-from math import ceil, floor
-
 import os
 import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../library"))
@@ -32,10 +30,9 @@ def main():
     with open("../params.yaml", "r") as f:
         params = yaml.safe_load(f)
         rescale = params["scale"]
-        Delta = params["Delta"]
-        xorder = params["xorder"]
-        pade_m = floor(xorder * params["Pade_m"])
-        pade_n = ceil (xorder * params["Pade_n"])
+        ws = params["ws"]
+        pade_m = params["Pade_m"]
+        pade_n = params["Pade_n"]
 
 
     solver_quantum    = MKCT_solver.init(Omega_quantum,     rescale = rescale)
@@ -187,23 +184,23 @@ def main():
         w_a, Cw_a = do_fft(t_anharmonic, C_anharmonic, Npad3)
         fig = plt.figure()
         ax = fig.add_subplot(111)
-        ax.plot((-wx - Delta),  Cwx.real,
+        ax.plot((-wx - ws),  Cwx.real,
                 color = 'k',  ls = '--',
                 alpha = .6,  lw = 2.5,
                 label = "DEOM")
-        ax.plot((-w_q - Delta), Cw_q.real,
+        ax.plot((-w_q - ws), Cw_q.real,
                 label = "Quantum")
-        ax.plot((-w_c - Delta), Cw_c.real,
+        ax.plot((-w_c - ws), Cw_c.real,
                 color = 'C3', ls = '-.',
                 label = "Classical")
-        ax.plot((-w_a - Delta), Cw_a.real,
+        ax.plot((-w_a - ws), Cw_a.real,
                 color = 'C2', ls = '-.',
                 label = "Anharmonic")
         w0 = 0.3
         L = 2.5
         ax.set_xlim(w0 - L, w0 + L * 1.2)
         ax.axvline(w0, color = 'k', ls = '--', lw = 1)
-        ax.set_xlabel(r"$\omega/\Delta$")
+        ax.set_xlabel(r"$\omega - \omega_s$")
         ax.set_ylabel(r"$I(\omega)$ (arb. units)")
         ax.legend(loc = 1)
         pdf.savefig()

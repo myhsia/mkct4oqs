@@ -7,8 +7,8 @@ class MomentsWriter:
         self, flag,
         projection: Literal["scalar", "matrix"] = "scalar"
     ):
-        filename  = flag + "_corr"  if projection == "scalar" else flag + "_pop"
-        filename += ".dat"
+        filename  = "corr_" if projection == "scalar" else "pop_"
+        filename += flag + ".dat"
         self.filename = filename
         self.f = open(filename, 'w')
 

@@ -28,12 +28,12 @@ import json
 
 # parameters (my system)
 # lambd = 3.0
-# wD = 1.0
+# wC = 1.0
 # beta = 0.5
 
 # Omega = 0.0
 # Omega = 1.0
-# Delta = 0.5
+# ws = 0.5
 
 # Load the parameters from the YAML file
 with open("../params.yaml", "r") as f:
@@ -43,23 +43,23 @@ with open("../params.yaml", "r") as f:
 rescale = 1.0
 
 lambd = params["lambd"]
-wD = params["wD"]
+wC    = params["wC"]
 Omega = params["Omega"]
-Delta = params["Delta"]
-beta = params["beta"]
+ws    = params["ws"]
+beta  = params["beta"]
 
 # rescale
-wD = wD * rescale
+wC = wC * rescale
 Omega = Omega * rescale
-Delta = Delta * rescale
+ws = ws * rescale
 beta = beta / rescale
 
 
 sx = np.array([[0, 1], [1, 0]])
 sz = np.array([[1, 0], [0, -1]])
 
-Hs = Delta / 2 * sz + Omega / 2 * sx
-V = sz / 2
+Hs = ws / 2 * sz + Omega * sx
+V  = sz / 2
 mu = sx
 
 # parameters (HEOM code)
@@ -74,7 +74,7 @@ tf = 50 / rescale
 npsd = 4
 
 def J(w):
-    return 2 * lambd * w * np.exp(-np.abs(w) / wD)
+    return 2 * lambd * w * np.exp(-np.abs(w) / wC)
 
 
 def main():
@@ -86,7 +86,7 @@ def main():
     # ax.set_ylabel(r"$J(\omega)$")
     # plt.show()
 
-    # data = TimeDomainData(J, bose_function, beta, is_fermi=False, tf=10, n_sample=10000000, n_Hankel=100, max_freq=3000*wD)
+    # data = TimeDomainData(J, bose_function, beta, is_fermi=False, tf=10, n_sample=10000000, n_Hankel=100, max_freq=3000*wC)
     # data.plot_correlation_function(data.time, data.correlation_function)
 
     # nmode_real = 1
@@ -111,10 +111,10 @@ def main():
 
     # zihao's prony
     w_sp = sp.symbols('w', real=True)
-    wD_sp, beta_sp, lambd_sp = sp.symbols('wD beta lambda', positive=True)
-    spe = 2 * lambd_sp * w_sp * sp.exp(-sp.Abs(w_sp) / wD_sp)
+    wC_sp, beta_sp, lambd_sp = sp.symbols('wC beta lambda', positive=True)
+    spe = 2 * lambd_sp * w_sp * sp.exp(-sp.Abs(w_sp) / wC_sp)
     sp_para_dict = {
-        wD_sp: wD,
+        wC_sp: wC,
         beta_sp: beta,
         lambd_sp: lambd
     }
