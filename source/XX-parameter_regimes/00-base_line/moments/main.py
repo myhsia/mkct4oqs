@@ -1,4 +1,5 @@
 # %%
+# 1. Requirements
 import mpmath as mp
 mp.dps = 31
 import numpy as np
@@ -8,58 +9,53 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "../../../library"))
 from liouvillian.poly_moments import poly_moments
 from liouvillian.expval_bath_poly import expval_BathPoly
 from liouvillian.memory import memory_cache
+from liouvillian.utils import Pauli
 
 
-# load the parameters
+# 2. Parameter & Model Configuration
+## 2.1 Loading parameters from YAML
 with open("../params.yaml", "r") as f:
     params = yaml.safe_load(f)
-    rescale = params["scale"]
-
-# Define the parameters
-Nmax_Omega = params["Pade_m"] + params["Pade_n"] + 2
+Nmax_Omega    = params["Pade_m"] + params["Pade_n"] + 2
 Nmax_auxOmega = params["Nmax_auxOmega"]
-
-lambd       = params["lambd"]
-wC          = params["wC"]
-Omega       = params["Omega"]
-ws          = params["ws"]
-beta        = params["beta"]
-anharmon    = params["anharmon"]
-
-# rescale the parameters to avoid numerical issues
+rescale       = params["scale"]
+lambd         = params["lambd"]
+wC            = params["wC"]
+Omega         = params["Omega"]
+ws            = params["ws"]
+beta          = params["beta"]
+anharmon      = params["anharmon"]
+## 2.2 Rescale the parameters to avoid numerical issues
 beta /= rescale
 wC, Omega, ws = [x * rescale for x in [wC, Omega, ws]]
-
-# linear coupling
-# In the convention of this file, poly_coeffs are dimensionless
+## 2.3 Coupling Coefficients
+#### - Linear coupling
+#### - In the convention of this file, `poly_coeffs` are dimensionless
 poly_coeffs = [1, 0]
-
-sx = np.array([[0, 1], [1, 0]])
-sz = np.array([[1, 0], [0, -1]])
-Hs = ws / 2 * sz + Omega * sx
-V  = sz / 2
-
-# Basis operators: single
-A_mono = sx / 2
-# Basis operators: spans the entire 2x2 space
+## 2.4 System Hamiltonian and Interaction Operator
+Hs = ws / 2 * Pauli("z") + Omega * Pauli("x")
+V  = Pauli("z") / 2 / 2
+## 2.5 Operators for Mori Product
+#### - Basis operators: single
+A_mono = Pauli("x") / 2
+#### - Basis operators: spans the entire 2x2 space
 A_list = np.zeros((4, 2, 2), dtype = np.float64)
 A_list[0, 0, 0] = 1
 A_list[1, 0, 1] = 1
 A_list[2, 1, 0] = 1
 A_list[3, 1, 1] = 1
 n = A_list.shape[0]
-# Initial system density matrix: single
+#### - Initial system density matrix: single
 # This basically assmues the initial time density matrix is ρ = σ_0 ⊗ ρ_B
 # σ_0 is the initial system density matrix and ρ_B is the bath density matrix
 sigma_0_mono = np.diagflat([1+0.j, 0])
-# Initial system density matrix: spans the entire 2x2 space
+#### - Initial system density matrix: spans the entire 2x2 space
 sigma_0_list = np.einsum('iyk,jxk->ijxy', A_list, A_list.conj())
 
 
+# 3. Spectral Density and Memory Cache
 def J_mp(w):
     return 2.0 * lambd * w * mp.exp(-w / wC)
-
-
 cache_dir = Path(__file__).parent / "cache"
 theta, eta, expval_BathPoly_wrapper = memory_cache(
     J_mp            = J_mp,
@@ -69,28 +65,27 @@ theta, eta, expval_BathPoly_wrapper = memory_cache(
 )
 
 
+# 4. Main Function
+cases = [
+    (True,  0.0,      A_list, sigma_0_list, "matrix"),
+    (False, 0.0,      A_list, sigma_0_list, "matrix"),
+    (False, anharmon, A_list, sigma_0_list, "matrix"),
+    (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
+    (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
+    (False, anharmon, A_mono, sigma_0_mono, "scalar")
+]
 def main():
     parser = argparse.ArgumentParser(
         description = "Parse command-line arguments for job settings.")
-
     # Define expected arguments
     parser.add_argument("-njobs", type = int, default = -1,
                         help = "Number of jobs to run in parallel")
     parser.add_argument("-inner_max_num_threads", type = int, default = 1,
                         help = "Max number of threads per job")
-
     args = parser.parse_args()
     njobs = args.njobs
     inner_max_num_threads = args.inner_max_num_threads
-
-    cases = [
-        (True,  0.0,      A_list, sigma_0_list, "matrix"),
-        (False, 0.0,      A_list, sigma_0_list, "matrix"),
-        (False, anharmon, A_list, sigma_0_list, "matrix"),
-        (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
-        (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
-        (False, anharmon, A_mono, sigma_0_mono, "scalar")
-    ]
+    # Moments Calculation
     for _quantum, _anharmon, _A, _sigma_0, _projection in cases:
         poly_moments(
             poly_coeffs,
