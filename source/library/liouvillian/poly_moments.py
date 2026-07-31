@@ -113,11 +113,17 @@ def poly_moments(
                     flag = 'moments_classical',     projection = projection)
 
     if do_Omega and do_auxOmega:
-        print("Start Computing moments Ω[n] and ℧[n]\n")
+        print("Start Computing moments Ω[n] and ℧[n]",
+              "(Scalar moments)\n" if projection == "scalar" else \
+              "(Matrix moments)\n" )
     elif do_Omega:
-        print("Start Computing moments Ω[n]\n")
+        print("Start Computing moments Ω[n]",
+              "(Scalar moments)\n" if projection == "scalar" else \
+              "(Matrix moments)\n" )
     elif do_auxOmega:
-        print("Start Computing moments ℧[n]\n")
+        print("Start Computing moments ℧[n]",
+              "(Scalar moments)\n" if projection == "scalar" else \
+              "(Matrix moments)\n" )
     else:
         print("Warning: Calculation of moments has been halted\n")
     Nmax = ceil(max(Nmax_Omega, Nmax_auxOmega))
