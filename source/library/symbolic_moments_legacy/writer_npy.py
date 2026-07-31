@@ -12,6 +12,6 @@ class MomentsWriter:
         else:
             moments = np.load("moments.npy")
             np.save("moments.npy", np.append(moments, val.reshape(dim,dim)))
-        
+
     def close(self):
         pass

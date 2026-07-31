@@ -10,8 +10,8 @@ from liouvillian.writer import MomentsWriter
 import time
 from typing import List, Tuple, Callable
 from copy import deepcopy
-        
-        
+       
+       
 def linear_moments(
     Nmax_Omega: int,
     Nmax_auxOmega: int,
@@ -33,36 +33,36 @@ def linear_moments(
 
     # The QiLv_nth_mu terms
     QiLv_nth_mu = deepcopy(zeroth_terms)
-    
+   
     # The iLv_QiLv_nth_mu terms
     iLv_QiLv_nth_mu, auxOmega_n = apply_iLv(
-        QiLv_nth_mu, 
-        Hs, V, mu, sigma_0, 
+        QiLv_nth_mu,
+        Hs, V, mu, sigma_0,
         theta_func, eta_func, expval_func,
         njobs, innermax)  # iLv (QiLv)^n mu, n = 0 at this point
-    
+   
     # On-the-fly writers
     # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
     auxOmegaWriter = MomentsWriter(
         flag = 'auxmoments_quantum')
     OmegaWriter      = MomentsWriter(
         flag = 'moments_quantum')
-    
+   
     print("Start Computing moments Omega_n and auxOmega_n")
     print()
 
     Nmax = max(Nmax_Omega, Nmax_auxOmega)
     start_prog = time.perf_counter()
     print(tab_str("Timings"))
-    for order in range(1, Nmax+1): 
+    for order in range(1, Nmax+1):
         if order <= Nmax_Omega:
             start = time.perf_counter()
             iLv_nth_mu, Omega_n = apply_iLv(
-                iLv_nth_mu, 
-                Hs, V, mu, sigma_0, 
+                iLv_nth_mu,
+                Hs, V, mu, sigma_0,
                 theta_func, eta_func, expval_func,
-                njobs, innermax)  
-            time_comm_and_project_Omega = time.perf_counter() - start   
+                njobs, innermax) 
+            time_comm_and_project_Omega = time.perf_counter() - start  
             OmegaWriter.write_line(Omega_n)
 
             # logging
@@ -75,10 +75,10 @@ def linear_moments(
         if order <= Nmax_auxOmega:
             start = time.perf_counter()
             iLv_QiLv_nth_mu, auxOmega_n = apply_QiLv(
-                iLv_QiLv_nth_mu, auxOmega_n, 
-                Hs, V, mu, sigma_0, 
+                iLv_QiLv_nth_mu, auxOmega_n,
+                Hs, V, mu, sigma_0,
                 theta_func, eta_func, expval_func,
-                njobs, innermax)  
+                njobs, innermax) 
             time_comm_and_proj_K1 = time.perf_counter() - start
             auxOmegaWriter.write_line(auxOmega_n)
             sheader = f"[auxOmega_{order:02d}]: "
@@ -94,6 +94,4 @@ def linear_moments(
 
     # Total time for the program
     total_time = time.perf_counter() - start_prog
-    print(f"Total time elapsed: {total_time:.2f} seconds") 
-    
-            
+    print(f"Total time elapsed: {total_time:.2f} seconds")
