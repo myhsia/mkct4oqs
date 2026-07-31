@@ -40,11 +40,11 @@ Nmax_auxOmega = params["Nmax_auxOmega"]
 
 beta = params["beta"]
 Omega = params["Omega"]
-Delta = params["Delta"]
+ws = params["ws"]
 lambd = params["lambd"]
 thetaB = params["theta_B"]
 wB = params["wB"]
-wD = params["wD"]
+wC = params["wC"]
 eta = params["eta"]
 
 alp0 = lambd * thetaB**2
@@ -59,8 +59,8 @@ raise SystemExit
 sx = np.array([[0, 1], [1, 0]])
 sz = np.array([[1, 0], [0, -1]])
 
-# Hs = Delta / 2 * sz + Omega / 2 * sx
-Hs = np.array([[0, 0], [0, Delta]])
+# Hs = ws / 2 * sz + Omega * sx
+Hs = np.array([[0, 0], [0, ws]])
 V = np.array([[0, 0], [0, 1]])
 # mu = sx / 2
 mu = sx
@@ -79,7 +79,7 @@ npsd = 3
 
 
 def J(w):
-    return 2 * eta * w * np.exp(-np.abs(w) / wD)
+    return 2 * eta * w * np.exp(-np.abs(w) / wC)
 
 def main():
     w = np.linspace(0, 10, 1000)
@@ -93,10 +93,10 @@ def main():
     # zihao's prony
 
     w_sp = sp.symbols('w', real = True)
-    wD_sp, beta_sp, eta_sp = sp.symbols('wD beta eta', positive = True)
-    spe = 2 * eta_sp * w_sp * sp.exp(-sp.Abs(w_sp) / wD_sp)
+    wC_sp, beta_sp, eta_sp = sp.symbols('wC beta eta', positive = True)
+    spe = 2 * eta_sp * w_sp * sp.exp(-sp.Abs(w_sp) / wC_sp)
     sp_para_dict = {
-        wD_sp: wD,
+        wC_sp: wC,
         beta_sp: beta,
         eta_sp: eta
     }
@@ -123,7 +123,7 @@ def main():
     ax.set_xlim(-5, 15)
     # plt.show()
 
-    # data = TimeDomainData(J, bose_function, beta, is_fermi=False, tf=10, n_sample=10000000, n_Hankel=100, max_freq=3000*wD)
+    # data = TimeDomainData(J, bose_function, beta, is_fermi=False, tf=10, n_sample=10000000, n_Hankel=100, max_freq=3000*wC)
     # data.plot_correlation_function(data.time, data.correlation_function)
 
     # nmode_real = 1
@@ -148,10 +148,10 @@ def main():
 
     # # zihao's prony
     # w_sp = sp.symbols('w', real=True)
-    # wD_sp, beta_sp, lambd_sp = sp.symbols('wD beta lambda', positive=True)
-    # spe = 2 * lambd_sp * w_sp * sp.exp(-sp.Abs(w_sp) / wD_sp)
+    # wC_sp, beta_sp, lambd_sp = sp.symbols('wC beta lambda', positive=True)
+    # spe = 2 * lambd_sp * w_sp * sp.exp(-sp.Abs(w_sp) / wC_sp)
     # sp_para_dict = {
-    #     wD_sp: wD,
+    #     wC_sp: wC,
     #     beta_sp: beta,
     #     lambd_sp: lambd
     # }
