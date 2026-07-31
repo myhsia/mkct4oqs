@@ -16,13 +16,13 @@ def main():
     C_exact = re + 1j * im
     C_exact /= C_exact[0]
 
-    re, im = np.loadtxt("../moments/moments_quantum.dat", unpack = True)
+    re, im = np.loadtxt("../moments/corr_moments_quantum.dat", unpack = True)
     Omega_quantum = re + 1j * im
 
-    re, im = np.loadtxt("../moments/moments_classical.dat", unpack = True)
+    re, im = np.loadtxt("../moments/corr_moments_classical.dat", unpack = True)
     Omega_classical = re + 1j * im
 
-    re, im = np.loadtxt("../moments/moments_anharmonic.dat", unpack = True)
+    re, im = np.loadtxt("../moments/corr_moments_anharmonic.dat", unpack = True)
     Omega_anharmonic = re + 1j * im
 
 
