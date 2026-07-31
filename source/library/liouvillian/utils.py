@@ -20,6 +20,17 @@ def comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     elif B.ndim == 3:
         return np.array([_comm(A, b) for b in B])
 
+_PAULI_DICT = {
+    "x": np.array([[0, 1],   [1, 0]],  dtype = np.complex128),
+    "y": np.array([[0, -1j], [1j, 0]], dtype = np.complex128),
+    "z": np.array([[1, 0],   [0, -1]], dtype = np.complex128)
+}
+def Pauli(label: str) -> np.ndarray:
+    key = str(label).lower()
+    if key not in _PAULI_DICT:
+        raise ValueError("Invalid Pauli label '{label}': Not 'x', 'y', or 'z'.")
+    return _PAULI_DICT[key].copy()
+
 
 def tab_str(s, N = 80, char = '=', border = '!'):
     n = len(s)

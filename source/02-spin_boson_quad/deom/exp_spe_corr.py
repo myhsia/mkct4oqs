@@ -25,6 +25,7 @@ from prony.deom import get_symmetrized_deom_inputs
 from spin_lattice_utils.third_party.deom import complex_2_json, convert, init_qmd, init_qmd_quad
 from spin_lattice_utils.third_party.deom import decompose_spe
 from spin_lattice_utils.third_party.deom import decompose_spe_prony_na
+from liouvillian.utils import Pauli
 
 import json
 
@@ -56,14 +57,12 @@ print(f"{alp2 = }, {alp1 = }, {alp0 = }")
 raise SystemExit
 
 
-sx = np.array([[0, 1], [1, 0]])
-sz = np.array([[1, 0], [0, -1]])
 
-# Hs = ws / 2 * sz + Omega * sx
+# Hs = ws / 2 * Pauli("z") + Omega * Pauli("x")
 Hs = np.array([[0, 0], [0, ws]])
 V = np.array([[0, 0], [0, 1]])
-# mu = sx / 2
-mu = sx
+# mu  = Pauli("x") / 2
+mu  = Pauli("x")
 rho0 = np.diagflat([1.0, 0.0])
 
 # parameters (HEOM code)
