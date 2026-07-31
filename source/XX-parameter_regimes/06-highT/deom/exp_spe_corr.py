@@ -23,6 +23,7 @@ from prony.deom import get_symmetrized_deom_inputs
 from spin_lattice_utils.third_party.deom import complex_2_json, convert, init_qmd
 from spin_lattice_utils.third_party.deom import decompose_spe
 from spin_lattice_utils.third_party.deom import decompose_spe_prony_na
+from liouvillian.utils import Pauli
 
 import json
 
@@ -55,12 +56,10 @@ ws = ws * rescale
 beta = beta / rescale
 
 
-sx = np.array([[0, 1], [1, 0]])
-sz = np.array([[1, 0], [0, -1]])
-
-Hs = ws / 2 * sz + Omega * sx
-V  = sz / 2
-mu = sx
+## 2.4 System Hamiltonian and Interaction Operator
+Hs = ws / 2 * Pauli("z") + Omega * Pauli("x")
+V  = Pauli("z") / 2 / 2
+mu  = Pauli("x")
 
 # parameters (HEOM code)
 nmax = 1000000
