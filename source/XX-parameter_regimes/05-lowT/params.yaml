@@ -1,6 +1,6 @@
 Pade_m: 5
 Pade_n: 11
-Nmax_auxOmega: 1
+Nmax_auxOmega: 0
 Omega: 0.0
 ws: 1.0
 beta: 10.0

@@ -84,31 +84,37 @@ def poly_moments(
 
     # On-the-fly writers
     # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
-    do_omega    = Nmax_Omega    > 1
+    do_Omega    = Nmax_Omega    > 1
     do_auxOmega = Nmax_auxOmega > 1
     if quantum:
         if anharmon != 0:
             raise ValueError("Anharmonic is unavailable under quantum case.")
         else:
-            auxOmegaWriter = MomentsWriter(
-                flag = 'auxmoments_quantum',    projection = projection)
-            OmegaWriter    = MomentsWriter(
-                flag = 'moments_quantum',       projection = projection)
+            if do_auxOmega:
+                auxOmegaWriter = MomentsWriter(
+                    flag = 'auxmoments_quantum',    projection = projection)
+            if do_Omega:
+                OmegaWriter    = MomentsWriter(
+                    flag = 'moments_quantum',       projection = projection)
     else:
         if anharmon != 0:
-            auxOmegaWriter = MomentsWriter(
-                flag = 'auxmoments_anharmonic', projection = projection)
-            OmegaWriter    = MomentsWriter(
-                flag = 'moments_anharmonic',    projection = projection)
+            if do_auxOmega:
+                auxOmegaWriter = MomentsWriter(
+                    flag = 'auxmoments_anharmonic', projection = projection)
+            if do_Omega:
+                OmegaWriter    = MomentsWriter(
+                    flag = 'moments_anharmonic',    projection = projection)
         else:
-            auxOmegaWriter = MomentsWriter(
-                flag = 'auxmoments_classical',  projection = projection)
-            OmegaWriter    = MomentsWriter(
-                flag = 'moments_classical',     projection = projection)
+            if do_auxOmega:
+                auxOmegaWriter = MomentsWriter(
+                    flag = 'auxmoments_classical',  projection = projection)
+            if do_Omega:
+                OmegaWriter    = MomentsWriter(
+                    flag = 'moments_classical',     projection = projection)
 
-    if do_omega and do_auxOmega:
+    if do_Omega and do_auxOmega:
         print("Start Computing moments Ω[n] and ℧[n]\n")
-    elif do_omega:
+    elif do_Omega:
         print("Start Computing moments Ω[n]\n")
     elif do_auxOmega:
         print("Start Computing moments ℧[n]\n")
@@ -121,7 +127,7 @@ def poly_moments(
         ("Anharmonic Case" if anharmon != 0.0 else "Classical Case")
     print(tab_str(f"Timings ({case_str})"))
     for order in range(1, Nmax + 1):
-        if do_omega:
+        if do_Omega:
             if order <= ceil(Nmax_Omega):
                 start = time.perf_counter()
                 iLv_nth_mu, Omega_n = apply_iLv(
@@ -171,8 +177,10 @@ def poly_moments(
     print(bottom)
 
     # Close the writers
-    OmegaWriter.close()
-    auxOmegaWriter.close()
+    if do_Omega:
+        OmegaWriter.close()
+    if do_auxOmega:
+        auxOmegaWriter.close()
 
     # Total time for the program
     total_time = time.perf_counter() - start_prog
