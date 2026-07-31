@@ -15,7 +15,6 @@ def poly_moments(
     poly_coeffs: List[complex],
     Nmax_Omega: int,
     Nmax_auxOmega: int,
-    xorder: 1.0,
     Hs: np.ndarray,
     V: np.ndarray,
     A: List[np.ndarray],
@@ -115,7 +114,7 @@ def poly_moments(
         print("Start Computing moments ℧[n]\n")
     else:
         print("Warning: Calculation of moments has been halted\n")
-    Nmax = ceil(max(Nmax_Omega * xorder, Nmax_auxOmega * xorder))
+    Nmax = ceil(max(Nmax_Omega, Nmax_auxOmega))
 
     start_prog = time.perf_counter()
     case_str = "Quantum Case" if quantum else \
@@ -123,7 +122,7 @@ def poly_moments(
     print(tab_str(f"Timings ({case_str})"))
     for order in range(1, Nmax + 1):
         if do_omega:
-            if order <= ceil(Nmax_Omega * xorder):
+            if order <= ceil(Nmax_Omega):
                 start = time.perf_counter()
                 iLv_nth_mu, Omega_n = apply_iLv(
                     iLv_nth_mu,
@@ -140,13 +139,13 @@ def poly_moments(
                 OmegaWriter.write_line(Omega_n_flat)
                 # logging
                 s = "Ω"                                                     \
-                    + f"[{order:02d}/{ceil(Nmax_Omega * xorder):02d}]:"     \
+                    + f"[{order:02d}/{ceil(Nmax_Omega):02d}]:"              \
                     + " " * 8 + f"Terms = {len(iLv_nth_mu):8d}"             \
                     + " " * 8 + f"Time = {time_comm_and_project_Omega:8.1f}s."
                 print(tab_str(s, char = ' '))
 
         if do_auxOmega:
-            if order <= ceil(Nmax_auxOmega * xorder):
+            if order <= ceil(Nmax_auxOmega):
                 start = time.perf_counter()
                 iLv_QiLv_nth_mu, auxOmega_n = apply_QiLv(
                     iLv_QiLv_nth_mu, auxOmega_n,
@@ -163,7 +162,7 @@ def poly_moments(
                 auxOmegaWriter.write_line(auxOmega_n_flat)
                 # logging
                 s = "℧"                                                      \
-                    + f"[{order:02d}/{ceil(Nmax_auxOmega * xorder):02d}]:"\
+                    + f"[{order:02d}/{ceil(Nmax_auxOmega):02d}]:"            \
                     + " " * 8 + f"Terms = {len(iLv_QiLv_nth_mu):8d}"         \
                     + " " * 8 + f"Time = {time_comm_and_proj_K1:8.1f}s."
                 print(tab_str(s, char = ' '))

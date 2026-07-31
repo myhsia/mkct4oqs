@@ -32,7 +32,7 @@ def K1_cf(w, Omega, levels = None, eta = 5e-3):
     for dn, an in zip(D[-2::-1], a[-2::-1]):
         F = dn / (s - an - F)
     return F
-# TADF: \frac1{S - A_1 - \frac{\Delta_1}{S - A_2 - \frac{\Delta_2}{S - \ldots}}}
+# TADF: \frac1{S - A_1 - \frac{{\omega_s}_1}{S - A_2 - \frac{{\omega_s}_2}{S - \ldots}}}
 
 def CF_solver(moments_path, auxmoments_path):
     k1t = np.load(os.path.join(os.path.dirname(

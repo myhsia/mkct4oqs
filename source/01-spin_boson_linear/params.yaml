@@ -1,13 +1,12 @@
-xorder: 1.0
 # Pade_m: 7
 # Pade_n: 15
 Pade_m: 8
 Pade_n: 18
 Nmax_auxOmega: 1
 Omega: 0.0
-Delta: 20.0
+ws: 20.0
 beta: 5.0
 lambd: 0.5
 scale: 0.01
-wD: 1.0
+wC: 1.0
 anharmon: 0.2
