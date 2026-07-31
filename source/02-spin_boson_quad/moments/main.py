@@ -3,15 +3,12 @@ import mpmath as mp
 mp.dps = 31
 import numpy as np
 import yaml, os, sys, argparse
-from joblib import Memory
+from pathlib import Path
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../library"))
 from liouvillian.poly_moments import poly_moments
 from liouvillian.expval_bath_poly import expval_BathPoly
+from liouvillian.memory import memory_cache
 
-
-cache_dir = "cache"
-memory = Memory(location=cache_dir, verbose=0)
-memory.clear(warn=False)
 
 # load the parameters
 with open("../params.yaml", "r") as f:
@@ -22,28 +19,27 @@ with open("../params.yaml", "r") as f:
 Nmax_Omega = params["Pade_m"] + params["Pade_n"] + 2
 Nmax_auxOmega = params["Nmax_auxOmega"]
 
-lambd   = params["lambd"]
-wC      = params["wC"]
-Omega   = params["Omega"]
-ws      = params["ws"]
-beta    = params["beta"]
-anharmon= params["anharmon"]
+lambd       = params["lambd"]
+wC          = params["wC"]
+Omega       = params["Omega"]
+ws          = params["ws"]
+beta        = params["beta"]
+anharmon    = params["anharmon"]
 
 # rescale the parameters to avoid numerical issues
 beta /= rescale
-wC, Omega, ws = [
-    x * rescale for x in [wC, Omega, ws]]
+wC, Omega, ws = [x * rescale for x in [wC, Omega, ws]]
 
 # Quadratic coupling
 # parameters adapted from https://doi.org/10.1063/5.0134700.
 # In the convention of this file, poly_coeffs has the dimension of
 # energy, hence the J(w) will have the dimension of 1/[w]
 # So we rescaled the spectral density here
-theta_B = params["theta_B"]
-wB      = params["wB"]
-alp0    = lambd * theta_B**2
-alp1    = -(2.0 * lambd * wB)**0.5 * theta_B**2
-alp2    = 0.5 * wB * (theta_B**2 - 1.0)
+theta_B     = params["theta_B"]
+wB          = params["wB"]
+alp0        = lambd * theta_B**2
+alp1        = -(2.0 * lambd * wB)**0.5 * theta_B**2
+alp2        = 0.5 * wB * (theta_B**2 - 1.0)
 poly_coeffs = np.array([alp2, alp1 * 0, alp0 * 0]) * rescale
 
 INF = np.inf
@@ -74,35 +70,13 @@ def J_mp(w):
     return 2.0 * lambd * w * mp.exp(-w / wC) / rescale**2
 
 
-@memory.cache
-def theta(n: int):
-    def integrand(w):
-        return 2 / mp.pi * J_mp(w) * w**n
-
-    val_mp = mp.quad(integrand, [0, mp.inf])
-    return float(val_mp)
-
-
-@memory.cache
-def eta(n: int, quantum: bool = True):
-    def integrand(w):
-        if quantum:
-            return 1 / mp.pi * J_mp(w) * w**n / mp.tanh(beta * w / 2)
-        else:
-            return 2.0 / (mp.pi * beta) * J_mp(w) * w**(n-1)
-
-    val_mp = mp.quad(integrand, [0, mp.inf])
-    return float(val_mp)
-
-
-@memory.cache
-def expval_BathPoly_wrapper(bp_str: str, quantum: bool = True,
-                           ) -> complex:
-    # Create lambda wrappers that bake in the current quantum flag
-    _theta = lambda n: theta(n)
-    _eta   = lambda n: eta(n, quantum = quantum)
-    return expval_BathPoly(bp_str, _theta, _eta,
-                           quantum = quantum)
+cache_dir = Path(__file__).parent / "cache"
+theta, eta, expval_BathPoly_wrapper = memory_cache(
+    J_mp            = J_mp,
+    beta            = beta,
+    expval_BathPoly = expval_BathPoly,
+    cache_dir       = cache_dir,
+)
 
 
 def main():
