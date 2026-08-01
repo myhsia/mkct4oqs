@@ -33,12 +33,12 @@ wC, Omega, ws = [x * rescale for x in [wC, Omega, ws]]
 #### - Parameters adapted from https://doi.org/10.1063/5.0134700.
 # In the convention of this file, poly_coeffs has the dimension of energy,
 # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
-theta_B     = params["theta_B"]
-wB          = params["wB"]
-alp0        = lambd * theta_B**2
-alp1        = -(2.0 * lambd * wB)**0.5 * theta_B**2
-alp2        = 0.5 * wB * (theta_B**2 - 1.0)
-poly_coeffs = np.array([alp2, alp1 * 0, alp0 * 0]) * rescale
+theta_B       = params["theta_B"]
+wB            = params["wB"]
+alp0          = lambd * theta_B**2
+alp1          = -(2.0 * lambd * wB)**0.5 * theta_B**2
+alp2          = 0.5 * wB * (theta_B**2 - 1.0)
+poly_coeffs   = np.array([alp2, alp1 * 0, alp0 * 0]) * rescale
 ## 2.4 System Hamiltonian and Interaction Operator
 Hs = np.array([[0, 0], [0, ws]])
 V  = np.array([[0, 0], [0, 1]])
