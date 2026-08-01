@@ -1,5 +1,4 @@
 # %%
-# %%
 # 1. Requirements
 import mpmath as mp
 mp.dps = 31

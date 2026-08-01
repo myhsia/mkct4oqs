@@ -35,7 +35,7 @@ poly_coeffs = [1, 0]
 ## 2.4 System Hamiltonian and Interaction Operator
 Hs = ws / 2 * Pauli("z") + Omega * Pauli("x")
 V  = Pauli("z") / 2
-## 2.5 Operators for Mori Product## 2.5 Operators for Mori Product
+## 2.5 Operators for Mori Product
 #### - Basis operators: single
 A_mono = Pauli("x") / 2
 #### - Basis operators: spans the entire 2x2 space
