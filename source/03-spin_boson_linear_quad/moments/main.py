@@ -6,10 +6,10 @@ import numpy as np
 import yaml, os, sys, argparse
 from pathlib import Path
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../library"))
-from liouvillian.poly_moments import poly_moments
-from liouvillian.expval_bath_poly import expval_BathPoly
-from liouvillian.memory import memory_cache
-from liouvillian.utils import Pauli
+from symb_moments.poly_moments import poly_moments
+from symb_moments.expval_bath_poly import expval_BathPoly
+from symb_moments.memory import memory_cache
+from symb_moments.utils import Pauli
 
 
 # 2. Parameter & Model Configuration

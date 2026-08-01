@@ -25,7 +25,7 @@ from prony.deom import get_symmetrized_deom_inputs
 from spin_lattice_utils.third_party.deom import complex_2_json, convert, init_qmd, init_qmd_quad
 from spin_lattice_utils.third_party.deom import decompose_spe
 from spin_lattice_utils.third_party.deom import decompose_spe_prony_na
-from liouvillian.utils import Pauli
+from symb_moments.utils import Pauli
 
 import json
 
