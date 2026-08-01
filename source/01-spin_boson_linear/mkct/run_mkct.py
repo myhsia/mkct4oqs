@@ -7,8 +7,8 @@ import yaml
 import os
 import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../library"))
-from mkct.solver import MKCT_solver
-from mkct.runner import do_fft, save_time_cmplx
+from mkct_kit.solver import MKCT_solver
+from mkct_kit.runner import do_fft, save_time_cmplx
 
 
 def main():
