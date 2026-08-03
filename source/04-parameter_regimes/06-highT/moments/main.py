@@ -56,7 +56,7 @@ sigma_0_list = np.einsum('iyk,jxk->ijxy', A_list, A_list.conj())
 # 3. Spectral Density and Memory Cache
 def J_mp(w):
     return 2.0 * lambd * w * mp.exp(-w / wC)
-cache_dir = Path(__file__).parent / "cache"
+cache_dir = "cache"
 theta, eta, expval_BathPoly_wrapper = memory_cache(
     J_mp            = J_mp,
     beta            = beta,
