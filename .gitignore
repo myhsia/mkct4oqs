@@ -28,7 +28,7 @@
 
 # Python aux files
 /**/__pycache__
-/**/moments/*.dat
+/**/output/
 /**/mkct/*.dat
 /**/cache/
 /**/MWE/

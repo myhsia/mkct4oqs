@@ -1,4 +1,6 @@
 import numpy as np
+import os
+from pathlib import Path
 
 
 def do_fft(t, y, zero_padding = 0, nblocks = 20):
@@ -20,7 +22,7 @@ def do_fft(t, y, zero_padding = 0, nblocks = 20):
     Y = np.fft.fftshift(Y) * dt
     return w, Y
 
-def save_time_cmplx(t, C, filename, identifier = "") -> None:
+def save_time_cmplx(t, C, dir, filename, identifier = "") -> None:
     re, im = C.real, C.imag
     datout = np.column_stack((t, re, im))
     fmt = "%15.6e" * 3
@@ -33,5 +35,6 @@ def save_time_cmplx(t, C, filename, identifier = "") -> None:
     header = f"{header_list[0]:>13}"
     for i in range(1, len(header_list)):
         header += f"{header_list[i]:>15}"
-
-    np.savetxt(filename, datout, fmt = fmt, header = header)
+    filepath = Path(os.path.join(dir, filename))
+    filepath.parent.mkdir(parents = True, exist_ok = True)
+    np.savetxt(filepath, datout, fmt = fmt, header = header)
