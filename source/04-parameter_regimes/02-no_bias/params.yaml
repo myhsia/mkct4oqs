@@ -8,3 +8,7 @@ lambd: 1.0
 scale: 1.0
 wC: 1.0
 anharmon: 0.2
+xlims:
+  - [0, 9]
+  - 3
+absradius: 3
