@@ -52,15 +52,7 @@ local model_coupling_int = {
   "03-spin_boson_linear_quad",
 }
 local model_para_robust = {
-  "04-parameter_regimes/00-base_line",
-  "04-parameter_regimes/01-slow_system",
-  "04-parameter_regimes/02-no_bias",
-  "04-parameter_regimes/03-fast_bath",
-  "04-parameter_regimes/04-slow_bath",
-  "04-parameter_regimes/05-lowT",
-  "04-parameter_regimes/06-highT",
-  "04-parameter_regimes/07-weak_coupling",
-  "04-parameter_regimes/08-strong_coupling"
+  "04-parameter_regimes"
 }
 local model_list = {}
 if scheme == "basic" or scheme == "full" then
