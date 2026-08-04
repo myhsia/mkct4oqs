@@ -1,16 +1,20 @@
 import numpy as np
+import os
 from typing import Literal
+from pathlib import Path
 
 
 class MomentsWriter:
     def __init__(
-        self, flag,
+        self, dir, flag,
         projection: Literal["scalar", "matrix"] = "scalar"
     ):
         filename  = "corr_" if projection == "scalar" else "pop_"
         filename += flag + ".dat"
-        self.filename = filename
-        self.f = open(filename, 'w')
+        filepath  = Path(os.path.join(dir, filename))
+        filepath.parent.mkdir(parents = True, exist_ok = True)
+        self.filepath = filepath
+        self.f = open(filepath, 'w')
 
         # write the header
         if flag   in ['moments_quantum',

@@ -12,6 +12,7 @@ from copy import deepcopy
 
 
 def poly_moments(
+    dir: str,
     poly_coeffs: List[complex],
     Nmax_Omega: int,
     Nmax_auxOmega: int,
@@ -91,26 +92,26 @@ def poly_moments(
             raise ValueError("Anharmonic is unavailable under quantum case.")
         else:
             if do_auxOmega:
-                auxOmegaWriter = MomentsWriter(
-                    flag = 'auxmoments_quantum',    projection = projection)
+                auxOmegaWriter = MomentsWriter(dir  = dir,
+                    projection = projection,   flag = 'auxmoments_quantum')
             if do_Omega:
-                OmegaWriter    = MomentsWriter(
-                    flag = 'moments_quantum',       projection = projection)
+                OmegaWriter    = MomentsWriter(dir  = dir,
+                    projection = projection,   flag = 'moments_quantum')
     else:
         if anharmon != 0:
             if do_auxOmega:
-                auxOmegaWriter = MomentsWriter(
-                    flag = 'auxmoments_anharmonic', projection = projection)
+                auxOmegaWriter = MomentsWriter(dir  = dir,
+                    projection = projection,   flag = 'auxmoments_anharmonic')
             if do_Omega:
-                OmegaWriter    = MomentsWriter(
-                    flag = 'moments_anharmonic',    projection = projection)
+                OmegaWriter    = MomentsWriter(dir  = dir,
+                    projection = projection,   flag = 'moments_anharmonic')
         else:
             if do_auxOmega:
-                auxOmegaWriter = MomentsWriter(
-                    flag = 'auxmoments_classical',  projection = projection)
+                auxOmegaWriter = MomentsWriter(dir  = dir,
+                    projection = projection,   flag = 'auxmoments_classical')
             if do_Omega:
-                OmegaWriter    = MomentsWriter(
-                    flag = 'moments_classical',     projection = projection)
+                OmegaWriter    = MomentsWriter(dir  = dir,
+                    projection = projection,   flag = 'moments_classical')
 
     if do_Omega and do_auxOmega:
         print("Start Computing moments Ω[n] and ℧[n]",
