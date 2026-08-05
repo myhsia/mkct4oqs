@@ -4,7 +4,6 @@ import mpmath as mp
 mp.dps = 31
 import numpy as np
 import yaml, os, sys, argparse
-from pathlib import Path
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../library"))
 from symb_moments.poly_moments import poly_moments
 from symb_moments.expval_bath_poly import expval_BathPoly
@@ -60,11 +59,14 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws = [x * rescale for x in [wC, Omega, ws]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    Hs = ws / 2 * Pauli("z") + Omega * Pauli("x")
     V  = Pauli("z") / 2
+    Hs = ws * V + Omega * Pauli("x")
     #### - Linear coupling
     #### - In the convention of this file, `poly_coeffs` are dimensionless
-    poly_coeffs = [1, 0]
+    alp0          = 0
+    alp1          = 1
+    alp2          = 0
+    poly_coeffs   = np.array([alp2, alp1, alp0])
     # 4.4 Spectral Density and Memory Cache
     def J_mp(w):
         return 2.0 * lambd * w * mp.exp(-w / wC)
@@ -79,9 +81,9 @@ def main(prefix: str):
 
     # 5. Calculation Cases
     cases = [
-        (True,  0.0,      A_list, sigma_0_list, "matrix"),
-        (False, 0.0,      A_list, sigma_0_list, "matrix"),
-        (False, anharmon, A_list, sigma_0_list, "matrix"),
+        # (True,  0.0,      A_list, sigma_0_list, "matrix"),
+        # (False, 0.0,      A_list, sigma_0_list, "matrix"),
+        # (False, anharmon, A_list, sigma_0_list, "matrix"),
         (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
         (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
         (False, anharmon, A_mono, sigma_0_mono, "scalar")

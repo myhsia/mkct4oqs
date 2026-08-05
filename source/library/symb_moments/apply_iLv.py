@@ -77,7 +77,7 @@ def apply_QiLv(
     return apply_iLv(QiLv_QiLv_n_mu,
                      Hs, V, mu, sigma_0,
                      theta_func, eta_func, expval_func,
-                     poly_coeffs=poly_coeffs,
+                     poly_coeffs = poly_coeffs,
                      njobs = njobs, innermax = innermax,
                      quantum = quantum, anharmon = anharmon, beta = beta,
                      projection = projection)
