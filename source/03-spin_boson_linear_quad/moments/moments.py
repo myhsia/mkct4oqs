@@ -4,7 +4,6 @@ import mpmath as mp
 mp.dps = 31
 import numpy as np
 import yaml, os, sys, argparse
-from pathlib import Path
 sys.path.append(os.path.join(os.path.dirname(__file__), "../../library"))
 from symb_moments.poly_moments import poly_moments
 from symb_moments.expval_bath_poly import expval_BathPoly
@@ -61,8 +60,8 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws = [x * rescale for x in [wC, Omega, ws]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    Hs = np.array([[0, 0], [0, ws]])
-    V  = np.array([[0, 0], [0, 1]])
+    V  = 0.5 * (np.eye(2) - Pauli("z"))
+    Hs = ws * V
     #### - Quadratic coupling
     #### - Parameters adapted from https://doi.org/10.1063/5.0134700.
     # In the convention of this file, poly_coeffs has the dimension of energy,
