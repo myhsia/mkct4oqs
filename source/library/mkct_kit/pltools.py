@@ -3,47 +3,91 @@ import matplotlib.pyplot as plt
 from typing import TypeAlias
 PlotLine: TypeAlias = tuple[np.ndarray, np.ndarray, str, str, str]
 
-def reim4gridplt(
-    biylabel: list[str],
-    supxlabel: str,
-    xlims: list[tuple[float, float] | float],
-    plot_data: list[list[PlotLine]]
-) -> tuple[plt.Figure, np.ndarray]:
-    # 1. Unpack xlims cleanly
-    (x_min, x_max), x_step = xlims
-    xticks = np.arange(x_min, x_max + x_step / 2, x_step)
-    fig, axs = plt.subplots(
-        2, 2, sharey = 'row', sharex = 'col',
-        gridspec_kw = {'width_ratios': [1, 1], 'wspace': 0.1, 'hspace': 0.2}
-    )
-    # 2. Iterate directly over rows and columns
-    for row in range(2):
-        for col in range(2):
-            ax = axs[row, col]
-            # Parametric Title Positioning
-            title_text = r'$\Re$'        if col == 0 else r'$\Im$'
-            x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
-            y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
-            ax.set_title(title_text, x = x_pos, y = y_pos, ha = ha, va = va)
-            # Axis Limits & Formatting
-            ax.set_xlim(x_min, x_max)
-            ax.set_xticks(xticks)
-            ax.xaxis.set_tick_params(labelbottom = True)
-            ax.ticklabel_format(style = 'sci', scilimits   = (-1, 2),
-                                axis  = 'y',   useMathText = True)
-            ax.axhline(0, color = 'k', ls = '--', lw = 1)
-            # Plot lines for the current row
-            for x, y, label, color, ls in plot_data[row]:
-                data_part = y.real if col == 0 else y.imag
-                ax.plot(x, data_part, label = label, color = color, ls = ls)
-            # Left vs Right column formatting
-            if col == 0:
-                ax.set_ylabel(biylabel[row])
-            else:
-                ax.tick_params(left = False)
-                # Legend added ONCE per panel after plotting lines
-                ax.legend(loc = 4 if row == 0 else 1)
-    # 3. Figure-level adjustments
-    fig.supxlabel(supxlabel, y = 0)
-    fig.align_ylabels()
-    return fig, axs
+
+class GridPlt:
+    def reim4gridplt(
+        biylabel: list[str],
+        supxlabel: str,
+        xlims: list[tuple[float, float] | float],
+        plot_data: list[list[PlotLine]]
+    ) -> tuple[plt.Figure, np.ndarray]:
+        # 1. Unpack xlims cleanly
+        (x_min, x_max), x_step = xlims
+        xticks = np.arange(x_min, x_max + x_step / 2, x_step)
+        fig, axs = plt.subplots(
+            2, 2, sharey = 'row', sharex = 'col',
+            gridspec_kw = {'width_ratios': [1, 1], 'wspace': 0.1, 'hspace': 0.2}
+        )
+        # 2. Iterate directly over rows and columns
+        for row in range(2):
+            for col in range(2):
+                ax = axs[row, col]
+                # Parametric Title Positioning
+                title_text = r'$\Re$'        if col == 0 else r'$\Im$'
+                x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
+                y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
+                ax.set_title(title_text, x = x_pos, y = y_pos, ha = ha, va = va)
+                # Axis Limits & Formatting
+                ax.set_xlim(x_min, x_max)
+                ax.set_xticks(xticks)
+                ax.xaxis.set_tick_params(labelbottom = True)
+                ax.ticklabel_format(style = 'sci', scilimits   = (-2, 2),
+                                    axis  = 'y',   useMathText = True)
+                ax.axhline(0, color = 'k', ls = '--', lw = 1)
+                # Plot lines for the current row
+                for x, y, label, color, ls in plot_data[row]:
+                    data_part = y.real if col == 0 else y.imag
+                    ax.plot(x, data_part, label = label, color = color, ls = ls)
+                # Left vs Right column formatting
+                if col == 0:
+                    ax.set_ylabel(biylabel[row])
+                else:
+                    ax.tick_params(left = False)
+                    # Legend added ONCE per panel after plotting lines
+                    ax.legend(loc = 4 if row == 0 else 1)
+        # 3. Figure-level adjustments
+        fig.supxlabel(supxlabel, y = 0)
+        fig.align_ylabels()
+        return fig, axs
+
+    def reimgridcutplt(
+        biylabel: list[str],
+        supxlabel: str,
+        xlims: list[tuple[float, float] | float],
+        plot_data: list[PlotLine]
+    ) -> tuple[plt.Figure, np.ndarray]:
+        # 1. Unpack xlims cleanly
+        xticks = np.concatenate((
+            np.arange( xlims[0][0],  int(xlims[0][1] + 1),
+                    (xlims[0][1] - xlims[0][0])/xlims[1]),
+        -np.arange(-xlims[2][1], -int(xlims[2][0] - 1),
+                    (xlims[2][1] - xlims[2][0])/xlims[3])))
+        fig, axs = plt.subplots(
+            2, 2, sharey = 'row', sharex = 'col',
+            gridspec_kw = {'width_ratios': [3, 2], 'wspace': .05, 'hspace': 0}
+        )
+        # 2. Iterate directly over rows and columns
+        for row in range(2):
+            for col in range(2):
+                ax = axs[row, col]
+                # Axis Limits & Formatting
+                ax.ticklabel_format(style = 'sci', axis = 'y',
+                                    scilimits = (-2, 2), useMathText = True)
+                ax.axhline(0, color = 'k', ls = '--', lw = 1)
+                # Plot lines for the current row
+                for x, y, label, color, ls in plot_data:
+                    data_part = y.real if row == 0 else y.imag
+                    ax.plot(x, data_part, label = label, color = color, ls = ls)
+                    ax.set_xticks(xticks)
+                ax.set_xlim(xlims[2 * col])
+                # Left vs Right column formatting
+                if col == 0:
+                    ax.set_ylabel(biylabel[row])
+                else:
+                    ax.tick_params(left = False)
+                    # Legend added ONLY to the first panel after plotting lines
+                    if row == 0: ax.legend(loc = 1)
+        # 3. Figure-level adjustments
+        fig.supxlabel(supxlabel, y = 0)
+        fig.align_ylabels()
+        return fig, axs

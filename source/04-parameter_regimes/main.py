@@ -88,7 +88,6 @@ def main(prefix: str):
     ]
     for _quantum, _anharmon, _A, _sigma_0, _projection in cases:
         poly_moments(
-            "./output/moments/" + prefix,
             poly_coeffs,
             Nmax_Omega, Nmax_auxOmega,
             Hs, V, _A, _sigma_0,
@@ -97,7 +96,8 @@ def main(prefix: str):
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
             njobs = njobs, innermax = inner_max_num_threads,
             quantum = _quantum, anharmon = _anharmon, beta = beta,
-            projection = _projection)
+            projection = _projection,
+            dir = "./output/moments/" + prefix)
 
 
 # Define the running demo list
