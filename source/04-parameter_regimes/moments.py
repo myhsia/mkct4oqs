@@ -60,11 +60,14 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws = [x * rescale for x in [wC, Omega, ws]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    Hs = ws / 2 * Pauli("z") + Omega * Pauli("x")
     V  = Pauli("z") / 2
+    Hs = ws * V + Omega * Pauli("x")
     #### - Linear coupling
     #### - In the convention of this file, `poly_coeffs` are dimensionless
-    poly_coeffs = [1, 0]
+    alp0          = 0
+    alp1          = 1
+    alp2          = 0
+    poly_coeffs   = np.array([alp2, alp1, alp0])
     # 4.4 Spectral Density and Memory Cache
     def J_mp(w):
         return 2.0 * lambd * w * mp.exp(-w / wC)
