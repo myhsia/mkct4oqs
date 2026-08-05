@@ -8,13 +8,11 @@ plt.rc('text', usetex = True)
 plt.rc('text.latex',
         preamble = r'''\usepackage{lmodern, libertine, physics3}
                        \usephxmodu{operator}''')
-import yaml
-import os
-import sys
+import yaml, os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
-from mkct_kit.solver import MKCT_solver
-from mkct_kit.runner import do_fft, save_time_cmplx
-from mkct_kit.pltools  import reim4gridplt
+from mkct_kit.solver  import MKCT_solver
+from mkct_kit.runner  import do_fft, save_time_cmplx
+from mkct_kit.pltools import GridPlt
 
 
 def main(prefix: str):
@@ -28,6 +26,7 @@ def main(prefix: str):
         xlims     = params["xlims"]
         xlims[0]  = tuple(xlims[0])
         absradius = params["absradius"]
+        absbias   = params["absbias"]
     re, im = np.loadtxt("./output/moments/" + prefix + "/" +
                         "corr_moments_quantum.dat",    unpack = True)
     Omega_quantum = re + 1j * im
@@ -80,7 +79,7 @@ def main(prefix: str):
     with PdfPages("./output/figures/MKCT@" + prefix + ".pdf") as pdf:
         # Figure 1 & 2. Memory Kernel & Autocorrelation Function
         ## MKCT: Quantum v.s. Classical
-        reim4gridplt(
+        GridPlt.reim4gridplt(
             biylabel  = [r"$K_1(t)/K_1(0)$", r"$C_{\mu\mu}(t)/C_{\mu\mu}(0)$"],
             supxlabel = "Time",
             xlims     = xlims,
@@ -106,8 +105,8 @@ def main(prefix: str):
         ax.plot((w_a - ws), Cw_a.real,
                 color = 'C2', ls = '-.',
                 label = "Anharmonic")
-        ax.axvline(0, color = 'k', ls = '--', lw = 1)
-        ax.set_xlim(-absradius, +absradius)
+        ax.axvline(absbias, color = 'k', ls = '--', lw = 1)
+        ax.set_xlim(absbias - absradius, absbias + absradius)
         ax.set_xlabel(r"$\omega - \omega_s$")
         ax.set_ylabel(r"$I(\omega)$ (arb. units)")
         ax.legend(loc = 1)

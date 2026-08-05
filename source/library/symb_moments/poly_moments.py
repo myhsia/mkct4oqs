@@ -12,7 +12,6 @@ from copy import deepcopy
 
 
 def poly_moments(
-    dir: str,
     poly_coeffs: List[complex],
     Nmax_Omega: int,
     Nmax_auxOmega: int,
@@ -28,7 +27,8 @@ def poly_moments(
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
-    projection: Literal["scalar", "matrix"] = "scalar"
+    projection: Literal["scalar", "matrix"] = "scalar",
+    dir: str = "./"
 ) -> None:
     # Fast fail if invalid state
     assert not (quantum and anharmon != 0.0), \

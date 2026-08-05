@@ -10,3 +10,10 @@ lambd: 0.5
 scale: 0.01
 wC: 1.0
 anharmon: 0.2
+xlims:
+  - [0, 1.62]
+  - 5.4
+  - [10.2, 15]
+  - 2.4
+absradius: 3
+absbias: 0

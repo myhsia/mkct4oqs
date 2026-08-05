@@ -11,3 +11,10 @@ wB: 1.0
 wC: 0.5
 scale: 0.1
 anharmon: 0.2
+xlims:
+  - [0, 12.96]
+  - 5.4
+  - [20.4, 30]
+  - 2.4
+absradius: 2.5
+absbias: 0.2
