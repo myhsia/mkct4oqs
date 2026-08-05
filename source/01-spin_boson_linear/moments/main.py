@@ -97,7 +97,7 @@ def main(prefix: str):
             njobs = njobs, innermax = inner_max_num_threads,
             quantum = _quantum, anharmon = _anharmon, beta = beta,
             projection = _projection,
-            dir = "./",)
+            dir = "./")
 
 
 if __name__ == "__main__":
