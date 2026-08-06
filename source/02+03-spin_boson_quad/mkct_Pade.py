@@ -17,7 +17,7 @@ from mkct_kit.pltools import GridPlt
 
 def main(prefix: str):
     # 2. Loading parameters and data
-    with open(os.path.join("../", prefix + ".yaml"), "r") as f:
+    with open(os.path.join("./config/", prefix + ".yaml"), "r") as f:
         params    = yaml.safe_load(f)
         rescale   = params["scale"]
         ws        = params["ws"]
