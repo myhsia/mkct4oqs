@@ -26,7 +26,7 @@ inner_max_num_threads = args.inner_max_num_threads
 
 # 3. Common Configurations
 ## 3.1 Basis operators: single
-A_mono = Pauli("x") / 2
+A_mono = Pauli("x")
 ## 3.2 Basis operators: spans the entire 2x2 space
 A_list = np.zeros((4, 2, 2), dtype = np.float64)
 A_list[0, 0, 0] = 1
