@@ -88,12 +88,12 @@ def main(prefix: str):
 
     # 5. Calculation Cases
     cases = [
+        (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
+        (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
+        (False, anharmon, A_mono, sigma_0_mono, "scalar"),
         (True,  0.0,      A_list, sigma_0_list, "matrix"),
         (False, 0.0,      A_list, sigma_0_list, "matrix"),
         (False, anharmon, A_list, sigma_0_list, "matrix"),
-        (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
-        (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
-        (False, anharmon, A_mono, sigma_0_mono, "scalar")
     ]
     for _quantum, _anharmon, _A, _sigma_0, _projection in cases:
         poly_moments(
