@@ -86,10 +86,9 @@ def main(prefix: str):
             plot_data = [
                 (t_quantum,    K1t_quantum,    "Quantum",    "C0", "-"),
                 (t_classical,  K1t_classical,  "Classical",  "C3", "-."),
-                (t_anharmonic, K1t_anharmonic, "Anharmonic", "C2", "-.")]
+                (t_anharmonic, K1t_anharmonic, "Anharmonic", "C2", "-.")],
+            pdf = pdf, close_fig = True
         )
-        pdf.savefig()
-        plt.close()
         # Figure 2. Autocorrelation Function
         ## MKCT (Quantum) vs. MKCT (Classical)
         GridPlt.reimgridcutplt(
@@ -100,10 +99,9 @@ def main(prefix: str):
             plot_data = [
                 (t_quantum,    C_quantum,      "Quantum",    "C0", "-"),
                 (t_classical,  C_classical,    "Classical",  "C3", "-."),
-                (t_anharmonic, C_anharmonic,   "Anharmonic", "C2", "-.")]
+                (t_anharmonic, C_anharmonic,   "Anharmonic", "C2", "-.")],
+            pdf = pdf, close_fig = True
         )
-        pdf.savefig()
-        plt.close()
         # Figure 3. Absorption Lineshape Function
         ## MKCT (Quantum) vs. MKCT (Classical)
         fig = plt.figure()
