@@ -1,0 +1,24 @@
+# Padé
+linear: true
+quadratic: false
+# Pade_m: 12
+# Pade_n: 17
+Pade_m: 7
+Pade_n: 18
+# Symbolic Moments
+linear: true
+quadratic: false
+Nmax_auxOmega: 0
+Omega: 0.0
+ws: 1.0
+beta: 0.1
+lambd: 1.0
+eta: 1.0
+scale: 0.01
+wC: 1.0
+anharmon: 0.2
+xlims:
+  - [0, 3]
+  - 1
+absradius: 10
+absbias: 0
