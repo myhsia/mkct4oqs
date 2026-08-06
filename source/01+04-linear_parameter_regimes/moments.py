@@ -65,7 +65,7 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws, eta, wB = [x * rescale for x in [wC, Omega, ws, eta, wB]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    V  = Pauli("z") / 2
+    V  = 0.5 * Pauli("z")
     Hs = ws * V + Omega * Pauli("x")
     #### - Linear coupling
     #### - In the convention of this file, `poly_coeffs` are dimensionless
