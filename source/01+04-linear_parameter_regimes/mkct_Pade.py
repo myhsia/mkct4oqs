@@ -135,6 +135,7 @@ def main(prefix: str):
 
 # Define the running demo list
 RUNLIST = [
+    "01-spin_boson_linear",
     "40-base_line",
     "41-slow_system",
     "42-no_bias",

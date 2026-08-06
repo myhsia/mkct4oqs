@@ -2,7 +2,8 @@ import mpmath as mp
 from joblib import Memory
 
 
-def memory_cache(J_mp, quadratic, rescale, beta, expval_BathPoly, cache_dir = "cache"):
+def memory_cache(J_mp, rescale, beta, expval_BathPoly,
+                 quadratic: bool = False, cache_dir = "cache"):
     """
     Initializes joblib Memory in the specified cache_dir and returns
     folder-bound instances of `theta`, `eta`, and `expval_BathPoly_wrapper`.
@@ -27,7 +28,7 @@ def memory_cache(J_mp, quadratic, rescale, beta, expval_BathPoly, cache_dir = "c
                 return 1.0 / mp.pi * J_mp_rescaled(w) * w**n / \
                     mp.tanh(beta * w / 2)
             else:
-                return 2.0 / mp.pi * beta * J_mp_rescaled(w) * w**(n - 1)
+                return 2.0 / (mp.pi * beta) * J_mp_rescaled(w) * w**(n - 1)
 
         val_mp = mp.quad(integrand, [0, mp.inf])
         return float(val_mp)

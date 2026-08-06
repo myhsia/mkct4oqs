@@ -53,7 +53,7 @@ def main(prefix: str):
         Nmax_auxOmega = params["Nmax_auxOmega"]
         rescale       = params["scale"]
         lambd         = params["lambd"]
-        eta           = params["eta"]
+        _eta          = params["eta"]
         theta_B       = params["theta_B"]
         wB            = params["wB"]
         wC            = params["wC"]
@@ -63,7 +63,7 @@ def main(prefix: str):
         anharmon      = params["anharmon"]
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
-    wC, Omega, ws, eta, wB = [x * rescale for x in [wC, Omega, ws, eta, wB]]
+    wC, Omega, ws, _eta, wB = [x * rescale for x in [wC, Omega, ws, _eta, wB]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     V  = 0.5 * Pauli("z")
     Hs = ws * V + Omega * Pauli("x")
@@ -81,14 +81,13 @@ def main(prefix: str):
     # 4.4 Spectral Density and Memory Cache
     def J_mp(w):
         return 2.0 * lambd * w * mp.exp(-w / wC)
-    cache_dir = "./output/cache/" + prefix
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = J_mp,
-        quadratic       = quadratic,
         rescale         = rescale,
         beta            = beta,
         expval_BathPoly = expval_BathPoly,
-        cache_dir       = cache_dir,
+        quadratic       = quadratic,
+        cache_dir       = "./output/cache/" + prefix,
     )
 
 
