@@ -29,7 +29,4 @@
 # Python aux files
 /**/__pycache__
 /**/output/
-/**/mkct/*.dat
-/**/cache/
-/**/MWE/
 /**/00-example_thirdparty/
