@@ -1,0 +1,21 @@
+# Padé
+Pade_m: 5
+Pade_n: 9
+# Symbolic Moments
+linear: true
+quadratic: false
+Nmax_auxOmega: 0
+Omega: 0.0
+ws: 1.0
+beta: 1.0
+lambd: 1.0
+eta: 1.0
+scale: 0.1
+wC: 1.0
+anharmon: 0.2
+# MKCT Plotting
+xlims:
+  - [0, 6]
+  - 2
+absradius: 3
+absbias: 0
