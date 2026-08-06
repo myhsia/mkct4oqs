@@ -11,9 +11,12 @@ ws: 0.01
 beta: 1.0
 lambd: 1.0
 eta: 1.0
-scale: 0.1
+theta_B: 1.33
+wB: 1.0
 wC: 1.0
+scale: 0.1
 anharmon: 0.2
+# MKCT Plotting
 xlims:
   - [0, 6]
   - 2
