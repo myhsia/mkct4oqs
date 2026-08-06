@@ -23,8 +23,8 @@ def main(prefix: str):
         ws        = params["ws"]
         pade_m    = params["Pade_m"]
         pade_n    = params["Pade_n"]
-        xlims     = params["xlims"]
-        xlims[0]  = tuple(xlims[0])
+        raw_xlims = params["xlims"]
+        xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
         absradius = params["absradius"]
         absbias   = params["absbias"]
     re, im = np.loadtxt("./output/moments/" + prefix + "/" +
