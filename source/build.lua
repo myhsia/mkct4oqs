@@ -15,20 +15,22 @@ if #arg == 0 then
   scheme      = "full"
 else
   for _, flag in ipairs(arg) do
-    if     flag == "--moments"      then
+    if     flag == "--moments"          then
       clean_data = true
       run_moments = true
-    elseif flag == "--mkct"         then
+    elseif flag == "--mkct"             then
       run_mkct   = true
-    elseif flag == "--push"         then
+    elseif flag == "--push"             then
       push       = true
-    elseif flag == "--clean"        then
+    elseif flag == "--clean"            then
       clean_data = true
-    elseif flag == "--scheme=full"  then
+    elseif flag == "--scheme=linear"    then
+      scheme      = "linear"
+    elseif flag == "--scheme=quadratic" then
+      scheme      = "quadratic"
+    elseif flag == "--scheme=full"      then
       scheme      = "full"
-    elseif flag == "--scheme=basic" then
-      scheme      = "basic"
-    elseif flag == "--all"          then
+    elseif flag == "--all"              then
       clean_data  = true
       run_moments = true
       run_mkct    = true
@@ -46,20 +48,14 @@ local function format_time(seconds)
 end
 
 
-local model_coupling_int = {
-  "01-spin_boson_linear",
-  "02-spin_boson_quad",
-  "03-spin_boson_linear_quad",
-}
-local model_para_robust = {
-  "04-parameter_regimes"
-}
+local model_coupling_linear    = {"01+04-linear_parameter_regimes"}
+local model_coupling_quadratic = {"02+03-spin_boson_quad"}
 local model_list = {}
-if scheme == "basic" or scheme == "full" then
-  for _, v in ipairs(model_coupling_int) do table.insert(model_list, v) end
+if scheme == "linear"    or scheme == "full" then
+  table.insert(model_list, model_coupling_linear)
 end
-if scheme == "param" or scheme == "full" then
-  for _, v in ipairs(model_para_robust)  do table.insert(model_list, v) end
+if scheme == "quadratic" or scheme == "full" then
+  table.insert(model_list, model_coupling_quadratic)
 end
 
 -- os.execute("script MKCT.log")
@@ -70,9 +66,13 @@ local clean_cmd = "rm -rf *.log *.dat *.pdf && rm -rf ./cache"
 if clean_data then
   for i, path in ipairs(model_list) do
     os.execute(
-      string.format("cd %q/moments && " .. clean_cmd, path))
+      string.format("cd %q/output/cache   && " .. clean_cmd, path))
     os.execute(
-      string.format("cd %q/mkct    && " .. clean_cmd, path))
+      string.format("cd %q/output/moments && " .. clean_cmd, path))
+    os.execute(
+      string.format("cd %q/output/data    && " .. clean_cmd, path))
+    os.execute(
+      string.format("cd %q/output/figures    && " .. clean_cmd, path))
     --[======================================[--
     os.execute(
       string.format("cd %q/CF-MKCT && " .. clean_cmd, path))
