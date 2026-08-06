@@ -67,8 +67,12 @@ def main(prefix: str):
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     V  = 0.5 * Pauli("z")
     Hs = ws * V + Omega * Pauli("x")
-    #### - Linear coupling
-    #### - In the convention of this file, `poly_coeffs` are dimensionless
+    #### a. Linear coupling
+    ####    In the convention of this file, `poly_coeffs` are dimensionless
+    #### b. Quadratic coupling
+    ####    Parameters adapted from https://doi.org/10.1063/5.0134700.
+    # In the convention of this file, poly_coeffs has the dimension of energy,
+    # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
     alp0          = 0
     alp1          = 1
     alp2          = 0
@@ -80,6 +84,8 @@ def main(prefix: str):
     cache_dir = "./output/cache/" + prefix
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = J_mp,
+        quadratic       = quadratic,
+        rescale         = rescale,
         beta            = beta,
         expval_BathPoly = expval_BathPoly,
         cache_dir       = cache_dir,

@@ -67,8 +67,10 @@ def main(prefix: str):
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     V  = 0.5 * (np.eye(2) - Pauli("z"))
     Hs = ws * V
-    #### - Quadratic coupling
-    #### - Parameters adapted from https://doi.org/10.1063/5.0134700.
+    #### a. Linear coupling
+    ####    In the convention of this file, `poly_coeffs` are dimensionless
+    #### b. Quadratic coupling
+    ####    Parameters adapted from https://doi.org/10.1063/5.0134700.
     # In the convention of this file, poly_coeffs has the dimension of energy,
     # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
     alp0          = eta * theta_B**2
@@ -78,10 +80,12 @@ def main(prefix: str):
                                  linear = linear, quadratic = quadratic)
     # 4.4 Spectral Density and Memory Cache
     def J_mp(w):
-        return 2.0 * lambd * w * mp.exp(-w / wC) / rescale**2
+        return 2.0 * lambd * w * mp.exp(-w / wC)
     cache_dir = "./output/cache/" + prefix
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = J_mp,
+        quadratic       = quadratic,
+        rescale         = rescale,
         beta            = beta,
         expval_BathPoly = expval_BathPoly,
         cache_dir       = cache_dir,
