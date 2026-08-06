@@ -89,10 +89,9 @@ def main(prefix: str):
                 (t_anharmonic, K1t_anharmonic, "Anharmonic", "C2", "-.")],
                [(t_quantum,    C_quantum,      "Quantum",    "C0", "-"),
                 (t_classical,  C_classical,    "Classical",  "C3", "-."),
-                (t_anharmonic, C_anharmonic,   "Anharmonic", "C2", "-.")]]
+                (t_anharmonic, C_anharmonic,   "Anharmonic", "C2", "-.")]],
+            pdf = pdf, close_fig = True
         )
-        pdf.savefig()
-        plt.close()
         # Figure 3. Absorption Lineshape Function
         ## MKCT: Quantum v.s. Classical
         fig = plt.figure()

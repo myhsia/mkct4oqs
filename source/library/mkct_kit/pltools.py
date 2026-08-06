@@ -1,15 +1,19 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
 from typing import TypeAlias
 PlotLine: TypeAlias = tuple[np.ndarray, np.ndarray, str, str, str]
 
 
 class GridPlt:
+    @staticmethod
     def reim4gridplt(
         biylabel: list[str],
         supxlabel: str,
         xlims: list[tuple[float, float] | float],
-        plot_data: list[list[PlotLine]]
+        plot_data: list[list[PlotLine]],
+        pdf: PdfPages | None = None,
+        close_fig: bool = True
     ) -> tuple[plt.Figure, np.ndarray]:
         # 1. Unpack xlims cleanly
         (x_min, x_max), x_step = xlims
@@ -48,13 +52,22 @@ class GridPlt:
         # 3. Figure-level adjustments
         fig.supxlabel(supxlabel, y = 0)
         fig.align_ylabels()
+        # 4. Save if `pdf` handle is passed
+        if pdf is not None:
+            pdf.savefig(fig)
+        # 5. Close figure memory if requested
+        if close_fig:
+            plt.close(fig)
         return fig, axs
 
+    @staticmethod
     def reimgridcutplt(
         biylabel: list[str],
         supxlabel: str,
         xlims: list[tuple[float, float] | float],
-        plot_data: list[PlotLine]
+        plot_data: list[PlotLine],
+        pdf: PdfPages | None = None,
+        close_fig: bool = True
     ) -> tuple[plt.Figure, np.ndarray]:
         # 1. Unpack xlims cleanly
         xticks = np.concatenate((
@@ -90,4 +103,10 @@ class GridPlt:
         # 3. Figure-level adjustments
         fig.supxlabel(supxlabel, y = 0)
         fig.align_ylabels()
+        # 4. Save if `pdf` handle is passed
+        if pdf is not None:
+            pdf.savefig(fig)
+        # 5. Close figure memory if requested
+        if close_fig:
+            plt.close(fig)
         return fig, axs
