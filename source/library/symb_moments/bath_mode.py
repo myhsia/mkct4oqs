@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import List, Tuple, Callable
 
 
-@dataclass
+@dataclass(frozen = True, slots = True)
 class BathMode:
     """Extended definition of the bath modes
         z_j equiv q_j if sig = 1
@@ -15,6 +15,9 @@ class BathMode:
     """
     sig: int # signature = (1, -1), 1 for position, -1 for momentum
     n: int   # power of omega
+
+    def __hash__(self):
+        return hash((self.sig, self.n))
 
     def __str__(self):
         sig_str = "ρ" if self.sig == 1 else "π"

@@ -1,11 +1,10 @@
-import sympy as sp
 from symb_moments.bath_mode import BathMode, BathModeCommute, apply_iLB
 from typing import List, Tuple, Callable
-from copy import deepcopy
 from dataclasses import dataclass, field
+from bisect import insort
 
 
-@dataclass
+@dataclass(slots = True)
 class BathPolynomial:
     """Single term of a general bath polynomial
     BathPolynomial({BathMode}) =
@@ -32,15 +31,16 @@ class BathPolynomial:
     def _str_coeff(self):
         # the coeff part
         coeff_str = f"{self.coeff:6.3E} "
+
         return coeff_str
 
     def _str_poly(self):
-        # the polynomail part
-        poly_str = ""
-        for mode in self.pos_modes:
-            poly_str += str(mode) + ' '
-        for mode in self.mom_modes:
-            poly_str += str(mode) + ' '
+        # the polynomial part
+        return " ".join(
+            str(mode)
+            for mode in (*self.pos_modes, *self.mom_modes)
+        )
+
         return poly_str
 
     def __str__(self):
@@ -48,23 +48,18 @@ class BathPolynomial:
 
     @staticmethod
     def combine(poly_list: List['BathPolynomial']) -> List['BathPolynomial']:
-        # get the unique terms
-        poly_str_list = [str(poly) for poly in poly_list]
-        unique_str_list = list(set(poly_str_list))
-
-        # use a dictionary to store the new polynomial
-        new_poly_dict = {s: None for s in unique_str_list}
+        # Dictionary for storing the new terms
+        new_poly_dict = {}
 
         for poly in poly_list:
-            s = str(poly)
-            if new_poly_dict[s] is None:
-                new_poly_dict[s] = deepcopy(poly)
+            key = (tuple(poly.pos_modes), tuple(poly.mom_modes))
+            # Check if the unique polynomials
+            if key not in new_poly_dict:
+                new_poly_dict[key] = poly
             else:
-                new_poly_dict[s].coeff += poly.coeff
+                new_poly_dict[key].coeff += poly.coeff
 
-        # dictionary to list
-        new_poly_list = list(new_poly_dict.values())
-        return new_poly_list
+        return list(new_poly_dict.values())
 
     @staticmethod
     def move_momentum_right(
@@ -73,17 +68,18 @@ class BathPolynomial:
         theta_func: Callable[[int], complex],
         quantum: bool = True
     ) -> Tuple[List[complex], List[List[BathMode]]]:
-        # first compute the commutator of pi with all the position operators
         coeff_list = []
-        for rho in pos_modes:
-            comm = BathModeCommute(pi, rho, theta_func, quantum = quantum)
-            coeff_list.append(comm)
-
-        # construct the new mode list
         mode_list = []
-        for i in range(len(coeff_list)):
-            new_pos_modes = pos_modes[:i] + pos_modes[i+1:]
-            mode_list.append(new_pos_modes)
+        for i, rho in enumerate(pos_modes):
+            # 1. Compute the commutator of pi with all the position operators
+            coeff_list.append(
+                BathModeCommute(pi, rho, theta_func, quantum = quantum)
+            )
+            # 2. Construct the new mode list
+            new_modes = pos_modes.copy()
+            del new_modes[i]
+            mode_list.append(new_modes)
+
         return coeff_list, mode_list
 
     @staticmethod
@@ -93,17 +89,17 @@ class BathPolynomial:
         theta_func: Callable[[int], complex],
         quantum: bool = True
     ) -> Tuple[List[complex], List[List[BathMode]]]:
-        # first compute the commutator of rho with all the momentum operators
         comm_list = []
-        for pi in mom_modes:
-            comm = BathModeCommute(pi, rho, theta_func, quantum = quantum)
-            comm_list.append(comm)
-
-        # construct the new mode list
         mode_list = []
-        for i in range(len(comm_list)):
-            new_mom_modes = mom_modes[:i] + mom_modes[i+1:]
-            mode_list.append(new_mom_modes)
+        for i, pi in enumerate(mom_modes):
+            # 1. Compute the commutator of rho with all the position operators
+            comm_list.append(
+                BathModeCommute(pi, rho, theta_func, quantum = quantum)
+            )
+            # 2. construct the new mode list
+            new_modes = mom_modes.copy()
+            del new_modes[i]
+            mode_list.append(new_modes)
 
         return comm_list, mode_list
 
@@ -113,29 +109,28 @@ class BathPolynomial:
         theta_func: Callable[[int], complex],
         quantum: bool = True
     ) -> List['BathPolynomial']:
-        other_pos_modes = other.pos_modes
-        other_mom_modes = other.mom_modes
-        other_coeff = other.coeff
-
-        # new_poly = deepcopy(self)
-        tmp = deepcopy(self)
-
         # For the momentum operators in the other polynomial
         # recursively apply the left_multiply_mode function
-        new_poly_list = [tmp]
-        for mode in reversed(other_mom_modes):
+        new_poly_list = [
+            BathPolynomial(
+                coeff = self.coeff,
+                pos_modes = self.pos_modes.copy(),
+                mom_modes = self.mom_modes.copy(),
+            )
+        ]
+        for mode in reversed(other.mom_modes):
             new_poly_list_new = []
             for poly in new_poly_list:
-                new_poly_list_new += poly.left_multiply_mode(
-                    mode, theta_func, quantum = quantum)
+                new_poly_list_new.extend(poly.left_multiply_mode(
+                    mode, theta_func, quantum = quantum))
             new_poly_list = new_poly_list_new
 
         # For each position operator in the other polynomial
         # just append the position operator to the current polynomial
         for poly in new_poly_list:
-            poly.pos_modes += other_pos_modes
+            poly.pos_modes.extend(other.pos_modes)
             poly.sort_pos()
-            poly.coeff *= other_coeff
+            poly.coeff *= other.coeff
 
         return self.combine(new_poly_list)
 
@@ -149,36 +144,46 @@ class BathPolynomial:
             # if the signature is 1 (position), then simply
             # append the mode to the list of position modes
             # and the sort the list
-            new_poly = deepcopy(self)
-            new_poly.pos_modes.append(mode)
-            new_poly.sort_pos()
+            new_poly = BathPolynomial(
+                coeff     = self.coeff,
+                pos_modes = self.pos_modes.copy(),
+                mom_modes = self.mom_modes.copy(),
+            )
+            insort(new_poly.pos_modes, mode, key = lambda x: x.n)
             return [new_poly]
-
         else:
             if len(self.pos_modes) == 0:
                 # no position operator in the left
-                new_poly = deepcopy(self)
-                new_poly.mom_modes.append(mode)
-                new_poly.sort_mom()
+                new_poly = BathPolynomial(
+                    coeff     = self.coeff,
+                    pos_modes = self.pos_modes.copy(),
+                    mom_modes = self.mom_modes.copy(),
+                )
+
+                insort(new_poly.mom_modes, mode, key = lambda x: x.n)
                 return [new_poly]
             else:
                 # get the coeffs and the new mode list
                 coeff_list, modes_list = self.move_momentum_right(
                     mode, self.pos_modes, theta_func, quantum = quantum)
-                n_terms = len(coeff_list)
 
                 new_poly_list = []
-                for i in range(n_terms):
+                base_mom = self.mom_modes.copy()
+                for coeff_i, pos_i in zip(coeff_list, modes_list):
                     new_poly = BathPolynomial(
-                        coeff = self.coeff * coeff_list[i],
-                        pos_modes = modes_list[i],
-                        mom_modes = deepcopy(self.mom_modes)
+                        coeff = self.coeff * coeff_i,
+                        pos_modes = pos_i,
+                        mom_modes = base_mom.copy(),
                     )
                     new_poly_list.append(new_poly)
 
-                new_poly = deepcopy(self)
-                new_poly.mom_modes.append(mode)
-                new_poly.sort_mom()
+                new_poly = BathPolynomial(
+                    coeff     = self.coeff,
+                    pos_modes = self.pos_modes.copy(),
+                    mom_modes = self.mom_modes.copy(),
+                )
+
+                insort(new_poly.mom_modes, mode, key = lambda x: x.n)
                 new_poly_list.append(new_poly)
 
                 return self.combine(new_poly_list)
@@ -189,28 +194,27 @@ class BathPolynomial:
         theta_func: Callable[[int], complex],
         quantum: bool = True
     ) -> List['BathPolynomial']:
-        # For each momentum operator in the other polynomial
-        # just append the momentum operator to the current polynomial
-        tmp = deepcopy(self)
-
-        # new_poly = deepcopy(self)
-        # new_poly.mom_modes += other.mom_modes
-        # new_poly.sort_mom()
+        new_poly_list = [
+            BathPolynomial(
+                coeff = self.coeff,
+                pos_modes = self.pos_modes.copy(),
+                mom_modes = self.mom_modes.copy(),
+            )
+        ]
 
         # For the position operators in the other polynomial
         # recursively apply the right_multiply_mode function
-        new_poly_list = [tmp]
         for mode in other.pos_modes:
             new_poly_list_new = []
             for poly in new_poly_list:
-                new_poly_list_new += poly.right_multiply_mode(
-                    mode, theta_func, quantum = quantum)
+                new_poly_list_new.extend(poly.right_multiply_mode(
+                    mode, theta_func, quantum = quantum))
             new_poly_list = new_poly_list_new
 
         # For each momentum operator in the other polynomial
         # just append the momentum operator to the current polynomial
         for poly in new_poly_list:
-            poly.mom_modes += other.mom_modes
+            poly.mom_modes.extend(other.mom_modes)
             poly.sort_mom()
             poly.coeff *= other.coeff
 
@@ -226,36 +230,45 @@ class BathPolynomial:
             # if the signature is -1 (momentum), then simply
             # append the mode to the list of momentum modes
             # and the sort the list
-            new_poly = deepcopy(self)
-            new_poly.mom_modes.append(mode)
-            new_poly.sort_mom()
+            new_poly = BathPolynomial(
+                coeff     = self.coeff,
+                pos_modes = self.pos_modes.copy(),
+                mom_modes = self.mom_modes.copy(),
+            )
+            insort(new_poly.mom_modes, mode, key = lambda x: x.n)
             return [new_poly]
         else:
             # if there is no momentum operator on the right
             # then we simply append the position operator to the list
             if len(self.mom_modes) == 0:
-                new_poly = deepcopy(self)
-                new_poly.pos_modes.append(mode)
-                new_poly.sort_pos()
+                new_poly = BathPolynomial(
+                    coeff     = self.coeff,
+                    pos_modes = self.pos_modes.copy(),
+                    mom_modes = self.mom_modes.copy(),
+                )
+                insort(new_poly.pos_modes, mode, key = lambda x: x.n)
                 return [new_poly]
             else:
                 # get the coeffs and the new mode list
                 coeff_list, modes_list = self.move_position_left(
                     mode, self.mom_modes, theta_func, quantum = quantum)
-                n_terms = len(coeff_list)
 
                 new_poly_list = []
-                for i in range(n_terms):
+                base_pos = self.pos_modes.copy()
+                for coeff_i, mom_i in zip(coeff_list, modes_list):
                     new_poly = BathPolynomial(
-                        coeff = self.coeff * coeff_list[i],
-                        pos_modes = deepcopy(self.pos_modes),
-                        mom_modes = modes_list[i]
+                        coeff = self.coeff * coeff_i,
+                        pos_modes = base_pos.copy(),
+                        mom_modes = mom_i,
                     )
                     new_poly_list.append(new_poly)
 
-                new_poly = deepcopy(self)
-                new_poly.pos_modes.append(mode)
-                new_poly.sort_pos()
+                new_poly = BathPolynomial(
+                    coeff     = self.coeff,
+                    pos_modes = self.pos_modes.copy(),
+                    mom_modes = self.mom_modes.copy(),
+                )
+                insort(new_poly.pos_modes, mode, key = lambda x: x.n)
                 new_poly_list.append(new_poly)
 
                 return self.combine(new_poly_list)
@@ -278,11 +291,11 @@ class BathPolynomial:
 
         pos_modes = self.pos_modes
         mom_modes = self.mom_modes
-        n_pos, n_mom = len(pos_modes), len(mom_modes)
+        n_pos = len(pos_modes)
         all_modes = pos_modes + mom_modes
-        types = [0] * len(pos_modes) + [1] * len(mom_modes)
         new_poly_list = []
-        for ii, (tp, mode) in enumerate(zip(types, all_modes)):
+        for ii, mode in enumerate(all_modes):
+            tp = 0 if ii < n_pos else 1
             modes_before = all_modes[:ii]
             modes_after = all_modes[ii+1:]
             lb_terms = apply_iLB(mode, anharmon = anharmon, beta = beta)
@@ -301,22 +314,20 @@ class BathPolynomial:
                         pos_modes_after,
                         theta_func,
                         quantum = quantum)
-                    for i in range(len(coeff_list)):
-                        coeff_i = self.coeff * coeff * coeff_list[i]
-                        pos_modes_i = pos_modes_before + mode_list[i]
+                    base_mom = mom_modes.copy()
+                    for coeff_i, pos_modes_i in zip(coeff_list, mode_list):
                         new_poly = BathPolynomial(
-                            coeff = coeff_i,
-                            pos_modes = pos_modes_i,
-                            mom_modes = deepcopy(mom_modes)
+                            coeff     = self.coeff * coeff * coeff_i,
+                            pos_modes = pos_modes_before + pos_modes_i,
+                            mom_modes = base_mom.copy()
                         )
                         new_poly_list.append(new_poly)
 
                     coeff_last = self.coeff * coeff
                     pos_modes_last = pos_modes_before + pos_modes_after
-                    mom_modes_last = deepcopy(mom_modes)
-                    mom_modes_last.append(new_mom_mode)
+                    mom_modes_last = [*mom_modes, new_mom_mode]
                     new_poly = BathPolynomial(
-                        coeff = coeff_last,
+                        coeff     = coeff_last,
                         pos_modes = pos_modes_last,
                         mom_modes = mom_modes_last
                     )
@@ -335,19 +346,18 @@ class BathPolynomial:
                         mom_modes_before,
                         theta_func,
                         quantum = quantum)
-                    for i in range(len(coeff_list)):
-                        coeff_i = self.coeff * coeff * coeff_list[i]
-                        mom_modes_i = mode_list[i] + mom_modes_after
+                    base_pos = pos_modes.copy()
+                    for coeff_i, mom_modes_i in zip(coeff_list, mode_list):
                         new_poly = BathPolynomial(
-                            coeff = coeff_i,
-                            pos_modes = deepcopy(pos_modes),
-                            mom_modes = mom_modes_i
+                            coeff     = self.coeff * coeff * coeff_i,
+                            pos_modes = base_pos.copy(),
+                            mom_modes = mom_modes_i + mom_modes_after
                         )
                         new_poly_list.append(new_poly)
 
                     coeff_last = self.coeff * coeff
                     mom_modes_last = mom_modes_before + mom_modes_after
-                    pos_modes_last = deepcopy(pos_modes)
+                    pos_modes_last = pos_modes.copy()
                     pos_modes_last.append(new_pos_mode)
                     new_poly = BathPolynomial(
                         coeff = coeff_last,
@@ -380,11 +390,12 @@ class BathPolynomial:
             # compute the commutator
             comm = BathModeCommute(rho0, pi, theta_func, quantum = quantum)
             # comm = BathModeCommute(pi, rho0)
-            new_mom_list = mom_modes[:ii] + mom_modes[ii+1:]
+            new_mom = mom_modes.copy()
+            del new_mom[ii]
             new_poly = BathPolynomial(
-                coeff = self.coeff*comm,
-                pos_modes = deepcopy(self.pos_modes),
-                mom_modes = new_mom_list,
+                coeff     = self.coeff*comm,
+                pos_modes = self.pos_modes.copy(),
+                mom_modes = new_mom,
             )
             new_poly_list.append(new_poly)
         return self.combine(new_poly_list)
@@ -395,14 +406,14 @@ class BathPolynomial:
     ) -> complex:
         # evaluate the thermal expectation value of the current polynomial
 
-        # first compute the order of the polynomial
-        n = len(self.pos_modes) + len(self.mom_modes)
-
-        if n % 2 != 0:
+        # If the order of the polynomial %2 != 0
+        if (len(self.pos_modes) + len(self.mom_modes)) & 1:
             return 0.0
         else:
             # modes = self.pos_modes + self.mom_modes
             modes = self._str_poly()
 
-            assert self.coeff == 1.0, "The coefficient should be 1.0 at the expval stage"
+            if __debug__:
+                assert self.coeff == 1.0, \
+                    "The coefficient should be 1.0 at the expval stage"
             return expval_func(modes)

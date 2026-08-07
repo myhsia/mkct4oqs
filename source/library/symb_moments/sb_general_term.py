@@ -5,7 +5,6 @@ from symb_moments.utils import comm
 from dataclasses import dataclass
 from typing import List, Callable, Literal
 from numpy.typing import NDArray
-from copy import deepcopy
 
 
 @dataclass
@@ -77,7 +76,16 @@ class SBGeneralTerm:
         Hs: np.ndarray
     ) -> List['SBGeneralTerm']:
         new_op = 1.j * comm(Hs, self.op)
-        return [SBGeneralTerm(op = new_op, bathpoly = deepcopy(self.bathpoly))]
+        return [
+            SBGeneralTerm(
+                op = new_op,
+                bathpoly = BathPolynomial(
+                    coeff     = self.bathpoly.coeff,
+                    pos_modes = self.bathpoly.pos_modes.copy(),
+                    mom_modes = self.bathpoly.mom_modes.copy()
+                )
+            )
+        ]
 
     def apply_iLB(
         self,
@@ -90,10 +98,14 @@ class SBGeneralTerm:
             theta_func, quantum = quantum, anharmon = anharmon, beta = beta)
         new_general_list = []
         for poly in new_bathpoly_list:
-            coeff = poly.coeff
-            new_op = coeff * self.op
-            poly.coeff = 1.0
-            new_general_list.append(SBGeneralTerm(op = new_op, bathpoly = poly))
+            new_poly = BathPolynomial(
+                coeff     = 1.0,
+                pos_modes = poly.pos_modes,
+                mom_modes = poly.mom_modes
+            )
+            new_general_list.append(
+                SBGeneralTerm(op = poly.coeff*self.op, bathpoly = new_poly)
+            )
         return new_general_list
 
     def apply_iLSB(
@@ -108,116 +120,158 @@ class SBGeneralTerm:
         # = i.j * [V (a_1 x + a_2 x^2 + ... + a_n x^n), op bathpoly]
         # = 1.j * [V, op] \otimes (a_1 x + a_2 x^2 + ... + a_n x^n) bathpoly + 1.j * op V \otimes [a_1 x + a_2 x^2 + ... + a_n x^n, bathpoly]
         # = 1.j * [V op - op V + op V] \otimes (a_1 x + a_2 x^2 + ... + a_n x^n) bathpoly - 1.j * op V \otimes bathpoly * (a_1 x + a_2 x^2 + ... + a_n x^n)
-        a_n = poly_coeffs[:-1]
-        order_list = list(reversed(range(1, len(a_n) + 1)))
         new_general_list = []
+        poly_terms = [
+            (a, n)
+            for a, n in zip(
+                poly_coeffs[:-1],
+                reversed(range(1, len(poly_coeffs)))
+            )
+            if a != 0
+        ]
+        orders = {n for _, n in poly_terms}
+        mode_cache = {
+            n: [BathMode(1, 0) for _ in range(n)]
+            for n in orders
+        }
+        is_scalar = self.op.ndim == 2
         if quantum:
-            poly_interactions = []
-            for a, n in zip(a_n, order_list):
-                # if np.allclose(a, 0.0, atol=1e-10):
-                #     continue
-                modes = [BathMode(1, 0) for _ in range(n)]
-                poly = BathPolynomial(coeff = a, pos_modes = modes, mom_modes = [])
-                poly_interactions.append(poly)
             # --- Quantum Term 1: 1.j * [V, op] * U(q) * bathpoly ---
             # Tensor: Using `np.einsum('ij,ajk->aik', V, self.op)` for matrix
             #         to perform a sum-of-products iteration
             #         Using `np.dot(V, self.op)` for scalar
-            if self.op.ndim == 2:
+            # Tensor:
+            #   Scalar operator: use np.dot(V, self.op)
+            #   Operator list:   use np.einsum('ij,ajk->aik', V, self.op)
+
+            if is_scalar:
                 _new_op1 = 1.j * np.dot(V, self.op)
             else:
-                _new_op1 = 1.j * np.einsum('ij,ajk->aik', V, self.op)
+                _new_op1 = 1.j * np.einsum("ij,ajk->aik", V, self.op)
             new_bathpoly1_list = []
-            for poly in poly_interactions:
-                new_bathpoly1_list += self.bathpoly.left_multiply_poly(
-                    poly, mu_func, quantum = quantum)
+            for a, n in poly_terms:
+                poly = BathPolynomial(
+                    coeff     = a,
+                    pos_modes = mode_cache[n].copy(),
+                    mom_modes = []
+                )
+                new_bathpoly1_list.extend(
+                    self.bathpoly.left_multiply_poly(
+                        poly, mu_func, quantum = quantum
+                    )
+                )
 
             for poly in new_bathpoly1_list:
-                new_op1 = _new_op1 * poly.coeff
+                coeff = poly.coeff
                 poly.coeff = 1.0
                 new_general_list.append(
-                    SBGeneralTerm(op = new_op1, bathpoly = poly))
+                    SBGeneralTerm(op = _new_op1 * coeff, bathpoly = poly))
 
             # --- Quantum Term 2 ---
             # Tensor: Using `np.einsum('ij,ajk->aik', self.op, V)` for matrix
             #         to perform a sum-of-products iteration
             #         Using `np.dot(self.op, V)` for scalar
             # new_bathpoly2_list = self.bathpoly.apply_comm_rho0(mu_func)
-            if self.op.ndim == 2:
+            if is_scalar:
                 _new_op2 = -1.j * np.dot(self.op, V)
             else:
-                _new_op2 = -1.j * np.einsum('aij,jk->aik', self.op, V)
+                _new_op2 = -1.j * np.einsum("aij,jk->aik", self.op, V)
             new_bathpoly2_list = []
-            for poly in poly_interactions:
-                new_bathpoly2_list += self.bathpoly.right_multiply_poly(
-                    poly, mu_func, quantum = quantum)
+            for a, n in poly_terms:
+                poly = BathPolynomial(
+                    coeff     = a,
+                    pos_modes = mode_cache[n].copy(),
+                    mom_modes = []
+                )
+                new_bathpoly2_list.extend(
+                    self.bathpoly.right_multiply_poly(
+                        poly, mu_func, quantum = quantum
+                    )
+                )
 
             for poly in new_bathpoly2_list:
-                new_op2 = _new_op2 * poly.coeff
+                coeff = poly.coeff
                 poly.coeff = 1.0
                 new_general_list.append(
-                    SBGeneralTerm(op = new_op2, bathpoly = poly))
+                    SBGeneralTerm(op = _new_op2 * coeff, bathpoly = poly)
+                )
 
         else:
             # --- Classical Term 1: {O, V} U(q) bathpoly ---
             _new_op1 = 1.j * comm(V, self.op)
-            for a, n in zip(a_n, order_list):
-                new_poly = deepcopy(self.bathpoly)
-                new_poly.coeff *= a
-                new_poly.pos_modes += [BathMode(1, 0) for _ in range(n)]
+            base_pos_modes = self.bathpoly.pos_modes.copy()
+            base_mom_modes = self.bathpoly.mom_modes.copy()
+            for a, n in poly_terms:
+                new_poly = BathPolynomial(
+                    coeff     = self.bathpoly.coeff * a,
+                    pos_modes = base_pos_modes.copy(),
+                    mom_modes = base_mom_modes.copy()
+                )
+                new_poly.pos_modes.extend(mode_cache[n].copy())
                 new_poly.sort_pos()
 
-                new_op1 = _new_op1 * new_poly.coeff
+                coeff = new_poly.coeff
                 new_poly.coeff = 1.0
-                new_general_list.append(SBGeneralTerm(
-                    op = new_op1, bathpoly = new_poly))
+                new_general_list.append(
+                    SBGeneralTerm(op = _new_op1 * coeff, bathpoly = new_poly)
+                )
 
             # --- Term 2: - (op @ V) * U'(q) * \sum_k \mu_{n_k} P_{n_k...} ---
             # Notice no 1.j here. The Poisson bracket naturally spits out the classical real term.
-            if len(self.bathpoly.mom_modes) > 0:
-                if self.op.ndim == 2:
+            if len(base_mom_modes) > 0:
+                if is_scalar:
                     _new_op2 = -np.dot(self.op, V)
                 else:
                     _new_op2 = -np.einsum('aij,jk->aik', self.op, V)
 
                 # Sum over all momenta to remove one by one and multiply by \mu_k
-                for k, pk in enumerate(self.bathpoly.mom_modes):
+                # Multiply by U'(q) = \sum n * a_n * q^{n-1}
+                for k, pk in enumerate(base_mom_modes):
                     mu_k = mu_func(pk.n) # mu_func computes \mu_n
-                    new_mom_modes = self.bathpoly.mom_modes[:k] + self.bathpoly.mom_modes[k+1:]
+                    new_mom_modes = base_mom_modes.copy()
+                    del new_mom_modes[k]
 
-                    # Multiply by U'(q) = \sum n * a_n * q^{n-1}
-                    for a, n in zip(a_n, order_list):
+                    for a, n in poly_terms:
                         new_poly = BathPolynomial(
-                            coeff = mu_k * a * n * self.bathpoly.coeff,
-                            pos_modes = deepcopy(self.bathpoly.pos_modes),
-                            mom_modes = new_mom_modes
+                            coeff     = mu_k * a * n * self.bathpoly.coeff,
+                            pos_modes = base_pos_modes.copy(),
+                            mom_modes = new_mom_modes.copy()
                         )
                         if n - 1 > 0:
-                            new_poly.pos_modes += [BathMode(1, 0) for _ in range(n - 1)]
+                            new_poly.pos_modes.extend(mode_cache[n - 1].copy())
                             new_poly.sort_pos()
 
-                        new_op2 = _new_op2 * new_poly.coeff
+                        coeff = new_poly.coeff
                         new_poly.coeff = 1.0
-                        new_general_list.append(SBGeneralTerm(
-                            op = new_op2, bathpoly = new_poly))
+
+                        new_general_list.append(
+                            SBGeneralTerm(
+                                op = _new_op2 * coeff, bathpoly = new_poly
+                            )
+                        )
 
         return self.combine(new_general_list)
 
     @staticmethod
     def combine(term_list: List['SBGeneralTerm']) -> List['SBGeneralTerm']:
-        # get the unique polynomials
-        poly_str_list = [str(term.bathpoly) for term in term_list]
-        unique_str_list = list(set(poly_str_list))
-
-        # use a dictionary to store the new terms
-        new_term_dict = {s: None for s in unique_str_list}
+        # Dictionary for storing the new terms
+        new_term_dict = {}
 
         for term in term_list:
-            s = str(term.bathpoly)
-            if new_term_dict[s] is None:
-                new_term_dict[s] = deepcopy(term)
-                new_term_dict[s].op = term.op * term.bathpoly.coeff
-                new_term_dict[s].bathpoly.coeff = 1.0
+            s = term.bathpoly._str_poly()
+            # Check if the unique polynomials
+            if s not in new_term_dict:
+                new_term = SBGeneralTerm(
+                    op = term.op.copy(),
+                    bathpoly = BathPolynomial(
+                        coeff     = term.bathpoly.coeff,
+                        pos_modes = term.bathpoly.pos_modes.copy(),
+                        mom_modes = term.bathpoly.mom_modes.copy()
+                    )
+                )
+                new_term.op = term.op * term.bathpoly.coeff
+                new_term.bathpoly.coeff = 1.0
+                new_term_dict[s] = new_term
             else:
                 new_term_dict[s].op += term.op * term.bathpoly.coeff
         return list(new_term_dict.values())
@@ -234,8 +288,7 @@ class SBGeneralTerm:
         # Traverse the term_list and combine the terms with the pure_system_term
         # change inplace
         for ii, term in enumerate(term_list):
-            str_term = term.bathpoly._str_poly()
-            if str_term == "":
+            if not term.bathpoly.pos_modes and not term.bathpoly.mom_modes:
                 # Found the pure system term
                 term_list[ii].op += pure_system_term.op
 
@@ -254,9 +307,9 @@ class SBGeneralTerm:
         anharmon: float = 0.0,
         beta: float = 1.0
     ) -> List['SBGeneralTerm']:
-        terms = []
-        terms += self.apply_iLS(Hs)
-        terms += self.apply_iLB(
-            mu_func, quantum = quantum, anharmon = anharmon, beta = beta)
-        terms += self.apply_iLSB(poly_coeffs, V, mu_func, quantum = quantum)
+        terms = self.apply_iLS(Hs)
+        terms.extend(self.apply_iLB(
+            mu_func, quantum = quantum, anharmon = anharmon, beta = beta))
+        terms.extend(self.apply_iLSB(
+            poly_coeffs, V, mu_func, quantum = quantum))
         return terms
