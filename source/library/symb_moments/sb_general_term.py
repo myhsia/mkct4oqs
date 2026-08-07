@@ -110,6 +110,7 @@ class SBGeneralTerm:
         # = 1.j * [V op - op V + op V] \otimes (a_1 x + a_2 x^2 + ... + a_n x^n) bathpoly - 1.j * op V \otimes bathpoly * (a_1 x + a_2 x^2 + ... + a_n x^n)
         a_n = poly_coeffs[:-1]
         order_list = list(reversed(range(1, len(a_n) + 1)))
+        new_general_list = []
         if quantum:
             poly_interactions = []
             for a, n in zip(a_n, order_list):
@@ -118,9 +119,6 @@ class SBGeneralTerm:
                 modes = [BathMode(1, 0) for _ in range(n)]
                 poly = BathPolynomial(coeff = a, pos_modes = modes, mom_modes = [])
                 poly_interactions.append(poly)
-
-        new_general_list = []
-        if quantum:
             # --- Quantum Term 1: 1.j * [V, op] * U(q) * bathpoly ---
             # Tensor: Using `np.einsum('ij,ajk->aik', V, self.op)` for matrix
             #         to perform a sum-of-products iteration
