@@ -258,9 +258,9 @@ class SBGeneralTerm:
         new_term_dict = {}
 
         for term in term_list:
-            s = term.bathpoly._str_poly()
+            key = term.bathpoly._str_poly()
             # Check if the unique polynomials
-            if s not in new_term_dict:
+            if key not in new_term_dict:
                 new_term = SBGeneralTerm(
                     op = term.op.copy(),
                     bathpoly = BathPolynomial(
@@ -271,9 +271,9 @@ class SBGeneralTerm:
                 )
                 new_term.op = term.op * term.bathpoly.coeff
                 new_term.bathpoly.coeff = 1.0
-                new_term_dict[s] = new_term
+                new_term_dict[key] = new_term
             else:
-                new_term_dict[s].op += term.op * term.bathpoly.coeff
+                new_term_dict[key].op += term.op * term.bathpoly.coeff
         return list(new_term_dict.values())
 
     @staticmethod
