@@ -4,7 +4,7 @@ from numpy.typing import NDArray
 from scipy.linalg import expm
 from scipy.sparse.linalg import expm_multiply
 import matplotlib.pyplot as plt
-from mkct_kit.core import (
+from pade_mkct.core import (
     autocorr_convolution,
     get_Kn_initial,
     get_K_propagator,
@@ -14,6 +14,7 @@ from mkct_kit.core import (
 )
 from dataclasses import dataclass
 from typing import Tuple, Union
+
 
 @dataclass
 class MKCT_solver:

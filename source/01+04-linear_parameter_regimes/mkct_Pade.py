@@ -10,9 +10,9 @@ plt.rc('text.latex',
                        \usephxmodu{operator}''')
 import yaml, os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
-from mkct_kit.solver  import MKCT_solver
-from mkct_kit.runner  import do_fft, save_time_cmplx
-from mkct_kit.pltools import GridPlt
+from pade_mkct.solver  import MKCT_solver
+from pade_mkct.runner  import do_fft, save_time_cmplx
+from pltools import GridPlt
 
 
 def main(prefix: str):
@@ -135,7 +135,7 @@ def main(prefix: str):
 
 # Define the running demo list
 RUNLIST = [
-    "01-spin_boson_linear",
+    # "01-spin_boson_linear",
     "40-base_line",
     "41-slow_system",
     "42-no_bias",

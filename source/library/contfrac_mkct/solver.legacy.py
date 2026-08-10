@@ -34,24 +34,13 @@ def K1_cf(w, Omega, levels = None, eta = 5e-3):
     return F
 # TADF: \frac1{S - A_1 - \frac{{\omega_s}_1}{S - A_2 - \frac{{\omega_s}_2}{S - \ldots}}}
 
-def CF_solver(moments_path, auxmoments_path):
+def CF_solver(moments_path):
     k1t = np.load(os.path.join(os.path.dirname(
                   os.path.abspath(__file__)), "k_suyu_2.npy"))
     t1  = np.load(os.path.join(os.path.dirname(
                   os.path.abspath(__file__)), "t_suyu_2.npy"))
     re, im = np.loadtxt(moments_path, unpack = True)
     Omega = np.concatenate(([1.0 + 0j], re + 1j * im))
-    # Omega = np.delete(Omega, 4)
-    # re, im = np.loadtxt(auxmoments_path, unpack = True)
-    # auxOmega = np.concatenate(([Omega[1]], re + 1j * im))
-    # cf_Omega = np.zeros((Omega.size), complex)
-    # cf_Omega[0] = Omega[0]
-    # for i in range(1, Omega.size):
-    #     for j in range (0, i):
-    #         cf_Omega[i] += auxOmega[i - j - 1] * Omega[j]
-    # print(cf_Omega)
-    # print(Omega)
-    # Omega = cf_Omega[:]
 
     # 正向 (连续傅里叶变换的数值近似)
     N = len(t1)
