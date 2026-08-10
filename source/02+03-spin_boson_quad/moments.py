@@ -46,7 +46,7 @@ def main(prefix: str):
     # 4. Parameter & Model
     ## 4.1 Loading parameters from YAML
     with open(os.path.join("./config/", prefix + ".yaml"), "r") as f:
-        params = yaml.safe_load(f)
+        params        = yaml.safe_load(f)
         linear        = params["linear"]
         quadratic     = params["quadratic"]
         Nmax_Omega    = params["Pade_m"] + params["Pade_n"] + 2
