@@ -58,9 +58,9 @@ class SBGeneralTerm:
         elif projection == "matrix":
             if A.ndim        != 3:
                 raise ValueError("The shape (N, d, d) of A is expected.")
-            if self.op.ndim       != 3:
+            if self.op.ndim  != 3:
                 raise ValueError("The shape (N, d, d) of O is expected.")
-            if self.op.shape      != A.shape:
+            if self.op.shape != A.shape:
                 raise ValueError("A and O must have identical shape (N, d, d).")
             # Ω[j, i] = Tr(O[j] * A[i]†)
             Omega = np.einsum(

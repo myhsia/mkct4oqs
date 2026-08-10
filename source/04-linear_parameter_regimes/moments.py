@@ -5,10 +5,11 @@ mp.dps = 31
 import numpy as np
 import yaml, os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+from spin_boson import spin_boson_system
 from symb_moments.poly_moments import poly_moments
 from symb_moments.expval_bath_poly import expval_BathPoly
 from symb_moments.memory import memory_cache
-from symb_moments.utils import Pauli, parse_coeffs
+from symb_moments.utils import Pauli, parse_coeffs, basis
 
 
 ## 2. Arguments for joblib
@@ -37,7 +38,7 @@ n = A_list.shape[0]
 ## 3.3 Initial system density matrix: single
 # This basically assmues the initial time density matrix is ρ = σ_0 ⊗ ρ_B
 # σ_0 is the initial system density matrix and ρ_B is the bath density matrix
-sigma_0_mono = np.diagflat([1+0.j, 0])
+sigma_0_mono = basis(2, 0, kind = "ketbra")
 ## 3.4 Initial system density matrix: spans the entire 2x2 space
 sigma_0_list = np.einsum('iyk,jxk->ijxy', A_list, A_list.conj())
 
@@ -65,17 +66,18 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws, _eta, wB = [x * rescale for x in [wC, Omega, ws, _eta, wB]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    V  = 0.5 * Pauli("z")
-    Hs = ws * V + Omega * Pauli("x")
+    Hs, V = spin_boson_system(
+        model = "QSBM" if quadratic else "LSBM",
+        ws    = ws, Omega = Omega)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
     ####    Parameters adapted from https://doi.org/10.1063/5.0134700.
     # In the convention of this file, poly_coeffs has the dimension of energy,
     # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
-    alp0          = 0
-    alp1          = 1
-    alp2          = 0
+    alp0          = _eta * theta_B**2
+    alp1          = -(2.0 * _eta * wB)**0.5 * theta_B**2
+    alp2          = 0.5 * wB * (theta_B**2 - 1.0)
     poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
                                  linear = linear, quadratic = quadratic)
     # 4.4 Spectral Density and Memory Cache
@@ -116,7 +118,6 @@ def main(prefix: str):
 
 # Define the running demo list
 RUNLIST = [
-    "01-spin_boson_linear",
     "40-base_line",
     "41-slow_system",
     "42-no_bias",

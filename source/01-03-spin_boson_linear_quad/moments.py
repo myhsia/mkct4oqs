@@ -5,10 +5,11 @@ mp.dps = 31
 import numpy as np
 import yaml, os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+from spin_boson import spin_boson_system
 from symb_moments.poly_moments import poly_moments
 from symb_moments.expval_bath_poly import expval_BathPoly
 from symb_moments.memory import memory_cache
-from symb_moments.utils import Pauli, parse_coeffs
+from symb_moments.utils import Pauli, parse_coeffs, basis
 
 
 ## 2. Arguments for joblib
@@ -37,7 +38,7 @@ n = A_list.shape[0]
 ## 3.3 Initial system density matrix: single
 # This basically assmues the initial time density matrix is ρ = σ_0 ⊗ ρ_B
 # σ_0 is the initial system density matrix and ρ_B is the bath density matrix
-sigma_0_mono = np.diagflat([1+0.j, 0])
+sigma_0_mono = basis(2, 0, kind = "ketbra")
 ## 3.4 Initial system density matrix: spans the entire 2x2 space
 sigma_0_list = np.einsum('iyk,jxk->ijxy', A_list, A_list.conj())
 
@@ -65,8 +66,9 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws, _eta, wB = [x * rescale for x in [wC, Omega, ws, _eta, wB]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    V  = 0.5 * (np.eye(2) - Pauli("z"))
-    Hs = ws * V
+    Hs, V = spin_boson_system(
+        model = "QSBM" if quadratic else "LSBM",
+        ws    = ws, Omega = Omega)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
@@ -116,6 +118,7 @@ def main(prefix: str):
 
 # Define the running demo list
 RUNLIST = [
+    "01-spin_boson_linear",
     "02-spin_boson_quad",
     "03-spin_boson_linear_quad"
 ]
