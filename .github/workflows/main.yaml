@@ -1,0 +1,16 @@
+name: Publish New Release
+
+on:
+  push:
+    paths:
+      - "announcement.md"
+  workflow_dispatch:
+
+jobs:
+  create-release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
