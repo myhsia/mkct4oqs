@@ -97,9 +97,11 @@ def main(prefix: str):
     cases = [
         (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
         (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
+        (True,  anharmon, A_mono, sigma_0_mono, "scalar"),
         (False, anharmon, A_mono, sigma_0_mono, "scalar"),
         (True,  0.0,      A_list, sigma_0_list, "matrix"),
         (False, 0.0,      A_list, sigma_0_list, "matrix"),
+        (True,  anharmon, A_list, sigma_0_list, "matrix"),
         (False, anharmon, A_list, sigma_0_list, "matrix"),
     ]
     for _quantum, _anharmon, _A, _sigma_0, _projection in cases:

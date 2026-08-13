@@ -30,16 +30,17 @@ def poly_moments(
     projection: Literal["scalar", "matrix"] = "scalar",
     dir: str = "./"
 ) -> None:
-    # Fast fail if invalid state
-    assert not (quantum and anharmon != 0.0), \
-        "Anharmonic mode is only defined for classical dynamics."
-
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
     This script will return nothing but will always write the files:
-        - (aux)moments_quantum(_corr|_pop).dat:    Moments case: quantum
-        - (aux)moments_classical(_corr|_pop).dat:  Moments case: classical
-        - (aux)moments_anharmonic(_corr|_pop).dat: Moments case: anharmonic
+        - (aux)moments_quantum(_corr|_pop).dat:
+          Moments case: Quantum   (Anharmonic)
+        - (aux)moments_classical(_corr|_pop).dat:
+          Moments case: Quantum   (Harmonic)
+        - (aux)moments_quantah(_corr|_pop).dat:
+          Moments case: Classical (Anharmonic)
+        - (aux)moments_classicah(_corr|_pop).dat
+          Moments case: Classical (Harmonic)
 
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
 
@@ -87,31 +88,20 @@ def poly_moments(
     # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
     do_Omega    = Nmax_Omega    > 1
     do_auxOmega = Nmax_auxOmega > 1
-    if quantum:
-        if anharmon != 0:
-            raise ValueError("Anharmonic is unavailable under quantum case.")
-        else:
-            if do_auxOmega:
-                auxOmegaWriter = MomentsWriter(dir  = dir,
-                    projection = projection,   flag = 'auxmoments_quantum')
-            if do_Omega:
-                OmegaWriter    = MomentsWriter(dir  = dir,
-                    projection = projection,   flag = 'moments_quantum')
+    if quantum and anharmon != 0:
+        case_flag = 'quantah'
+    elif quantum:
+        case_flag = 'quantum'
+    elif anharmon != 0:
+        case_flag = 'classicah'
     else:
-        if anharmon != 0:
-            if do_auxOmega:
-                auxOmegaWriter = MomentsWriter(dir  = dir,
-                    projection = projection,   flag = 'auxmoments_anharmonic')
-            if do_Omega:
-                OmegaWriter    = MomentsWriter(dir  = dir,
-                    projection = projection,   flag = 'moments_anharmonic')
-        else:
-            if do_auxOmega:
-                auxOmegaWriter = MomentsWriter(dir  = dir,
-                    projection = projection,   flag = 'auxmoments_classical')
-            if do_Omega:
-                OmegaWriter    = MomentsWriter(dir  = dir,
-                    projection = projection,   flag = 'moments_classical')
+        case_flag = 'classical'
+    if do_auxOmega:
+        auxOmegaWriter = MomentsWriter(dir  = dir,
+            projection = projection,   flag = 'auxmoments_' + case_flag)
+    if do_Omega:
+        OmegaWriter    = MomentsWriter(dir  = dir,
+            projection = projection,   flag = 'moments_' + case_flag)
 
     if do_Omega and do_auxOmega:
         print("Start Computing moments Ω[n] and ℧[n]",
@@ -130,8 +120,12 @@ def poly_moments(
 
     Nmax = ceil(max(Nmax_Omega, Nmax_auxOmega))
     start_prog = time.perf_counter()
-    case_str = "Quantum Case" if quantum else \
-        ("Anharmonic Case" if anharmon != 0.0 else "Classical Case")
+    case_str = {
+        (True,  True):  "Quantum-Anharmonic Case"  ,
+        (True,  False): "Quantum-Harmonic Case"    ,
+        (False, True):  "Classical-Anharmonic Case",
+        (False, False): "Classical-Harmonic Case"  ,
+    }[(quantum, anharmon != 0.0)]
     print(tab_str(f"Timings ({case_str})"))
     for order in range(1, Nmax + 1):
         if do_Omega:

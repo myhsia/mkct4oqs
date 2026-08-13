@@ -1,6 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+plt.rcParams.update({
+    'font.size': 14, "text.usetex": True,
+    "text.latex.preamble": r'''\usepackage{physics3}
+                               \usephxmodu{operator}
+                               \usepackage{libertine, libertinust1math}'''
+})
 from typing import TypeAlias
 PlotLine: TypeAlias = tuple[np.ndarray, np.ndarray, str, str, str]
 
