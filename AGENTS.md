@@ -7,10 +7,19 @@ The following directories, files, and patterns MUST NOT be read or accessed unde
 - `*.log`
 - `.git/`
 - `**/__pycache__/`
-- `**/bibliography/`
 - `**/output/`
 - `**/00-example_thirdparty/`
 - `**/*_legacy/`
+
+Additionally, `./bibliography/` and all its subdirectories except for `./bibliography/aurora_minimal/` must NOT be read or accessed:
+
+- `bibliography/` (deny all)
+- `bibliography/aurora_minimal/` (allow — this is the sole exception)
+
+Additionally, `./output/` and all its subdirectories except for `./output/data/` must NOT be read or accessed:
+
+- `output/` (deny all)
+- `output/data/` (allow — this is the sole exception)
 
 Additionally, `./context/` and all its subdirectories except for `./context/drafts/` must NOT be read or accessed:
 
