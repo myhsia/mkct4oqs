@@ -1,0 +1,29 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": {
+      "*": "allow",
+      ".github/**": "deny",
+      ".gitignore": "deny",
+      "context/**": "deny",
+      "context/drafts/**": "deny",
+      ".git/**": "deny",
+      "**/__pycache__/**": "deny",
+      "**/bibliography/**": "deny",
+      "**/output/**": "deny",
+      "**/00-example_thirdparty/**": "deny",
+      "**/*_legacy/**": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      "rm .github/**": "deny",
+      "rm context/**": "deny",
+      "rm .git/**": "deny",
+      "rm **/__pycache__/**": "deny",
+      "rm **/bibliography/**": "deny",
+      "rm **/output/**": "deny",
+      "rm **/00-example_thirdparty/**": "deny",
+      "rm **/*_legacy/**": "deny"
+    }
+  }
+}
