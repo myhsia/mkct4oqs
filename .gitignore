@@ -1,5 +1,4 @@
 # Unnecessary files
-/build
 /bibliography
 /source/testfiles
 *.zip
@@ -30,3 +29,5 @@
 /**/__pycache__
 /**/output/
 /**/00-example_thirdparty/
+/**/*_legacy/
+/**/drafts/
