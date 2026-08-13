@@ -3,11 +3,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-plt.rcParams.update({'font.size': 14})
-plt.rc('text', usetex = True)
-plt.rc('text.latex',
-        preamble = r'''\usepackage{lmodern, libertine, physics3}
-                       \usephxmodu{operator}''')
 import yaml, os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from pade_mkct.solver  import MKCT_solver
@@ -28,72 +23,87 @@ def main(prefix: str):
         absradius = params["absradius"]
         absbias   = params["absbias"]
     re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                        "corr_moments_quantum.dat",    unpack = True)
-    Omega_quantum = re + 1j * im
+                        "corr_moments_quantum.dat",   unpack = True)
+    Omega_quantum   = re + 1j * im
     re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                        "corr_moments_classical.dat",  unpack = True)
+                        "corr_moments_classical.dat", unpack = True)
     Omega_classical = re + 1j * im
+    # re, im = np.loadtxt("./output/moments/" + prefix + "/" +
+    #                     "corr_moments_quantah.dat",   unpack = True)
+    # Omega_quantah   = re + 1j * im
     re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                        "corr_moments_anharmonic.dat", unpack = True)
-    Omega_anharmonic = re + 1j * im
+                        "corr_moments_classicah.dat", unpack = True)
+    Omega_classicah = re + 1j * im
 
 
     # 3. Calculating
     ## 3.1 Correlation Functions
-    solver_quantum    = MKCT_solver.init(Omega_quantum,     rescale = rescale)
-    solver_classical  = MKCT_solver.init(Omega_classical,   rescale = rescale)
-    solver_anharmonic = MKCT_solver.init(Omega_anharmonic,  rescale = rescale)
-    t_quantum, C_quantum       = solver_quantum.solve_pade(
+    solver_quantum   = MKCT_solver.init(Omega_quantum,   rescale = rescale)
+    solver_classical = MKCT_solver.init(Omega_classical, rescale = rescale)
+    # solver_quantah   = MKCT_solver.init(Omega_quantah,   rescale = rescale)
+    solver_classicah = MKCT_solver.init(Omega_classicah, rescale = rescale)
+    t_quantum, C_quantum     = solver_quantum.solve_pade(
         tf            = 10 * xlims[0][1],
         dt            = 1e-3,
         kernel_order  = 1,
         pade_order    = (pade_m, pade_n),
         conv_domain   = 'frequency')
-    t_classical, C_classical   = solver_classical.solve_pade(
+    t_classical, C_classical = solver_classical.solve_pade(
         tf            = 10 * xlims[0][1],
         dt            = 1e-3,
         kernel_order  = 1,
         pade_order    = (pade_m, pade_n),
         conv_domain   = 'frequency')
-    t_anharmonic, C_anharmonic = solver_anharmonic.solve_pade(
+    # t_quantah, C_quantah     = solver_quantah.solve_pade(
+    #     tf            = 10 * xlims[0][1],
+    #     dt            = 1e-3,
+    #     kernel_order  = 1,
+    #     pade_order    = (pade_m, pade_n),
+    #     conv_domain   = 'frequency')
+    t_classicah, C_classicah = solver_classicah.solve_pade(
         tf            = 10 * xlims[0][1],
         dt            = 1e-3,
         kernel_order  = 1,
         pade_order    = (pade_m, pade_n),
         conv_domain   = 'frequency')
     ## 3.2 Memory Kernels
-    K1t_quantum       = solver_quantum.K1t
-    K1t_classical     = solver_classical.K1t
-    K1t_anharmonic    = solver_anharmonic.K1t
+    K1t_quantum   = solver_quantum.K1t
+    K1t_classical = solver_classical.K1t
+    # K1t_quantah   = solver_quantah.K1t
+    K1t_classicah = solver_classicah.K1t
     ## 3.3 Absorption Lineshape Functions
     #### Zero padding to imr
-    Npad1 = C_quantum.size    * 10
-    Npad2 = C_classical.size  * 10
-    Npad3 = C_anharmonic.size * 10
-    w_q, Cw_q = do_fft(t_quantum,    C_quantum,    Npad1)
-    w_c, Cw_c = do_fft(t_classical,  C_classical,  Npad2)
-    w_a, Cw_a = do_fft(t_anharmonic, C_anharmonic, Npad3)
+    Npad_q  = C_quantum.size   * 10
+    Npad_c  = C_classical.size * 10
+    # Npad_aq = C_quantah.size   * 10
+    Npad_ac = C_classicah.size * 10
+    w_q, Cw_q   = do_fft(t_quantum,   C_quantum,   Npad_q)
+    w_c, Cw_c   = do_fft(t_classical, C_classical, Npad_c)
+    # w_aq, Cw_aq = do_fft(t_quantah,   C_quantah,   Npad_aq)
+    w_ac, Cw_ac = do_fft(t_classicah, C_classicah, Npad_ac)
 
 
     # 4. Plotting
     with PdfPages("./output/figures/MKCT@" + prefix + ".pdf") as pdf:
         # Figure 1 & 2. Memory Kernel & Autocorrelation Function
-        ## MKCT: Quantum v.s. Classical
+        ## MKCT: Quantum v.s. Classical vs. Anharmonic
         GridPlt.reim4gridplt(
             biylabel  = [r"$K_1(t)/K_1(0)$", r"$C_{\mu\mu}(t)/C_{\mu\mu}(0)$"],
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-               [(t_quantum,    K1t_quantum,    "Quantum",    "C0", "-"),
-                (t_classical,  K1t_classical,  "Classical",  "C3", "-."),
-                (t_anharmonic, K1t_anharmonic, "Anharmonic", "C2", "-.")],
-               [(t_quantum,    C_quantum,      "Quantum",    "C0", "-"),
-                (t_classical,  C_classical,    "Classical",  "C3", "-."),
-                (t_anharmonic, C_anharmonic,   "Anharmonic", "C2", "-.")]],
+               [(t_quantum,   K1t_quantum,   "Quantum",     "C0", "-"),
+                (t_classical, K1t_classical, "Classical",   "C3", "-."),
+                # (t_quantah,   K1t_quantah,   "Anharm (QM)", "C2", "-"),
+                (t_classicah, K1t_classicah, "Anharm (CL)", "C2", "-.")],
+               [(t_quantum,   C_quantum,     "Quantum",     "C0", "-"),
+                (t_classical, C_classical,   "Classical",   "C3", "-."),
+                # (t_quantah,   C_quantah,     "Anharm (QM)", "C2", "-"),
+                (t_classicah, C_classicah,   "Anharm (CL)", "C2", "-.")]],
             pdf = pdf, close_fig = True
         )
         # Figure 3. Absorption Lineshape Function
-        ## MKCT: Quantum v.s. Classical
+        ## MKCT: Quantum v.s. Classical vs. Anharmonic
         fig = plt.figure()
         ax = fig.add_subplot(111)
         ax.plot((w_q - ws), Cw_q.real,
@@ -101,9 +111,12 @@ def main(prefix: str):
         ax.plot((w_c - ws), Cw_c.real,
                 color = 'C3', ls = '-.',
                 label = "Classical")
-        ax.plot((w_a - ws), Cw_a.real,
+        # ax.plot((w_aq - ws), Cw_aq.real,
+        #         color = 'C2',
+        #         label = "Anharm (QM)")
+        ax.plot((w_ac - ws), Cw_ac.real,
                 color = 'C2', ls = '-.',
-                label = "Anharmonic")
+                label = "Anharm (CL)")
         ax.axvline(absbias, color = 'k', ls = '--', lw = 1)
         ax.set_xlim(absbias - absradius, absbias + absradius)
         ax.set_xlabel(r"$\omega - \omega_s$")
@@ -113,38 +126,44 @@ def main(prefix: str):
         plt.close()
 
     # Save the results for final production plots
-    save_time_cmplx(t_quantum,    K1t_quantum    / rescale**2,
+    save_time_cmplx(t_quantum,   K1t_quantum   / rescale**2,
                     "./output/data/" + prefix, "K1t_quantum.dat",
                     identifier = "K1_q(t)")
-    save_time_cmplx(t_classical,  K1t_classical  / rescale**2,
+    save_time_cmplx(t_classical, K1t_classical / rescale**2,
                     "./output/data/" + prefix, "K1t_classical.dat",
                     identifier = "K1_c(t)")
-    save_time_cmplx(t_classical,  K1t_anharmonic / rescale**2,
-                    "./output/data/" + prefix, "K1t_anharmonic.dat",
-                    identifier = "K1_a(t)")
-    save_time_cmplx(t_quantum,    C_quantum,
+    # save_time_cmplx(t_quantah,   K1t_quantah   / rescale**2,
+    #                 "./output/data/" + prefix, "K1t_quantah.dat",
+    #                 identifier = "K1_aq(t)")
+    save_time_cmplx(t_classicah, K1t_classicah / rescale**2,
+                    "./output/data/" + prefix, "K1t_classicah.dat",
+                    identifier = "K1_ac(t)")
+    save_time_cmplx(t_quantum,   C_quantum,
                     "./output/data/" + prefix, "C_quantum.dat",
                     identifier = "C_q(t)")
-    save_time_cmplx(t_classical,  C_classical,
+    save_time_cmplx(t_classical, C_classical,
                     "./output/data/" + prefix, "C_classical.dat",
                     identifier = "C_c(t)")
-    save_time_cmplx(t_anharmonic, C_anharmonic,
-                    "./output/data/" + prefix, "C_anharmonic.dat",
-                    identifier = "C_a(t)")
+    # save_time_cmplx(t_quantah,   C_quantah,
+    #                 "./output/data/" + prefix, "C_quantah.dat",
+    #                 identifier = "C_aq(t)")
+    save_time_cmplx(t_classicah, C_classicah,
+                    "./output/data/" + prefix, "C_classicah.dat",
+                    identifier = "C_ac(t)")
 
 
 # Define the running demo list
 RUNLIST = [
     # "01-spin_boson_linear",
     "40-base_line",
-    "41-slow_system",
-    "42-no_bias",
-    "43-fast_bath",
-    "44-slow_bath",
-    "45-lowT",
-    "46-highT",
-    "47-weak_coupling",
-    "48-strong_coupling"
+    # "41-slow_system",
+    # "42-no_bias",
+    # "43-fast_bath",
+    # "44-slow_bath",
+    # "45-lowT",
+    # "46-highT",
+    # "47-weak_coupling",
+    # "48-strong_coupling"
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:

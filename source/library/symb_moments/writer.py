@@ -17,24 +17,22 @@ class MomentsWriter:
         self.f = open(filepath, 'w')
 
         # write the header
-        if flag   in ['moments_quantum',
-                      'moments_classical',
-                      'moments_anharmonic']:
+        if flag.startswith("moments_"):
             RE_str = "Re[Omega_n]"
             IM_str = "Im[Omega_n]"
-        elif flag in ['auxmoments_quantum',
-                      'auxmoments_classical',
-                      'auxmoments_anharmonic']:
+        elif flag.startswith("auxmoments_"):
             RE_str = "Re[auxOmega_n]"
             IM_str = "Im[auxOmega_n]"
         else:
             raise ValueError(f"Invalid flag {flag}. Available flags are \
                                'moments_quantum', \
                                'moments_classical', \
-                               'moments_anharmonic' \
+                               'moments_quantah', \
+                               'moments_classicah', \
                                'auxmoments_quantum', \
-                               'auxmoments_classical', and \
-                               'auxmoments_anharmonic'.")
+                               'auxmoments_classical', \
+                               'auxmoments_quantah', and \
+                               'auxmoments_classicah'.")
 
         self.HEADER = f"# {RE_str:>18} {IM_str:>20}\n"
 
