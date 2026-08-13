@@ -2,6 +2,13 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+plt.rcParams.update({
+    'font.size': 14, "text.usetex": True,
+    "text.latex.preamble": r'''\usepackage{physics3}
+                               \usephxmodu{operator}
+                               \usepackage{libertine, libertinust1math}'''
+})
+
 
 def taylor_exp(x, n_terms, alpha):
   result = np.zeros_like(x)
@@ -25,8 +32,6 @@ y = np.exp(-alpha * x)
 order_list = [(1,2), (2,3), (3,4), (4,4), (4,5), (5,6), (6,7)]
 colors     = ['magenta', 'blue', 'green', 'olive', 'orange', 'red', 'purple']
 
-plt.rc('text', usetex = True)
-plt.rc('text.latex', preamble = r'\usepackage{sansmath, xfrac} \sansmath')
 with PdfPages('./Taylor_vs_Pade_Exponent.pdf') as pdf:
   plt.figure(figsize = (9,6))
   plt.axvline(x = 0, color = 'gray', linestyle = '-.', linewidth = 4)
