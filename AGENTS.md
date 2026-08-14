@@ -16,10 +16,11 @@ Additionally, `./bibliography/` and all its subdirectories except for `./bibliog
 - `bibliography/` (deny all)
 - `bibliography/aurora_minimal/` (allow — this is the sole exception)
 
-Additionally, `./output/` and all its subdirectories except for `./output/data/` must NOT be read or accessed:
+Additionally, `./output/` and all its subdirectories except for `./output/data/` and `./output/moments/` must NOT be read or accessed:
 
 - `output/` (deny all)
-- `output/data/` (allow — this is the sole exception)
+- `output/data/` (allow — this is one exception)
+- `output/moments/` (allow — this is another exception)
 
 Additionally, `./context/` and all its subdirectories except for `./context/drafts/` must NOT be read or accessed:
 
