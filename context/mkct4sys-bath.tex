@@ -357,13 +357,83 @@ For simplification, we consider the quartic term instead of the Morse term,
 by using Taylor expansion
 \[
     V_\text{Morse}(q_j)
-  = \frac{\omega_j}{2} \ab(q_j^2 - a' q_j^3 + \frac{7a'^2}{12} q_j^4 + o(q_j^5))
+  = \frac{\hbar \omega_j}{2}
+    \ab(q_j^2 - a' q_j^3 + \frac{7a'^2}{12} q_j^4 + o(q_j^5))
 \]
 Taking $a^2 = 7a'^2/6$, yields the Hamiltonian
 \begin{equation}
   H_\text{bath}^\text{II}
-= \sum_j \ab[\frac{\omega_j}{2} (p_j^2 + q_j^2) + \frac14 \omega_j a^2q_j^4]
+= \sum_j \ab[\frac{\hbar \omega_j}{2} (p_j^2 + q_j^2)
++ \frac14 \hbar \omega_j a^2q_j^4]
 \end{equation}
+
+\subsubsection{Quantum case}
+
+In the quantum case, the anharmonic bath Hamiltonian reads
+\begin{equation}\label{eq:quantum.anharmonic.bath}
+  \hat H_\text{bath}^\text{II}
+= \sum_j \ab[\frac12 \omega_j (\hat p_j^2 + \hat q_j^2)
+        + \frac14 \omega_j a^2 \hat q_j^4],
+\end{equation}
+where $\hbar = 1$ has been set, and $\hat q_j$, $\hat p_j$ are operators
+satisfying $[\hat q_j, \hat p_k] = \iu\delta_{jk}$.
+The Liouvillian acts through the commutator
+$\iu\mathcal L_\text{bath}^\text{II}\,\mathord\cdot
+ = \iu[\hat H_\text{bath}^\text{II}, \mathord\cdot]$.
+
+We first act the Liouvillian on $\hat q_j$:
+\[
+  \iu\mathcal L_\text{bath}^\text{II} \hat q_j = +\omega_j \hat p_j,
+\]
+where $[\hat q_j^2, \hat q_j] = [\hat q_j^4, \hat q_j] = 0$ are used,
+and $[\hat p_j^2, \hat q_j] = \hat p_j[\hat p_j, \hat q_j]
+  + [\hat p_j, \hat q_j]\hat p_j = -2\iu\hat p_j$.
+Thus the quartic term does not affect $\iu\mathcal L_\text{bath}^\text{II} \hat q_j$.
+
+Next, acting on $\hat p_j$ requires the commutator of $\hat q_j^4$ with $\hat p_j$.
+Employing the general identity (with $\hbar = 1$)
+\[
+  [\hat q^n, \hat p] = \iu n \hat q^{n-1},
+\]
+which follows from $[\hat q, \hat p] = \iu$ and the Leibniz rule, we set $n=4$:
+\[
+  [\hat q_j^4, \hat p_j] = 4\iu \hat q_j^3.
+\]
+Then
+\[
+  \iu\mathcal L_\text{bath}^\text{II} \hat p_j
+= -\omega_j(\hat q_j + a^2 \hat q_j^3),
+\]
+where $[\hat p_j^2, \hat p_j] = 0$ and $[\hat q_j^2, \hat p_j]
+= \hat q_j[\hat q_j, \hat p_j] + [\hat q_j, \hat p_j]\hat q_j
+= 2\iu\hat q_j$ are used.
+The result has the same algebraic form as the classical case
+in~\zcref{eq:classical.Liouvillian.act.qp}, but $\hat q_j$ and $\hat p_j$ are
+now non-commuting operators.
+
+Finally, extending to the generalized operators
+$\hat P_n = \sum_j c_j \omega_j^n \hat p_j$ and
+$\hat Q_m = \sum_j c_j \omega_j^m \hat q_j$, we obtain
+\begin{align}
+  \iu\mathcal L_\text{bath}^\text{II} \hat Q_m
+& = \sum_j c_j \omega_j^m
+    \iu\mathcal L_\text{bath}^\text{II} \hat q_j
+  = +\hat P_{m+1},
+  \label{eq:quantum.anharmonic.L.act.Q}\\
+  \iu\mathcal L_\text{bath}^\text{II} \hat P_n
+& = \sum_j c_j \omega_j^n
+    \iu\mathcal L_\text{bath}^\text{II} \hat p_j
+  = -\hat Q_{n+1} - a^2 \sum_j c_j \omega_j^{n+1} \hat q_j^3.
+  \label{eq:quantum.anharmonic.L.act.P}
+\end{align}
+Unlike the harmonic case where both generalized operators transform into one
+another, here $\iu\mathcal L_\text{bath}^\text{II} \hat P_n$ contains a
+residual sum $\sum_j c_j \omega_j^{n+1} \hat q_j^3$ that cannot be expressed
+solely in terms of $\hat P_{n'}$ and $\hat Q_{m'}$.
+This is the key consequence of the anharmonic correction in the quantum case.
+
+\subsubsection{Classical case}
+
 The equations of motion for the bath variables dictate how the Liouvillian transforms the bath operators $q_k$ and $p_k$:
 \[
   \begin{aligned}
@@ -373,6 +443,26 @@ The equations of motion for the bath variables dictate how the Liouvillian trans
   = -\omega_j (q_j + a^2 q_j^3).
   \end{aligned}
 \]
+
+Extending to the generalized coordinates
+$Q_m = \sum_j c_j \omega_j^m q_j$ and
+$P_n = \sum_j c_j \omega_j^n p_j$, we obtain
+\begin{align}
+  \iu\mathcal L_\text{bath}^\text{II} Q_m
+& = \sum_j c_j \omega_j^m
+    \iu\mathcal L_\text{bath}^\text{II} q_j
+  = +P_{m+1},
+  \label{eq:classical.anharmonic.L.act.Q}\\
+  \iu\mathcal L_\text{bath}^\text{II} P_n
+& = \sum_j c_j \omega_j^n
+    \iu\mathcal L_\text{bath}^\text{II} p_j
+  = -Q_{n+1} - a^2 \sum_j c_j \omega_j^{n+1} q_j^3.
+  \label{eq:classical.anharmonic.L.act.P}
+\end{align}
+The residual sum $\sum_j c_j \omega_j^{n+1} q_j^3$ in
+$\iu\mathcal L_\text{bath}^\text{II} P_n$ cannot be reduced to the generalized
+coordinates $P_{n'}$ and $Q_{m'}$, which is the direct consequence of the
+anharmonic correction.
 
 In the calculation, we sightly take $a = \qty{0.2}{\per\bohr}$ for mildly
 anharmonic and $a = \qty{0.8}{\per\bohr}$ for strongly anharmonic
