@@ -341,11 +341,7 @@ into $\iu\mathcal L_\text{sys-bath}G = \{G, H_\text{sys-bath}\}$
 Then, we can evaluate the higher-order moments $\Omega_n$ in
 Memory kernel coupling theory (MKCT).
 
-\subsection{Classical case (Anharmonic)}
-
-One important thing need to be declared is that the anharmonic is only
-avaliable in the classical case. Because it is easy to handle with the partial
-derivative of the Poisson bracket unlike the commutator in the quantum case.
+\subsection{The Anharmonic Term}
 
 Replacing the harmonic potential of each bath mode with a Morse potential yields
 \begin{equation}
@@ -356,46 +352,7 @@ Replacing the harmonic potential of each bath mode with a Morse potential yields
         \ab[p_j^2 + \frac1{a^2} (1 - \upe^{-a q_j})^2]
   \end{aligned}
 \end{equation}
-with $D_j = \hbar\omega_j/2a^2$. The exponential term makes the anharmonic is
-\emph{only} computable in the classical case.
-Because after calculating the commutator in the action of Liouvillian, it is
-hard to evaluate $P$ and $Q$; but it is easy to do for the classical case since
-it uses Poisson bracket (to take the derivative) instead of the commutator.
-
-In the calculation, we sightly take $a = \qty{0.2}{\per\bohr}$ for mildly
-anharmonic and $a = \qty{0.8}{\per\bohr}$ for strongly anharmonic
-as~\cite{baird2025anharmonic} did.
-
-Similarly to~\zcref{eq:classical.Liouvillian.act.qp}, by acting the anharmonic
-bath Liouvillian on $q_j$ and $p_j$, we can obtain
-\begin{equation}\label{eq:anharmonic.Liouvillian.act.qp}
-  \begin{aligned}
-    \iu \mathcal L_\text{bath}^\text{II} q_j & = \{q_j, H_\text{bath}^\text{II}\}
-  = +\omega_j p_j,\\
-    \iu \mathcal L_\text{bath}^\text{II} p_j & = \{p_j, H_\text{bath}^\text{II}\}
-  = -\frac{\omega_j}{a} (\upe^{-aq_j} - \upe^{-2aq_j}).
-  \end{aligned}
-\end{equation}
-
-Furthermore, the generalized coordinates satisfy
-\begin{equation}\label{eq:anharmonic.Liouvillian.act.QP}
-  \begin{aligned}
-    \iu\mathcal L_\text{bath}^\text{II} Q_m & = +P_{m+1},\\
-    \iu\mathcal L_\text{bath}^\text{II} P_n &
-    = -\frac1a \sum_j \ab[c_j \omega_j^{n+1} (\upe^{-aq_j} - \upe^{-2aq_j})]\\
-  & = -Q_{n+1} \frac{\upe^{-aq_j} - \upe^{-2aq_j}}{aq_j} = - Q_{n+1} f(aq_j).
-  \end{aligned}
-\end{equation}
-
-Replacing the Poisson brackets in~\zcref{eq:classical.Liouvillian.act.bath},
-\begin{multline}
-  \iu \mathcal L_\text{bath}^\text{II} G
-= O \biggl(\sum_j P_{m_j+1}          \prod_{\alpha\neq j} Q_{m_\alpha}
-                                     \prod_k P_{n_k}\\
-    \quad- \sum_k  Q_{n_k+1} f(aq_j) \prod_j Q_{m_j}
-                                     \prod_{\alpha\neq k} P_{n_\alpha}\biggr).
-\end{multline}
-
+with $D_j = \hbar\omega_j/2a^2$.
 For simplification, we consider the quartic term instead of the Morse term,
 by using Taylor expansion
 \[
@@ -416,6 +373,10 @@ The equations of motion for the bath variables dictate how the Liouvillian trans
   = -\omega_j (q_j + a^2 q_j^3).
   \end{aligned}
 \]
+
+In the calculation, we sightly take $a = \qty{0.2}{\per\bohr}$ for mildly
+anharmonic and $a = \qty{0.8}{\per\bohr}$ for strongly anharmonic
+as~\cite{baird2025anharmonic} did.
 
 
 \section{Bath averages}
