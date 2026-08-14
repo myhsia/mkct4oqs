@@ -78,9 +78,9 @@ class GridPlt:
         # 1. Unpack xlims cleanly
         xticks = np.concatenate((
             np.arange( xlims[0][0],  int(xlims[0][1] + 1),
-                    (xlims[0][1] - xlims[0][0])/xlims[1]),
-        -np.arange(-xlims[2][1], -int(xlims[2][0] - 1),
-                    (xlims[2][1] - xlims[2][0])/xlims[3])))
+                      (xlims[0][1] - xlims[0][0])/xlims[1]),
+           -np.arange(-xlims[2][1], -int(xlims[2][0] - 1),
+                      (xlims[2][1] - xlims[2][0])/xlims[3])))
         fig, axs = plt.subplots(
             2, 2, sharey = 'row', sharex = 'col',
             gridspec_kw = {'width_ratios': [3, 2], 'wspace': .05, 'hspace': 0}
