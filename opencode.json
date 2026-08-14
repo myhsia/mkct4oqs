@@ -5,8 +5,6 @@
       "*": "allow",
       ".github/**": "deny",
       ".gitignore": "deny",
-      "context/**": "deny",
-      "context/drafts/**": "deny",
       ".git/**": "deny",
       "**/__pycache__/**": "deny",
       "**/bibliography/**": "deny",
@@ -17,7 +15,6 @@
     "bash": {
       "*": "ask",
       "rm .github/**": "deny",
-      "rm context/**": "deny",
       "rm .git/**": "deny",
       "rm **/__pycache__/**": "deny",
       "rm **/bibliography/**": "deny",
