@@ -43,25 +43,25 @@ def main(prefix: str):
     solver_quantah   = MKCT_solver.init(Omega_quantah,   rescale = rescale)
     solver_classicah = MKCT_solver.init(Omega_classicah, rescale = rescale)
     t_quantum, C_quantum     = solver_quantum.solve_pade(
-        tf            = 10 * xlims[0][1],
+        tf            = 4 * xlims[0][1],
         dt            = 1e-3,
         kernel_order  = 1,
         pade_order    = (pade_m, pade_n),
         conv_domain   = 'frequency')
     t_classical, C_classical = solver_classical.solve_pade(
-        tf            = 10 * xlims[0][1],
+        tf            = 4 * xlims[0][1],
         dt            = 1e-3,
         kernel_order  = 1,
         pade_order    = (pade_m, pade_n),
         conv_domain   = 'frequency')
     t_quantah, C_quantah     = solver_quantah.solve_pade(
-        tf            = 10 * xlims[0][1],
+        tf            = 4 * xlims[0][1],
         dt            = 1e-3,
         kernel_order  = 1,
         pade_order    = (pade_m, pade_n),
         conv_domain   = 'frequency')
     t_classicah, C_classicah = solver_classicah.solve_pade(
-        tf            = 10 * xlims[0][1],
+        tf            = 4 * xlims[0][1],
         dt            = 1e-3,
         kernel_order  = 1,
         pade_order    = (pade_m, pade_n),
@@ -155,15 +155,13 @@ def main(prefix: str):
 
 # Define the running demo list
 RUNLIST = [
-    "40-base_line",
-    "41-slow_system",
-    "42-no_bias",
+    # "40-base_line"4
     "43-fast_bath",
-    "44-slow_bath",
-    "45-lowT",
-    "46-highT",
-    "47-weak_coupling",
-    "48-strong_coupling"
+    # "44-slow_bath",
+    # "45-lowT",
+    # "46-highT",
+    # "47-weak_coupling",
+    # "48-strong_coupling"
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
