@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 
-def do_fft(t, y, zero_padding = 0, nblocks = 20):
+def do_fft(t, y, zero_padding = 0, nblocks = 20, inversew: bool = False):
     dt = t[1] - t[0]
     if zero_padding > 0:
         y_blockd = np.array_split(y, nblocks)
@@ -20,7 +20,7 @@ def do_fft(t, y, zero_padding = 0, nblocks = 20):
 
     Y = np.fft.fft(y)
     Y = np.fft.fftshift(Y) * dt
-    return w, Y
+    return -w if inversew else w, Y
 
 def save_time_cmplx(t, C, dir, filename, identifier = "") -> None:
     re, im = C.real, C.imag

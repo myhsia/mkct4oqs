@@ -1,8 +1,10 @@
-linear: false
-quadratic: true
+# Padé
 Pade_m: 7
 # Pade_n: 8
 Pade_n: 13
+# Symbolic Moments
+linear: false
+quadratic: true
 Nmax_auxOmega: 0
 Omega: 0.0
 ws: 2.0

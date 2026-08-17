@@ -14,6 +14,7 @@ def main(prefix: str):
     # 2. Loading parameters and data
     with open(os.path.join("./config/", prefix + ".yaml"), "r") as f:
         params    = yaml.safe_load(f)
+        quadratic = params["quadratic"]
         rescale   = params["scale"]
         ws        = params["ws"]
         pade_m    = params["Pade_m"]
@@ -77,55 +78,57 @@ def main(prefix: str):
     Npad_c  = C_classical.size * 10
     Npad_aq = C_quantah.size   * 10
     Npad_ac = C_classicah.size * 10
-    w_q, Cw_q   = do_fft(t_quantum,   C_quantum,   Npad_q)
-    w_c, Cw_c   = do_fft(t_classical, C_classical, Npad_c)
-    w_aq, Cw_aq = do_fft(t_quantah,   C_quantah,   Npad_aq)
-    w_ac, Cw_ac = do_fft(t_classicah, C_classicah, Npad_ac)
+    w_q, Cw_q   = do_fft(t_quantum,   C_quantum,
+                         Npad_q,      inversew = quadratic)
+    w_c, Cw_c   = do_fft(t_classical, C_classical,
+                         Npad_c,      inversew = quadratic)
+    w_aq, Cw_aq = do_fft(t_quantah,   C_quantah,
+                         Npad_aq,     inversew = quadratic)
+    w_ac, Cw_ac = do_fft(t_classicah, C_classicah,
+                         Npad_ac,     inversew = quadratic)
 
 
     # 4. Plotting
+    # Pade: Quantum vs. Classical
     with PdfPages("./output/figures/MKCT@" + prefix + ".pdf") as pdf:
         # Figure 1. Memory Kernel
-        ## MKCT (Quantum) vs. MKCT (Classical) vs. MKCT (Anharmonic)
         GridPlt.reimgridcutplt(
             biylabel  = [r"$\Re[K_1(t)/K_1(0)]$", r"$\Im[K_1(t)/K_1(0)]$"],
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                (t_quantum,   K1t_quantum,   "C0", "-" , r"\ttfamily QHM"),
-                (t_classical, K1t_classical, "C4", "-" , r"\ttfamily CHM"),
+                (t_quantum,   K1t_quantum,   "C4", "-" , r"\ttfamily QHM"),
+                (t_classical, K1t_classical, "C0", "-" , r"\ttfamily CHM"),
                 (t_quantah,   K1t_quantah,   "C2", "-.", r"\ttfamily QAH"),
                 (t_classicah, K1t_classicah, "C3", "-.", r"\ttfamily CAH")],
             pdf = pdf, close_fig = True
         )
         # Figure 2. Autocorrelation Function
-        ## MKCT (Quantum) vs. MKCT (Classical) vs. MKCT (Anharmonic)
         GridPlt.reimgridcutplt(
             biylabel  = [r"$\Re[C_{\mu\mu}(t)/C_{\mu\mu}(0)]$",
                          r"$\Im[C_{\mu\mu}(t)/C_{\mu\mu}(0)]$"],
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                (t_quantum,   C_quantum,     "C0", "-" , r"\ttfamily QHM"),
-                (t_classical, C_classical,   "C4", "-" , r"\ttfamily CHM"),
+                (t_quantum,   C_quantum,     "C4", "-" , r"\ttfamily QHM"),
+                (t_classical, C_classical,   "C0", "-" , r"\ttfamily CHM"),
                 (t_quantah,   C_quantah,     "C2", "-.", r"\ttfamily QAH"),
                 (t_classicah, C_classicah,   "C3", "-.", r"\ttfamily CAH")],
             pdf = pdf, close_fig = True
         )
         # Figure 3. Absorption Lineshape Function
-        ## MKCT (Quantum) vs. MKCT (Classical) vs. MKCT (Anharmonic)
         fig = plt.figure()
         ax = fig.add_subplot(111)
-        ax.plot((-w_q - ws), Cw_q.real,
-                color = 'C0', ls = '-',
-                label = r"\ttfamily QHM")
-        ax.plot((-w_c - ws), Cw_c.real,
+        ax.plot((w_q - ws), Cw_q.real,
                 color = 'C4', ls = '-',
+                label = r"\ttfamily QHM")
+        ax.plot((w_c - ws), Cw_c.real,
+                color = 'C0', ls = '-',
                 label = r"\ttfamily CHM")
-        ax.plot((-w_aq - ws), Cw_aq.real,
+        ax.plot((w_aq - ws), Cw_aq.real,
                 color = 'C2', ls = '-.',
                 label = r"\ttfamily QAH")
-        ax.plot((-w_ac - ws), Cw_ac.real,
+        ax.plot((w_ac - ws), Cw_ac.real,
                 color = 'C3', ls = '-.',
                 label = r"\ttfamily CAH")
         ax.axvline(absbias, color = 'k', ls = '--', lw = 1)
