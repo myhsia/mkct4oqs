@@ -1,6 +1,4 @@
 # Padé
-linear: true
-quadratic: false
 # Pade_m: 8
 # Pade_m: 13
 Pade_m: 4
