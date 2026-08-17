@@ -119,7 +119,7 @@ class MKCT_solver:
             )
 
         # Next, compute the convolution
-        _, C = autocorr_convolution(
+        t_mem, C = autocorr_convolution(
             Omega_1=self.Omega_n[0],
             K1_func=(t_rescaled, K1_t),
             tf=tf/self.rescale,
@@ -128,7 +128,7 @@ class MKCT_solver:
         )
 
         self.K1t = K1_t
-        return t, C
+        return t_mem * self.rescale, C
 
     def solve_pade(
         self,
@@ -206,7 +206,7 @@ class MKCT_solver:
             #     "Solving for higher order kernels using Pade approximants is not implemented yet."
             # )
 
-        _, C1 = autocorr_convolution(
+        t_mem, C1 = autocorr_convolution(
             Omega_1=self.Omega_n[0],
             K1_func=K1_func,
             tf=tf/self.rescale,
@@ -218,10 +218,9 @@ class MKCT_solver:
         #     C1[:post_ifft_smooth] = np.mean(C1[:post_ifft_smooth])
         #     C1[-post_ifft_smooth:] = np.mean(C1[-post_ifft_smooth:])
 
-        # t = np.arange(0, tf+dt, dt)
-        t = np.arange(0, tf+dt, dt)
+        t = t_mem * self.rescale
         self.t = t
-        self.K1t = K1_func(t/self.rescale)
+        self.K1t = K1_func(t_mem)
         return t, C1
 
 # %%
