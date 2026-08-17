@@ -132,7 +132,7 @@ class SBGeneralTerm:
         orders = {n for _, n in poly_terms}
         mode_cache = {
             n: [BathMode(1, 0) for _ in range(n)]
-            for n in orders
+            for n in orders | {n - 1 for n in orders if n - 1 > 0}
         }
         is_scalar = self.op.ndim == 2
         if quantum:
