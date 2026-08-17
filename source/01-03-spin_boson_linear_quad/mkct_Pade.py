@@ -28,9 +28,9 @@ def main(prefix: str):
     re, im = np.loadtxt("./output/moments/" + prefix + "/" +
                         "corr_moments_classical.dat", unpack = True)
     Omega_classical = re + 1j * im
-    # re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-    #                     "corr_moments_quantah.dat",   unpack = True)
-    # Omega_quantah   = re + 1j * im
+    re, im = np.loadtxt("./output/moments/" + prefix + "/" +
+                        "corr_moments_quantah.dat",   unpack = True)
+    Omega_quantah   = re + 1j * im
     re, im = np.loadtxt("./output/moments/" + prefix + "/" +
                         "corr_moments_classicah.dat", unpack = True)
     Omega_classicah = re + 1j * im
@@ -40,7 +40,7 @@ def main(prefix: str):
     ## 3.1 Correlation Functions
     solver_quantum   = MKCT_solver.init(Omega_quantum,   rescale = rescale)
     solver_classical = MKCT_solver.init(Omega_classical, rescale = rescale)
-    # solver_quantah   = MKCT_solver.init(Omega_quantah,   rescale = rescale)
+    solver_quantah   = MKCT_solver.init(Omega_quantah,   rescale = rescale)
     solver_classicah = MKCT_solver.init(Omega_classicah, rescale = rescale)
     t_quantum, C_quantum     = solver_quantum.solve_pade(
         tf           = 2 * xlims[2][1],
@@ -54,12 +54,12 @@ def main(prefix: str):
         kernel_order = 1,
         pade_order   = (pade_m, pade_n),
         conv_domain  = 'frequency')
-    # t_quantah, C_quantah     = solver_quantah.solve_pade(
-    #     tf           = 2 * xlims[2][1],
-    #     dt           = 1e-3,
-    #     kernel_order = 1,
-    #     pade_order   = (pade_m, pade_n),
-    #     conv_domain  = 'frequency')
+    t_quantah, C_quantah     = solver_quantah.solve_pade(
+        tf           = 2 * xlims[2][1],
+        dt           = 1e-3,
+        kernel_order = 1,
+        pade_order   = (pade_m, pade_n),
+        conv_domain  = 'frequency')
     t_classicah, C_classicah = solver_classicah.solve_pade(
         tf           = 2 * xlims[2][1],
         dt           = 1e-3,
@@ -69,17 +69,17 @@ def main(prefix: str):
     ## 3.2 Memory Kernels
     K1t_quantum   = solver_quantum.K1t
     K1t_classical = solver_classical.K1t
-    # K1t_quantah   = solver_quantah.K1t
+    K1t_quantah   = solver_quantah.K1t
     K1t_classicah = solver_classicah.K1t
     ## 3.3 Absorption Lineshape Functions
     #### Zero padding to imr
     Npad_q  = C_quantum.size   * 10
     Npad_c  = C_classical.size * 10
-    # Npad_aq = C_quantah.size   * 10
+    Npad_aq = C_quantah.size   * 10
     Npad_ac = C_classicah.size * 10
     w_q, Cw_q   = do_fft(t_quantum,   C_quantum,   Npad_q)
     w_c, Cw_c   = do_fft(t_classical, C_classical, Npad_c)
-    # w_aq, Cw_aq = do_fft(t_quantah,   C_quantah,   Npad_aq)
+    w_aq, Cw_aq = do_fft(t_quantah,   C_quantah,   Npad_aq)
     w_ac, Cw_ac = do_fft(t_classicah, C_classicah, Npad_ac)
 
 
@@ -92,10 +92,10 @@ def main(prefix: str):
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                (t_quantum,   K1t_quantum,   "Quantum",     "C0", "-"),
-                (t_classical, K1t_classical, "Classical",   "C3", "-."),
-                # (t_quantah,   K1t_quantah,   "Anharm (QM)", "C2", "-"),
-                (t_classicah, K1t_classicah, "Anharm (CL)", "C2", "-.")],
+                (t_quantum,   K1t_quantum,   "C0", "-" , r"\ttfamily QHM"),
+                (t_classical, K1t_classical, "C4", "-" , r"\ttfamily CHM"),
+                (t_quantah,   K1t_quantah,   "C2", "-.", r"\ttfamily QAH"),
+                (t_classicah, K1t_classicah, "C3", "-.", r"\ttfamily CAH")],
             pdf = pdf, close_fig = True
         )
         # Figure 2. Autocorrelation Function
@@ -106,10 +106,10 @@ def main(prefix: str):
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                (t_quantum,   C_quantum,     "Quantum",     "C0", "-"),
-                (t_classical, C_classical,   "Classical",   "C3", "-."),
-                # (t_quantah,   C_quantah,     "Anharm (QM)", "C2", "-"),
-                (t_classicah, C_classicah,   "Anharm (CL)", "C2", "-.")],
+                (t_quantum,   C_quantum,     "C0", "-" , r"\ttfamily QHM"),
+                (t_classical, C_classical,   "C4", "-" , r"\ttfamily CHM"),
+                (t_quantah,   C_quantah,     "C2", "-.", r"\ttfamily QAH"),
+                (t_classicah, C_classicah,   "C3", "-.", r"\ttfamily CAH")],
             pdf = pdf, close_fig = True
         )
         # Figure 3. Absorption Lineshape Function
@@ -117,16 +117,17 @@ def main(prefix: str):
         fig = plt.figure()
         ax = fig.add_subplot(111)
         ax.plot((-w_q - ws), Cw_q.real,
-                label = "Quantum")
+                color = 'C0', ls = '-',
+                label = r"\ttfamily QHM")
         ax.plot((-w_c - ws), Cw_c.real,
-                color = 'C3', ls = '-.',
-                label = "Classical")
-        # ax.plot((-w_aq - ws), Cw_aq.real,
-        #         color = 'C2',
-        #         label = "Anharm (QM)")
-        ax.plot((-w_ac - ws), Cw_ac.real,
+                color = 'C4', ls = '-',
+                label = r"\ttfamily CHM")
+        ax.plot((-w_aq - ws), Cw_aq.real,
                 color = 'C2', ls = '-.',
-                label = "Anharm (CL)")
+                label = r"\ttfamily QAH")
+        ax.plot((-w_ac - ws), Cw_ac.real,
+                color = 'C3', ls = '-.',
+                label = r"\ttfamily CAH")
         ax.axvline(absbias, color = 'k', ls = '--', lw = 1)
         ax.set_xlim(absbias - absradius, absbias + absradius)
         ax.set_xlabel(r"$\omega - \omega_s$")
@@ -142,9 +143,9 @@ def main(prefix: str):
     save_time_cmplx(t_classical, K1t_classical / rescale**2,
                     "./output/data/" + prefix, "K1t_classical.dat",
                     identifier = "K1_c(t)")
-    # save_time_cmplx(t_quantah,   K1t_quantah   / rescale**2,
-    #                 "./output/data/" + prefix, "K1t_quantah.dat",
-    #                 identifier = "K1_aq(t)")
+    save_time_cmplx(t_quantah,   K1t_quantah   / rescale**2,
+                    "./output/data/" + prefix, "K1t_quantah.dat",
+                    identifier = "K1_aq(t)")
     save_time_cmplx(t_classicah, K1t_classicah / rescale**2,
                     "./output/data/" + prefix, "K1t_classicah.dat",
                     identifier = "K1_ac(t)")
@@ -154,15 +155,16 @@ def main(prefix: str):
     save_time_cmplx(t_classical, C_classical,
                     "./output/data/" + prefix, "C_classical.dat",
                     identifier = "C_c(t)")
-    # save_time_cmplx(t_quantah,   C_quantah,
-    #                 "./output/data/" + prefix, "C_quantah.dat",
-    #                 identifier = "C_aq(t)")
+    save_time_cmplx(t_quantah,   C_quantah,
+                    "./output/data/" + prefix, "C_quantah.dat",
+                    identifier = "C_aq(t)")
     save_time_cmplx(t_classicah, C_classicah,
                     "./output/data/" + prefix, "C_classicah.dat",
                     identifier = "C_ac(t)")
 
 
 RUNLIST = [
+    "01-spin_boson_linear",
     "02-spin_boson_quad",
     "03-spin_boson_linear_quad"
 ]
