@@ -5,7 +5,8 @@ plt.rcParams.update({
     'font.size': 14, "text.usetex": True,
     "text.latex.preamble": r'''\usepackage{physics3}
                                \usephxmodu{operator}
-                               \usepackage{libertine, libertinust1math}'''
+                               \usepackage[mono = false]{libertine}
+                               \usepackage{libertinust1math}'''
 })
 from typing import TypeAlias
 PlotLine: TypeAlias = tuple[np.ndarray, np.ndarray, str, str, str]
@@ -45,9 +46,9 @@ class GridPlt:
                                     axis  = 'y',   useMathText = True)
                 ax.axhline(0, color = 'k', ls = '--', lw = 1)
                 # Plot lines for the current row
-                for x, y, label, color, ls in plot_data[row]:
+                for x, y, color, ls, label in plot_data[row]:
                     data_part = y.real if col == 0 else y.imag
-                    ax.plot(x, data_part, label = label, color = color, ls = ls)
+                    ax.plot(x, data_part, color = color, ls = ls, label = label)
                 # Left vs Right column formatting
                 if col == 0:
                     ax.set_ylabel(biylabel[row])
@@ -94,9 +95,9 @@ class GridPlt:
                                     scilimits = (-2, 2), useMathText = True)
                 ax.axhline(0, color = 'k', ls = '--', lw = 1)
                 # Plot lines for the current row
-                for x, y, label, color, ls in plot_data:
+                for x, y, color, ls, label in plot_data:
                     data_part = y.real if row == 0 else y.imag
-                    ax.plot(x, data_part, label = label, color = color, ls = ls)
+                    ax.plot(x, data_part, color = color, ls = ls, label = label)
                     ax.set_xticks(xticks)
                 ax.set_xlim(xlims[2 * col])
                 # Left vs Right column formatting
