@@ -91,29 +91,20 @@ def main(prefix: str):
     # 4. Plotting
     # Pade: Quantum vs. Classical
     with PdfPages("./output/figures/MKCT@" + prefix + ".pdf") as pdf:
-        # Figure 1. Memory Kernel
+        # Figure 1 & 2. Memory Kernel & Autocorrelation Function
         GridPlt.reimgridcutplt(
-            biylabel  = [r"$\Re[K_1(t)/K_1(0)]$", r"$\Im[K_1(t)/K_1(0)]$"],
+            biylabel  = [r"$K_1(t)/K_1(0)$", r"$C_{\mu\mu}(t)/C_{\mu\mu}(0)$"],
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                (t_quantum,   K1t_quantum,   "C4", "-" , r"\ttfamily QHM"),
+               [(t_quantum,   K1t_quantum,   "C4", "-" , r"\ttfamily QHM"),
                 (t_classical, K1t_classical, "C0", "-" , r"\ttfamily CHM"),
                 (t_quantah,   K1t_quantah,   "C2", "-.", r"\ttfamily QAH"),
                 (t_classicah, K1t_classicah, "C3", "-.", r"\ttfamily CAH")],
-            pdf = pdf, close_fig = True
-        )
-        # Figure 2. Autocorrelation Function
-        GridPlt.reimgridcutplt(
-            biylabel  = [r"$\Re[C_{\mu\mu}(t)/C_{\mu\mu}(0)]$",
-                         r"$\Im[C_{\mu\mu}(t)/C_{\mu\mu}(0)]$"],
-            supxlabel = "Time",
-            xlims     = xlims,
-            plot_data = [
-                (t_quantum,   C_quantum,     "C4", "-" , r"\ttfamily QHM"),
+               [(t_quantum,   C_quantum,     "C4", "-" , r"\ttfamily QHM"),
                 (t_classical, C_classical,   "C0", "-" , r"\ttfamily CHM"),
                 (t_quantah,   C_quantah,     "C2", "-.", r"\ttfamily QAH"),
-                (t_classicah, C_classicah,   "C3", "-.", r"\ttfamily CAH")],
+                (t_classicah, C_classicah,   "C3", "-.", r"\ttfamily CAH")]],
             pdf = pdf, close_fig = True
         )
         # Figure 3. Absorption Lineshape Function
