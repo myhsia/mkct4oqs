@@ -27,7 +27,8 @@ class GridPlt:
         xticks = np.arange(x_min, x_max + x_step / 2, x_step)
         fig, axs = plt.subplots(
             2, 2, sharey = 'row', sharex = 'col',
-            gridspec_kw = {'width_ratios': [1, 1], 'wspace': 0.1, 'hspace': 0.2}
+            gridspec_kw = {'wspace': 0.1, 'hspace': 0.2,
+                           'width_ratios': [1, 1]}
         )
         # 2. Iterate directly over rows and columns
         for row in range(2):
@@ -48,7 +49,8 @@ class GridPlt:
                 # Plot lines for the current row
                 for x, y, color, ls, label in plot_data[row]:
                     data_part = y.real if col == 0 else y.imag
-                    ax.plot(x, data_part, color = color, ls = ls, label = label)
+                    ax.plot(x, data_part, color = color, ls = ls,
+                            label = label)
                 # Left vs Right column formatting
                 if col == 0:
                     ax.set_ylabel(biylabel[row])
@@ -72,48 +74,60 @@ class GridPlt:
         biylabel: list[str],
         supxlabel: str,
         xlims: list[tuple[float, float] | float],
-        plot_data: list[PlotLine],
+        plot_data: list[list[PlotLine]],
         pdf: PdfPages | None = None,
         close_fig: bool = True
-    ) -> tuple[plt.Figure, np.ndarray]:
+    ) -> tuple[list, list]:
         # 1. Unpack xlims cleanly
         xticks = np.concatenate((
             np.arange( xlims[0][0],  int(xlims[0][1] + 1),
                       (xlims[0][1] - xlims[0][0])/xlims[1]),
            -np.arange(-xlims[2][1], -int(xlims[2][0] - 1),
                       (xlims[2][1] - xlims[2][0])/xlims[3])))
-        fig, axs = plt.subplots(
-            2, 2, sharey = 'row', sharex = 'col',
-            gridspec_kw = {'width_ratios': [3, 2], 'wspace': .05, 'hspace': 0}
-        )
-        # 2. Iterate directly over rows and columns
-        for row in range(2):
-            for col in range(2):
-                ax = axs[row, col]
-                # Axis Limits & Formatting
-                ax.ticklabel_format(style = 'sci', axis = 'y',
-                                    scilimits = (-2, 2), useMathText = True)
-                ax.axhline(0, color = 'k', ls = '--', lw = 1)
-                # Plot lines for the current row
-                for x, y, color, ls, label in plot_data:
-                    data_part = y.real if row == 0 else y.imag
-                    ax.plot(x, data_part, color = color, ls = ls, label = label)
-                    ax.set_xticks(xticks)
-                ax.set_xlim(xlims[2 * col])
-                # Left vs Right column formatting
-                if col == 0:
-                    ax.set_ylabel(biylabel[row])
-                else:
-                    ax.tick_params(left = False)
-                    # Legend added ONLY to the first panel after plotting lines
-                    if row == 0: ax.legend(loc = 1)
-        # 3. Figure-level adjustments
-        fig.supxlabel(supxlabel, y = 0)
-        fig.align_ylabels()
-        # 4. Save if `pdf` handle is passed
-        if pdf is not None:
-            pdf.savefig(fig)
-        # 5. Close figure memory if requested
-        if close_fig:
-            plt.close(fig)
-        return fig, axs
+        figs = []
+        axss = []
+        # Create one 2x2 cut figure per quantity (one pdf page each)
+        for q, lines in enumerate(plot_data):
+            fig, axs = plt.subplots(
+                2, 2, sharey = 'row', sharex = 'col',
+                gridspec_kw = {'wspace': .05, 'hspace': 0,
+                               'width_ratios': [3, 2]}
+            )
+            # Strip the outer "$...$" wrapper to rebuild Re/Im labels
+            body = biylabel[q][1:-1] \
+                if biylabel[q].startswith('$') else biylabel[q]
+            # 2. Iterate directly over rows and columns
+            for row in range(2):
+                for col in range(2):
+                    ax = axs[row, col]
+                    # Axis Limits & Formatting
+                    ax.ticklabel_format(style = 'sci', axis = 'y',
+                                        scilimits = (-2, 2), useMathText = True)
+                    ax.axhline(0, color = 'k', ls = '--', lw = 1)
+                    # Plot lines for the current row
+                    for x, y, color, ls, label in lines:
+                        data_part = y.real if row == 0 else y.imag
+                        ax.plot(x, data_part, color = color, ls = ls,
+                                label = label)
+                        ax.set_xticks(xticks)
+                    ax.set_xlim(xlims[2 * col])
+                    # Left vs Right column formatting
+                    if col == 0:
+                        sign = r'\Re' if row == 0 else r'\Im'
+                        ax.set_ylabel(r'$' + sign + '[' + body + r']$')
+                    else:
+                        ax.tick_params(left = False)
+                        # Legend added ONLY to the first panel
+                        if row == 0: ax.legend(loc = 1)
+            # 3. Figure-level adjustments
+            fig.supxlabel(supxlabel, y = 0)
+            fig.align_ylabels()
+            # 4. Save if `pdf` handle is passed
+            if pdf is not None:
+                pdf.savefig(fig)
+            # 5. Close figure memory if requested
+            if close_fig:
+                plt.close(fig)
+            figs.append(fig)
+            axss.append(axs)
+        return figs, axss
