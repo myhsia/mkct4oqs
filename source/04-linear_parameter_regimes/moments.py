@@ -61,7 +61,7 @@ def main(prefix: str):
         Omega         = params["Omega"]
         ws            = params["ws"]
         beta          = params["beta"]
-        anharmon      = params["anharmon"] * mp.sqrt(7/6)
+        anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
     wC, Omega, ws, _eta, wB = [x * rescale for x in [wC, Omega, ws, _eta, wB]]
