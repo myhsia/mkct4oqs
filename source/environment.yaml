@@ -1,0 +1,8 @@
+name: mkct
+channels:
+  - defaults
+  - conda-pypi
+dependencies:
+  - python
+  - pip:
+    - -r requirements.txt
