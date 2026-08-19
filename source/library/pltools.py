@@ -20,64 +20,56 @@ class GridPlt:
         xlims: list[tuple[float, float] | float],
         plot_data: list[list[PlotLine]],
         pdf: PdfPages | None = None,
-        close_fig: bool = True
-    ) -> tuple[plt.Figure, np.ndarray]:
-        # 1. Unpack xlims cleanly
-        (x_min, x_max), x_step = xlims
-        xticks = np.arange(x_min, x_max + x_step / 2, x_step)
-        fig, axs = plt.subplots(
-            2, 2, sharey = 'row', sharex = 'col',
-            gridspec_kw = {'wspace': 0.1, 'hspace': 0.2,
-                           'width_ratios': [1, 1]}
-        )
-        # 2. Iterate directly over rows and columns
-        for row in range(2):
-            for col in range(2):
-                ax = axs[row, col]
-                # Parametric Title Positioning
-                title_text = r'$\Re$'        if col == 0 else r'$\Im$'
-                x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
-                y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
-                ax.set_title(title_text, x = x_pos, y = y_pos, ha = ha, va = va)
-                # Axis Limits & Formatting
-                ax.set_xlim(x_min, x_max)
-                ax.set_xticks(xticks)
-                ax.xaxis.set_tick_params(labelbottom = True)
-                ax.ticklabel_format(style = 'sci', scilimits   = (-2, 2),
-                                    axis  = 'y',   useMathText = True)
-                ax.axhline(0, color = 'k', ls = '--', lw = 1)
-                # Plot lines for the current row
-                for x, y, color, ls, label in plot_data[row]:
-                    data_part = y.real if col == 0 else y.imag
-                    ax.plot(x, data_part, color = color, ls = ls,
-                            label = label)
-                # Left vs Right column formatting
-                if col == 0:
-                    ax.set_ylabel(biylabel[row])
-                else:
-                    ax.tick_params(left = False)
-                    # Legend added ONCE per panel after plotting lines
-                    ax.legend(loc = 4 if row == 0 else 1)
-        # 3. Figure-level adjustments
-        fig.supxlabel(supxlabel, y = 0)
-        fig.align_ylabels()
-        # 4. Save if `pdf` handle is passed
-        if pdf is not None:
-            pdf.savefig(fig)
-        # 5. Close figure memory if requested
-        if close_fig:
-            plt.close(fig)
-        return fig, axs
-
-    @staticmethod
-    def reimgridcutplt(
-        biylabel: list[str],
-        supxlabel: str,
-        xlims: list[tuple[float, float] | float],
-        plot_data: list[list[PlotLine]],
-        pdf: PdfPages | None = None,
-        close_fig: bool = True
-    ) -> tuple[list, list]:
+        close_fig: bool = True,
+        cut: bool = False
+    ) -> tuple:
+        if not cut:
+            # 1. Unpack xlims cleanly
+            (x_min, x_max), x_step = xlims
+            xticks = np.arange(x_min, x_max + x_step / 2, x_step)
+            fig, axs = plt.subplots(
+                2, 2, sharey = 'row', sharex = 'col',
+                gridspec_kw = {'wspace': 0.1, 'hspace': 0.2,
+                               'width_ratios': [1, 1]}
+            )
+            # 2. Iterate directly over rows and columns
+            for row in range(2):
+                for col in range(2):
+                    ax = axs[row, col]
+                    # Parametric Title Positioning
+                    title_text = r'$\Re$'        if col == 0 else r'$\Im$'
+                    x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
+                    y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
+                    ax.set_title(title_text, x = x_pos, y = y_pos, ha = ha, va = va)
+                    # Axis Limits & Formatting
+                    ax.set_xlim(x_min, x_max)
+                    ax.set_xticks(xticks)
+                    ax.xaxis.set_tick_params(labelbottom = True)
+                    ax.ticklabel_format(style = 'sci', scilimits   = (-2, 2),
+                                        axis  = 'y',   useMathText = True)
+                    ax.axhline(0, color = 'k', ls = '--', lw = 1)
+                    # Plot lines for the current row
+                    for x, y, color, ls, label in plot_data[row]:
+                        data_part = y.real if col == 0 else y.imag
+                        ax.plot(x, data_part, color = color, ls = ls,
+                                label = label)
+                    # Left vs Right column formatting
+                    if col == 0:
+                        ax.set_ylabel(biylabel[row])
+                    else:
+                        ax.tick_params(left = False)
+                        # Legend added ONCE per panel after plotting lines
+                        ax.legend(loc = 4 if row == 0 else 1)
+            # 3. Figure-level adjustments
+            fig.supxlabel(supxlabel, y = 0)
+            fig.align_ylabels()
+            # 4. Save if `pdf` handle is passed
+            if pdf is not None:
+                pdf.savefig(fig)
+            # 5. Close figure memory if requested
+            if close_fig:
+                plt.close(fig)
+            return fig, axs
         # 1. Unpack xlims cleanly
         xticks = np.concatenate((
             np.arange( xlims[0][0],  int(xlims[0][1] + 1),
@@ -109,12 +101,12 @@ class GridPlt:
                         data_part = y.real if row == 0 else y.imag
                         ax.plot(x, data_part, color = color, ls = ls,
                                 label = label)
-                        ax.set_xticks(xticks)
+                    ax.set_xticks(xticks)
                     ax.set_xlim(xlims[2 * col])
                     # Left vs Right column formatting
                     if col == 0:
                         sign = r'\Re' if row == 0 else r'\Im'
-                        ax.set_ylabel(r'$' + sign + '[' + body + r']$')
+                        ax.set_ylabel('$' + sign + '[' + body + ']$')
                     else:
                         ax.tick_params(left = False)
                         # Legend added ONLY to the first panel
