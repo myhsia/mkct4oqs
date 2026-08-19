@@ -25,14 +25,14 @@ class MomentsWriter:
             IM_str = "Im[auxOmega_n]"
         else:
             raise ValueError(f"Invalid flag {flag}. Available flags are \
-                               'moments_quantum', \
-                               'moments_classical', \
-                               'moments_quantah', \
-                               'moments_classicah', \
-                               'auxmoments_quantum', \
-                               'auxmoments_classical', \
-                               'auxmoments_quantah', and \
-                               'auxmoments_classicah'.")
+                               'moments_qhm',        \
+                               'moments_chm',        \
+                               'moments_qah',        \
+                               'moments_cah',        \
+                               'auxmoments_qhm',     \
+                               'auxmoments_chm',     \
+                               'auxmoments_qah', and \
+                               'auxmoments_cah'.")
 
         self.HEADER = f"# {RE_str:>18} {IM_str:>20}\n"
 
