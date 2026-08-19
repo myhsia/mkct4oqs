@@ -33,13 +33,13 @@ def poly_moments(
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
     This script will return nothing but will always write the files:
-        - (aux)moments_quantum(_corr|_pop).dat:
+        - (aux)moments_qah(_corr|_pop).dat:
           Moments case: Quantum   (Anharmonic)
-        - (aux)moments_classical(_corr|_pop).dat:
+        - (aux)moments_qhm(_corr|_pop).dat:
           Moments case: Quantum   (Harmonic)
-        - (aux)moments_quantah(_corr|_pop).dat:
+        - (aux)moments_cah(_corr|_pop).dat:
           Moments case: Classical (Anharmonic)
-        - (aux)moments_classicah(_corr|_pop).dat
+        - (aux)moments_chm(_corr|_pop).dat
           Moments case: Classical (Harmonic)
 
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
@@ -89,13 +89,13 @@ def poly_moments(
     do_Omega    = Nmax_Omega    > 1
     do_auxOmega = Nmax_auxOmega > 1
     if quantum and anharmon != 0:
-        case_flag = 'quantah'
+        case_flag = 'qah'
     elif quantum:
-        case_flag = 'quantum'
+        case_flag = 'qhm'
     elif anharmon != 0:
-        case_flag = 'classicah'
+        case_flag = 'cah'
     else:
-        case_flag = 'classical'
+        case_flag = 'chm'
     if do_auxOmega:
         auxOmegaWriter = MomentsWriter(dir  = dir,
             projection = projection,   flag = 'auxmoments_' + case_flag)
