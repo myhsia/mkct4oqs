@@ -92,10 +92,11 @@ def main(prefix: str):
     # Pade: Quantum vs. Classical
     with PdfPages("./output/figures/MKCT@" + prefix + ".pdf") as pdf:
         # Figure 1 & 2. Memory Kernel & Autocorrelation Function
-        GridPlt.reimgridcutplt(
+        GridPlt.reim4gridplt(
             biylabel  = [r"$K_1(t)/K_1(0)$", r"$C_{\mu\mu}(t)/C_{\mu\mu}(0)$"],
             supxlabel = "Time",
             xlims     = xlims,
+            cut       = True,
             plot_data = [
                [(t_quantum,   K1t_quantum,   "C4", "-" , r"\ttfamily QHM"),
                 (t_classical, K1t_classical, "C0", "-" , r"\ttfamily CHM"),
