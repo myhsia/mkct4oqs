@@ -20,8 +20,8 @@ def spin_boson_system(
     model = str(model).upper()
     if model in ("LSBM", "SBM", "SSBM"):
         # Pauli matrices
-        V     = 0.5 * Pauli("z")
-        H_sys = 0.5 * Pauli("z") * ws + Omega * Pauli("x")
+        V     = Pauli("z")
+        H_sys = Pauli("z") * ws * 0.5 + Omega * Pauli("x")
     elif model in ("QSBM", "QSB"):
         # |1⟩⟨1| projection operator
         kb_11 = basis(d = 2, n = 1, kind = "ketbra")
