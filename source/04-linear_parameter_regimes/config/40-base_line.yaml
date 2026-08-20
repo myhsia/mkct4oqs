@@ -1,11 +1,13 @@
 # Padé
-Pade_m: 5
-Pade_n: 9
+# Pade_m: 5
+# Pade_n: 9
+Pade_m: 4
+Pade_n: 11
 # Symbolic Moments
 linear: true
 quadratic: false
 Nmax_auxOmega: 0
-Omega: 0.0
+Omega: 1.0
 ws: 1.0
 beta: 1.0
 lambd: 1.0
@@ -17,7 +19,7 @@ scale: 0.1
 anharmon: 0.2
 # MKCT Plotting
 xlims:
-  - [0, 6]
-  - 2
+  - [0, 18]
+  - 6
 absradius: 3
 absbias: 0
