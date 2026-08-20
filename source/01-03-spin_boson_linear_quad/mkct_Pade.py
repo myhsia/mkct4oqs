@@ -10,7 +10,7 @@ from pade_mkct.runner import do_fft, save_time_cmplx
 from pltools import GridPlt
 
 
-def main(prefix: str):
+def main(prefix: str, variants: np.array):
     # 2. Loading parameters and data
     with open(os.path.join("./config/", prefix + ".yaml"), "r") as f:
         params    = yaml.safe_load(f)
@@ -23,65 +23,27 @@ def main(prefix: str):
         xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
         absradius = params["absradius"]
         absbias   = params["absbias"]
-    re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                        "corr_moments_qhm.dat", unpack = True)
-    Omega_qhm = re + 1j * im
-    re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                        "corr_moments_chm.dat", unpack = True)
-    Omega_chm = re + 1j * im
-    re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                        "corr_moments_qah.dat", unpack = True)
-    Omega_qah = re + 1j * im
-    re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                        "corr_moments_cah.dat", unpack = True)
-    Omega_cah = re + 1j * im
+    Omegas = {}
+    for name in list(variants):
+        re, im = np.loadtxt("./output/moments/" + prefix + "/" +
+                            "corr_moments_" + name + ".dat", unpack = True)
+        Omegas[name] = re + 1j * im
 
 
     # 3. Calculating
-    ## 3.1 Correlation Functions
-    solver_qhm = MKCT_solver.init(Omega_qhm, rescale = rescale)
-    solver_chm = MKCT_solver.init(Omega_chm, rescale = rescale)
-    solver_qah = MKCT_solver.init(Omega_qah, rescale = rescale)
-    solver_cah = MKCT_solver.init(Omega_cah, rescale = rescale)
-    t_qhm, C_qhm = solver_qhm.solve_pade(
-        tf           = 8 * xlims[2][1],
-        dt           = 1e-3,
-        kernel_order = 1,
-        pade_order   = (pade_m, pade_n),
-        conv_domain  = 'frequency')
-    t_chm, C_chm = solver_chm.solve_pade(
-        tf           = 8 * xlims[2][1],
-        dt           = 1e-3,
-        kernel_order = 1,
-        pade_order   = (pade_m, pade_n),
-        conv_domain  = 'frequency')
-    t_qah, C_qah = solver_qah.solve_pade(
-        tf           = 8 * xlims[2][1],
-        dt           = 1e-3,
-        kernel_order = 1,
-        pade_order   = (pade_m, pade_n),
-        conv_domain  = 'frequency')
-    t_cah, C_cah = solver_cah.solve_pade(
-        tf           = 8 * xlims[2][1],
-        dt           = 1e-3,
-        kernel_order = 1,
-        pade_order   = (pade_m, pade_n),
-        conv_domain  = 'frequency')
-    ## 3.2 Memory Kernels
-    K1_qhm = solver_qhm.K1t
-    K1_chm = solver_chm.K1t
-    K1_qah = solver_qah.K1t
-    K1_cah = solver_cah.K1t
-    ## 3.3 Absorption Lineshape Functions
-    #### Zero padding to imr
-    Npad_qhm = C_qhm.size * 10
-    Npad_chm = C_chm.size * 10
-    Npad_qah = C_qah.size * 10
-    Npad_cah = C_cah.size * 10
-    w_qhm, Cw_qhm = do_fft(t_qhm, C_qhm, Npad_qhm, inversew = quadratic)
-    w_chm, Cw_chm = do_fft(t_chm, C_chm, Npad_chm, inversew = quadratic)
-    w_qah, Cw_qah = do_fft(t_qah, C_qah, Npad_qah, inversew = quadratic)
-    w_cah, Cw_cah = do_fft(t_cah, C_cah, Npad_cah, inversew = quadratic)
+    ## 3.1 Correlation Functions, 3.2 Memory Kernels, 3.3 Absorption Lineshape
+    results = {}
+    for name in list(variants):
+        solver = MKCT_solver.init(Omegas[name], rescale = rescale)
+        t, C = solver.solve_pade(
+            tf           = 8 * xlims[2][1],
+            dt           = 1e-3,
+            kernel_order = 1,
+            pade_order   = (pade_m, pade_n),
+            conv_domain  = 'frequency')
+        K1 = solver.K1t
+        w, Cw = do_fft(t, C, C.size * 10, inversew = quadratic)
+        results[name] = (t, C, K1, w, Cw)
 
 
     # 4. Plotting
@@ -94,31 +56,20 @@ def main(prefix: str):
             xlims     = xlims,
             cut       = True,
             plot_data = [
-               [(t_qhm, K1_qhm, "C4", "-" , r"\ttfamily QHM"),
-                (t_chm, K1_chm, "C0", "-" , r"\ttfamily CHM"),
-                (t_qah, K1_qah, "C2", "-.", r"\ttfamily QAH"),
-                (t_cah, K1_cah, "C3", "-.", r"\ttfamily CAH")],
-               [(t_qhm, C_qhm,  "C4", "-" , r"\ttfamily QHM"),
-                (t_chm, C_chm,  "C0", "-" , r"\ttfamily CHM"),
-                (t_qah, C_qah,  "C2", "-.", r"\ttfamily QAH"),
-                (t_cah, C_cah,  "C3", "-.", r"\ttfamily CAH")]],
+                [(results[n][0], results[n][2], variants[n][0], variants[n][1],
+                  r"\ttfamily " + n.upper()) for n in variants],
+                [(results[n][0], results[n][1], variants[n][0], variants[n][1],
+                  r"\ttfamily " + n.upper()) for n in variants]],
             pdf = pdf, close_fig = True
         )
         # Figure 3. Absorption Lineshape Function
         fig = plt.figure()
         ax = fig.add_subplot(111)
-        ax.plot(w_qhm - ws, Cw_qhm.real,
-                color = 'C4', ls = '-',
-                label = r"\ttfamily QHM")
-        ax.plot(w_chm - ws, Cw_chm.real,
-                color = 'C0', ls = '-',
-                label = r"\ttfamily CHM")
-        ax.plot(w_qah - ws, Cw_qah.real,
-                color = 'C2', ls = '-.',
-                label = r"\ttfamily QAH")
-        ax.plot(w_cah - ws, Cw_cah.real,
-                color = 'C3', ls = '-.',
-                label = r"\ttfamily CAH")
+        for n in list(variants):
+            t, C, K1, w, Cw = results[n]
+            ax.plot(w - ws, Cw.real,
+                    color = variants[n][0], ls = variants[n][1],
+                    label = r"\ttfamily " + n.upper())
         ax.axvline(absbias, color = 'k', ls = '--', lw = 1)
         ax.set_xlim(absbias - absradius, absbias + absradius)
         ax.set_xlabel(r"$\omega - \omega_s$")
@@ -128,39 +79,27 @@ def main(prefix: str):
         plt.close()
 
     # Save the results for final production plots
-    save_time_cmplx(t_qhm, K1_qhm / rescale**2,
-                    "./output/data/" + prefix, "K1_qhm.dat",
-                    identifier = "K1_qhm(t)")
-    save_time_cmplx(t_chm, K1_chm / rescale**2,
-                    "./output/data/" + prefix, "K1_chm.dat",
-                    identifier = "K1_chm(t)")
-    save_time_cmplx(t_qah, K1_qah / rescale**2,
-                    "./output/data/" + prefix, "K1_qah.dat",
-                    identifier = "K1_qah(t)")
-    save_time_cmplx(t_cah, K1_cah / rescale**2,
-                    "./output/data/" + prefix, "K1_cah.dat",
-                    identifier = "K1_cah(t)")
-    save_time_cmplx(t_qhm, C_qhm,
-                    "./output/data/" + prefix, "C_qhm.dat",
-                    identifier = "C_qhm(t)")
-    save_time_cmplx(t_chm, C_chm,
-                    "./output/data/" + prefix, "C_chm.dat",
-                    identifier = "C_chm(t)")
-    save_time_cmplx(t_qah, C_qah,
-                    "./output/data/" + prefix, "C_qah.dat",
-                    identifier = "C_qah(t)")
-    save_time_cmplx(t_cah, C_cah,
-                    "./output/data/" + prefix, "C_cah.dat",
-                    identifier = "C_cah(t)")
+    for n in list(variants):
+        t, C, K1, _, _ = results[n]
+        save_time_cmplx(t, K1 / rescale**2,
+                        "./output/data/" + prefix, "K1_" + n + ".dat",
+                        identifier = "K1_" + n + "(t)")
+        save_time_cmplx(t, C,
+                        "./output/data/" + prefix, "C_" + n + ".dat",
+                        identifier = "C_"  + n + "(t)")
 
 
-RUNLIST = [
+VARIANTS = {
+    "qhm": ("C4", "-"),  "chm": ("C0", "-"),
+    "qah": ("C2", "-."), "cah": ("C3", "-."),
+}
+RUNLIST  = [
     "01-spin_boson_linear",
     "02-spin_boson_quad",
     "03-spin_boson_linear_quad"
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
-        main(prefix = prefix)
+        main(prefix = prefix, variants = VARIANTS)
 
 # %%
