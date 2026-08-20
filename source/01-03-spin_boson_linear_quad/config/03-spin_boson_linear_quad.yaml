@@ -7,7 +7,7 @@ linear: true
 quadratic: true
 Nmax_auxOmega: 0
 beta: 1.0
-Omega: 0.0
+Omega: 1.0
 ws: 2.0
 lambd: 0.5
 eta: 0.25
