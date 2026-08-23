@@ -30,8 +30,8 @@ def main(prefix: str, variants: np.array):
         Omegas[name] = re + 1j * im
 
 
-    # 3. Calculating
-    ## 3.1 Correlation Functions, 3.2 Memory Kernels, 3.3 Absorption Lineshape
+    # 3. Calculation
+    ## Correlation Functions, Memory Kernels, and Absorption Lineshape
     results = {}
     for name in list(variants):
         solver = MKCT_solver.init(Omegas[name], rescale = rescale)

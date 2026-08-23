@@ -3,7 +3,6 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.linalg import expm
 from scipy.sparse.linalg import expm_multiply
-import matplotlib.pyplot as plt
 from pade_mkct.core import (
     autocorr_convolution,
     get_Kn_initial,
@@ -87,49 +86,6 @@ class MKCT_solver:
         size_hint = self.give_size_hint_str()
         return cls_str + "\n" + size_hint
 
-    def solve_hardtruncation(
-        self,
-        tf: float,
-        dt: float,
-        kernel_domain: str='time',
-        conv_domain: str='time',
-    ) -> Tuple[NDArray[np.float64], NDArray[np.complex128]]:
-        t = np.arange(0, tf+dt, dt)
-        t_rescaled = t / self.rescale
-        dt_rescaled = dt / self.rescale
-
-        # First, compute the memory kernel
-        if kernel_domain == 'time':
-            # compute the memory kernel via expm_multiply
-            Kn_t = expm_multiply(self.L_K, self.Kn_0, t_rescaled[0], t_rescaled[-1], t_rescaled.size, endpoint=True)
-            K1_t = Kn_t[:, 0]
-        elif kernel_domain == 'frequency':
-            # compute the memory kernel in frequency domain
-            K1_s_func = get_K1s(Omega_n=self.Omega_n, Kn_0=self.Kn_0)
-            s = 1.j * 2 * np.pi * np.fft.fftfreq(t.size, d=dt_rescaled)
-            K1_s = K1_s_func(s)
-
-            # compute the inverse FFT to get the memory kernel in time domain
-            K1_t = np.fft.ifft(K1_s) / dt_rescaled
-        else:
-            raise ValueError(
-                """Invalid domain for the memory kernel."""
-                """Choose either 'time' or 'frequency'."""
-                """Got: {kernel_domain}"""
-            )
-
-        # Next, compute the convolution
-        t_mem, C = autocorr_convolution(
-            Omega_1=self.Omega_n[0],
-            K1_func=(t_rescaled, K1_t),
-            tf=tf/self.rescale,
-            dt=dt/self.rescale,
-            domain=conv_domain,
-        )
-
-        self.K1t = K1_t
-        return t_mem * self.rescale, C
-
     def solve_pade(
         self,
         tf: float,
@@ -184,27 +140,11 @@ class MKCT_solver:
 
             Omega_n_in = self.Omega_n[:kernel_order]
             Kn_0_in = self.Kn_0[:kernel_order-1]
-            K1_s = get_K1s(Omega_n=Omega_n_in, Kn_0=Kn_0_in, Kn_plus1=Km_s_func)(s)
+            K1_s = get_K1s(Omega_n  = Omega_n_in,
+                           Kn_0     = Kn_0_in,
+                           Kn_plus1 = Km_s_func)(s)
             K1_t = np.fft.ifft(np.fft.ifftshift(K1_s)) / dt_rescaled
             K1_func = lambda t: np.interp(t, t_rescaled[mask], K1_t[mask])
-
-        # fig = plt.figure(dpi=300)
-        # ax = fig.add_subplot(111)
-        # # K1_sp = np.fft.fftshift(K1_s)
-
-        # ax.plot(sp.imag, K1_s.real, label="real")
-        # ax.plot(sp.imag, K1_s.imag, label="imag")
-        # L = 100
-        # ax.set_xlim(-L*self.rescale, L*self.rescale)
-        # ax.set_xlabel("w")
-        # ax.set_ylabel("K1(w)")
-        # ax.legend()
-        # plt.show()
-
-
-            # raise NotImplementedError(
-            #     "Solving for higher order kernels using Pade approximants is not implemented yet."
-            # )
 
         t_mem, C1 = autocorr_convolution(
             Omega_1=self.Omega_n[0],
@@ -221,6 +161,7 @@ class MKCT_solver:
         t = t_mem * self.rescale
         self.t = t
         self.K1t = K1_func(t_mem)
+        self.K1t /= abs(self.K1t[0])
         return t, C1
 
 # %%
