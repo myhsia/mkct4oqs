@@ -40,7 +40,8 @@ class GridPlt:
                     title_text = r'$\Re$'        if col == 0 else r'$\Im$'
                     x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
                     y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
-                    ax.set_title(title_text, x = x_pos, y = y_pos, ha = ha, va = va)
+                    ax.set_title(title_text, x  = x_pos, y  = y_pos,
+                                             ha = ha,    va = va)
                     # Axis Limits & Formatting
                     ax.set_xlim(x_min, x_max)
                     ax.set_xticks(xticks)
@@ -60,6 +61,9 @@ class GridPlt:
                         ax.tick_params(left = False)
                         # Legend added ONCE per panel after plotting lines
                         ax.legend(loc = 4 if row == 0 else 1)
+                # Truncate the 2nd row due to normalization
+                ax.set_ylim(-1.1, 1.1)
+                ax.set_yticks(np.arange(-1, 2, 1))
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
             fig.align_ylabels()
@@ -111,6 +115,9 @@ class GridPlt:
                         ax.tick_params(left = False)
                         # Legend added ONLY to the first panel
                         if row == 0: ax.legend(loc = 1)
+                # Truncate the 2nd row due to normalization
+                ax.set_ylim(-1.1, 1.1)
+                ax.set_yticks(np.arange(-1, 1.5, .5))   
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
             fig.align_ylabels()
