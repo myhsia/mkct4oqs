@@ -36,7 +36,7 @@ def main(prefix: str, variants: np.array):
     for name in list(variants):
         solver = MKCT_solver.init(Omegas[name], rescale = rescale)
         t, C = solver.solve_pade(
-            tf           = 4 * xlims[0][1],
+            tf           = 10 * xlims[0][1],
             dt           = 1e-3,
             kernel_order = 1,
             pade_order   = (pade_m, pade_n),
@@ -90,8 +90,10 @@ def main(prefix: str, variants: np.array):
 
 
 VARIANTS = {
-    "qhm": ("C4", "-"),  "chm": ("C0", "-"),
-    "qah": ("C2", "-."), "cah": ("C3", "-."),
+    "qhm": ("C4", "-"),
+    "chm": ("C0", "-"),
+    "qah": ("C2", "-."),
+    "cah": ("C3", "-.")
 }
 RUNLIST  = [
     "40-base_line",

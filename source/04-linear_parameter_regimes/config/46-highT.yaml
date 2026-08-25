@@ -1,6 +1,4 @@
 # Padé
-# Pade_m: 12
-# Pade_n: 17
 Pade_m: 7
 Pade_n: 18
 # Symbolic Moments
@@ -15,11 +13,11 @@ eta: 1.0
 theta_B: 1.33
 wB: 1.0
 wC: 1.0
+anharmon: 0.2
 scale: 0.01
 # MKCT Plotting
-anharmon: 0.2
 xlims:
-  - [0, 3]
-  - 1
+  - [0, 9]
+  - 3
 absradius: 10
 absbias: 0

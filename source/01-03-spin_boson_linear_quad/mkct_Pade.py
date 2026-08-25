@@ -90,8 +90,10 @@ def main(prefix: str, variants: np.array):
 
 
 VARIANTS = {
-    "qhm": ("C4", "-"),  "chm": ("C0", "-"),
-    "qah": ("C2", "-."), "cah": ("C3", "-."),
+    "qhm": ("C4", "-"),
+    "chm": ("C0", "-"),
+    "qah": ("C2", "-."),
+    "cah": ("C3", "-.")
 }
 RUNLIST  = [
     "01-spin_boson_linear",
