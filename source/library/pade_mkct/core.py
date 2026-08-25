@@ -17,7 +17,7 @@ def autocorr_from_K1_freq(
     Omega_1: complex,
     s_vals: NDArray[np.complex128],
     K1_s: NDArray[np.complex128],
-    eta: float = 1E-5,
+    eta: float = 1e-5,
 ) -> NDArray[np.complex128]:
     """ The laplace transform of the autocorrelation convolution equation is:
         C_{AA}(s) = C_{AA}(0) / (s - Omega_1 - K1(s))
@@ -336,46 +336,3 @@ def pade_approx_Knt_func(
 
     else:
         raise ValueError("backend should be either 'scipy' or 'mpmath'")
-
-
-# def vectorize(mp_math_func: Callable) -> Callable:
-#     """Vectorize a mpmath function to work with numpy arrays."""
-#     def vectorized_func(x: NDArray[np.complex128]) -> NDArray[np.complex128]:
-#         if np.isscalar(x):
-#             # If the input is a scalar, just call the mpmath function
-#             return np.complex128(mp_math_func(x))
-
-#         # Convert the input to a list of mpmath.mpf objects
-#         x_mpf = [mp.mpc(val.real, val.imag) for val in x]
-#         # Call the mpmath function
-#         result_mpf = [mp_math_func(x) for x in x_mpf]
-#         # Convert the result back to a numpy array
-#         return np.array(result_mpf, dtype=np.complex128)
-#     return vectorized_func
-
-
-# def rational_fraction_laplace(p, q):
-#     # Define the symbols
-#     t, s = sp.symbols('t s')
-
-#     # Evaluate the polynomail at t
-#     p_t_expr = sum(p[i] * t**(p.order - i) for i in range(p.order+1))
-#     q_t_expr = sum(q[i] * t**(q.order - i) for i in range(q.order+1))
-#     f_t = sp.expand(p_t_expr / q_t_expr)
-#     print(f"Done evaluating the polynomial")
-#     print(f"f(t) = {f_t}")
-
-#     # Compute the Laplace transform
-#     f_s = sp.laplace_transform(f_t, t, s, noconds=True)
-#     print(f"Done laplace transform")
-#     print(f"f(s) = {f_s}")
-
-#     # lambdify the result with mpmath
-#     f_s_func = sp.lambdify(s, f_s, 'mpmath')
-
-#     # wrap the mpmath function as a numpy vectorized function
-#     # argument type is np.complex128
-#     # f_s_func = np.vectorize(lambda s: np.complex128(f_s_func), signature='(n)->(n)')
-#     return vectorize(f_s_func)
-
-

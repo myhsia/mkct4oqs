@@ -5,7 +5,7 @@ mp.dps = 31
 import numpy as np
 import yaml, os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
-from spin_boson import spin_boson_system
+from models import spin_boson
 from symb_moments.poly_moments import poly_moments
 from symb_moments.expval_bath_poly import expval_BathPoly
 from symb_moments.memory import memory_cache
@@ -66,7 +66,7 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws, _eta, wB = [x * rescale for x in [wC, Omega, ws, _eta, wB]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    Hs, V = spin_boson_system(
+    Hs, V = spin_boson(
         model = "QSBM" if quadratic else "LSBM",
         ws    = ws, Omega = Omega)
     #### a. Linear coupling

@@ -3,7 +3,7 @@ from typing import Tuple
 from symb_moments.utils import Pauli, basis
 
 
-def spin_boson_system(
+def spin_boson(
     model: str = "LSBM", 
     ws: float = 1.0, 
     Omega: float = 0.0
@@ -20,8 +20,8 @@ def spin_boson_system(
     model = str(model).upper()
     if model in ("LSBM", "SBM", "SSBM"):
         # Pauli matrices
-        V     = Pauli("z")
-        H_sys = Pauli("z") * ws * 0.5 + Omega * Pauli("x")
+        V     = Pauli("z") * 0.5
+        H_sys = Pauli("z") * ws * 0.5 + Omega * Pauli("x") * 0.5
     elif model in ("QSBM", "QSB"):
         # |1⟩⟨1| projection operator
         kb_11 = basis(d = 2, n = 1, kind = "ketbra")
