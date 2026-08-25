@@ -13,11 +13,11 @@ eta: 1.0
 theta_B: 1.33
 wB: 1.0
 wC: 1.0
-scale: 1.0
 anharmon: 0.2
+scale: 1.0
 # MKCT Plotting
 xlims:
-  - [0, 9]
-  - 3
+  - [0, 15]
+  - 5
 absradius: 3
 absbias: 0

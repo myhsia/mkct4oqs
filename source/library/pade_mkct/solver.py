@@ -161,7 +161,6 @@ class MKCT_solver:
         t = t_mem * self.rescale
         self.t = t
         self.K1t = K1_func(t_mem)
-        self.K1t /= abs(self.K1t[0])
         return t, C1
 
 # %%

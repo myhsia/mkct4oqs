@@ -62,8 +62,9 @@ class GridPlt:
                         # Legend added ONCE per panel after plotting lines
                         ax.legend(loc = 4 if row == 0 else 1)
                 # Truncate the 2nd row due to normalization
-                ax.set_ylim(-1.1, 1.1)
-                ax.set_yticks(np.arange(-1, 2, 1))
+                if row == 1:
+                    ax.set_ylim(-1.1, 1.1)
+                    ax.set_yticks(np.arange(-1, 1.5, .5))
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
             fig.align_ylabels()
@@ -116,8 +117,9 @@ class GridPlt:
                         # Legend added ONLY to the first panel
                         if row == 0: ax.legend(loc = 1)
                 # Truncate the 2nd row due to normalization
-                ax.set_ylim(-1.1, 1.1)
-                ax.set_yticks(np.arange(-1, 1.5, .5))   
+                if row == 1:
+                    ax.set_ylim(-1.1, 1.1)
+                    ax.set_yticks(np.arange(-1, 1.5, .5))
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
             fig.align_ylabels()
