@@ -7,7 +7,6 @@ The following directories, files, and patterns MUST NOT be read or accessed unde
 - `*.log`
 - `.git/`
 - `**/__pycache__/`
-- `**/00-example_thirdparty/`
 - `**/*_legacy/`
 
 Additionally, `./output/` and all its subdirectories except for `./output/data/` and `./output/moments/` must NOT be read or accessed:

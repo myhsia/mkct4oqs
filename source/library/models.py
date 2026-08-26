@@ -10,7 +10,7 @@ def spin_boson(
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Hamiltonian & Coupling Generator for the Spin-Boson Model variants.
     Parameters:
-      bar   (str):   Model variant ('LSBM' / 'SBM' or 'QSBM' / 'QSB').
+      model (str):   Model variant ('LSBM' / 'SBM' or 'QSBM' / 'QSB').
       ws    (float): Energy gap / bias parameter (omega_s).
       Omega (float): Tunneling amplitude (default: 0.0).
 
@@ -21,7 +21,7 @@ def spin_boson(
     if model in ("LSBM", "SBM", "SSBM"):
         # Pauli matrices
         V     = Pauli("z") * 0.5
-        H_sys = Pauli("z") * ws * 0.5 + Omega * Pauli("x") * 0.5
+        H_sys = Pauli("z") * 0.5 * ws + Pauli("x") * 0.5 * Omega
     elif model in ("QSBM", "QSB"):
         # |1⟩⟨1| projection operator
         kb_11 = basis(d = 2, n = 1, kind = "ketbra")
