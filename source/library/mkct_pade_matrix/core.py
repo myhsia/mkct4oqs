@@ -1,0 +1,126 @@
+import numpy as np
+from numpy.typing import NDArray
+from scipy.interpolate import pade
+import mpmath as mp
+# Increase decimal precision (Default is often around 15-18)
+# mp.dps = 80
+from joblib import Parallel, delayed
+
+import math
+from typing import Callable, Union, Tuple
+
+# Define types
+CvalFunc = Callable[[float], complex]
+
+# get the initial condition Kn_0 from Omega_n
+def get_Kn_initial(Omega_n: NDArray[np.complex128]) -> NDArray[np.complex128]:
+    N = Omega_n.shape[0]
+    dim = Omega_n.shape[1]
+    # Kn_initial = np.zeros((N-1, dim, dim), dtype=np.complex128)
+    Kn_initial = np.zeros((N-1, dim, dim), dtype = Omega_n.dtype)
+    for i in range(N-1):
+        Kn_initial[i] = Omega_n[i+1] - Omega_n[i] @ Omega_n[0]
+    return Kn_initial
+
+
+# get the tilde Omega_n recursively from Omega_n
+def tilde_Omega_from_Omega_recursive(Omega_n):
+    tilde_Omega_n = np.zeros_like(Omega_n, dtype = Omega_n.dtype)
+    tilde_Omega_n[0] = Omega_n[0]
+
+    for m in range(1, Omega_n.shape[0]):
+        tilde_Omega_n[m] = Omega_n[m+1-1]
+        for k in range(1, m+1):
+            tilde_Omega_n[m] -= np.dot(tilde_Omega_n[m-k], Omega_n[k-1])
+    return tilde_Omega_n
+
+
+# get the derivative of Kn recursively
+def deriv_Kn_recursive(Omega_n, tilde_Omega_n, Kn_0, n, m):
+    d = Omega_n.shape[1]
+    # Kn_poly = np.zeros((m+1, d, d), dtype=np.complex128)
+    Kn_poly = np.zeros((m+1, d, d), dtype = Omega_n.dtype)
+    for i in range(m+1):
+        if i == 0:
+            Kn_poly[i] = Kn_0[n-1]
+        else:
+            Kn_poly[i] = Omega_n[n+i+1-1]
+            for j in range(i+1):
+                Kn_poly[i] -= np.dot(tilde_Omega_n[i-j], Omega_n[n+j-1])
+
+    # Scale the polynomial by the factorial
+    for i in range(m):
+        Kn_poly[i] /= math.factorial(i)
+    return Kn_poly
+
+
+
+
+# elementwise Pade approximation of the Kn(t) matrix
+def pade_approx_Knt(
+    t_rescaled: NDArray[np.float64],
+    Kn_poly: NDArray[np.complex128],
+    pade_order: Union[int, Tuple[int, int]],
+    backend: str = 'scipy',
+) -> NDArray[np.complex128]:
+    # parse the pade_order
+    m = pade_order
+    if isinstance(m, int):
+        # m1 = m2 = None
+        if m % 2 == 0:
+            # m2 = m1 + 2
+            m1 = m // 2 - 1
+            m2 = m1 + 2
+        else:
+            # m2 = m1 + 1
+            m1 = m // 2
+            m2 = m1 + 1
+    elif isinstance(m, tuple):
+        m1, m2 = m
+        m = m1 + m2
+    else:
+        raise ValueError("m should be an integer or a tuple of integers")
+
+    # allocate the result array
+    Knt = np.zeros((t_rescaled.shape[0], Kn_poly.shape[1], Kn_poly.shape[2]), dtype = np.complex128)
+
+    # parallel evaluation of the Pade approximant
+    def pade_approx(c, t, m1, m2):
+        if np.allclose(c, 0, rtol = 1e-12, atol = 1e-12):
+            return np.zeros_like(t, dtype = np.complex128)
+
+        if backend == 'scipy':
+            p, q = pade(c.astype(np.complex128), m2, m1)
+            return p(t) / q(t)
+        elif backend == 'mpmath':
+            mp.dps = 50
+            p, q = mp.pade(c.tolist(), m1, m2)
+            # convert p and q to numpy polynomials
+            pc = np.array([np.complex128(x) for x in p])
+            qc = np.array([np.complex128(x) for x in q])
+            p, q = [np.poly1d(x) for x in (pc, qc)]
+            return np.array([np.complex128(v)  for v in p(t) / q(t)])
+        else:
+            raise ValueError(f"Unknown backend: {backend}. Supported backends are 'scipy' and 'mpmath'.")
+
+    def work_func(i, j):
+        ind = (i, j)
+        Kt = pade_approx(Kn_poly[:, i, j], t_rescaled, m1, m2)
+        return ind, Kt
+
+    dim = Kn_poly.shape[1]
+    res_generator = Parallel(n_jobs = -1, return_as = 'generator_unordered', prefer = 'threads')(
+        delayed(work_func)(i, j) for i in range(dim) for j in range(dim)
+    )
+
+    # collect the generated results
+    for ind, Kt in res_generator:
+        i, j = ind
+        Knt[:, i, j] = Kt
+
+    print(f"{Knt.shape = }")
+
+
+    return Knt
+
+# continued fraction approximation of the K1(t)
