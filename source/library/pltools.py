@@ -4,7 +4,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 plt.rcParams.update({
     'font.size': 14, "text.usetex": True,
     "text.latex.preamble": r'''\usepackage{physics3}
-                               \usephxmodu{operator}
+                               \usephxmodu{ab.braket, operator}
                                \usepackage[mono = false]{libertine}
                                \usepackage{libertinust1math}'''
 })
@@ -55,16 +55,18 @@ class GridPlt:
                         ax.plot(x, data_part, color = color, ls = ls,
                                 label = label)
                     # Left vs Right column formatting
-                    if col == 0:
-                        ax.set_ylabel(biylabel[row])
-                    else:
+                    if col != 0:
+                    # else:
+                        ax.set_ylabel(biylabel[row],
+                                      rotation = 270, labelpad = 15)
+                        ax.yaxis.set_label_position("right")
                         ax.tick_params(left = False)
                         # Legend added ONCE per panel after plotting lines
                         ax.legend(loc = 4 if row == 0 else 1)
                 # Truncate the 2nd row due to normalization
                 if row == 1:
-                    ax.set_ylim(-1.1, 1.1)
-                    ax.set_yticks(np.arange(-1, 1.5, .5))
+                    ax.set_ylim(-1.05, 1.05)
+                    ax.set_yticks(np.arange(-1.0, 1.5, .5))
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
             fig.align_ylabels()
@@ -110,15 +112,17 @@ class GridPlt:
                     ax.set_xlim(xlims[2 * col])
                     # Left vs Right column formatting
                     if col == 0:
-                        sign = r'\Re' if row == 0 else r'\Im'
-                        ax.set_ylabel('$' + sign + '[' + body + ']$')
+                        sign = r'\Re' if row == 0 else '\Im'
                     else:
+                        ax.set_ylabel('$' + sign + '[' + body + ']$',
+                                      rotation = 270, labelpad = 15)
+                        ax.yaxis.set_label_position("right")
                         ax.tick_params(left = False)
                         # Legend added ONLY to the first panel
                         if row == 0: ax.legend(loc = 1)
                 # Truncate the 2nd row due to normalization
                 if row == 1:
-                    ax.set_ylim(-1.1, 1.1)
+                    ax.set_ylim(-1.05, 1.05)
                     ax.set_yticks(np.arange(-1, 1.5, .5))
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
