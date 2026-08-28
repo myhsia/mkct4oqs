@@ -61,19 +61,28 @@ class GridPlt:
                                       rotation = 270, labelpad = 15)
                         ax.yaxis.set_label_position("right")
                         ax.tick_params(left = False)
-                        # Legend added ONCE per panel after plotting lines
-                        ax.legend(loc = 4 if row == 0 else 1)
-                # Truncate the 2nd row due to normalization
+                # Normalize
                 if row == 1:
                     ax.set_ylim(-1.05, 1.05)
                     ax.set_yticks(np.arange(-1.0, 1.5, .5))
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
             fig.align_ylabels()
-            # 4. Save if `pdf` handle is passed
+            # 4. Row-spanning legends on top of the page
+            handles, labels = axs[0, 0].get_legend_handles_labels()
+            pos0 = axs[0, 0].get_position()
+            pos1 = axs[0, 1].get_position()
+            x0 = min(pos0.x0, pos1.x0)
+            x1 = max(pos0.x1, pos1.x1)
+            y1 = max(pos0.y1, pos1.y1)
+            fig.legend(handles, labels, loc = 'lower left',
+                        mode = 'expand', borderaxespad = 0,
+                        ncol = len(labels),
+                        bbox_to_anchor = (x0, y1 + 0.02, x1 - x0, 0.2))
+            # 5. Save if `pdf` handle is passed
             if pdf is not None:
                 pdf.savefig(fig)
-            # 5. Close figure memory if requested
+            # 6. Close figure memory if requested
             if close_fig:
                 plt.close(fig)
             return fig, axs
@@ -112,25 +121,34 @@ class GridPlt:
                     ax.set_xlim(xlims[2 * col])
                     # Left vs Right column formatting
                     if col == 0:
-                        sign = r'\Re' if row == 0 else '\Im'
+                        sign = r'\Re' if row == 0 else r'\Im'
                     else:
                         ax.set_ylabel('$' + sign + '[' + body + ']$',
-                                      rotation = 270, labelpad = 15)
+                                      rotation = 270, labelpad = 18)
                         ax.yaxis.set_label_position("right")
                         ax.tick_params(left = False)
-                        # Legend added ONLY to the first panel
-                        if row == 0: ax.legend(loc = 1)
-                # Truncate the 2nd row due to normalization
-                if row == 1:
-                    ax.set_ylim(-1.05, 1.05)
-                    ax.set_yticks(np.arange(-1, 1.5, .5))
+            # Normalize
+            if q == 1:
+                ax.set_ylim(-1.05, 1.05)
+                ax.set_yticks(np.arange(-1.0, 1.5, .5))
             # 3. Figure-level adjustments
             fig.supxlabel(supxlabel, y = 0)
             fig.align_ylabels()
-            # 4. Save if `pdf` handle is passed
+            # 4. Row-spanning legend on top of the first row
+            handles, labels = axs[0, 0].get_legend_handles_labels()
+            pos0 = axs[0, 0].get_position()
+            pos1 = axs[0, 1].get_position()
+            x0 = min(pos0.x0, pos1.x0)
+            x1 = max(pos0.x1, pos1.x1)
+            y1 = max(pos0.y1, pos1.y1)
+            fig.legend(handles, labels, loc = 'lower left',
+                        mode = 'expand', borderaxespad = 0,
+                        ncol = len(labels),
+                        bbox_to_anchor = (x0, y1 + 0.02, x1 - x0, 0.2))
+            # 5. Save if `pdf` handle is passed
             if pdf is not None:
                 pdf.savefig(fig)
-            # 5. Close figure memory if requested
+            # 6. Close figure memory if requested
             if close_fig:
                 plt.close(fig)
             figs.append(fig)

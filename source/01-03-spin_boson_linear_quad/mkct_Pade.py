@@ -41,7 +41,7 @@ def main(prefix: str, variants: np.array):
             kernel_order = 1,
             pade_order   = (pade_m, pade_n),
             conv_domain  = 'frequency')
-        K1 = solver.K1t
+        K1 = solver.K1t / rescale ** 2
         w, Cw = do_fft(t, C, C.size * 10, inversew = quadratic)
         results[name] = (t, C, K1, w, Cw)
 
@@ -81,11 +81,9 @@ def main(prefix: str, variants: np.array):
     # Save the results for final production plots
     for n in list(variants):
         t, C, K1, _, _ = results[n]
-        save_time_cmplx(t, K1 / rescale**2,
-                        "./output/data/" + prefix, "K1_" + n + ".dat",
+        save_time_cmplx(t, K1, "./output/data/" + prefix, "K1_" + n + ".dat",
                         identifier = "K1_" + n + "(t)")
-        save_time_cmplx(t, C,
-                        "./output/data/" + prefix, "C_" + n + ".dat",
+        save_time_cmplx(t, C, "./output/data/" + prefix, "C_" + n + ".dat",
                         identifier = "C_"  + n + "(t)")
 
 
