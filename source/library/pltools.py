@@ -75,10 +75,12 @@ class GridPlt:
             x0 = min(pos0.x0, pos1.x0)
             x1 = max(pos0.x1, pos1.x1)
             y1 = max(pos0.y1, pos1.y1)
+            y_off = 0.02 * (plt.rcParams["figure.subplot.top"] -
+                            plt.rcParams["figure.subplot.bottom"])
             fig.legend(handles, labels, loc = 'lower left',
                         mode = 'expand', borderaxespad = 0,
                         ncol = len(labels),
-                        bbox_to_anchor = (x0, y1 + 0.02, x1 - x0, 0.2))
+                        bbox_to_anchor = (x0, y1 + y_off, x1 - x0, 0.2))
             # 5. Save if `pdf` handle is passed
             if pdf is not None:
                 pdf.savefig(fig)
@@ -141,10 +143,12 @@ class GridPlt:
             x0 = min(pos0.x0, pos1.x0)
             x1 = max(pos0.x1, pos1.x1)
             y1 = max(pos0.y1, pos1.y1)
+            y_off = 0.02 * (plt.rcParams["figure.subplot.top"] -
+                            plt.rcParams["figure.subplot.bottom"])
             fig.legend(handles, labels, loc = 'lower left',
                         mode = 'expand', borderaxespad = 0,
                         ncol = len(labels),
-                        bbox_to_anchor = (x0, y1 + 0.02, x1 - x0, 0.2))
+                        bbox_to_anchor = (x0, y1 + y_off, x1 - x0, 0.2))
             # 5. Save if `pdf` handle is passed
             if pdf is not None:
                 pdf.savefig(fig)
