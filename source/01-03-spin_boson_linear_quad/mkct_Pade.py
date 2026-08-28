@@ -75,8 +75,8 @@ def main(prefix: str, variants: np.array):
         ax.set_xlabel(r"$\omega - \omega_s$")
         ax.set_ylabel(r"$I(\omega)$ (arb. units)")
         ax.legend(loc = 1)
-        pdf.savefig()
-        plt.close()
+        pdf.savefig(fig)
+        plt.close(fig)
 
     # Save the results for final production plots
     for n in list(variants):
