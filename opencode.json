@@ -9,17 +9,15 @@
       "**/__pycache__/**": "deny",
       "**/bibliography/**": "deny",
       "**/output/**": "deny",
-      "**/00-example_thirdparty/**": "deny",
       "**/*_legacy/**": "deny"
     },
     "bash": {
-      "*": "ask",
+      "*": "allow",
       "rm .github/**": "deny",
       "rm .git/**": "deny",
       "rm **/__pycache__/**": "deny",
       "rm **/bibliography/**": "deny",
       "rm **/output/**": "deny",
-      "rm **/00-example_thirdparty/**": "deny",
       "rm **/*_legacy/**": "deny"
     }
   }
