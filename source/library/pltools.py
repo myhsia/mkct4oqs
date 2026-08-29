@@ -14,6 +14,51 @@ PlotLine: TypeAlias = tuple[np.ndarray, np.ndarray, str, str, str]
 
 class GridPlt:
     @staticmethod
+    def _new_grid(gridspec_kw: dict):
+        return plt.subplots(2, 2, sharey = 'row', sharex = 'col',
+                            gridspec_kw  = gridspec_kw)
+
+    @staticmethod
+    def _style_axes(ax) -> None:
+        ax.ticklabel_format(style = 'sci', scilimits   = (-2, 2),
+                            axis  = 'y',   useMathText = True)
+        ax.axhline(0, color = 'k', ls = '--', lw = 1)
+
+    @staticmethod
+    def _plot_lines(ax, lines: list[PlotLine], take_real: bool) -> None:
+        for x, y, color, ls, label in lines:
+            data_part = y.real if take_real else y.imag
+            ax.plot(x, data_part, color = color, ls = ls,
+                    label = label)
+
+    @staticmethod
+    def _normalize(ax) -> None:
+        ax.set_ylim(-1.05, 1.05)
+        ax.set_yticks(np.arange(-1.0, 1.5, .5))
+
+    @staticmethod
+    def _finalize(fig, axs, supxlabel: str,
+                  pdf: PdfPages | None, close_fig: bool) -> None:
+        fig.supxlabel(supxlabel, y = 0)
+        fig.align_ylabels()
+        handles, labels = axs[0, 0].get_legend_handles_labels()
+        pos0 = axs[0, 0].get_position()
+        pos1 = axs[0, 1].get_position()
+        x0 = min(pos0.x0, pos1.x0)
+        x1 = max(pos0.x1, pos1.x1)
+        y1 = max(pos0.y1, pos1.y1)
+        y_off = 0.02 * (plt.rcParams["figure.subplot.top"] -
+                        plt.rcParams["figure.subplot.bottom"])
+        fig.legend(handles, labels, loc = 'lower left',
+                    mode = 'expand', borderaxespad = 0,
+                    ncol = len(labels),
+                    bbox_to_anchor = (x0, y1 + y_off, x1 - x0, 0.2))
+        if pdf is not None:
+            pdf.savefig(fig)
+        if close_fig:
+            plt.close(fig)
+
+    @staticmethod
     def reim4gridplt(
         biylabel: list[str],
         supxlabel: str,
@@ -27,10 +72,8 @@ class GridPlt:
             # 1. Unpack xlims cleanly
             (x_min, x_max), x_step = xlims
             xticks = np.arange(x_min, x_max + x_step / 2, x_step)
-            fig, axs = plt.subplots(
-                2, 2, sharey = 'row', sharex = 'col',
-                gridspec_kw = {'wspace': 0.1, 'hspace': 0.2,
-                               'width_ratios': [1, 1]}
+            fig, axs = GridPlt._new_grid(
+                {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1]}
             )
             # 2. Iterate directly over rows and columns
             for row in range(2):
@@ -46,14 +89,9 @@ class GridPlt:
                     ax.set_xlim(x_min, x_max)
                     ax.set_xticks(xticks)
                     ax.xaxis.set_tick_params(labelbottom = True)
-                    ax.ticklabel_format(style = 'sci', scilimits   = (-2, 2),
-                                        axis  = 'y',   useMathText = True)
-                    ax.axhline(0, color = 'k', ls = '--', lw = 1)
+                    GridPlt._style_axes(ax)
                     # Plot lines for the current row
-                    for x, y, color, ls, label in plot_data[row]:
-                        data_part = y.real if col == 0 else y.imag
-                        ax.plot(x, data_part, color = color, ls = ls,
-                                label = label)
+                    GridPlt._plot_lines(ax, plot_data[row], col == 0)
                     # Left vs Right column formatting
                     if col != 0:
                     # else:
@@ -63,30 +101,9 @@ class GridPlt:
                         ax.tick_params(left = False)
                 # Normalize
                 if row == 1:
-                    ax.set_ylim(-1.05, 1.05)
-                    ax.set_yticks(np.arange(-1.0, 1.5, .5))
-            # 3. Figure-level adjustments
-            fig.supxlabel(supxlabel, y = 0)
-            fig.align_ylabels()
-            # 4. Row-spanning legends on top of the page
-            handles, labels = axs[0, 0].get_legend_handles_labels()
-            pos0 = axs[0, 0].get_position()
-            pos1 = axs[0, 1].get_position()
-            x0 = min(pos0.x0, pos1.x0)
-            x1 = max(pos0.x1, pos1.x1)
-            y1 = max(pos0.y1, pos1.y1)
-            y_off = 0.02 * (plt.rcParams["figure.subplot.top"] -
-                            plt.rcParams["figure.subplot.bottom"])
-            fig.legend(handles, labels, loc = 'lower left',
-                        mode = 'expand', borderaxespad = 0,
-                        ncol = len(labels),
-                        bbox_to_anchor = (x0, y1 + y_off, x1 - x0, 0.2))
-            # 5. Save if `pdf` handle is passed
-            if pdf is not None:
-                pdf.savefig(fig)
-            # 6. Close figure memory if requested
-            if close_fig:
-                plt.close(fig)
+                    GridPlt._normalize(ax)
+            # 3. Figure-level adjustments, legend, save, and close
+            GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
             return fig, axs
         # 1. Unpack xlims cleanly
         xticks = np.concatenate((
@@ -98,10 +115,8 @@ class GridPlt:
         axss = []
         # Create one 2x2 cut figure per quantity (one pdf page each)
         for q, lines in enumerate(plot_data):
-            fig, axs = plt.subplots(
-                2, 2, sharey = 'row', sharex = 'col',
-                gridspec_kw = {'wspace': .05, 'hspace': 0,
-                               'width_ratios': [3, 2]}
+            fig, axs = GridPlt._new_grid(
+                {'wspace': .05, 'hspace': 0, 'width_ratios': [3, 2]}
             )
             # Strip the outer "$...$" wrapper to rebuild Re/Im labels
             body = biylabel[q][1:-1] \
@@ -111,14 +126,9 @@ class GridPlt:
                 for col in range(2):
                     ax = axs[row, col]
                     # Axis Limits & Formatting
-                    ax.ticklabel_format(style = 'sci', axis = 'y',
-                                        scilimits = (-2, 2), useMathText = True)
-                    ax.axhline(0, color = 'k', ls = '--', lw = 1)
+                    GridPlt._style_axes(ax)
                     # Plot lines for the current row
-                    for x, y, color, ls, label in lines:
-                        data_part = y.real if row == 0 else y.imag
-                        ax.plot(x, data_part, color = color, ls = ls,
-                                label = label)
+                    GridPlt._plot_lines(ax, lines, row == 0)
                     ax.set_xticks(xticks)
                     ax.set_xlim(xlims[2 * col])
                     # Left vs Right column formatting
@@ -131,30 +141,9 @@ class GridPlt:
                         ax.tick_params(left = False)
             # Normalize
             if q == 1:
-                ax.set_ylim(-1.05, 1.05)
-                ax.set_yticks(np.arange(-1.0, 1.5, .5))
-            # 3. Figure-level adjustments
-            fig.supxlabel(supxlabel, y = 0)
-            fig.align_ylabels()
-            # 4. Row-spanning legend on top of the first row
-            handles, labels = axs[0, 0].get_legend_handles_labels()
-            pos0 = axs[0, 0].get_position()
-            pos1 = axs[0, 1].get_position()
-            x0 = min(pos0.x0, pos1.x0)
-            x1 = max(pos0.x1, pos1.x1)
-            y1 = max(pos0.y1, pos1.y1)
-            y_off = 0.02 * (plt.rcParams["figure.subplot.top"] -
-                            plt.rcParams["figure.subplot.bottom"])
-            fig.legend(handles, labels, loc = 'lower left',
-                        mode = 'expand', borderaxespad = 0,
-                        ncol = len(labels),
-                        bbox_to_anchor = (x0, y1 + y_off, x1 - x0, 0.2))
-            # 5. Save if `pdf` handle is passed
-            if pdf is not None:
-                pdf.savefig(fig)
-            # 6. Close figure memory if requested
-            if close_fig:
-                plt.close(fig)
+                GridPlt._normalize(ax)
+            # 3. Figure-level adjustments, legend, save, and close
+            GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
             figs.append(fig)
             axss.append(axs)
         return figs, axss
