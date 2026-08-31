@@ -1,11 +1,18 @@
 import sympy as sp
-from symb_moments.utils import parse_reps
 from dataclasses import dataclass
 from typing import Callable
 
+
+def parse_reps(m_list):
+    m_set = sorted(list(set(m_list)))
+    m_reps = [0] * len(m_set)
+    for ii, m in enumerate(m_set):
+        for mm in m_list:
+            if m == mm:
+                m_reps[ii] += 1
+    return m_set, m_reps
+
 type_i2c = Callable[[int], complex]
-
-
 def expval_BathPoly(
     bp_str: str,
     theta: type_i2c,

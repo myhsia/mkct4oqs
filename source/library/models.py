@@ -1,6 +1,6 @@
 import numpy as np
 from typing import Tuple
-from symb_moments.utils import Pauli, basis
+from matools import Pauli, basis
 
 
 def spin_boson(
