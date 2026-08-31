@@ -1,3 +1,5 @@
+import os, sys
+sys.path.append(os.path.join(os.path.dirname(__file__), "../"))
 from symb_moments.bath_mode import BathMode, BathModeCommute, apply_iLB
 from typing import List, Tuple, Callable
 from dataclasses import dataclass, field
