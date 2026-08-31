@@ -1,10 +1,12 @@
 import numpy as np
-from symb_moments.bath_mode import BathMode
-from symb_moments.bath_polynomial import BathPolynomial
-from symb_moments.utils import comm
+import os, sys
+sys.path.append(os.path.join(os.path.dirname(__file__), "../"))
 from dataclasses import dataclass
 from typing import List, Callable, Literal
 from numpy.typing import NDArray
+from matools import comm
+from symb_moments.bath_mode import BathMode
+from symb_moments.bath_polynomial import BathPolynomial
 
 
 @dataclass

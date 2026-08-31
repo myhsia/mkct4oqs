@@ -1,15 +1,43 @@
 import numpy as np
-from symb_moments.bath_mode import BathMode
-from symb_moments.bath_polynomial import BathPolynomial
-from symb_moments.sb_general_term import SBGeneralTerm
-from symb_moments.utils import tab_str
-from symb_moments.apply_iLv import apply_iLv, apply_QiLv
-from symb_moments.writer import MomentsWriter
-import time
+import os, sys, time
+sys.path.append(os.path.join(os.path.dirname(__file__), "../"))
 from math import ceil, floor
 from typing import List, Tuple, Callable, Literal
 from copy import deepcopy
+from symb_moments.bath_mode import BathMode
+from symb_moments.bath_polynomial import BathPolynomial
+from symb_moments.sb_general_term import SBGeneralTerm
+from symb_moments.apply_iLv import apply_iLv, apply_QiLv
+from symb_moments.writer import MomentsWriter
 
+
+def parse_coeffs(
+    coeffs: list[float], 
+    linear: bool = True,
+    quadratic: bool = False
+) -> list[float]:
+    # Remove leading continuous zeros
+    trimmed = np.trim_zeros(coeffs, 'f')
+    # Edge case: if input was all zeros, H_SB = V q
+    edge_coeffs = [1.0, 0.0]
+    if not trimmed:
+        trimmed = np.array(edge_coeffs)
+    if quadratic and linear:
+        # Return the last 3 elements: [alp2, alp1, alp0]
+        return np.array(trimmed[-3:])
+    elif quadratic:
+        # Return alp2 only
+        alp2 = trimmed[-3] if len(trimmed) >= 3 else 0.0
+        return np.array([alp2, 0.0, 0.0])
+    else:
+        # Return edge_coeffs for the default (including only-linear) case
+        return np.array(edge_coeffs)
+
+def tab_str(s, N = 80, char = '=', border = '!'):
+    n = len(s)
+    n_left = (N - n - 4) // 2
+    n_right = N - n - 4 - n_left
+    return border + char * n_left + ' ' + s + ' ' + char * n_right + border
 
 def poly_moments(
     poly_coeffs: List[complex],

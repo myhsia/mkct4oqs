@@ -6,10 +6,10 @@ import numpy as np
 import yaml, os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from models import spin_boson
-from symb_moments.poly_moments import poly_moments
+from matools import Pauli, basis
+from symb_moments.poly_moments import poly_moments, parse_coeffs
 from symb_moments.expval_bath_poly import expval_BathPoly
 from symb_moments.memory import memory_cache
-from symb_moments.utils import Pauli, parse_coeffs, basis
 
 
 ## 2. Arguments for joblib

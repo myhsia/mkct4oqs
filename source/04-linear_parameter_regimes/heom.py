@@ -15,7 +15,7 @@ from qutip.core.environment import OhmicEnvironment
 from qutip.solver.heom import HEOMSolver
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from models import spin_boson
-from symb_moments.utils import basis, Pauli
+from matools import basis, Pauli
 
 # 2. Common Configurations
 ## 2.1 Basis operators
