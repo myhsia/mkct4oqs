@@ -57,34 +57,6 @@ class MKCT_solver:
         print(info)
 
 
-    @staticmethod
-    def tab_str(
-        string: str,
-        N: int = 69,
-        border: str = '!',
-        tab: str = '=',
-        fill_tab: str = ' ',
-    ) -> str:
-        if string == "":
-            return border + tab * (N-2) + border
-        else:
-            left_margin = (N - len(string)) // 2
-            right_margin = N - len(string) - left_margin
-            return border + fill_tab * left_margin + string + fill_tab * right_margin + border + "\n"
-
-    def solve_hardtruncation(
-        self,
-        tf: float,
-        dt: float,
-        kernel_domain: str = 'time',
-        conv_domain: str = 'time',
-    ) -> Tuple[NDArray[np.float64], NDArray[np.complex128]]:
-        raise NotImplementedError(
-            """
-            At this time, the hard truncation solver is not implemented.
-            """
-        )
-
     def solve_pade(
         self,
         tf: float,

@@ -26,10 +26,10 @@ class GridPlt:
 
     @staticmethod
     def _plot_lines(ax, lines: list[PlotLine], take_real: bool) -> None:
-        for x, y, color, ls, label in lines:
+        for x, y, color, ls, lw, alpha, label in lines:
             data_part = y.real if take_real else y.imag
-            ax.plot(x, data_part, color = color, ls = ls,
-                    label = label)
+            ax.plot(x,  data_part, ls = ls, label = label,
+                    color = color, lw = lw, alpha = alpha)
 
     @staticmethod
     def _normalize(ax) -> None:
