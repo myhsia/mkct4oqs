@@ -4,7 +4,6 @@
     "edit": {
       "*": "allow",
       ".github/**": "deny",
-      ".gitignore": "deny",
       ".git/**": "deny",
       "**/__pycache__/**": "deny",
       "**/bibliography/**": "deny",
