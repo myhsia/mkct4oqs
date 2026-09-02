@@ -6,7 +6,8 @@ from matools import Pauli, basis
 def spin_boson(
     model: str = "LSBM", 
     ws: float = 1.0, 
-    Omega: float = 0.0
+    Omega: float = 0.0,
+    nohalf: bool = False
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Hamiltonian & Coupling Generator for the Spin-Boson Model variants.
     Parameters:
@@ -22,6 +23,8 @@ def spin_boson(
         # Pauli matrices
         V     = Pauli("z") * 0.5
         H_sys = Pauli("z") * 0.5 * ws + Pauli("x") * 0.5 * Omega
+        if nohalf:
+            V, H_sys = V * 2.0, H_sys * 2.0
     elif model in ("QSBM", "QSB"):
         # |1⟩⟨1| projection operator
         kb_11 = basis(d = 2, n = 1, kind = "ketbra")

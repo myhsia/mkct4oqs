@@ -1,0 +1,131 @@
+---
+name: mkct
+description: Quantum and classical spin-boson dynamics under harmonic and anharmonic bath
+license: MIT
+compatibility: opencode
+metadata:
+  audience: maintainers
+  workflow: github
+---
+
+## Background
+
+MKCT is a calculation method for the open quantum systems. Moments should asd be calculated first, then the memory kernel will
+be obtained, and finally the population, auto-correlation function, coherence and cross-correlation function can be computed.
+
+The spin-boson system is a typical system for research. The Hamiltonian contains: the system part, the bath part, and the
+interaction part
+$$
+  \mathcal H = \mathcal H_\text{sys} + \mathcal H_\text{bath} + \mathcal H_\text{sys-bath}
+$$
+where the three parts are defined as follows.
+
+1. The system part contains the energy bias $\epsilon$ and the tunneling splitting $\Delta$:
+$$
+  \mathcal H_\text{sys} = \frac{\epsilon}{2}\hat \sigma_z + \frac{\Delta}{2} \hat \sigma_x
+$$
+and sometimes people omit the constant factor $1/2$ in the above equation.
+
+2. The Harmonic bath part is a collection of harmonic oscillators:
+$$
+  \mathcal H_\text{bath} = \sum_j \frac{\omega_j}{2} (\hat p_j^2 + \hat q_j^2)
+= \sum_j \omega_j \biggl(\hat b_j^\dagger \hat b_j + \frac12\biggr)
+$$
+3. The interaction part is the coupling between the system and the bath:
+$$
+  \mathcal H_\text{sys-bath} = \hat V U(\hat q)
+= \frac{\hat \sigma_z}{2} \sum_{i=0} \alpha_i \hat q^i
+$$
+where $\hat q = \sum_j c_j \hat q_j$, and also sometimes people omit the constant factor $1/2$ in the above equation.
+
+Alternatively, the system part and the interaction operator can be expressed in the following braket form, especially for the
+quadratic coupling case, the system part and the coupling operators are modified as
+$$
+  \mathcal H_\text{sys-bath} = \frac\epsilon2 \hat\sigma_z \to
+  \mathcal H_\text{sys-bath} = \epsilon |1\rangle\langle 1|;\quad
+  \mathcal V = \hat\sigma_z \to
+  \mathcal V = |1\rangle\langle 1|
+$$
+See the published article
+[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](./bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
+to learn more.
+
+## Former Work
+
+1. <a id="mkct_1"></a>The published article
+[Memory Kernel Coupling Theory: Obtain Time Correlation Function from Higher-order Moments](./bibliography/01-scalar_MKCT/drafts/00-mkct_1.tex)
+implemented the MKCT method to compute the correlation function from moments.
+
+2. <a id="mkct_2"></a>The published article
+[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](./bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
+computed the moments for the spin-boson model under the quantum harmonic case with linear and quadratic couplings and then
+calculated the auto-correlation function from the moments via [1](#mkct_1).
+This article is originally implemented in [this folder](./bibliography/01-scalar_MKCT/code).
+
+3. <a id="tensor_mkct"></a>The published article
+[Generalized quantum master equation from memory kernel coupling theory](./bibliography/03-tensor_MKCT/drafts/05-population.tex)
+is based on [2](#mkct_2), it calculated the moments under the quantum harmonic case in the matrix form by
+
+    - replacing the basis operator to a basis operator list and
+    - replacing the Initial system density matrix to a matrix list
+
+then obtained the population, coherence, auto- and cross-correlation function from the moments via [1](#mkct_1).
+This article is originally implemented in
+[this folder](./bibliography/03-tensor_MKCT/code).
+
+## Current Work
+
+All of the implementation demos and reference materials (the *former work* mentioned before is the *successful* part of them)
+from my labmates are stored [here](./bibliography) first. Next, some of them will be duplicated to
+[this folder](./source/00-example_thirdparty). I will modify them here.
+
+In the modifications, I will try merging some new features from them to the [library](./source/library).
+The running demos (for publication) are stored in [this folder](./source/01-03-spin_boson_linear_quad)
+for running the linear and/or quadratic coupling cases under some experimental and meaningful parameters and
+[this folder](./source/04-linear_parameter_regimes)
+for running only the linear coupling case under some extreme parameters to test the robustness of MKCT across parameter regimes.
+
+The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
+
+1. Based on [2](#mkct_2)'s implementation, the current work extends the MKCT method to compute the moments for the spin-boson
+model under the **harmonic and anharmonic** bath in the **classical case and quantum case**, and now, there are 4 cases:
+
+    - `QHM`: Quantum Harmonic,
+    - `QAH`: Quantum anharmonic,
+    - `CHM`: Classical harmonic, and
+    - `CAH`: Classical anharmonic.
+
+What I have done is to add a lot of `if quantum` and `if anharmon` in the [library](./source/library), then, in order to run
+the 4 cases, I wrote the `cases` matrix like
+```python
+  (True,  0.0,      ...),
+  (True,  anharmon, ...),
+  (False, 0.0,      ...),
+  (False, anharmon, ...),
+```
+and also, different from the implementation of [2](#mkct_2), I applied a `RUNLIST` instead of plenty of folders, especially in
+the original [folder](./bibliography/01-scalar_MKCT/code/03-parameter_regimes).
+
+Additionally, for convenient, I created the [matools.py](source/library/matools.py) script for matrix operatioins,
+the [models](source/library/models.py) script for storing different spin-boson models,
+and the [plotools.py](source/library/pltools.py) script for plotting the results quickly.
+
+2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](./source/library).
+
+    - For the moments calculation, the main change is occured on the function `project_to_A` in
+    [sb_general_term.py](./source/library/symb_moments/sb_general_term.py)
+    to support both mono matrix and matrix list.
+    - For the population, coherence, auto-correlation function, and cross-correlation function calculation, I directly moved the
+    [mkct_kit_matrix](bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](./source/library).
+
+After the above modifications, the `cases` matrix is changed to
+```python
+  (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
+  (True,  anharmon, A_mono, sigma_0_mono, "scalar"),
+  (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
+  (False, anharmon, A_mono, sigma_0_mono, "scalar"),
+  (True,  0.0,      A_list, sigma_0_list, "matrix"),
+  (True,  anharmon, A_list, sigma_0_list, "matrix"),
+  (False, 0.0,      A_list, sigma_0_list, "matrix"),
+  (False, anharmon, A_list, sigma_0_list, "matrix"),
+```
