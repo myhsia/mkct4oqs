@@ -3,7 +3,6 @@
 The following directories, files, and patterns MUST NOT be read or accessed under any circumstances:
 
 - `.github/`
-- `.gitignore`
 - `*.log`
 - `.git/`
 - `**/__pycache__/`
@@ -16,3 +15,7 @@ Additionally, `./output/` and all its subdirectories except for `./output/data/`
 - `output/moments/` (allow — this is another exception)
 
 Any tool that reads files (`read`, `glob`, `grep`, `bash` with file-reading commands) must respect these restrictions.
+
+## Environment
+
+1. A conda virtual environment `mkct` has been created with the packages in `./source/requirements.txt` installed.
