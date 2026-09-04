@@ -64,11 +64,12 @@ def main(prefix: str):
         anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
-    wC, Omega, ws, _eta, wB = [x * rescale for x in [wC, Omega, ws, _eta, wB]]
+    wC, Omega, ws, _eta, wB, anharmon = [x * rescale \
+                               for x in [wC, Omega, ws, _eta, wB, anharmon]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     Hs, V = spin_boson(
         model = "QSBM" if quadratic else "LSBM",
-        ws    = ws, Omega = Omega)
+        ws    = ws, Omega = Omega, nohalf = True)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
@@ -82,7 +83,7 @@ def main(prefix: str):
                                  linear = linear, quadratic = quadratic)
     # 4.4 Spectral Density and Memory Cache
     def J_mp(w):
-        return 2.0 * lambd * w * mp.exp(-w / wC)
+        return 2.0   * lambd * w * mp.exp(-w / wC)
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = J_mp,
         rescale         = rescale,
@@ -95,13 +96,13 @@ def main(prefix: str):
 
     # 5. Calculation Cases
     cases = [
-        (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
-        (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
-        (True,  anharmon, A_mono, sigma_0_mono, "scalar"),
-        (False, anharmon, A_mono, sigma_0_mono, "scalar"),
+        # (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
+        # (True,  anharmon, A_mono, sigma_0_mono, "scalar"),
+        # (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
+        # (False, anharmon, A_mono, sigma_0_mono, "scalar"),
         (True,  0.0,      A_list, sigma_0_list, "matrix"),
-        (False, 0.0,      A_list, sigma_0_list, "matrix"),
         (True,  anharmon, A_list, sigma_0_list, "matrix"),
+        (False, 0.0,      A_list, sigma_0_list, "matrix"),
         (False, anharmon, A_list, sigma_0_list, "matrix"),
     ]
     for _quantum, _anharmon, _A, _sigma_0, _projection in cases:
