@@ -11,6 +11,7 @@ from pltools import GridPlt
 
 
 def main(prefix: str, variants: np.array):
+    names = list(variants)
     # 2. Loading parameters and data
     with open(os.path.join("./config/", prefix + ".yaml"), "r") as f:
         params    = yaml.safe_load(f)
@@ -23,18 +24,18 @@ def main(prefix: str, variants: np.array):
         xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
         absradius = params["absradius"]
         absbias   = params["absbias"]
-    Omegas = {}
-    for name in list(variants):
+    moments = {}
+    for name in names:
         re, im = np.loadtxt("./output/moments/" + prefix + "/" +
                             "corr_moments_" + name + ".dat", unpack = True)
-        Omegas[name] = re + 1j * im
+        moments[name] = re + 1j * im
 
 
     # 3. Calculation
     ## Correlation Functions, Memory Kernels, and Absorption Lineshape
     results = {}
-    for name in list(variants):
-        solver = MKCT_solver.init(Omegas[name], rescale = rescale)
+    for name in names:
+        solver = MKCT_solver.init(moments[name], rescale = rescale)
         t, C = solver.solve_pade(
             tf           = 8 * xlims[2][1],
             dt           = 1e-3,
@@ -48,7 +49,7 @@ def main(prefix: str, variants: np.array):
 
     # 4. Plotting
     # Pade: Quantum vs. Classical
-    with PdfPages("./output/figures/MKCT@" + prefix + ".pdf") as pdf:
+    with PdfPages("./output/figures/MKCT@scalar_" + prefix + ".pdf") as pdf:
         # Figure 1 & 2. Memory Kernel & Autocorrelation Function
         GridPlt.reim4gridplt(
             biylabel  = [r"$K_1(t)/K_1(0)$", r"$C_{\mu\mu}(t)/C_{\mu\mu}(0)$"],
@@ -65,7 +66,7 @@ def main(prefix: str, variants: np.array):
         # Figure 3. Absorption Lineshape Function
         fig = plt.figure()
         ax = fig.add_subplot(111)
-        for n in list(variants):
+        for n in names:
             t, C, K1, w, Cw = results[n]
             ax.plot(w - ws, Cw.real,
                     color = variants[n][0], ls = variants[n][1],
@@ -79,19 +80,21 @@ def main(prefix: str, variants: np.array):
         plt.close(fig)
 
     # Save the results for final production plots
-    for n in list(variants):
-        t, C, K1, _, _ = results[n]
-        save_time_cmplx(t, K1, "./output/data/" + prefix, "K1_" + n + ".dat",
-                        identifier = "K1_" + n + "(t)")
-        save_time_cmplx(t, C, "./output/data/" + prefix, "C_" + n + ".dat",
-                        identifier = "C_"  + n + "(t)")
+    for n in names: 
+        save_time_cmplx(results[n][0], results[n][1],
+                        "./output/data/" + prefix, "Cμ_" + n + ".dat",
+                        identifier = "⟨μ(t)μ(0)⟩")
+        save_time_cmplx(results[n][0], results[n][2],
+                        "./output/data/" + prefix, "K1_" + n + ".dat",
+                        identifier = "K1(t)")
 
 
+# Define the running demo list
 VARIANTS = {
-    "qhm": ("C4", "-"),
-    "chm": ("C0", "-"),
-    "qah": ("C2", "-."),
-    "cah": ("C3", "-.")
+    "qhm": ("C3", "-" , 1.5, 1.0),
+    "qah": ("C0", "-.", 1.5, 1.0),
+    "chm": ("C4", "-",  1.8, 0.5),
+    "cah": ("C2", "-.", 1.8, 0.5)
 }
 RUNLIST  = [
     "01-spin_boson_linear",
