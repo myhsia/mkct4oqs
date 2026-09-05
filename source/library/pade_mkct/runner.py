@@ -22,14 +22,18 @@ def do_fft(t, y, zero_padding = 0, nblocks = 20, inversew: bool = False):
     Y = np.fft.fftshift(Y) * dt
     return -w if inversew else w, Y
 
-def save_time_cmplx(t, C, dir, filename, identifier = "") -> None:
-    re, im = C.real, C.imag
-    datout = np.column_stack((t, re, im))
-    fmt = "%15.6e" * 3
-    if identifier == "":
-        header_list = ['t', 're', 'im']
+def save_time(t, Y, dir, filename, identifier = "") -> None:
+    if np.iscomplexobj(Y):
+        datout = np.column_stack((t, Y.real, Y.imag))
+        header_list = (["t", "Re", "Im"] if identifier == "" else
+                       ["t", f"Re[{identifier}]", f"Im[{identifier}]"])
     else:
-        header_list = ['t', f'Re[{identifier}]', f'Im[{identifier}]']
+        Y = np.asarray(Y)
+        Y = Y[:, None] if Y.ndim == 1 else Y
+        datout = np.column_stack((t, Y))
+        prefix  = identifier if identifier else "Y"
+        header_list = ["t"] + [f"{prefix}{i}" for i in range(Y.shape[1])]
+    fmt = "%15.6e" * datout.shape[1]
 
     # header string
     header = f"{header_list[0]:>13}"
