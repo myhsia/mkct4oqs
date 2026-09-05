@@ -5,7 +5,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 import yaml, os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from mkct_pade_matrix.mkct_solver import MKCT_solver
-from pade_mkct.runner import do_fft, save_time_cmplx
+from pade_mkct.runner import do_fft, save_time
 from matools import Pauli, basis, load_moments_mat, get_expval_ABrho0
 from pltools import GridPlt
 
@@ -170,22 +170,19 @@ def main(prefix: str, variants: np.array):
         plt.close(fig)
 
     # Save to text
-    fmt = "%15.6e" * (1 + 2)  # time + real part of each of the 2 states
-    dat = np.column_stack((t, pop.real[:, 0], pop.real[:, 1]))
-    header = "t"
-    for i in range(2):
-        header += f" P{i}"
-    np.savetxt("pop.dat", dat, fmt = fmt, header = header)
     for n in names:
-        save_time_cmplx(results[n][0], results[n][2],
-                        "./output/data/" + prefix, "cohe_" + n + ".dat",
-                        identifier = "cohe")
-        save_time_cmplx(results[n][0], results[n][3],
-                        "./output/data/" + prefix, "corr_" + n + ".dat",
-                        identifier = "⟨μ(t)μ(0)⟩")
-        save_time_cmplx(results[n][0], results[n][4],
-                        "./output/data/" + prefix, "xorr_" + n + ".dat",
-                        identifier = "⟨Sx(t)Sy(0)⟩")
+        save_time(t, pop.real,
+                  "./output/data/" + prefix, "pop_" + n + ".dat",
+                  identifier = "P")
+        save_time(results[n][0], results[n][2],
+                  "./output/data/" + prefix, "cohe_" + n + ".dat",
+                  identifier = "cohe")
+        save_time(results[n][0], results[n][3],
+                  "./output/data/" + prefix, "corr_" + n + ".dat",
+                  identifier = "⟨μ(t)μ(0)⟩")
+        save_time(results[n][0], results[n][4],
+                  "./output/data/" + prefix, "xorr_" + n + ".dat",
+                  identifier = "⟨Sx(t)Sy(0)⟩")
 
 
 # Define the running demo list
