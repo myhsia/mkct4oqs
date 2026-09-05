@@ -86,8 +86,10 @@ def pade_approx_Knt(
 
     # parallel evaluation of the Pade approximant
     def pade_approx(c, t, m1, m2):
+        c = np.asarray(c)
+        zeros = np.zeros_like(t, dtype = np.complex128)
         if np.allclose(c, 0, rtol=1e-12, atol=1e-12):
-            return np.zeros_like(t, dtype=np.complex128)
+            return zeros
 
         if backend == 'scipy':
             p, q = pade(c.astype(np.complex128), m2, m1)
@@ -101,7 +103,8 @@ def pade_approx_Knt(
             p, q = [np.poly1d(x) for x in (pc, qc)]
             return np.array([np.complex128(v)  for v in p(t) / q(t)])
         else:
-            raise ValueError(f"Unknown backend: {backend}. Supported backends are 'scipy' and 'mpmath'.")
+            raise ValueError(f"Unknown backend: {backend}.\
+                             Supported backends are 'scipy' and 'mpmath'.")
 
     def work_func(i, j):
         ind = (i, j)
