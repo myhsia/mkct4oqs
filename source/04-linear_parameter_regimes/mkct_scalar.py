@@ -6,7 +6,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 import yaml, os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from pade_mkct.solver import MKCT_solver
-from pade_mkct.runner import do_fft, save_time_cmplx
+from pade_mkct.runner import do_fft, save_time
 from pltools import GridPlt
 
 
@@ -81,12 +81,12 @@ def main(prefix: str, variants: np.array):
 
     # Save the results for final production plots
     for n in names: 
-        save_time_cmplx(results[n][0], results[n][1],
-                        "./output/data/" + prefix, "Cμ_" + n + ".dat",
-                        identifier = "⟨μ(t)μ(0)⟩")
-        save_time_cmplx(results[n][0], results[n][2],
-                        "./output/data/" + prefix, "K1_" + n + ".dat",
-                        identifier = "K1(t)")
+        save_time(results[n][0], results[n][1],
+                  "./output/data/" + prefix, "Cμ_" + n + ".dat",
+                  identifier = "⟨μ(t)μ(0)⟩")
+        save_time(results[n][0], results[n][2],
+                  "./output/data/" + prefix, "K1_" + n + ".dat",
+                  identifier = "K1(t)")
 
 
 # Define the running demo list

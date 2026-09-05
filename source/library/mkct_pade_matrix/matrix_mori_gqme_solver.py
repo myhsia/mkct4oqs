@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass, field
 
 @njit
-def Cw(s, Omega, Ks, C0, ):
+def Cw(s, Omega, Ks, C0):
     # the fourier laplace transform of the GQME correlation function
     # tilde_C(s) = (s * I - Omega - Ks)^(-1) * C0
     # deno = s * np.identity(Omega.shape[0], dtype=np.complex128) - Omega - Ks
