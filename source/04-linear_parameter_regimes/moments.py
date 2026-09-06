@@ -84,6 +84,8 @@ def main(prefix: str):
     # 4.4 Spectral Density and Memory Cache
     def J_mp(w):
         return 2.0   * lambd * w * mp.exp(-w / wC)
+    def J_mp(w):
+        return np.pi * lambd * w * mp.exp(-w / wC) / wC
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = J_mp,
         rescale         = rescale,

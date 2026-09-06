@@ -82,7 +82,9 @@ def main(prefix: str):
                                  linear = linear, quadratic = quadratic)
     # 4.4 Spectral Density and Memory Cache
     def J_mp(w):
-        return 2.0 * lambd * w * mp.exp(-w / wC)
+        return 2.0   * lambd * w * mp.exp(-w / wC)
+    def J_mp(w):
+        return np.pi * lambd * w * mp.exp(-w / wC) / wC
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = J_mp,
         rescale         = rescale,
@@ -122,7 +124,7 @@ def main(prefix: str):
 RUNLIST = [
     "01-spin_boson_linear",
     "02-spin_boson_quad",
-    "03-spin_boson_linear_quad"
+    "03-spin_boson_linear_quad",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
