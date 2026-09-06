@@ -24,12 +24,16 @@ def spin_boson(
         V     = Pauli("z") * 0.5
         H_sys = Pauli("z") * 0.5 * ws + Pauli("x") * 0.5 * Omega
         if nohalf:
-            V, H_sys = V * 2.0, H_sys * 2.0
+            V, H_sys = V * 2, H_sys * 2
     elif model in ("QSBM", "QSB"):
         # |1⟩⟨1| projection operator
-        kb_11 = basis(d = 2, n = 1, kind = "ketbra")
+        kb_01 = basis(d = 2, n = (0, 1), kind = "ketbra")
+        kb_10 = basis(d = 2, n = (1, 0), kind = "ketbra")
+        kb_11 = basis(d = 2, n = 1,      kind = "ketbra")
         V     = kb_11
-        H_sys = kb_11 * ws
+        H_sys = kb_11 * ws + 0.5 * Omega * (kb_01 + kb_10)
+        if nohalf:
+            H_sys *= 2
     else:
         raise ValueError(f"Unknown model '{model}'. Available: 'LSBM', 'QSBM'.")
     return H_sys, V

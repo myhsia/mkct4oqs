@@ -37,7 +37,7 @@ def main(prefix: str, variants: np.array):
     for name in names:
         solver = MKCT_solver.init(moments[name], rescale = rescale)
         t, C = solver.solve_pade(
-            tf           = 8 * xlims[2][1],
+            tf           = 10 * xlims[2][1],
             dt           = 1e-3,
             kernel_order = 1,
             pade_order   = (pade_m, pade_n),
