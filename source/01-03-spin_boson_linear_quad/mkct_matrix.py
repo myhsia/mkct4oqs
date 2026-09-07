@@ -51,7 +51,7 @@ def main(prefix: str, variants: np.array):
         solver = MKCT_solver.init(moments[name], rescale = rescale)
         t, Ct = solver.solve_pade(
             tf           = 20 * xlims[0][1],
-            tfout        = xlims[0][1],
+            tfout        = xlims[2][1],
             dt           = dt,
             kernel_order = 1,
             pade_order   = (pade_m, pade_n),
@@ -107,7 +107,7 @@ def main(prefix: str, variants: np.array):
 
         # Figure 3 & 4. Coherence & Autocorrelation Function
         GridPlt.reim4gridplt(
-            biylabel  = [r"Coherence", r"Auto Correlation"],
+            biylabel  = [r"\braket<S_+(t)>", r"\braket<\mu(t)\mu(0)>"],
             supxlabel = "Time",
             xlims     = xlims,
             cut       = True,
@@ -193,9 +193,9 @@ VARIANTS = {
     "cah": ("C2", "-.", 1.8, 0.5)
 }
 RUNLIST  = [
+    "01-spin_boson_linear",
     "02-spin_boson_quad",
     "03-spin_boson_linear_quad",
-    "01-spin_boson_linear",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
