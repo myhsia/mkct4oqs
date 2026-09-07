@@ -9,11 +9,12 @@ plt.rcParams.update({
                                \usephxmodu{operator}
                                \usepackage{libertine, libertinust1math}'''
 })
-import yaml, os, sys
+import os, sys
 from qutip import expect, Qobj
 from qutip.core.environment import OhmicEnvironment
 from qutip.solver.heom import HEOMSolver
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+from sharecfg import load_config
 from models import spin_boson
 from matools import basis, Pauli
 
@@ -27,18 +28,17 @@ def main(prefix: str):
     # 3. Parameter
     ## 3.1 Loading parameters from YAML
     Lmax = 8
-    with open(os.path.join("./config", prefix + ".yaml"), "r") as f:
-        params        = yaml.safe_load(f)
-        linear        = params["linear"]
-        quadratic     = params["quadratic"]
-        lambd         = params["lambd"]
-        wC            = params["wC"]
-        Omega         = params["Omega"]
-        ws            = params["ws"]
-        beta          = params["beta"]
-        raw_xlims     = params["xlims"]
-        xlims         = [tuple(x) if isinstance(x, list) else x \
-                         for x in raw_xlims]
+    params        = load_config(prefix)
+    linear        = params["linear"]
+    quadratic     = params["quadratic"]
+    lambd         = params["lambd"]
+    wC            = params["wC"]
+    Omega         = params["Omega"]
+    ws            = params["ws"]
+    beta          = params["beta"]
+    raw_xlims     = params["xlims"]
+    xlims         = [tuple(x) if isinstance(x, list) else x \
+                     for x in raw_xlims]
     tf     = xlims[0][1]
     dt     = 1e-3
     tscale = 1

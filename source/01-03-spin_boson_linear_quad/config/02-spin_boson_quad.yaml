@@ -1,20 +1,10 @@
+base: "01-spin_boson_linear"
 # Padé
 Pade_m: 5
 Pade_n: 12
 # Symbolic Moments
 linear: false
 quadratic: true
-Nmax_auxOmega: 0
-Omega: 1.0
-ws: 1.0
-beta: 1.5
-lambd: 0.3
-eta: 0.3
-theta_B: 1.33
-wB: 1.0
-wC: 5.0
-anharmon: 0.2
-scale: 0.6
 # MKCT Plotting
 xlims:
   - [0, 48.6]
