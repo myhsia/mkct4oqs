@@ -3,8 +3,9 @@
 import mpmath as mp
 mp.dps = 31
 import numpy as np
-import yaml, os, sys, argparse
+import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+from sharecfg import load_config
 from models import spin_boson
 from matools import Pauli, basis
 from symb_moments.poly_moments import poly_moments, parse_coeffs
@@ -27,48 +28,45 @@ inner_max_num_threads = args.inner_max_num_threads
 
 # 3. Common Configurations
 ## 3.1 Basis operators: single
-A_mono = Pauli("x")
+basis_mono = Pauli("x")
 ## 3.2 Basis operators: spans the entire 2x2 space
-A_list = np.zeros((4, 2, 2), dtype = np.float64)
-A_list[0, 0, 0] = 1
-A_list[1, 0, 1] = 1
-A_list[2, 1, 0] = 1
-A_list[3, 1, 1] = 1
-n = A_list.shape[0]
+# Basis: |0><0|, |0><1|, |1><0|, |1><1|
+basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                       basis(2, (1, 0)), basis(2, (1, 1))])
 ## 3.3 Initial system density matrix: single
 # This basically assmues the initial time density matrix is ρ = σ_0 ⊗ ρ_B
 # σ_0 is the initial system density matrix and ρ_B is the bath density matrix
 sigma_0_mono = basis(2, 0, kind = "ketbra")
 ## 3.4 Initial system density matrix: spans the entire 2x2 space
-sigma_0_list = np.einsum('iyk,jxk->ijxy', A_list, A_list.conj())
+sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
 
 
 def main(prefix: str):
     # 4. Parameter & Model
     ## 4.1 Loading parameters from YAML
-    with open(os.path.join("./config/", prefix + ".yaml"), "r") as f:
-        params        = yaml.safe_load(f)
-        linear        = params["linear"]
-        quadratic     = params["quadratic"]
-        Nmax_Omega    = params["Pade_m"] + params["Pade_n"] + 2
-        Nmax_auxOmega = params["Nmax_auxOmega"]
-        rescale       = params["scale"]
-        lambd         = params["lambd"]
-        _eta          = params["eta"]
-        theta_B       = params["theta_B"]
-        wB            = params["wB"]
-        wC            = params["wC"]
-        Omega         = params["Omega"]
-        ws            = params["ws"]
-        beta          = params["beta"]
-        anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
+    params        = load_config(prefix)
+    linear        = params["linear"]
+    quadratic     = params["quadratic"]
+    Nmax_Omega    = params["Pade_m"] + params["Pade_n"] + 2
+    Nmax_auxOmega = params["Nmax_auxOmega"]
+    rescale       = params["scale"]
+    lambd         = params["lambd"]
+    _eta          = params["eta"]
+    theta_B       = params["theta_B"]
+    wB            = params["wB"]
+    wC            = params["wC"]
+    Omega         = params["Omega"]
+    ws            = params["ws"]
+    beta          = params["beta"]
+    anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
-    wC, Omega, ws, _eta, wB = [x * rescale for x in [wC, Omega, ws, _eta, wB]]
+    wC, Omega, ws, _eta, wB, anharmon = [x * rescale \
+                               for x in [wC, Omega, ws, _eta, wB, anharmon]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     Hs, V = spin_boson(
         model = "QSBM" if quadratic else "LSBM",
-        ws    = ws, Omega = Omega)
+        ws    = ws, Omega = Omega, nohalf = True)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
@@ -97,14 +95,14 @@ def main(prefix: str):
 
     # 5. Calculation Cases
     cases = [
-        (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
-        (True,  anharmon, A_mono, sigma_0_mono, "scalar"),
-        (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
-        (False, anharmon, A_mono, sigma_0_mono, "scalar"),
-        (True,  0.0,      A_list, sigma_0_list, "matrix"),
-        (True,  anharmon, A_list, sigma_0_list, "matrix"),
-        (False, 0.0,      A_list, sigma_0_list, "matrix"),
-        (False, anharmon, A_list, sigma_0_list, "matrix"),
+        (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
+        (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
+        (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
+        (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
+        (True,  0.0,      basis_list, sigma_0_list, "matrix"),
+        (True,  anharmon, basis_list, sigma_0_list, "matrix"),
+        (False, 0.0,      basis_list, sigma_0_list, "matrix"),
+        (False, anharmon, basis_list, sigma_0_list, "matrix"),
     ]
     for _quantum, _anharmon, _A, _sigma_0, _projection in cases:
         poly_moments(

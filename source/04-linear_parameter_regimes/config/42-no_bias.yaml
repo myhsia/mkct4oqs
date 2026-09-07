@@ -1,20 +1,8 @@
-# Padé
+base: "40-base_line"
 Pade_m: 7
 Pade_n: 13
 # Symbolic Moments
-linear: true
-quadratic: false
-Nmax_auxOmega: 0
-Omega: 1.0
-ws: 0.0
-beta: 1.0
-lambd: 0.2
-eta: 0.2
-theta_B: 1.33
-wB: 1.0
-wC: 4.0
-anharmon: 0.2
-scale: 0.5
+ws: "*0.0"
 # MKCT Plotting
 xlims:
   - [0, 54]

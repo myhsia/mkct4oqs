@@ -2,8 +2,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-import yaml, os, sys
+import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+from sharecfg import load_config
 from mkct_pade_matrix.mkct_solver import MKCT_solver
 from pade_mkct.runner import do_fft, save_time
 from matools import Pauli, basis, load_moments_mat, get_expval_ABrho0
@@ -19,26 +20,23 @@ Brho0 = {"cohe":     rho0["he+rr"],
          "corr": X @ rho0["he+rr"],
          "xorr": Y @ rho0["xorr"]}
 # Basis: |0><0|, |0><1|, |1><0|, |1><1|
-basis_list = [basis(2, (0, 0)),
-              basis(2, (0, 1)),
-              basis(2, (1, 0)),
-              basis(2, (1, 1))]
+basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                       basis(2, (1, 0)), basis(2, (1, 1))])
 # Projectors: project onto the i-th basis state |i><i|
-P_list     = [basis(2, 0, kind = "ketbra"),
-              basis(2, 1, kind = "ketbra")]
+P_list     = np.array([basis(2, 0, kind = "ketbra"),
+                       basis(2, 1, kind = "ketbra")])
 
 
 def main(prefix: str, variants: np.array):
     names = list(variants)
     # 2. Loading parameters and data
-    with open(os.path.join("./config/", prefix + ".yaml"), "r") as f:
-        params    = yaml.safe_load(f)
-        pade_m    = params["Pade_m"]
-        pade_n    = params["Pade_n"]
-        rescale   = params["scale"]
-        raw_xlims = params["xlims"]
-        xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
-    dt      = 0.01
+    params    = load_config(prefix)
+    pade_m    = params["Pade_m"]
+    pade_n    = params["Pade_n"]
+    rescale   = params["scale"]
+    raw_xlims = params["xlims"]
+    xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
+    dt        = 0.01
     # Parepare the solver
     moments = {}
     for name in names:
