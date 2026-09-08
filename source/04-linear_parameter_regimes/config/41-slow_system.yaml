@@ -5,7 +5,7 @@ Pade_n: 13
 ws: "*0.1"
 # MKCT Plotting
 xlims:
-  - [0, 54]
-  - 18
+  - [0, 18]
+  - 6
 absradius: 3
 absbias: 0
