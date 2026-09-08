@@ -8,8 +8,7 @@ Nmax_auxOmega: 0
 Omega: 1.0
 ws: 1.0
 beta: 1.5
-lambd: 0.3
-eta: 0.3
+lambd: 0.5
 theta_B: 1.33
 wB: 1.0
 wC: 5.0
