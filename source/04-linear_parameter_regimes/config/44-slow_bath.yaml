@@ -6,7 +6,7 @@ wC: "/2"
 scale: "*2"
 # MKCT Plotting
 xlims:
-  - [0, 24]
-  - 8
+  - [0, 18]
+  - 6
 absradius: 3
 absbias: 0
