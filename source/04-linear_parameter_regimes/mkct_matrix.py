@@ -105,7 +105,7 @@ def main(prefix: str, variants: np.array):
 
         # Figure 3 & 4. Coherence & Autocorrelation Function
         GridPlt.reim4gridplt(
-            biylabel  = [r"\braket<S_+(t)>", r"\braket<\mu(t)\mu(0)>"],
+            biylabel  = [r"$\expval{S_+(t)}$", r"$\expval{\mu(t)\mu(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
             cut       = False,
@@ -199,7 +199,7 @@ RUNLIST = [
     "45-lowT",
     "46-highT",
     "47-weak_coupling",
-    "48-strong_coupling"
+    "48-strong_coupling",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:

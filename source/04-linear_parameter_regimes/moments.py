@@ -51,7 +51,6 @@ def main(prefix: str):
     Nmax_auxOmega = params["Nmax_auxOmega"]
     rescale       = params["scale"]
     lambd         = params["lambd"]
-    _eta          = params["eta"]
     theta_B       = params["theta_B"]
     wB            = params["wB"]
     wC            = params["wC"]
@@ -61,8 +60,8 @@ def main(prefix: str):
     anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
-    wC, Omega, ws, _eta, wB, anharmon = [x * rescale \
-                               for x in [wC, Omega, ws, _eta, wB, anharmon]]
+    wC, Omega, ws, lambd, wB, anharmon = [x * rescale \
+                                for x in [wC, Omega, ws, lambd, wB, anharmon]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     Hs, V = spin_boson(
         model = "QSBM" if quadratic else "LSBM",
@@ -73,8 +72,8 @@ def main(prefix: str):
     ####    Parameters adapted from https://doi.org/10.1063/5.0134700.
     # In the convention of this file, poly_coeffs has the dimension of energy,
     # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
-    alp0          = _eta * theta_B**2
-    alp1          = -(2.0 * _eta * wB)**0.5 * theta_B**2
+    alp0          = lambd * theta_B**2
+    alp1          = -(2.0 * lambd * wB)**0.5 * theta_B**2
     alp2          = 0.5 * wB * (theta_B**2 - 1.0)
     poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
                                  linear = linear, quadratic = quadratic)
@@ -82,7 +81,7 @@ def main(prefix: str):
     def J_mp(w):
         return 2.0   * lambd * w * mp.exp(-w / wC)
     def J_mp(w):
-        return np.pi * lambd * w * mp.exp(-w / wC) / wC * rescale
+        return np.pi * lambd * w * mp.exp(-w / wC) / wC
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = J_mp,
         rescale         = rescale,
@@ -120,15 +119,15 @@ def main(prefix: str):
 
 # Define the running demo list
 RUNLIST = [
-    # "40-base_line",
-    # "41-slow_system",
-    # "42-no_bias",
+    "40-base_line",
+    "41-slow_system",
+    "42-no_bias",
     "43-fast_bath",
-    # "44-slow_bath",
+    "44-slow_bath",
     "45-lowT",
-    # "46-highT",
-    # "47-weak_coupling",
-    # "48-strong_coupling"
+    "46-highT",
+    "47-weak_coupling",
+    "48-strong_coupling",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
