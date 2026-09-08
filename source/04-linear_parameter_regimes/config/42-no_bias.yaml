@@ -3,6 +3,7 @@ Pade_m: 7
 Pade_n: 13
 # Symbolic Moments
 ws: "*0.0"
+scale: "*0.1"
 # MKCT Plotting
 xlims:
   - [0, 54]
