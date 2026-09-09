@@ -77,6 +77,7 @@ def main(prefix: str, variants: np.array):
         results[name] = (t, pop.real, cohe, C_mu, C_x, w, Cw, K1, Ct)
     # Plotting
     with PdfPages("./output/figures/MKCT@matrix_" + prefix + ".pdf") as pdf:
+        (x_min, x_max), x_step = xlims
         fig = plt.figure()
         ax = fig.add_subplot(111)
         # Figure 1. Populations
@@ -92,7 +93,8 @@ def main(prefix: str, variants: np.array):
                     alpha = variants[q][3], lw = variants[q][2])
         ax.set_xlabel(r"Time")
         ax.set_xlim(xlims[0])
-        ax.set_xticks(np.arange(0, xlims[0][1] + xlims[1], xlims[1]))
+        ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
+                               (x_max - x_min) / x_step))
         ax.set_ylabel(r"Population",
                       rotation = 270, labelpad = 15)
         ax.yaxis.set_label_position("right")
@@ -132,8 +134,9 @@ def main(prefix: str, variants: np.array):
                     alpha = variants[q][3], lw = variants[q][2])
         ax.set_xlabel(r"Time")
         ax.set_xlim(xlims[0])
-        ax.set_xticks(np.arange(0, xlims[0][1] + xlims[1], xlims[1]))
-        ax.set_ylabel(r"$\langle S_x(t) S_y(0) \rangle$",
+        ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
+                               (x_max - x_min) / x_step))
+        ax.set_ylabel(r"$\expval{S_x(t) S_y(0)}$",
                       rotation = 270, labelpad = 15)
         ax.yaxis.set_label_position("right")
         ax.set_ylim(-1.05, 1.05)
@@ -194,12 +197,14 @@ RUNLIST = [
     "40-base_line",
     "41-slow_system",
     "42-no_bias",
-    "43-fast_bath",
-    "44-slow_bath",
-    "45-lowT",
-    "46-highT",
-    "47-weak_coupling",
-    "48-strong_coupling",
+    "43-weak_tunneling",
+    "44-strong_tunneling",
+    "45-fast_bath",
+    "46-slow_bath",
+    "47-lowT",
+    "48-highT",
+    "49-weak_coupling",
+    "4X-strong_coupling",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:

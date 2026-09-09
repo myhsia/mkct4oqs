@@ -2,11 +2,11 @@ base: "40-base_line"
 Pade_m: 7
 Pade_n: 13
 # Symbolic Moments
-beta: "/4"
-scale: "/4"
+lambd: "/1.6"
+scale: "*1.6"
 # MKCT Plotting
 xlims:
-  - [0, 12]
+  - [0, 16]
   - 4
 absradius: 3
 absbias: 0
