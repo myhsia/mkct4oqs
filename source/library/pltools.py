@@ -71,7 +71,8 @@ class GridPlt:
         if not cut:
             # 1. Unpack xlims cleanly
             (x_min, x_max), x_step = xlims
-            xticks = np.arange(x_min, x_max + x_step / 2, x_step)
+            xticks = np.arange(x_min, x_max + (x_max - x_min) / x_step,
+                              (x_max - x_min) / x_step)
             fig, axs = GridPlt._new_grid(
                 {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1]}
             )

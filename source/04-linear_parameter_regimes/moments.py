@@ -94,10 +94,10 @@ def main(prefix: str):
 
     # 5. Calculation Cases
     cases = [
-        (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
-        (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
-        (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
-        (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
+        # (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
+        # (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
+        # (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
+        # (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
         (True,  0.0,      basis_list, sigma_0_list, "matrix"),
         (True,  anharmon, basis_list, sigma_0_list, "matrix"),
         (False, 0.0,      basis_list, sigma_0_list, "matrix"),
@@ -122,12 +122,14 @@ RUNLIST = [
     "40-base_line",
     "41-slow_system",
     "42-no_bias",
-    "43-fast_bath",
-    "44-slow_bath",
-    "45-lowT",
-    "46-highT",
-    "47-weak_coupling",
-    "48-strong_coupling",
+    "43-weak_tunneling",
+    "44-strong_tunneling",
+    "45-fast_bath",
+    "46-slow_bath",
+    "47-lowT",
+    "48-highT",
+    "49-weak_coupling",
+    "4X-strong_coupling",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:

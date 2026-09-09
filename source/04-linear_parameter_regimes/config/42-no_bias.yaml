@@ -6,7 +6,7 @@ ws: "*0.0"
 scale: "*0.1"
 # MKCT Plotting
 xlims:
-  - [0, 18]
-  - 6
+  - [0, 16]
+  - 4
 absradius: 3
 absbias: 0

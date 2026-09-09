@@ -7,13 +7,13 @@ quadratic: false
 Nmax_auxOmega: 0
 Omega: 1.0
 ws: 1.0
-beta: 1.5
+beta: 1.2
 lambd: 0.5
 theta_B: 1.33
 wB: 1.0
 wC: 5.0
 anharmon: 0.2
-scale: 0.6
+scale: 0.384
 # MKCT Plotting
 xlims:
   - [0, 24.3]
