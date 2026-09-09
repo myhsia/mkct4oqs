@@ -95,9 +95,9 @@ def get_expval_ABrho0(C: np.ndarray,
                       basis_list: np.ndarray) -> np.ndarray:
     """
     Compute ⟨A(t) B(0)⟩ = Tr[Aρ(t)] given
-    C: (Nt, dim2, dim2)   Liouville-space correlation matrices
-    A: (dim, dim)         operator A in Hilbert space
-    B_rho0: (dim, dim)    operator B·ρ(0) in Hilbert space
+    C:          (Nt, dim2, dim2)  Liouville-space correlation matrices
+    A:                (dim, dim)  Operator A in Hilbert space
+    B_rho0:           (dim, dim)  Operator B·ρ(0) in Hilbert space
     basis_list: (dim2, dim, dim)  Liouville basis |i><j|
     """
     dim2 = C.shape[1]
@@ -108,8 +108,8 @@ def get_expval_ABrho0(C: np.ndarray,
     # project A and B_rho0 onto Liouville basis
     for i in range(dim2):
         # A wrong formula for Pupulation/autocorr/xingcorr at first
-        # aa[i] = np.trace(A @ basis_list[i])
-        # bb[i] = np.trace(B_rho0 @ basis_list[i].T.conj())
+        # aa[i] = np.trace(np.dot(A, basis_list[i]))
+        # bb[i] = np.trace(np.dot(B_rho0, basis_list[i].T.conj()))
         aa[i] = np.trace(np.dot(A, basis_list[i].T.conj()))
         bb[i] = np.trace(np.dot(basis_list[i], B_rho0))
     Nt = C.shape[0]

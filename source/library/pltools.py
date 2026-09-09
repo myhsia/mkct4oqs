@@ -9,7 +9,9 @@ plt.rcParams.update({
                                \usepackage{libertinust1math}'''
 })
 from typing import TypeAlias
-PlotLine: TypeAlias = tuple[np.ndarray, np.ndarray, str, str, str]
+PlotLine: TypeAlias = (tuple[np.ndarray, np.ndarray, str, str, str, str, str]
+                     | tuple[np.ndarray, np.ndarray, str, str, str, str,
+                             list[float], str])
 
 
 class GridPlt:
@@ -26,15 +28,29 @@ class GridPlt:
 
     @staticmethod
     def _plot_lines(ax, lines: list[PlotLine], take_real: bool) -> None:
-        for x, y, color, ls, lw, alpha, label in lines:
+        for line in lines:
+            x, y, color, ls, lw, alpha = line[:6]
+            label = line[7] if len(line) > 7 else line[6]
             data_part = y.real if take_real else y.imag
             ax.plot(x,  data_part, ls = ls, label = label,
                     color = color, lw = lw, alpha = alpha)
 
     @staticmethod
-    def _normalize(ax) -> None:
-        ax.set_ylim(-1.05, 1.05)
-        ax.set_yticks(np.arange(-1.0, 1.5, .5))
+    def _group_ylim(lines: list[PlotLine]) -> list[float] | None:
+        for line in lines:
+            if len(line) > 7:
+                return line[6]
+        return None
+
+    @staticmethod
+    def _normalize(ax, ylim: list[float] | None = None) -> None:
+        if ylim is None:
+            return
+        lo, hi, n = ylim
+        step = (hi - lo) / n
+        pad  = 0.025 * (hi - lo)
+        ax.set_yticks(np.arange(lo, hi + step, step))
+        ax.set_ylim(lo - pad, hi + pad)
 
     @staticmethod
     def _finalize(fig, axs, supxlabel: str,
@@ -101,8 +117,7 @@ class GridPlt:
                         ax.yaxis.set_label_position("right")
                         ax.tick_params(left = False)
                 # Normalize
-                if row == 1:
-                    GridPlt._normalize(ax)
+                GridPlt._normalize(ax, GridPlt._group_ylim(plot_data[row]))
             # 3. Figure-level adjustments, legend, save, and close
             GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
             return fig, axs
@@ -116,6 +131,7 @@ class GridPlt:
         axss = []
         # Create one 2x2 cut figure per quantity (one pdf page each)
         for q, lines in enumerate(plot_data):
+            ylim = GridPlt._group_ylim(lines)
             fig, axs = GridPlt._new_grid(
                 {'wspace': .05, 'hspace': 0, 'width_ratios': [3, 2]}
             )
@@ -140,8 +156,10 @@ class GridPlt:
                                       rotation = 270, labelpad = 18)
                         ax.yaxis.set_label_position("right")
                         ax.tick_params(left = False)
+                if ylim is not None:
+                    GridPlt._normalize(ax, ylim)
             # Normalize
-            if q == 1:
+            if ylim is None:
                 GridPlt._normalize(ax)
             # 3. Figure-level adjustments, legend, save, and close
             GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
