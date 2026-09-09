@@ -6,7 +6,7 @@ import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from sharecfg import load_config
 from mkct_pade_matrix.mkct_solver import MKCT_solver
-from pade_mkct.runner import do_fft, save_time
+from pade_mkct.runner import save_time
 from matools import Pauli, basis, load_moments_mat, get_expval_ABrho0
 from pltools import GridPlt
 
@@ -67,14 +67,17 @@ def main(prefix: str, variants: np.array):
             B_rho0 = rho0["he+rr"]
             pop[:, i] = get_expval_ABrho0(Ct, proj, B_rho0, basis_list)
         # Coherence
-        cohe = get_expval_ABrho0(Ct, A["cohe"], Brho0["cohe"], basis_list)
+        cohe = {}
+        cohe["+"] = get_expval_ABrho0(Ct, A["cohe"],          Brho0["cohe"],
+                                      basis_list)
+        cohe["-"] = get_expval_ABrho0(Ct, A["cohe"].T.conj(), Brho0["cohe"],
+                                      basis_list)
         # Auto correlation
         C_mu = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
         C_mu /= C_mu[0]
         # Xing correlation
-        C_x = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
-        w, Cw = do_fft(t, C_x, C_x.size * 10, inversew = False)
-        results[name] = (t, pop.real, cohe, C_mu, C_x, w, Cw, K1, Ct)
+        C_x  = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
+        results[name] = (t, pop.real, cohe, C_mu, C_x, K1, Ct)
     # Plotting
     with PdfPages("./output/figures/MKCT@matrix_" + prefix + ".pdf") as pdf:
         (x_min, x_max), x_step = xlims
@@ -83,7 +86,7 @@ def main(prefix: str, variants: np.array):
         # Figure 1. Populations
         for n in names:
             p, q = names[names.index(n) % 2], names[2 + names.index(n) % 2]
-            t, P, _, _, _, _, _, _, _ = results[n]
+            t, P, _, _, _, _, _ = results[n]
             ax.plot(t, P[:, 0],
                     color = variants[n][0], ls = variants[n][1], 
                     alpha = variants[p][3], lw = variants[p][2],
@@ -105,79 +108,46 @@ def main(prefix: str, variants: np.array):
         pdf.savefig(fig)
         plt.close(fig)
 
-        # Figure 3 & 4. Coherence & Autocorrelation Function
+        # Figure 2 & 3. Autocorrelation & Crossing Correlation Function
         GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval{S_+(t)}$", r"$\expval{\mu(t)\mu(0)}$"],
+            biylabel  = [r"$\expval*{\mu(t) \mu(0)}$",
+                         r"$\expval*{S_x(t) S_y(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
             cut       = True,
             plot_data = [
-                [(results[n][0], results[n][2], *variants[n],
-                  r"\ttfamily " + n.upper()) for n in variants],
                 [(results[n][0], results[n][3], *variants[n],
-                  r"\ttfamily " + n.upper()) for n in variants]],
+                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in variants],
+                [(results[n][0], results[n][4], *variants[n],
+                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in variants]],
             pdf = pdf, close_fig = True
         )
 
-        # Figure 5 & 6. Crossing Correlation & Spectrum
-        fig = plt.figure()
-        ax = fig.add_subplot(111)
-        for n in names:
-            p, q = names[names.index(n) % 2], names[2 + names.index(n) % 2]
-            t, _, _, _, C_x, _, _, _, _ = results[n]
-            ax.plot(t, C_x.real,
-                    color = variants[n][0], ls = variants[n][1], 
-                    alpha = variants[p][3], lw = variants[p][2],
-                    label = r"\ttfamily " + n.upper())
-            ax.plot(t, C_x.imag,
-                    color = variants[n][0], ls = variants[n][1],
-                    alpha = variants[q][3], lw = variants[q][2])
-        ax.set_xlabel(r"Time")
-        ax.set_xlim(xlims[0])
-        ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
-                               (x_max - x_min) / x_step))
-        ax.set_ylabel(r"$\expval{S_x(t) S_y(0)}$",
-                      rotation = 270, labelpad = 15)
-        ax.yaxis.set_label_position("right")
-        ax.set_ylim(-1.05, 1.05)
-        ax.set_yticks(np.arange(-1.0, 1.5, .5))
-        plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
-                   loc  = "lower left", borderaxespad  = 0, ncol = 4)
-        pdf.savefig(fig)
-        plt.close(fig)
-
-        fig = plt.figure()
-        ax = fig.add_subplot(111)
-        for n in names:
-            p, q = names[names.index(n) % 2], names[2 + names.index(n) % 2]
-            _, _, _, _, _, w, Cw, _, _ = results[n]
-            ax.plot(w, Cw.real,
-                    color = variants[n][0], ls = variants[n][1], 
-                    alpha = variants[p][3], lw = variants[p][2],
-                    label = r"\ttfamily " + n.upper())
-            ax.plot(w, Cw.imag,
-                    color = variants[n][0], ls = variants[n][1],
-                    alpha = variants[q][3], lw = variants[q][2])
-        # ax.axvline(absbias, color = 'k', ls = '--', lw = 1)
-        # ax.set_xlim(absbias - absradius, absbias + absradius)
-        ax.set_xlabel(r"$\omega/\omega_s$")
-        ax.set_xlim(-6, 6)
-        ax.set_ylabel(r"$S(\omega)$",
-                      rotation = 270, labelpad = 15)
-        ax.yaxis.set_label_position("right")
-        plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
-                   loc  = "lower left", borderaxespad  = 0, ncol = 4)
-        pdf.savefig(fig)
-        plt.close(fig)
+        # Figure 4 & 5. Coherence ±
+        GridPlt.reim4gridplt(
+            biylabel  = [r"$\expval*{S_+(t)}$", r"$\expval*{S_-(t)}$"],
+            supxlabel = "Time",
+            xlims     = xlims,
+            cut       = False,
+            plot_data = [
+                [(results[n][0], results[n][2]["+"], *variants[n],
+                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in variants],
+                [(results[n][0], results[n][2]["-"], *variants[n],
+                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in variants]],
+            pdf = pdf, close_fig = True
+        )
 
     # Save to text
     for n in names:
         save_time(t, pop.real,
                   "./output/data/" + prefix, "pop_" + n + ".dat",
                   identifier = "P")
-        save_time(results[n][0], results[n][2],
+        save_time(results[n][0], results[n][2]["+"],
                   "./output/data/" + prefix, "cohe_" + n + ".dat",
-                  identifier = "cohe")
+                  identifier = "S+")
+        save_time(results[n][0], results[n][2]["-"],
+                  "./output/data/" + prefix, "cohem_" + n + ".dat",
+                  identifier = "S-")
         save_time(results[n][0], results[n][3],
                   "./output/data/" + prefix, "corr_" + n + ".dat",
                   identifier = "⟨μ(t)μ(0)⟩")
