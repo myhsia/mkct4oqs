@@ -91,10 +91,10 @@ def main(prefix: str, variants: np.array):
 
 # Define the running demo list
 VARIANTS = {
-    "qhm": ("C3", "-" , 1.5, 1.0),
-    "qah": ("C0", "-.", 1.5, 1.0),
-    "chm": ("C4", "-",  1.8, 0.5),
-    "cah": ("C2", "-.", 1.8, 0.5)
+    "qhm": ("C3", "-", 1.5, 1.0),
+    "qah": ("C0", ":", 1.5, 1.0),
+    "chm": ("C4", "-", 1.8, 0.5),
+    "cah": ("C2", ":", 1.8, 0.5),
 }
 RUNLIST  = [
     "40-base_line",
