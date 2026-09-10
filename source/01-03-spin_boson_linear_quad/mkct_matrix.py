@@ -98,7 +98,7 @@ def main(prefix: str, variants: np.array):
         ax.set_xlim(xlims[0])
         ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
                                (x_max - x_min) / x_step))
-        ax.set_ylabel(r"Population",
+        ax.set_ylabel(r"$\expval*{\kbproj0(t)}$\qquad $\expval*{\kbproj1(t)}$",
                       rotation = 270, labelpad = 15)
         ax.yaxis.set_label_position("right")
         ax.set_ylim(-.05, 1.05)
