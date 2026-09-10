@@ -1,17 +1,20 @@
 import numpy as np
+import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-plt.rcParams.update({
-    'font.size': 14, "text.usetex": True,
+from typing import TypeAlias
+matplotlib.rcParams.update({
+    "font.size": 14, "text.usetex": True,
     "text.latex.preamble": r'''\usepackage{physics3}
                                \usephxmodu{ab.braket, operator}
                                \usepackage[mono = false]{libertine}
-                               \usepackage{libertinust1math}'''
+                               \usepackage{libertinust1math}''',
+    "lines.dash_capstyle":   "round",
 })
-from typing import TypeAlias
-PlotLine: TypeAlias = (tuple[np.ndarray, np.ndarray, str, str, str, str, str]
-                     | tuple[np.ndarray, np.ndarray, str, str, str, str,
-                             list[float], str])
+PlotLine: TypeAlias = (
+    tuple[np.ndarray, np.ndarray, str, str, float, float, str]
+  | tuple[np.ndarray, np.ndarray, str, str, float, float, list[float], str]
+)
 
 
 class GridPlt:
