@@ -56,6 +56,29 @@ class GridPlt:
         ax.set_ylim(lo - pad, hi + pad)
 
     @staticmethod
+    def _align_corner_badges(fig, badges) -> None:
+        if not badges:
+            return
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        for txt, ax, corner in badges:
+            patch = txt.get_bbox_patch()
+            if patch is not None:
+                p_ext = patch.get_window_extent(renderer)
+                a_ext = ax.get_window_extent()
+                mx, my = 0.025 * a_ext.width, 0.025 * a_ext.height
+                if   corner == 'SE':
+                    dx, dy = (a_ext.x1 - mx) - p_ext.x1, (a_ext.y0 + my) - p_ext.y0
+                elif corner == 'SW':
+                    dx, dy = (a_ext.x0 + mx) - p_ext.x0, (a_ext.y0 + my) - p_ext.y0
+                elif corner == 'NE':
+                    dx, dy = (a_ext.x1 - mx) - p_ext.x1, (a_ext.y1 - my) - p_ext.y1
+                else:  # NW
+                    dx, dy = (a_ext.x0 + mx) - p_ext.x0, (a_ext.y1 - my) - p_ext.y1
+                x, y = txt.get_position()
+                txt.set_position((x + dx / a_ext.width, y + dy / a_ext.height))
+
+    @staticmethod
     def _finalize(fig, axs, supxlabel: str,
                   pdf: PdfPages | None, close_fig: bool) -> None:
         fig.supxlabel(supxlabel, y = 0)
@@ -96,6 +119,7 @@ class GridPlt:
                 {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1]}
             )
             # 2. Iterate directly over rows and columns
+            badges = []
             for row in range(2):
                 for col in range(2):
                     ax = axs[row, col]
@@ -103,8 +127,13 @@ class GridPlt:
                     title_text = r'$\Re$'        if col == 0 else r'$\Im$'
                     x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
                     y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
-                    ax.set_title(title_text, x  = x_pos, y  = y_pos,
-                                             ha = ha,    va = va)
+                    corner = ('SE' if col == 0 else 'SW') if row == 0 \
+                        else ('NE' if col == 0 else 'NW')
+                    ax.set_title(title_text, x = x_pos, ha = ha,
+                                             y = y_pos, va = va,
+                                 bbox = dict(boxstyle   = "round, pad = .20",
+                                             facecolor  = "gray", alpha = .25))
+                    badges.append((ax.title, ax, corner))
                     # Axis Limits & Formatting
                     ax.set_xlim(x_min, x_max)
                     ax.set_xticks(xticks)
@@ -122,6 +151,7 @@ class GridPlt:
                 # Normalize
                 GridPlt._normalize(ax, GridPlt._group_ylim(plot_data[row]))
             # 3. Figure-level adjustments, legend, save, and close
+            GridPlt._align_corner_badges(fig, badges)
             GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
             return fig, axs
         # 1. Unpack xlims cleanly
