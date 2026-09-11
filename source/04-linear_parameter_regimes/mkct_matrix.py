@@ -110,7 +110,7 @@ def main(prefix: str, variants: np.array):
 
         # Figure 2 & 3. Autocorrelation & Crossing Correlation Function
         GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval*{\mu(t) \mu(0)}$",
+            biylabel  = [r"$\expval*{S_x(t) S_x(0)}$",
                          r"$\expval*{S_x(t) S_y(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
