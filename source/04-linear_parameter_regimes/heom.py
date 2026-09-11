@@ -19,17 +19,23 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from sharecfg import load_config
 from models import spin_boson
 from matools import basis, Pauli
+from pltools import GridPlt
 
 # 2. Common Configurations
 ## 2.1 Basis operators
-A = B = Qobj(Pauli("x"))
+X, Y = Qobj(Pauli("x")), Qobj(Pauli("y"))
+S_plus, S_minus = 0.5 * (X + 1j * Y), 0.5 * (X - 1j * Y)
+P_list = [Qobj(basis(2, 0, kind = "ketbra")),
+          Qobj(basis(2, 1, kind = "ketbra"))]
 ## 2.2 Initial system density matrix
-rho0 = Qobj(basis(2, 0, kind = "ketbra"))
+rho0      = Qobj(basis(2, 0, kind = "ketbra"))
+chi       = 0.5 * basis(2, 0, "ket") + np.sqrt(3)/2 * basis(2, 1, "ket")
+rho0_xorr = Qobj(chi @ chi.conj().T)
 
 def main(prefix: str):
     # 3. Parameter
     ## 3.1 Loading parameters from YAML
-    Lmax = 10
+    Lmax = 5
     params        = load_config(prefix)
     linear        = params["linear"]
     quadratic     = params["quadratic"]
@@ -88,48 +94,71 @@ def main(prefix: str):
     ## 4.2 Propagate
     #### - To calculate <A(t) B(0)>, we evolve B*rho0 forward in time and
     ####   measure A at each time step
-    heom_res  = HEOMMats.run(B * rho0, tlist * tscale)
-    res_heom  = HEOMMats.run(    rho0, tlist * tscale)
-    C_AB = expect(A, heom_res.states)
-
-    sz_t = expect(Qobj(Pauli("z")), res_heom.states)
-    sx_t = expect(Qobj(Pauli("x")), res_heom.states)
-    rho_t = np.zeros((tlist.size, 2, 2), dtype = np.complex128)
-    for i, state in enumerate(res_heom.states):
-        rho_t[i] = state.ptrace(0).full()
+    # Auto-correlation <Sx(t)Sx(0)>: evolve X*rho0
+    heom_corr = HEOMMats.run(X * rho0, tlist * tscale)
+    C_mu = expect(X, heom_corr.states)
+    C_mu /= C_mu[0]
+    # Cross-correlation <Sx(t)Sy(0)>: evolve Y*rho0_xorr
+    heom_xorr = HEOMMats.run(Y * rho0_xorr, tlist * tscale)
+    C_x = expect(X, heom_xorr.states)
+    # Single-time quantities: evolve rho0
+    res_heom = HEOMMats.run(rho0, tlist * tscale)
+    P0_t   = expect(P_list[0], res_heom.states)
+    P1_t   = expect(P_list[1], res_heom.states)
+    cohe_p = expect(S_plus,  res_heom.states)
+    cohe_m = expect(S_minus, res_heom.states)
 
     # 5. Plotting
+    variant = ("k", "-", 1.5, 1.0)
     with PdfPages("./output/figures/HEOM@" + prefix + ".pdf") as pdf:
-        # Figure 1. Correlation Function
+        (x_min, x_max), x_step = xlims
+        # Figure 1. Populations
         fig = plt.figure()
         ax = fig.add_subplot(111)
-        ax.plot(tlist, C_AB.real, c = 'b',
-                label = r"$\Re[\langle A(t)B(0)\rangle]$")
-        ax.plot(tlist, C_AB.imag, c = 'r',
-                label = r"$\Im[\langle A(t)B(0)\rangle]$")
-        ax.set_xlabel("Time")
-        ax.set_xlim(0, tf)
-        ax.set_xticks(np.arange(0, 4*tf/3, tf/3))
-        ax.set_ylabel("Expectation values")
-        ax.set_ylim(-1.1, 1.1)
-        ax.set_yticks(np.arange(-1, 1.5, .5))
-        ax.legend()
-        pdf.savefig()
-        plt.close()
-        # Figure 2. Population
-        fig = plt.figure()
-        ax = fig.add_subplot(111)
-        ax.plot(tlist, sz_t, label = r"$\langle \sigma_z \rangle$")
-        ax.plot(tlist, sx_t, label = r"$\langle \sigma_x \rangle$")
-        ax.set_xlabel("Time")
-        ax.set_xlim(0, tf)
-        ax.set_xticks(np.arange(0, 4*tf/3, tf/3))
-        ax.set_ylabel("Expectation values")
-        ax.set_ylim(-1.1, 1.1)
-        ax.set_yticks(np.arange(-1, 1.5, .5))
-        ax.legend()
-        pdf.savefig()
-        plt.close()
+        ax.plot(tlist, P0_t, color = "C3", ls = "-", lw = 1.5, alpha = 1.0,
+                label = r"\ttfamily HEOM")
+        ax.plot(tlist, P1_t, color = "C3", ls = "-", lw = 1.5, alpha = 0.5)
+        ax.set_xlabel(r"Time")
+        ax.set_xlim(xlims[0])
+        ax.set_xticks(np.arange(x_min, x_max + x_step, x_step))
+        ax.set_ylabel(r"Population",
+                      rotation = 270, labelpad = 15)
+        ax.yaxis.set_label_position("right")
+        ax.set_ylim(-.05, 1.05)
+        ax.set_yticks(np.arange(0.0, 1.5, .5))
+        plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
+                   loc  = "lower left", borderaxespad  = 0, ncol = 4)
+        pdf.savefig(fig)
+        plt.close(fig)
+
+        # Figure 2. Autocorrelation & Crossing Correlation Function
+        GridPlt.reim4gridplt(
+            biylabel  = [r"$\expval*{\mu(t) \mu(0)}$",
+                         r"$\expval*{S_x(t) S_y(0)}$"],
+            supxlabel = "Time",
+            xlims     = xlims,
+            cut       = False,
+            plot_data = [
+                [(tlist, C_mu, *variant, [-1, 1, 4],
+                  r"\ttfamily HEOM")],
+                [(tlist, C_x, *variant, [-1, 1, 4],
+                  r"\ttfamily HEOM")]],
+            pdf = pdf, close_fig = True
+        )
+
+        # Figure 3. Coherence ±
+        GridPlt.reim4gridplt(
+            biylabel  = [r"$\expval*{S_+(t)}$", r"$\expval*{S_-(t)}$"],
+            supxlabel = "Time",
+            xlims     = xlims,
+            cut       = False,
+            plot_data = [
+                [(tlist, cohe_p, *variant, [-.5, .5, 4],
+                  r"\ttfamily HEOM")],
+                [(tlist, cohe_m, *variant, [-.5, .5, 4],
+                  r"\ttfamily HEOM")]],
+            pdf = pdf, close_fig = True
+        )
 
 
 RUNLIST  = [
