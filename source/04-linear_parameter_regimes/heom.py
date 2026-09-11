@@ -1,5 +1,7 @@
 # %%
 # 1. Requirements
+import mpmath as mp
+mp.dps = 31
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
@@ -27,33 +29,41 @@ rho0 = Qobj(basis(2, 0, kind = "ketbra"))
 def main(prefix: str):
     # 3. Parameter
     ## 3.1 Loading parameters from YAML
-    Lmax = 8
+    Lmax = 10
     params        = load_config(prefix)
     linear        = params["linear"]
     quadratic     = params["quadratic"]
+    rescale       = params["scale"]
     lambd         = params["lambd"]
+    theta_B       = params["theta_B"]
+    wB            = params["wB"]
     wC            = params["wC"]
     Omega         = params["Omega"]
     ws            = params["ws"]
     beta          = params["beta"]
+    anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
     raw_xlims     = params["xlims"]
     xlims         = [tuple(x) if isinstance(x, list) else x \
                      for x in raw_xlims]
+    ## 4.2 Rescale the parameters to avoid numerical issues
+    beta /= rescale
+    wC, Omega, ws, lambd, wB, anharmon = [x * rescale \
+                                for x in [wC, Omega, ws, lambd, wB, anharmon]]
     tf     = xlims[0][1]
     dt     = 1e-3
-    tscale = 1
+    tscale = 1/rescale
     tlist  = np.linspace(0, tf,  int(tf/dt))
     wlist  = np.linspace(0, 100, int(1e3))
     ## 3.2 System Hamiltonian, Interaction Operator
     Hs, V = spin_boson(
         model = "QSBM" if quadratic else "LSBM",
-        ws    = ws, Omega = Omega)
+        ws    = ws, Omega = Omega, nohalf = True)
     # 4. Calculation
     ## 4.1 Setup
     #### 4.1.1 Environment & Decompose
     env = OhmicEnvironment(
-        T     = 1/beta,
-        alpha = 2*lambd,
+        T     = 1 / beta,
+        alpha = np.pi * lambd / wC,
         wc    = wC,
         s     = 1.0,
     )
@@ -126,12 +136,14 @@ RUNLIST  = [
     "40-base_line",
     "41-slow_system",
     "42-no_bias",
-    "43-fast_bath",
-    "44-slow_bath",
-    "45-lowT",
-    "46-highT",
-    "47-weak_coupling",
-    "48-strong_coupling"
+    "43-weak_tunneling",
+    "44-strong_tunneling",
+    "45-fast_bath",
+    "46-slow_bath",
+    "47-lowT",
+    "48-highT",
+    "49-weak_coupling",
+    "4X-strong_coupling",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
