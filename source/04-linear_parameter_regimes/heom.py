@@ -3,14 +3,6 @@
 import mpmath as mp
 mp.dps = 31
 import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
-plt.rcParams.update({
-    'font.size': 14, "text.usetex": True,
-    "text.latex.preamble": r'''\usepackage{physics3}
-                               \usephxmodu{operator}
-                               \usepackage{libertine, libertinust1math}'''
-})
 import os, sys
 from qutip import expect, Qobj
 from qutip.core.environment import OhmicEnvironment
@@ -19,7 +11,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from sharecfg import load_config
 from models import spin_boson
 from matools import basis, Pauli
-from pltools import GridPlt
+from pade_mkct.runner import save_time
 
 # 2. Common Configurations
 ## 2.1 Basis operators
@@ -35,7 +27,7 @@ rho0_xorr = Qobj(chi @ chi.conj().T)
 def main(prefix: str):
     # 3. Parameter
     ## 3.1 Loading parameters from YAML
-    Lmax = 5
+    Lmax = 6
     params        = load_config(prefix)
     linear        = params["linear"]
     quadratic     = params["quadratic"]
@@ -108,57 +100,22 @@ def main(prefix: str):
     cohe_p = expect(S_plus,  res_heom.states)
     cohe_m = expect(S_minus, res_heom.states)
 
-    # 5. Plotting
-    variant = ("k", "-", 1.5, 1.0)
-    with PdfPages("./output/figures/HEOM@" + prefix + ".pdf") as pdf:
-        (x_min, x_max), x_step = xlims
-        # Figure 1. Populations
-        fig = plt.figure()
-        ax = fig.add_subplot(111)
-        ax.plot(tlist, P0_t, color = "C3", ls = "-", lw = 1.5, alpha = 1.0,
-                label = r"\ttfamily HEOM")
-        ax.plot(tlist, P1_t, color = "C3", ls = "-", lw = 1.5, alpha = 0.5)
-        ax.set_xlabel(r"Time")
-        ax.set_xlim(xlims[0])
-        ax.set_xticks(np.arange(x_min, x_max + x_step, x_step))
-        ax.set_ylabel(r"Population",
-                      rotation = 270, labelpad = 15)
-        ax.yaxis.set_label_position("right")
-        ax.set_ylim(-.05, 1.05)
-        ax.set_yticks(np.arange(0.0, 1.5, .5))
-        plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
-                   loc  = "lower left", borderaxespad  = 0, ncol = 4)
-        pdf.savefig(fig)
-        plt.close(fig)
-
-        # Figure 2. Autocorrelation & Crossing Correlation Function
-        GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval*{S_x(t) S_x(0)}$",
-                         r"$\expval*{S_x(t) S_y(0)}$"],
-            supxlabel = "Time",
-            xlims     = xlims,
-            cut       = False,
-            plot_data = [
-                [(tlist, C_mu, *variant, [-1, 1, 4],
-                  r"\ttfamily HEOM")],
-                [(tlist, C_x, *variant, [-1, 1, 4],
-                  r"\ttfamily HEOM")]],
-            pdf = pdf, close_fig = True
-        )
-
-        # Figure 3. Coherence ±
-        GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval*{S_+(t)}$", r"$\expval*{S_-(t)}$"],
-            supxlabel = "Time",
-            xlims     = xlims,
-            cut       = False,
-            plot_data = [
-                [(tlist, cohe_p, *variant, [-.5, .5, 4],
-                  r"\ttfamily HEOM")],
-                [(tlist, cohe_m, *variant, [-.5, .5, 4],
-                  r"\ttfamily HEOM")]],
-            pdf = pdf, close_fig = True
-        )
+    # 5. Save to npz
+    save_time(tlist, np.column_stack((P0_t, P1_t)).real,
+              "./output/data/" + prefix, "pop_heom.npz",
+              identifier = "P", compress = True)
+    save_time(tlist, cohe_p,
+              "./output/data/" + prefix, "cohe_heom.npz",
+              identifier = "S+", compress = True)
+    save_time(tlist, cohe_m,
+              "./output/data/" + prefix, "cohem_heom.npz",
+              identifier = "S-", compress = True)
+    save_time(tlist, C_mu,
+              "./output/data/" + prefix, "corr_heom.npz",
+              identifier = "⟨μ(t)μ(0)⟩", compress = True)
+    save_time(tlist, C_x,
+              "./output/data/" + prefix, "xorr_heom.npz",
+              identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
 
 
 RUNLIST  = [
