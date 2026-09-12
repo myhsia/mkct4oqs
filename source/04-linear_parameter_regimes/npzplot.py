@@ -37,11 +37,12 @@ def main(prefix: str, variants: np.array):
             if n == "heom":
                 color, ls, lw, alpha = variants[n]
                 ax.plot(t, P[:, 0],
-                        color = color, ls = ls, lw = lw,
-                        alpha = alpha / 2,
+                        color = color, ls = ls,
+                        alpha = alpha, lw = lw,
                         label = r"\ttfamily " + n.upper())
                 ax.plot(t, P[:, 1],
-                        color = color, ls = ls, lw = lw, alpha = alpha)
+                        color = color, ls = ls,
+                        alpha = alpha/2,lw = lw)
                 continue
             p, q = mkct[mkct.index(n) % 2], mkct[2 + mkct.index(n) % 2]
             ax.plot(t, P[:, 0],

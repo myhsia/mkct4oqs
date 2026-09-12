@@ -9,6 +9,7 @@ matplotlib.rcParams.update({
                                \usephxmodu{ab.braket, operator}
                                \usepackage[mono = false]{libertine}
                                \usepackage{libertinust1math}''',
+    "lines.solid_capstyle":  "round",
     "lines.dash_capstyle":   "round",
 })
 PlotLine: TypeAlias = (
