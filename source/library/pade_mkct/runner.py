@@ -1,5 +1,4 @@
 import numpy as np
-import os
 from pathlib import Path
 
 
@@ -22,7 +21,19 @@ def do_fft(t, y, zero_padding = 0, nblocks = 20, inversew: bool = False):
     Y = np.fft.fftshift(Y) * dt
     return -w if inversew else w, Y
 
-def save_time(t, Y, dir, filename, identifier = "") -> None:
+def load_npz(path):
+    data = np.load(path)
+    return data["t"], data["y"]
+
+
+def save_time(t, Y, directory, filename, identifier = "",
+              compress: bool = False) -> None:
+    filepath = Path(directory) / filename
+    filepath.parent.mkdir(parents = True, exist_ok = True)
+    if compress:
+        np.savez(filepath, t = np.asarray(t), y = np.asarray(Y),
+                 identifier = np.array(identifier))
+        return
     if np.iscomplexobj(Y):
         datout = np.column_stack((t, Y.real, Y.imag))
         header_list = (["t", "Re", "Im"] if identifier == "" else
@@ -34,11 +45,5 @@ def save_time(t, Y, dir, filename, identifier = "") -> None:
         prefix  = identifier if identifier else "Y"
         header_list = ["t"] + [f"{prefix}{i}" for i in range(Y.shape[1])]
     fmt = "%15.6e" * datout.shape[1]
-
-    # header string
-    header = f"{header_list[0]:>13}"
-    for i in range(1, len(header_list)):
-        header += f"{header_list[i]:>15}"
-    filepath = Path(os.path.join(dir, filename))
-    filepath.parent.mkdir(parents = True, exist_ok = True)
+    header = f"{header_list[0]:>13}" + "".join(f"{h:>15}" for h in header_list[1:])
     np.savetxt(filepath, datout, fmt = fmt, header = header)
