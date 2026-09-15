@@ -118,7 +118,7 @@ def main(prefix: str, Nr: int = 6, nmax: int = 6, fit_tmax: float = None,
 
 RUNLIST = [
     "01-spin_boson_linear",
-    "03-spin_boson_linear_quad",
+    "02-spin_boson_linear_quad",
 ]
 if __name__ == "__main__":
     import argparse
