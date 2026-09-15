@@ -98,7 +98,7 @@ VARIANTS = {
 }
 RUNLIST  = [
     "01-spin_boson_linear",
-    "03-spin_boson_linear_quad"
+    "02-spin_boson_linear_quad"
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
