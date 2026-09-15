@@ -1,12 +1,19 @@
-"""Extended (nonlinear) Dissipaton / HEOM solver for polynomial system-bath
-coupling
+"""Extended HEOM (nonlinear) solver for polynomial system-bath coupling
 
     H = H_S + H_B + Q_S (a0 + a1 q + a2 q^2)
 
-with a Gaussian (harmonic) bath.  The hierarchy is the extended DEOM of
+with a Gaussian (harmonic) bath.
+
+The equations solved here are the extended (nonlinear) HEOM, implemented in
+the extended DEOM / dissipaton representation of
 
     R.-X. Xu, Y. Liu, H.-D. Zhang, Y. Yan, J. Chem. Phys. 148, 114103 (2018)
     Z.-H. Chen, Y. Wang, R.-X. Xu, Y. Yan, J. Chem. Phys. 158, 074102 (2023)
+
+For a Gaussian bath the extended DEOM and the extended HEOM are the same
+hierarchy, only written in different bookkeeping (dissipaton density
+operators vs. auxiliary density operators).  In particular, for a2 = 0 the
+equation below reduces to the standard (linear) HEOM.
 
 Eq. (18) of the latter:
 
@@ -30,6 +37,17 @@ and the bath correlation function C(t) = <q(t) q(0)> = sum_k eta_k e^{-g_k t}
 The reduced density operator is rho_0 = rho^{(0)}_{0_1 ... 0_K}.  For a2 = 0
 the equation reduces to the standard linear HEOM.
 """
+
+# Extended HEOM reference for the spin-boson model with linear and/or
+# quadratic system-bath coupling.
+#
+# qutip's official HEOM (OhmicEnvironment + HEOMSolver) only supports linear
+# coupling.  For the quadratic (and mixed) cases we use the extended HEOM,
+# implemented in the extended DEOM / dissipaton representation of
+#     R.-X. Xu, Y. Liu, H.-D. Zhang, Y. Yan, J. Chem. Phys. 148, 114103 (2018)
+#     Z.-H. Chen, Y. Wang, R.-X. Xu, Y. Yan, J. Chem. Phys. 158, 074102 (2023)
+# (see ../library/extended_heom.py).  For a2 = 0 it reduces to the standard
+# linear HEOM (validated against qutip's HEOMSolver).
 
 import numpy as np
 import scipy.sparse as sp
@@ -114,8 +132,8 @@ def _enumerate_states(K, nmax):
 # ---------------------------------------------------------------------------
 # Solver
 # ---------------------------------------------------------------------------
-class ExtendedDEOMSolver:
-    """Extended DEOM / HEOM for a 2-level system (density matrices 2x2)."""
+class ExtendedHEOMSolver:
+    """Extended HEOM (extended DEOM hierarchy) for a 2-level system."""
 
     def __init__(self, Hs, Qs, alpha0, alpha1, alpha2, eta, gamma, q2,
                  nmax, verbose=False):
@@ -147,7 +165,7 @@ class ExtendedDEOMSolver:
         self._code = self.Narr @ powers
         self._code_to_index = {int(c): i for i, c in enumerate(self._code)}
         if verbose:
-            print(f"[ExtendedDEOM] K={self.K}, nmax={self.nmax}, "
+            print(f"[ExtHEOM] K={self.K}, nmax={self.nmax}, "
                   f"nstates={self.nstates}, dim={self.dim}")
 
         self._build_superops()

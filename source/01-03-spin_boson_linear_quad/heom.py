@@ -1,15 +1,4 @@
 # %%
-# Extended-HEOM reference for the spin-boson model with linear and/or
-# quadratic system-bath coupling.
-#
-# qutip's official HEOM (OhmicEnvironment + HEOMSolver) only supports linear
-# coupling.  For the quadratic (and mixed) cases we use the extended DEOM /
-# HEOM of
-#     R.-X. Xu, Y. Liu, H.-D. Zhang, Y. Yan, J. Chem. Phys. 148, 114103 (2018)
-#     Z.-H. Chen, Y. Wang, R.-X. Xu, Y. Yan, J. Chem. Phys. 158, 074102 (2023)
-# implemented in ../library/extended_deom.py.  For a2 = 0 it reduces to the
-# standard linear HEOM (validated against qutip's HEOMSolver).
-#
 # 1. Requirements
 import mpmath as mp
 mp.dps = 31
@@ -21,7 +10,7 @@ from models import spin_boson
 from matools import Pauli, basis
 from symb_moments.poly_moments import parse_coeffs
 from pade_mkct.runner import save_time
-from extended_deom import ExtendedDEOMSolver, build_ohmic_bath
+from extended_heom import ExtendedHEOMSolver, build_ohmic_bath
 
 # 2. Common Configurations
 X, Y = Pauli("x"), Pauli("y")
@@ -90,7 +79,7 @@ def main(prefix: str, Nr: int = 6, nmax: int = 6, fit_tmax: float = None,
 
     print(f"[{prefix}] linear={linear} quadratic={quadratic} "
           f"a0={a0:.3f} a1={a1:.3f} a2={a2:.3f} K={len(eta)}")
-    solver = ExtendedDEOMSolver(Hs, V, a0, a1, a2, eta, gamma, q2, nmax,
+    solver = ExtendedHEOMSolver(Hs, V, a0, a1, a2, eta, gamma, q2, nmax,
                                 verbose=True)
 
     # 5. Propagate on the (rescaled) solver time grid
@@ -128,8 +117,7 @@ def main(prefix: str, Nr: int = 6, nmax: int = 6, fit_tmax: float = None,
 
 
 RUNLIST = [
-    # "01-spin_boson_linear",
-    # "02-spin_boson_quad",
+    "01-spin_boson_linear",
     "03-spin_boson_linear_quad",
 ]
 if __name__ == "__main__":
