@@ -73,7 +73,7 @@ def main(prefix: str, variants: np.array):
                          r"$\expval*{S_x(t) S_y(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
-            cut       = True,
+            cut       = False,
             plot_data = [
                 [(results[n][0], results[n][3], *variants[n],
                   [-1, 1, 2], r"\ttfamily " + n.upper()) for n in variants],
@@ -107,8 +107,7 @@ VARIANTS = {
 }
 RUNLIST  = [
     "01-spin_boson_linear",
-    # "02-spin_boson_quad",
-    "03-spin_boson_linear_quad",
+    "02-spin_boson_linear_quad",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:

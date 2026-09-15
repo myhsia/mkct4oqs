@@ -94,10 +94,10 @@ def main(prefix: str):
 
     # 5. Calculation Cases
     cases = [
-        (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
-        (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
-        (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
-        (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
+        # (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
+        # (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
+        # (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
+        # (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
         (True,  0.0,      basis_list, sigma_0_list, "matrix"),
         (True,  anharmon, basis_list, sigma_0_list, "matrix"),
         (False, 0.0,      basis_list, sigma_0_list, "matrix"),
@@ -120,7 +120,7 @@ def main(prefix: str):
 # Define the running demo list
 RUNLIST = [
     "01-spin_boson_linear",
-    "03-spin_boson_linear_quad",
+    "02-spin_boson_linear_quad",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:

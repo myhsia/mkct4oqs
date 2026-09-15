@@ -42,7 +42,8 @@ def main(prefix: str, variants: np.array):
         solver = MKCT_solver.init(moments, rescale = rescale)
         t, Ct = solver.solve_pade(
             tf           = 20 * xlims[0][1],
-            tfout        = xlims[2][1],
+            # tfout        = xlims[2][1],
+            tfout        = xlims[0][1],
             dt           = dt,
             kernel_order = 1,
             pade_order   = (pade_m, pade_n),
@@ -95,8 +96,7 @@ VARIANTS = {
 }
 RUNLIST  = [
     "01-spin_boson_linear",
-    # "02-spin_boson_quad",
-    "03-spin_boson_linear_quad",
+    "02-spin_boson_linear_quad",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
