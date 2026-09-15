@@ -120,7 +120,6 @@ def main(prefix: str):
 # Define the running demo list
 RUNLIST = [
     "01-spin_boson_linear",
-    "02-spin_boson_quad",
     "03-spin_boson_linear_quad",
 ]
 if __name__ == "__main__":
