@@ -27,7 +27,7 @@ def main(prefix: str, variants: np.array):
         results[n] = (t, pop, cohe, C_mu, C_x)
     # Plotting
     with PdfPages("./output/figures/matrix@" + prefix + ".pdf") as pdf:
-        (x_min, x_max), x_step = xlims
+        (x_min, x_max), x_step = xlims[:2]
         fig = plt.figure()
         ax = fig.add_subplot(111)
         # Figure 1. Populations
@@ -73,7 +73,7 @@ def main(prefix: str, variants: np.array):
                          r"$\expval*{S_x(t) S_y(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
-            cut       = False,
+            cut       = True,
             plot_data = [
                 [(results[n][0], results[n][3], *variants[n],
                   [-1, 1, 2], r"\ttfamily " + n.upper()) for n in variants],
@@ -87,7 +87,7 @@ def main(prefix: str, variants: np.array):
             biylabel  = [r"$\expval*{S_+(t)}$", r"$\expval*{S_-(t)}$"],
             supxlabel = "Time",
             xlims     = xlims,
-            cut       = False,
+            cut       = True,
             plot_data = [
                 [(results[n][0], results[n][2]["+"], *variants[n],
                   [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in variants],

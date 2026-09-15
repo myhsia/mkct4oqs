@@ -11,7 +11,9 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from sharecfg import load_config
 from models import spin_boson
 from matools import basis, Pauli
+from symb_moments.poly_moments import parse_coeffs
 from pade_mkct.runner import save_time
+from extended_heom import ExtendedHEOMSolver, build_ohmic_bath
 
 # 2. Common Configurations
 ## 2.1 Basis operators
@@ -27,7 +29,7 @@ rho0_xorr = Qobj(chi @ chi.conj().T)
 def main(prefix: str):
     # 3. Parameter
     ## 3.1 Loading parameters from YAML
-    Lmax = 6
+    Lmax          = 6
     params        = load_config(prefix)
     linear        = params["linear"]
     quadratic     = params["quadratic"]
@@ -47,7 +49,7 @@ def main(prefix: str):
     beta /= rescale
     wC, Omega, ws, lambd, wB, anharmon = [x * rescale \
                                 for x in [wC, Omega, ws, lambd, wB, anharmon]]
-    tf     = xlims[0][1]
+    tf     = xlims[2][1] if len(xlims) >= 3 else xlims[0][1]
     dt     = 1e-3
     tscale = 1/rescale
     tlist  = np.linspace(0, tf,  int(tf/dt))
@@ -59,30 +61,60 @@ def main(prefix: str):
     # 4. Calculation
     ## 4.1 Setup
     #### 4.1.1 Environment & Decompose
-    env = OhmicEnvironment(
-        T     = 1 / beta,
-        alpha = np.pi * lambd / wC,
-        wc    = wC,
-        s     = 1.0,
-    )
-    approx_env, fit_info = env.approximate(
-        method   = "espira-I",
-        tlist    = wlist,
-        Nr       = 4,
-        Ni       = 4,
-        separate = True,
-    )
+    if quadratic:
+        poly_coeffs = parse_coeffs(
+            [0.5 * wB * (theta_B ** 2 - 1.0),
+             -(2.0 * lambd * wB) ** 0.5 * theta_B ** 2,
+             lambd * theta_B ** 2],
+            linear = linear, quadratic = quadratic)
+        a2, a1, a0 = float(poly_coeffs[0]), float(poly_coeffs[1]), \
+                     float(poly_coeffs[2])
+        tmax_solver = tf * tscale
+        fit_tmax    = min(tmax_solver, 30.0)
+        alpha       = np.pi * lambd / wC / rescale ** 2
+        eta, gamma, q2, env, approx_env, fit_info = build_ohmic_bath(
+            alpha = alpha,
+            wc    = wC,
+            beta  = beta,
+            tmax  = fit_tmax,
+            Nr    = 6,
+        )
+    else:
+        env = OhmicEnvironment(
+            T     = 1 / beta,
+            alpha = np.pi * lambd / wC,
+            wc    = wC,
+            s     = 1.0,
+        )
+        approx_env, fit_info = env.approximate(
+            method   = "espira-I",
+            tlist    = wlist,
+            Nr       = 4,
+            Ni       = 4,
+            separate = True,
+        )
     #### 4.1.2 Use the approximated environment to set up HEOM solver
-    default_options = {
-        "nsteps": 1500,
-        "store_states": True,
-        "rtol": 1e-12,
-        "atol": 1e-12,
-        "method": "vern9",
-        "progress_bar": "enhanced",
-    }
-    HEOMMats = HEOMSolver(Qobj(Hs), (approx_env, Qobj(V)),
-                          max_depth = Lmax, options = default_options)
+    if quadratic:
+        default_options = {
+            "rtol": 1e-9,
+            "atol": 1e-11,
+            "method": "DOP853",
+        }
+        HEOMMats = ExtendedHEOMSolver(
+            Qobj(Hs), Qobj(V), a0, a1, a2, eta, gamma, q2,
+            max_depth = Lmax, options = default_options)
+    else:
+        default_options = {
+            "nsteps": 1500,
+            "store_states": True,
+            "rtol": 1e-12,
+            "atol": 1e-12,
+            "method": "vern9",
+            "progress_bar": "enhanced",
+        }
+        HEOMMats = HEOMSolver(
+            Qobj(Hs), (approx_env, Qobj(V)),
+            max_depth = Lmax, options = default_options)
     ## 4.2 Propagate
     #### - To calculate <A(t) B(0)>, we evolve B*rho0 forward in time and
     ####   measure A at each time step
@@ -120,16 +152,16 @@ def main(prefix: str):
 
 RUNLIST  = [
     "40-base_line",
-    "41-slow_system",
-    "42-no_bias",
-    "43-weak_tunneling",
-    "44-strong_tunneling",
-    "45-fast_bath",
-    "46-slow_bath",
-    "47-lowT",
-    "48-highT",
-    "49-weak_coupling",
-    "4X-strong_coupling",
+    # "41-slow_system",
+    # "42-no_bias",
+    # "43-weak_tunneling",
+    # "44-strong_tunneling",
+    # "45-fast_bath",
+    # "46-slow_bath",
+    # "47-lowT",
+    # "48-highT",
+    # "49-weak_coupling",
+    # "4X-strong_coupling",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
