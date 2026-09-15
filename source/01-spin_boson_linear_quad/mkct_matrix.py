@@ -8,20 +8,24 @@ from pade_mkct.runner import save_time
 from matools import Pauli, basis, load_moments_mat, get_expval_ABrho0
 
 
-# Use the kernel to compute the populations, coherence, and correlation
-X, Y  = Pauli("x"), Pauli("y")
-chi   = 1/2 * basis(2, 0, "ket") + np.sqrt(3)/2 * basis(2, 1, "ket")
-rho0  = {"he+rr": basis(2, 0, "ketbra"), "xorr": chi @ chi.conj().T}
-A     = {"cohe": 0.5 * (X + 1j * Y), "corr": X, "xorr": X}
-Brho0 = {"cohe":     rho0["he+rr"],
-         "corr": X @ rho0["he+rr"],
-         "xorr": Y @ rho0["xorr"]}
+# 2. Common Configurations
+## 2.1 Basis operators
+X, Y = Pauli("x"), Pauli("y")
+S_plus, S_minus = 0.5 * (X + 1j * Y), 0.5 * (X - 1j * Y)
+P_list     = [basis(2, 0, kind = "ketbra"),
+              basis(2, 1, kind = "ketbra")]
 # Basis: |0><0|, |0><1|, |1><0|, |1><1|
 basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
                        basis(2, (1, 0)), basis(2, (1, 1))])
-# Projectors: project onto the i-th basis state |i><i|
-P_list     = np.array([basis(2, 0, kind = "ketbra"),
-                       basis(2, 1, kind = "ketbra")])
+## 2.2 Initial system density matrix
+chi       = 0.5 * basis(2, 0, "ket") + np.sqrt(3)/2 * basis(2, 1, "ket")
+rho0      = basis(2, 0, kind = "ketbra")
+rho0_xorr = chi @ chi.conj().T
+## 2.3 Measured operator A and time-zero state B*rho0  ->  <A(t) B(0)>
+A     = {"pop": P_list, "cohe": S_plus, "cohem": S_minus,
+         "corr": X,     "xorr": X}
+Brho0 = {"pop": rho0, "cohe": rho0, "cohem": rho0,
+         "corr": X @ rho0, "xorr": Y @ rho0_xorr}
 
 
 def main(prefix: str, variants: np.array):
@@ -54,14 +58,13 @@ def main(prefix: str, variants: np.array):
         pop = np.zeros((len(t), 2), dtype = np.complex128)
         # Populations: via autocorrelation C(t)
         for i in range(2):
-            proj = P_list[i]
-            B_rho0 = rho0["he+rr"]
-            pop[:, i] = get_expval_ABrho0(Ct, proj, B_rho0, basis_list)
+            pop[:, i] = get_expval_ABrho0(Ct, A["pop"][i], Brho0["pop"],
+                                          basis_list)
         # Coherence
         cohe = {}
-        cohe["+"] = get_expval_ABrho0(Ct, A["cohe"],          Brho0["cohe"],
+        cohe["+"] = get_expval_ABrho0(Ct, A["cohe"],  Brho0["cohe"],
                                       basis_list)
-        cohe["-"] = get_expval_ABrho0(Ct, A["cohe"].T.conj(), Brho0["cohe"],
+        cohe["-"] = get_expval_ABrho0(Ct, A["cohem"], Brho0["cohem"],
                                       basis_list)
         # Auto correlation
         C_mu = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
