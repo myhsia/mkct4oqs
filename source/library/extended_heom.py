@@ -51,6 +51,21 @@ the equation reduces to the standard linear HEOM.
 
 import numpy as np
 import scipy.sparse as sp
+from dataclasses import dataclass
+
+
+def _to_array(x):
+    """Return a complex ndarray whether ``x`` is a qutip Qobj or an array."""
+    full = getattr(x, "full", None)
+    x = full() if callable(full) else x
+    return np.asarray(x, dtype=complex)
+
+
+@dataclass
+class HEOMResult:
+    """Minimal stand-in for :class:`qutip.Result` (``times``/``states``)."""
+    times: np.ndarray
+    states: list
 
 
 # ---------------------------------------------------------------------------
@@ -133,19 +148,27 @@ def _enumerate_states(K, nmax):
 # Solver
 # ---------------------------------------------------------------------------
 class ExtendedHEOMSolver:
-    """Extended HEOM (extended DEOM hierarchy) for a 2-level system."""
+    """Extended HEOM (extended DEOM hierarchy) for a 2-level system.
 
-    def __init__(self, Hs, Qs, alpha0, alpha1, alpha2, eta, gamma, q2,
-                 nmax, verbose=False):
-        self.Hs = np.asarray(Hs, dtype=complex)
-        self.Qs = np.asarray(Qs, dtype=complex)
+    ``H`` and ``Qs`` may be qutip ``Qobj`` or plain arrays.  The interaction
+    is ``Qs (a0 + a1 q + a2 q^2)``.  Setting ``a2 = 0`` reduces the hierarchy
+    to the standard linear HEOM, i.e. this solver also covers the linear
+    case; the driver scripts nevertheless route linear coupling to qutip's
+    ``HEOMSolver`` via their ``if quadratic`` branch.
+    """
+
+    def __init__(self, H, Qs, alpha0, alpha1, alpha2, eta, gamma, q2,
+                 max_depth, options=None, verbose=False):
+        self.Hs = _to_array(H)
+        self.Qs = _to_array(Qs)
         self.a0 = complex(alpha0)
         self.a1 = complex(alpha1)
         self.a2 = complex(alpha2)
         self.eta = np.asarray(eta, dtype=complex)
         self.gamma = np.asarray(gamma, dtype=complex)
         self.q2 = float(q2)
-        self.nmax = int(nmax)
+        self.nmax = int(max_depth)
+        self.options = dict(options) if options else {}
         self.d = self.Hs.shape[0]
         assert self.Hs.shape == (self.d, self.d)
         assert self.Qs.shape == (self.d, self.d)
@@ -287,36 +310,41 @@ class ExtendedHEOMSolver:
         y = np.zeros(self.dim, dtype=complex)
         # column-stacking convention (Fortran order), consistent with the
         # kron-based superoperators.
-        y[: self.d * self.d] = np.asarray(
-            rho0, dtype=complex).flatten(order="F")
+        y[: self.d * self.d] = _to_array(rho0).flatten(order="F")
         return y
 
     def _reduce(self, y):
         return y[: self.d * self.d].reshape(self.d, self.d, order="F")
 
-    def run(self, rho0, tlist, chunk=200, rtol=1e-9, atol=1e-11,
-            method="DOP853", real_form=False, progress=False):
-        """Propagate the hierarchy and return rho_S(t) on tlist.
+    def run(self, rho0, tlist, **kwargs):
+        """Propagate the hierarchy and return a :class:`HEOMResult`.
 
         Parameters
         ----------
-        rho0 : (d, d) ndarray
+        rho0 : (d, d) ndarray or qutip Qobj
             Initial system density matrix (bath in thermal equilibrium).
         tlist : (Nt,) ndarray
             Output times (must start at 0).
-        method : str
-            scipy ``solve_ivp`` method.  The default ``"BDF"`` uses the
-            real-valued embedding with the sparse Jacobian, which is efficient
-            for the stiff hierarchy.
-        real_form : bool
-            Map the complex linear ODE onto an equivalent real ODE of twice
-            the dimension.  Required by the implicit (stiff) solvers.
+        **kwargs
+            Overrides merged with the ``options`` passed to the constructor.
+            Recognized keys: ``chunk``, ``rtol``, ``atol``, ``method``,
+            ``real_form``, ``progress`` (qutip-only keys such as ``nsteps``,
+            ``store_states`` or ``progress_bar`` are ignored).
 
         Returns
         -------
-        ndarray of shape (Nt, d, d)
+        HEOMResult
+            ``.states`` is a list of qutip ``Qobj`` reduced density matrices.
         """
         from scipy.integrate import solve_ivp
+
+        opts = {**self.options, **kwargs}
+        chunk     = opts.get("chunk", 200)
+        rtol      = opts.get("rtol", 1e-9)
+        atol      = opts.get("atol", 1e-11)
+        method    = opts.get("method", "DOP853")
+        real_form = opts.get("real_form", False)
+        progress  = opts.get("progress", False)
 
         tlist = np.asarray(tlist, dtype=float)
         y = self._initial_vector(rho0)
@@ -362,8 +390,5 @@ class ExtendedHEOMSolver:
             if progress:
                 print(f"  t = {t0:.3f} / {tlist[-1]:.3f}")
             i = j
-        return out
-
-    def run_all(self, rho0_list, tlist, **kwargs):
-        """Run several initial states (e.g. rho0, A*rho0) in one call."""
-        return [self.run(rho0, tlist, **kwargs) for rho0 in rho0_list]
+        from qutip import Qobj
+        return HEOMResult(times=tlist, states=[Qobj(r) for r in out])
