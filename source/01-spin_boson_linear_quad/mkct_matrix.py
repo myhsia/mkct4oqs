@@ -42,8 +42,7 @@ def main(prefix: str, variants: np.array):
         solver = MKCT_solver.init(moments, rescale = rescale)
         t, Ct = solver.solve_pade(
             tf           = 20 * xlims[0][1],
-            # tfout        = xlims[2][1],
-            tfout        = xlims[0][1],
+            tfout        = xlims[2][1],
             dt           = dt,
             kernel_order = 1,
             pade_order   = (pade_m, pade_n),

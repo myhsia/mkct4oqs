@@ -16,7 +16,9 @@ anharmon: 0.2
 scale: 0.3
 # MKCT Plotting
 xlims:
-  - [0, 16]
-  - 4
+  - [0, 16.2]
+  - 5.4
+  - [33, 81]
+  - 2.4
 absradius: 3
 absbias: 0
