@@ -4,9 +4,8 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
-from sharecfg import load_config, parse_xlims
-from pade_mkct.runner import load_npz
-from pltools import GridPlt
+from pltools import GridPlt, parse_xlims
+from fsutils import load_config, ensure_dir, load_npz
 
 
 def main(prefix: str, variants: np.array):
@@ -25,6 +24,7 @@ def main(prefix: str, variants: np.array):
         cohe = {"+": cohe_p, "-": cohe_m}
         results[n] = (t, pop, cohe, C_mu, C_x)
     # Plotting
+    ensure_dir("./output/figures")
     with PdfPages("./output/figures/matrix@" + prefix + ".pdf") as pdf:
         (x_min, x_max), x_step = xlims[-2:]
         fig = plt.figure()

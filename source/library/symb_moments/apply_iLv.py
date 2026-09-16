@@ -1,6 +1,4 @@
 import numpy as np
-import os, sys
-sys.path.append(os.path.join(os.path.dirname(__file__), "../"))
 from joblib import Parallel, delayed, parallel_config
 from typing import List, Callable, Literal
 from symb_moments.sb_general_term import SBGeneralTerm

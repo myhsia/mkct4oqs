@@ -1,6 +1,5 @@
 import numpy as np
-import os, sys, time
-sys.path.append(os.path.join(os.path.dirname(__file__), "../"))
+import time
 from math import ceil, floor
 from typing import List, Tuple, Callable, Literal
 from copy import deepcopy
