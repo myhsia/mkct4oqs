@@ -101,7 +101,7 @@ conda develop /path/to/folder
 Build all the examples
 
 ```bash
-lua build.lua --all
+texlua build.lua --all   # or `lua build.lua --all` if a standalone interpreter is installed
 ```
 
 `build.lua` accepts the following flags:
