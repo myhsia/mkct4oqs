@@ -5,37 +5,33 @@
 local clean_data  = false
 local run_moments = false
 local run_mkct    = false
+local run_heom    = false
 local push        = false
-local scheme      = "basic"
 if #arg == 0 then
   clean_data  = true
   run_moments = true
   run_mkct    = true
+  run_heom    = true
   push        = true
-  scheme      = "full"
 else
   for _, flag in ipairs(arg) do
-    if     flag == "--moments"          then
-      clean_data = true
+    if     flag == "--clean"   then
+      clean_data  = true
+    elseif flag == "--moments" then
+      clean_data  = true
       run_moments = true
-    elseif flag == "--mkct"             then
-      run_mkct   = true
-    elseif flag == "--push"             then
-      push       = true
-    elseif flag == "--clean"            then
-      clean_data = true
-    elseif flag == "--scheme=linear"    then
-      scheme      = "linear"
-    elseif flag == "--scheme=quadratic" then
-      scheme      = "quadratic"
-    elseif flag == "--scheme=full"      then
-      scheme      = "full"
-    elseif flag == "--all"              then
+    elseif flag == "--mkct"    then
+      run_mkct    = true
+    elseif flag == "--heom"    then
+      run_heom    = true
+    elseif flag == "--push"    then
+      push        = true
+    elseif flag == "--all"     then
       clean_data  = true
       run_moments = true
       run_mkct    = true
+      run_heom    = true
       push        = true
-      scheme      = "full"
     end
   end
 end
@@ -47,75 +43,56 @@ local function format_time(seconds)
   return string.format("%02d:%02d:%02d", hours, mins, secs)
 end
 
-
-local model_coupling_linear    = {"01+04-linear_parameter_regimes"}
-local model_coupling_quadratic = {"02+03-spin_boson_quad"}
-local model_list = {}
-if scheme == "linear"    or scheme == "full" then
-  table.insert(model_list, model_coupling_linear)
-end
-if scheme == "quadratic" or scheme == "full" then
-  table.insert(model_list, model_coupling_quadratic)
-end
-
 -- os.execute("script MKCT.log")
 local start_overall = os.time()
 
 -- 0. CLEAN DATA
-local clean_cmd = "rm -rf *.log *.dat *.pdf && rm -rf ./cache"
 if clean_data then
-  for i, path in ipairs(model_list) do
-    os.execute(
-      string.format("cd %q/output/cache   && " .. clean_cmd, path))
-    os.execute(
-      string.format("cd %q/output/moments && " .. clean_cmd, path))
-    os.execute(
-      string.format("cd %q/output/data    && " .. clean_cmd, path))
-    os.execute(
-      string.format("cd %q/output/figures    && " .. clean_cmd, path))
-    --[======================================[--
-    os.execute(
-      string.format("cd %q/CF-MKCT && " .. clean_cmd, path))
-    --]======================================]--
-  end
+  os.execute("rm -rf output/cache/*   " ..
+             "output/moments/* " ..
+             "output/data/*    " ..
+             "output/figures/*")
 end
 
 -- 1. CALCULATING MOMENTS
 if run_moments then
   local start_moments = os.time()
-  for i, path in ipairs(model_list) do
-    print(string.format("[%02d/%02d] Calculating Moments", i, #model_list))
-    os.execute(string.format("cd %q/moments && python main.py", path))
-  end
+  print("[1/4] Calculating Moments")
+  os.execute("python moments.py")
   print("Finished moments. Time used: " ..
         format_time(os.difftime(os.time(), start_moments)))
 end
 
--- 2. MKCT PLOTTING
+-- 2. MKCT CALCULATION & PLOTTING
 if run_mkct then
   local start_mkct = os.time()
-  for i, path in ipairs(model_list) do
-    print(string.format("[%02d/%02d] MKCT Plotting", i, #model_list))
-    os.execute(string.format("cd %q/mkct &&    " .. clean_cmd .. " && " ..
-                             "python run_mkct.py", path))
-    --[======================================[--
-    os.execute(string.format("cd %q/CF-MKCT && " .. clean_cmd .. " && "..
-                             "python cf.py",       path))
-    --]======================================]--
-    if push then
-      os.execute(string.format("cp %q/mkct/*.pdf ../context/figure/", path))
-      --[====================================[--
-      os.execute(string.format("cp %q/CF-MKCT/*.pdf ../context/figure/", path))
-      --]====================================]--
-    end
-  end
-  print("Finished plotting (MKCT). Time used: " ..
+  print("[2/4] MKCT Calculation (matrix form)")
+  os.execute("python mkct_matrix.py")
+  print("[3/4] MKCT Calculation (scalar form)")
+  os.execute("python mkct_scalar.py")
+  print("[4/4] MKCT Plotting")
+  os.execute("python npzplot.py")
+  print("Finished MKCT. Time used: " ..
         format_time(os.difftime(os.time(), start_mkct)))
+end
+
+-- 3. REFERENCE DYNAMICS (HEOM / EXTENDED HEOM)
+if run_heom then
+  local start_heom = os.time()
+  print("Calculating reference dynamics (HEOM)")
+  os.execute("python heom.py")
+  print("Finished HEOM. Time used: " ..
+        format_time(os.difftime(os.time(), start_heom)))
+end
+
+-- 4. PUSH FIGURES
+if push then
+  os.execute("cp output/figures/*.pdf ../context/figure/")
 end
 
 -- Final summary
 local total_time = os.difftime(os.time(), start_overall)
-if run_moments or run_mkct then
+if run_moments or run_mkct or run_heom then
   print("\nAll requested tasks completed in " .. format_time(total_time))
 end
 -- os.execute("exit")

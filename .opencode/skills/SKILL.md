@@ -76,14 +76,19 @@ This article is originally implemented in
 ## Current Work
 
 All of the implementation demos and reference materials (the *former work* mentioned before is the *successful* part of them)
-from my labmates are stored [here](./bibliography) first. Next, some of them will be duplicated to
-[this folder](./source/00-example_thirdparty). I will modify them here.
+from my labmates are stored [here](./bibliography) first, and some of them have been adapted into
+[this workspace](./source) and the [library](./source/library).
 
-In the modifications, I will try merging some new features from them to the [library](./source/library).
-The running demos (for publication) are stored in [this folder](./source/01-03-spin_boson_linear_quad)
-for running the linear and/or quadratic coupling cases under some experimental and meaningful parameters and
-[this folder](./source/04-linear_parameter_regimes)
-for running only the linear coupling case under some extreme parameters to test the robustness of MKCT across parameter regimes.
+The running demos (for publication) are stored in [this workspace](./source), driven by the YAML
+configurations in [`./source/config`](./source/config):
+
+- `A-base_line` and `B–K`: the linear coupling case, both for the base parameters and for the extreme
+  parameter regimes used to test the robustness of MKCT.
+- `L-linear_quad`: the combined linear and quadratic coupling case.
+
+The numerical reference dynamics are computed with qutip's `HEOMSolver` for linear coupling and with the
+extended HEOM (extended DEOM) solver in [`./source/library/extended_heom.py`](./source/library/extended_heom.py)
+for quadratic coupling; see [`./source/heom.py`](./source/heom.py).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
 
@@ -106,9 +111,9 @@ the 4 cases, I wrote the `cases` matrix like
 and also, different from the implementation of [2](#mkct_2), I applied a `RUNLIST` instead of plenty of folders, especially in
 the original [folder](./bibliography/01-scalar_MKCT/code/03-parameter_regimes).
 
-Additionally, for convenient, I created the [matools.py](source/library/matools.py) script for matrix operatioins,
-the [models](source/library/models.py) script for storing different spin-boson models,
-and the [plotools.py](source/library/pltools.py) script for plotting the results quickly.
+Additionally, for convenient, I created the [matools.py](./source/library/matools.py) script for matrix operatioins,
+the [models](./source/library/models.py) script for storing different spin-boson models,
+and the [plotools.py](./source/library/pltools.py) script for plotting the results quickly.
 
 2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](./source/library).
 
@@ -116,7 +121,7 @@ and the [plotools.py](source/library/pltools.py) script for plotting the results
     [sb_general_term.py](./source/library/symb_moments/sb_general_term.py)
     to support both mono matrix and matrix list.
     - For the population, coherence, auto-correlation function, and cross-correlation function calculation, I directly moved the
-    [mkct_kit_matrix](bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](./source/library).
+    [mkct_kit_matrix](./bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](./source/library).
 
 After the above modifications, the `cases` matrix is changed to
 ```python
