@@ -4,7 +4,7 @@ import mpmath as mp
 mp.dps = 31
 import numpy as np
 import os, sys
-sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 from qutip import expect, Qobj
 from qutip.core.environment import OhmicEnvironment
 from qutip.solver.heom import HEOMSolver

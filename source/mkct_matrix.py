@@ -1,7 +1,7 @@
 # %%
 import numpy as np
 import os, sys
-sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 from sharecfg import load_config, parse_xlims
 from mkct_pade_matrix.mkct_solver import MKCT_solver
 from pade_mkct.runner import save_time
