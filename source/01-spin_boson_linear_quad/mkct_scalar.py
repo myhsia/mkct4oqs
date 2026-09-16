@@ -55,7 +55,6 @@ def main(prefix: str, variants: np.array):
             biylabel  = [r"$K_1(t)/K_1(0)$", r"$C_{\mu\mu}(t)/C_{\mu\mu}(0)$"],
             supxlabel = "Time",
             xlims     = xlims,
-            cut       = True,
             plot_data = [
                 [(results[n][0], results[n][2], variants[n][0], variants[n][1],
                   r"\ttfamily " + n.upper()) for n in variants],
