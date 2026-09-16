@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
+sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
 from fsutils import load_config, ensure_dir, load_npz
 
