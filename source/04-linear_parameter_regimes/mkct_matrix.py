@@ -2,7 +2,7 @@
 import numpy as np
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
-from sharecfg import load_config
+from sharecfg import load_config, parse_xlims
 from mkct_pade_matrix.mkct_solver import MKCT_solver
 from pade_mkct.runner import save_time
 from matools import Pauli, basis, qubit, load_moments_mat, get_expval_ABrho0
@@ -33,8 +33,7 @@ def main(prefix: str, variants: np.array):
     pade_m    = params["Pade_m"]
     pade_n    = params["Pade_n"]
     rescale   = params["scale"]
-    raw_xlims = params["xlims"]
-    xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
+    xlims     = parse_xlims(params["xlims"], reorder = True)
     dt        = 0.01
     # Parepare the solver
     # solve the MKCT equations and save
