@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
-from sharecfg import load_config
+from sharecfg import load_config, parse_xlims
 from pade_mkct.solver import MKCT_solver
 from pade_mkct.runner import do_fft, save_time
 from pltools import GridPlt
@@ -20,8 +20,7 @@ def main(prefix: str, variants: np.array):
     ws        = params["ws"]
     pade_m    = params["Pade_m"]
     pade_n    = params["Pade_n"]
-    raw_xlims = params["xlims"]
-    xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
+    xlims     = parse_xlims(params["xlims"], reorder = True)
     absradius = params["absradius"]
     absbias   = params["absbias"]
     moments = {}

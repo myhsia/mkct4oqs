@@ -116,9 +116,11 @@ class GridPlt:
           - 2 entries ``[[x_min, x_max], x_step]``: one single-window figure
             with a 2x2 grid (rows = Re/Im) for all quantities; returns
             ``(fig, axs)``.
-          - 4 entries ``[[x_lo, x_hi], step_lo, [x_lo2, x_hi2], step_hi2]``:
-            one two-window figure per quantity in ``plot_data`` (rows = Re/Im,
-            cols = the two time windows); returns ``(figs, axss)``.
+          - 4 entries ``[[x_lo, x_hi], step_lo, [x_lo2, x_hi2], step_hi2]``,
+            given in calculation order (larger window first): one two-window
+            figure per quantity in ``plot_data`` (rows = Re/Im, cols = the two
+            time windows, displayed earlier-left/later-right); returns
+            ``(figs, axss)``.
         """
         if len(xlims) not in (2, 4):
             raise ValueError(
@@ -169,12 +171,15 @@ class GridPlt:
             GridPlt._align_corner_badges(fig, badges)
             GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
             return fig, axs
-        # 1. Unpack xlims cleanly
+        # ``xlims`` arrives in calculation order (larger window first); swap
+        # the two windows back so the earlier one is displayed on the left.
+        x_lo, s_lo, x_hi, s_hi = xlims[2], xlims[3], xlims[0], xlims[1]
+        windows = [x_lo, x_hi]
         xticks = np.concatenate((
-            np.arange( xlims[0][0],  int(xlims[0][1] + 1),
-                      (xlims[0][1] - xlims[0][0])/xlims[1]),
-           -np.arange(-xlims[2][1], -int(xlims[2][0] - 1),
-                      (xlims[2][1] - xlims[2][0])/xlims[3])))
+            np.arange( x_lo[0],  int(x_lo[1] + 1),
+                      (x_lo[1] - x_lo[0])/s_lo),
+           -np.arange(-x_hi[1], -int(x_hi[0] - 1),
+                      (x_hi[1] - x_hi[0])/s_hi)))
         figs = []
         axss = []
         # Create one two-window 2x2 figure per quantity (one pdf page each)
@@ -195,7 +200,7 @@ class GridPlt:
                     # Plot lines for the current row
                     GridPlt._plot_lines(ax, lines, row == 0)
                     ax.set_xticks(xticks)
-                    ax.set_xlim(xlims[2 * col])
+                    ax.set_xlim(windows[col])
                     # Left vs Right column formatting
                     if col == 0:
                         sign = r'\Re' if row == 0 else r'\Im'
