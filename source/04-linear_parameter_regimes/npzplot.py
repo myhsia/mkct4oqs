@@ -103,17 +103,18 @@ VARIANTS = {
     "heom": ("k",  "-", 1.2, 1.0),
 }
 RUNLIST = [
-    "40-base_line",
-    "41-slow_system",
-    "42-no_bias",
-    "43-weak_tunneling",
-    "44-strong_tunneling",
-    "45-fast_bath",
-    "46-slow_bath",
-    "47-lowT",
-    "48-highT",
-    "49-weak_coupling",
-    "4X-strong_coupling",
+    "A-base_line",
+    "B-slow_system",
+    "C-no_bias",
+    "D-weak_tunneling",
+    "E-strong_tunneling",
+    "F-fast_bath",
+    "G-slow_bath",
+    "H-lowT",
+    "I-highT",
+    "J-weak_coupling",
+    "K-strong_coupling",
+    "L-linear_quad",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
