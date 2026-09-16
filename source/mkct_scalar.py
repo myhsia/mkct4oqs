@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import os, sys
-sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 from sharecfg import load_config, parse_xlims
 from pade_mkct.solver import MKCT_solver
 from pade_mkct.runner import do_fft, save_time
