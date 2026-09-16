@@ -16,17 +16,17 @@ def comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
 _PAULI_DICT = {
     "x": np.array([[0,   1], [1,   0]], dtype = np.complex128),
     "y": np.array([[0, -1j], [1j,  0]], dtype = np.complex128),
-    "z": np.array([[1,   0], [0,  -1]], dtype = np.complex128)
+    "z": np.array([[1,   0], [0,  -1]], dtype = np.complex128),
+    "+": np.array([[0,   1], [0,   0]], dtype = np.complex128),
+    "-": np.array([[0,   0], [1,   0]], dtype = np.complex128),
 }
-def Pauli(arg: Union[str, slice]) -> Union[np.ndarray, list[np.ndarray]]:
-    """Returns Pauli matrix for 'x', 'y', 'z', or a list of all for ':'."""
-    if arg == ":" or arg == slice(None):
-        return [m.copy() for m in _PAULI_DICT.values()]
+def Pauli(arg: str) -> np.ndarray:
+    """Returns the Pauli matrix for 'x', 'y', 'z', '+', or '-'."""
     key = str(arg).lower()
     if key in _PAULI_DICT:
         return _PAULI_DICT[key].copy()
     raise ValueError(
-        f"Invalid Pauli label '{arg}': Must be 'x', 'y', 'z', or ':'.")
+        f"Invalid Pauli label '{arg}': Must be 'x', 'y', 'z', '+', or '-'.")
 
 
 def basis(d: int, n: Union[int, Tuple[int, int]],
@@ -73,6 +73,32 @@ def basis(d: int, n: Union[int, Tuple[int, int]],
         return ki @ kj.conj().T  # Shape: (d, d)
     else:
         raise ValueError("kind must be 'ket', 'bra', or 'ketbra'")
+
+
+def qubit(theta: float = 0.0, phi: float = 0.0,
+          kind: str = "ket") -> np.ndarray:
+    """Standard qubit state on the Bloch sphere.
+    |psi(theta, phi)> = cos(theta/2)|0> + e^{i phi} sin(theta/2)|1>,
+    with Bloch vector (sin theta cos phi, sin theta sin phi, cos theta).
+    Parameters:
+        theta (float): Polar angle, 0 <= theta <= pi.
+        phi   (float): Azimuthal angle, 0 <= phi < 2 pi.
+        kind  (str):   'ket', 'bra', or 'ketbra' (returns |psi><psi|).
+    """
+    if not (0.0 <= theta <= np.pi):
+        raise ValueError(f"theta must be in [0, pi], got {theta}")
+    if not (0.0 <= phi < 2 * np.pi):
+        raise ValueError(f"phi must be in [0, 2 pi), got {phi}")
+    kind = kind.lower()
+    psi = np.array([[np.cos(theta/2)],
+                    [np.exp(1j * phi) * np.sin(theta/2)]], dtype = complex)
+    if kind == "ket":
+        return psi
+    if kind == "bra":
+        return psi.conj().T
+    if kind == "ketbra":
+        return psi @ psi.conj().T
+    raise ValueError("kind must be 'ket', 'bra', or 'ketbra'")
 
 
 def load_moments_mat(filename: str) -> np.ndarray:
