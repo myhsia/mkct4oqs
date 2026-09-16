@@ -39,13 +39,12 @@ The remaining modules in `library` are:
 
 ```text
 library
-├── pade_mkct             # scalar MKCT solver and IO helpers (core, solver, runner)
+├── pade_mkct             # scalar MKCT solver (core, solver)
 ├── mkct_pade_matrix      # matrix MKCT solver (core, mkct_solver, matrix_mori_gqme_solver)
 ├── extended_heom.py      # extended (nonlinear) HEOM / extended DEOM for polynomial coupling
-├── models.py             # spin-boson Hamiltonians (LSBM / QSBM)
-├── matools.py            # Pauli/basis/qubit helpers, moments IO, expectation values
-├── pltools.py            # plotting utilities
-└── sharecfg.py           # YAML config loading/merging and xlims parsing
+├── qutils.py             # quantum utilities: Pauli/basis/qubit, commutator, spin-boson model, expectation values, FFT
+├── fsutils.py            # filesystem/IO: config loading, output writers and loaders
+└── pltools.py            # plotting utilities and xlims parsing
 ```
 
 The running scripts at the top level are:

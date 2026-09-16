@@ -2,6 +2,7 @@ import numpy as np
 import os
 from typing import Literal
 from pathlib import Path
+from fsutils import ensure_dir
 
 
 class MomentsWriter:
@@ -12,7 +13,7 @@ class MomentsWriter:
         filename  = "corr_" if projection == "scalar" else "pop_"
         filename += flag + ".dat"
         filepath  = Path(os.path.join(dir, filename))
-        filepath.parent.mkdir(parents = True, exist_ok = True)
+        ensure_dir(filepath.parent)
         self.filepath = filepath
         self.f = open(filepath, 'w')
 

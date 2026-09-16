@@ -5,10 +5,10 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
-from sharecfg import load_config, parse_xlims
 from pade_mkct.solver import MKCT_solver
-from pade_mkct.runner import do_fft, save_time
-from pltools import GridPlt
+from qutils import do_fft
+from pltools import GridPlt, parse_xlims
+from fsutils import load_config, ensure_dir, save_time
 
 
 def main(prefix: str, variants: np.array):
@@ -48,6 +48,7 @@ def main(prefix: str, variants: np.array):
 
     # 4. Plotting
     # Pade: Quantum vs. Classical
+    ensure_dir("./output/figures")
     with PdfPages("./output/figures/MKCT@scalar_" + prefix + ".pdf") as pdf:
         # Figure 1 & 2. Memory Kernel & Autocorrelation Function
         GridPlt.reim4gridplt(
