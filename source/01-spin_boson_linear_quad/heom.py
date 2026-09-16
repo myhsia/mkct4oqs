@@ -11,7 +11,7 @@ from qutip.solver.heom import HEOMSolver
 from extended_heom import ExtendedHEOMSolver, build_ohmic_bath
 from symb_moments.poly_moments import parse_coeffs
 from pade_mkct.runner import save_time
-from sharecfg import load_config
+from sharecfg import load_config, parse_xlims
 from models import spin_boson
 from matools import basis, Pauli, qubit
 
@@ -49,14 +49,12 @@ def main(prefix: str):
     ws            = params["ws"]
     beta          = params["beta"]
     anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
-    raw_xlims     = params["xlims"]
-    xlims         = [tuple(x) if isinstance(x, list) else x \
-                     for x in raw_xlims]
+    xlims         = parse_xlims(params["xlims"], reorder = True)
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
     wC, Omega, ws, lambd, wB, anharmon = [x * rescale \
                                 for x in [wC, Omega, ws, lambd, wB, anharmon]]
-    tf     = xlims[2][1] if len(xlims) >= 3 else xlims[0][1]
+    tf     = xlims[0][1]
     dt     = 1e-3
     tscale = 1/rescale
     tlist  = np.linspace(0, tf,  int(tf/dt))

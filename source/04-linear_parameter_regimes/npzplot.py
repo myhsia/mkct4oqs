@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
-from sharecfg import load_config
+from sharecfg import load_config, parse_xlims
 from pade_mkct.runner import load_npz
 from pltools import GridPlt
 
@@ -13,8 +13,7 @@ def main(prefix: str, variants: np.array):
     names = list(variants)
     # 2. Loading parameters and data
     params    = load_config(prefix)
-    raw_xlims = params["xlims"]
-    xlims     = [tuple(x) if isinstance(x, list) else x for x in raw_xlims]
+    xlims      = parse_xlims(params["xlims"], reorder = True)
     # Load the npz data saved by mkct_matrix.py
     results = {}
     for n in names:
@@ -27,7 +26,7 @@ def main(prefix: str, variants: np.array):
         results[n] = (t, pop, cohe, C_mu, C_x)
     # Plotting
     with PdfPages("./output/figures/matrix@" + prefix + ".pdf") as pdf:
-        (x_min, x_max), x_step = xlims
+        (x_min, x_max), x_step = xlims[-2:]
         fig = plt.figure()
         ax = fig.add_subplot(111)
         # Figure 1. Populations
@@ -53,7 +52,7 @@ def main(prefix: str, variants: np.array):
                     color = variants[n][0], ls = variants[n][1],
                     alpha = variants[q][3], lw = variants[q][2])
         ax.set_xlabel(r"Time")
-        ax.set_xlim(xlims[0])
+        ax.set_xlim(xlims[-2])
         ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
                                 (x_max - x_min) / x_step))
         ax.set_ylabel(r"$\expval*{\kbproj0(t)}$\qquad $\expval*{\kbproj1(t)}$",
