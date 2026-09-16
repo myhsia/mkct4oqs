@@ -109,9 +109,23 @@ class GridPlt:
         plot_data: list[list[PlotLine]],
         pdf: PdfPages | None = None,
         close_fig: bool = True,
-        cut: bool = False
     ) -> tuple:
-        if not cut:
+        """Plot the real/imaginary parts for one or more quantities.
+
+        The figure layout is selected by the shape of ``xlims``:
+          - 2 entries ``[[x_min, x_max], x_step]``: one single-window figure
+            with a 2x2 grid (rows = Re/Im) for all quantities; returns
+            ``(fig, axs)``.
+          - 4 entries ``[[x_lo, x_hi], step_lo, [x_lo2, x_hi2], step_hi2]``:
+            one two-window figure per quantity in ``plot_data`` (rows = Re/Im,
+            cols = the two time windows); returns ``(figs, axss)``.
+        """
+        if len(xlims) not in (2, 4):
+            raise ValueError(
+                f"xlims must have 2 (single-window) or 4 (two-window) entries, "
+                f"got {len(xlims)}")
+        two_windows = (len(xlims) == 4)
+        if not two_windows:
             # 1. Unpack xlims cleanly
             (x_min, x_max), x_step = xlims
             xticks = np.arange(x_min, x_max + (x_max - x_min) / x_step,
@@ -163,7 +177,7 @@ class GridPlt:
                       (xlims[2][1] - xlims[2][0])/xlims[3])))
         figs = []
         axss = []
-        # Create one 2x2 cut figure per quantity (one pdf page each)
+        # Create one two-window 2x2 figure per quantity (one pdf page each)
         for q, lines in enumerate(plot_data):
             ylim = GridPlt._group_ylim(lines)
             fig, axs = GridPlt._new_grid(
