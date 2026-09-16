@@ -5,27 +5,25 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
 from sharecfg import load_config
 from mkct_pade_matrix.mkct_solver import MKCT_solver
 from pade_mkct.runner import save_time
-from matools import Pauli, basis, load_moments_mat, get_expval_ABrho0
+from matools import Pauli, basis, qubit, load_moments_mat, get_expval_ABrho0
 
 
 # 2. Common Configurations
 ## 2.1 Basis operators
-X, Y = Pauli("x"), Pauli("y")
-S_plus, S_minus = 0.5 * (X + 1j * Y), 0.5 * (X - 1j * Y)
+X, Y       = Pauli("x"), Pauli("y")
 P_list     = [basis(2, 0, kind = "ketbra"),
               basis(2, 1, kind = "ketbra")]
 # Basis: |0><0|, |0><1|, |1><0|, |1><1|
 basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
                        basis(2, (1, 0)), basis(2, (1, 1))])
-## 2.2 Initial system density matrix
-chi       = 0.5 * basis(2, 0, "ket") + np.sqrt(3)/2 * basis(2, 1, "ket")
-rho0      = basis(2, 0, kind = "ketbra")
-rho0_xorr = chi @ chi.conj().T
-## 2.3 Measured operator A and time-zero state B*rho0  ->  <A(t) B(0)>
-A     = {"pop": P_list, "cohe": S_plus, "cohem": S_minus,
+## 2.2 Initial system density matrices
+rho0  = {"0": basis(2, 0, kind = "ketbra"),
+         "x": qubit(theta = 2 * np.pi/3, kind = "ketbra")}
+## 2.3 Measured operator A and time-zero state Brho0  ->  <A(t) B(0)>
+A     = {"pop": P_list, "+": Pauli("+"), "-": Pauli("-"),
          "corr": X,     "xorr": X}
-Brho0 = {"pop": rho0, "cohe": rho0, "cohem": rho0,
-         "corr": X @ rho0, "xorr": Y @ rho0_xorr}
+Brho0 = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
+         "corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
 
 
 def main(prefix: str, variants: np.array):
@@ -62,10 +60,8 @@ def main(prefix: str, variants: np.array):
                                           basis_list)
         # Coherence
         cohe = {}
-        cohe["+"] = get_expval_ABrho0(Ct, A["cohe"],  Brho0["cohe"],
-                                      basis_list)
-        cohe["-"] = get_expval_ABrho0(Ct, A["cohem"], Brho0["cohem"],
-                                      basis_list)
+        cohe["+"] = get_expval_ABrho0(Ct, A["+"], Brho0["+"], basis_list)
+        cohe["-"] = get_expval_ABrho0(Ct, A["-"], Brho0["-"], basis_list)
         # Auto correlation
         C_mu = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
         C_mu /= C_mu[0]

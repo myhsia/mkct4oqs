@@ -13,27 +13,25 @@ from symb_moments.poly_moments import parse_coeffs
 from pade_mkct.runner import save_time
 from sharecfg import load_config
 from models import spin_boson
-from matools import basis, Pauli
+from matools import basis, Pauli, qubit
 
 
 # 2. Common Configurations
 ## 2.1 Basis operators
-X, Y = Qobj(Pauli("x")), Qobj(Pauli("y"))
-S_plus, S_minus = 0.5 * (X + 1j * Y), 0.5 * (X - 1j * Y)
+X, Y       = Qobj(Pauli("x")), Qobj(Pauli("y"))
 P_list     = [Qobj(basis(2, 0, kind = "ketbra")),
               Qobj(basis(2, 1, kind = "ketbra"))]
 # Basis: |0><0|, |0><1|, |1><0|, |1><1|
 basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
                        basis(2, (1, 0)), basis(2, (1, 1))])
-## 2.2 Initial system density matrix
-chi       = 0.5 * basis(2, 0, "ket") + np.sqrt(3)/2 * basis(2, 1, "ket")
-rho0      = Qobj(basis(2, 0, kind = "ketbra"))
-rho0_xorr = Qobj(chi @ chi.conj().T)
-## 2.3 Measured operator A and time-zero state B*rho0  ->  <A(t) B(0)>
-A     = {"pop": P_list, "cohe": S_plus, "cohem": S_minus,
+## 2.2 Initial system density matrices
+rho0  = {"0": Qobj(basis(2, 0, kind = "ketbra")),
+         "x": Qobj(qubit(theta = 2 * np.pi/3, kind = "ketbra"))}
+## 2.3 Measured operator A and time-zero state Brho0  ->  <A(t) B(0)>
+A     = {"pop": P_list, "+": Qobj(Pauli("+")), "-": Qobj(Pauli("-")),
          "corr": X,     "xorr": X}
-Brho0 = {"pop": rho0, "cohe": rho0, "cohem": rho0,
-         "corr": X @ rho0, "xorr": Y @ rho0_xorr}
+Brho0 = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
+         "corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
 
 def main(prefix: str):
     # 3. Parameter
@@ -125,21 +123,21 @@ def main(prefix: str):
             Qobj(Hs), (approx_env, Qobj(V)),
             max_depth = Lmax, options = default_options)
     ## 4.2 Propagate
-    #### - To calculate <A(t) B(0)>, we evolve B*rho0 forward in time and
+    #### - To calculate <A(t) B(0)>, we evolve Brho0 forward in time and
     ####   measure A at each time step
-    # Auto-correlation <Sx(t)Sx(0)>: evolve X*rho0
+    # Auto-correlation <Sx(t)Sx(0)>: evolve Brho0["corr"]
     heom_corr = HEOMMats.run(Brho0["corr"], tlist * tscale)
     C_mu = expect(A["corr"], heom_corr.states)
     C_mu /= C_mu[0]
-    # Cross-correlation <Sx(t)Sy(0)>: evolve Y*rho0_xorr
+    # Cross-correlation <Sx(t)Sy(0)>: evolve Brho0["xorr"]
     heom_xorr = HEOMMats.run(Brho0["xorr"], tlist * tscale)
     C_x = expect(A["xorr"], heom_xorr.states)
-    # Single-time quantities: evolve rho0
-    res_heom = HEOMMats.run(Brho0["cohe"], tlist * tscale)
+    # Single-time quantities: evolve Brho0["+"]
+    res_heom = HEOMMats.run(Brho0["+"], tlist * tscale)
     P0_t   = expect(A["pop"][0], res_heom.states)
     P1_t   = expect(A["pop"][1], res_heom.states)
-    cohe_p = expect(A["cohe"],  res_heom.states)
-    cohe_m = expect(A["cohem"], res_heom.states)
+    cohe_p = expect(A["+"], res_heom.states)
+    cohe_m = expect(A["-"], res_heom.states)
 
     # 5. Save to npz
     save_time(tlist, np.column_stack((P0_t, P1_t)).real,
