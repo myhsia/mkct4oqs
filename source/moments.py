@@ -5,6 +5,7 @@ mp.dps = 31
 import numpy as np
 import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
+sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import load_config
 from qutils import spin_boson, Pauli, basis
 from symb_moments.poly_moments import poly_moments, parse_coeffs

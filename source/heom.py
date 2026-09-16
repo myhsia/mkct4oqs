@@ -8,6 +8,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 from qutip import expect, Qobj
 from qutip.core.environment import OhmicEnvironment
 from qutip.solver.heom import HEOMSolver
+sys.pycache_prefix = os.path.abspath("./output/pycache")
 from extended_heom import ExtendedHEOMSolver, build_ohmic_bath
 from symb_moments.poly_moments import parse_coeffs
 from fsutils import load_config, save_time
