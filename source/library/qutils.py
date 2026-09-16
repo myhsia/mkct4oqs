@@ -1,3 +1,4 @@
+"""Quantum utilities: operators/states and the spin-boson model."""
 import numpy as np
 from numba import njit
 from typing import Union, Tuple
@@ -101,17 +102,42 @@ def qubit(theta: float = 0.0, phi: float = 0.0,
     raise ValueError("kind must be 'ket', 'bra', or 'ketbra'")
 
 
-def load_moments_mat(filename: str) -> np.ndarray:
+def spin_boson(
+    model: str = "LSBM", 
+    ws: float = 1.0, 
+    Omega: float = 0.0,
+    nohalf: bool = False
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Hamiltonian & Coupling Generator for the Spin-Boson Model variants.
+    Parameters:
+      model  (str):     Model variant ('LSBM' / 'SBM' or 'QSBM' / 'QSB').
+      ws     (float):   Energy gap / bias parameter (omega_s).
+      Omega  (float):   Tunneling amplitude (default: 0.0).
+      nohalf (boolean): Double H_sys and V under 'LSBM', or
+                        double H_sys only under 'QSBM'.
+
+    Returns:
+        Tuple[np.ndarray, np.ndarray]: (H_sys, V) as (2, 2) complex arrays.
     """
-    Load moments.dat into an array of shape (n_moments, dim2, dim2)
-    where dim2 = dim*dim.
-    """
-    data = np.loadtxt(filename)
-    re = data[:, 0::2]
-    im = data[:, 1::2]
-    dim = int(re.shape[1]**0.5)
-    res = (re + 1j * im).reshape((-1, dim, dim))
-    return res
+    model = str(model).upper()
+    if model in ("LSBM", "SBM", "SSBM"):
+        # Pauli matrices
+        V     = Pauli("z") * 0.5
+        H_sys = Pauli("z") * 0.5 * ws + Pauli("x") * 0.5 * Omega
+        if nohalf:
+            V, H_sys = V * 2, H_sys * 2
+    elif model in ("QSBM", "QSB"):
+        # |1⟩⟨1| projection operator
+        kb_01 = basis(d = 2, n = (0, 1), kind = "ketbra")
+        kb_10 = basis(d = 2, n = (1, 0), kind = "ketbra")
+        kb_11 = basis(d = 2, n = 1,      kind = "ketbra")
+        V     = kb_11
+        H_sys = kb_11 * ws + 0.5 * Omega * (kb_01 + kb_10)
+        if nohalf:
+            H_sys *= 2
+    else:
+        raise ValueError(f"Unknown model '{model}'. Available: 'LSBM', 'QSBM'.")
+    return H_sys, V
 
 
 @njit
@@ -145,3 +171,23 @@ def get_expval_ABrho0(C: np.ndarray,
             for k in range(dim2):
                 res[t_idx] += aa[j] * C[t_idx, j, k] * bb[k]
     return res
+
+
+def do_fft(t, y, zero_padding = 0, nblocks = 20, inversew: bool = False):
+    dt = t[1] - t[0]
+    if zero_padding > 0:
+        y_blockd = np.array_split(y, nblocks)
+        y_blockd_avg = np.array([np.mean(y_block) for y_block in y_blockd])
+        y_last = y_blockd_avg[-1]
+        y_first = y[0]
+        rate_est = (np.abs(y_last) - np.abs(y_first)) / (t[-1] - t[0])
+
+        zeros = y_last * np.exp(np.arange(1, zero_padding + 1)  * rate_est * dt)
+        y = np.concatenate((y, zeros))
+
+    w = np.fft.fftfreq(len(y), t[1] - t[0]) * 2 * np.pi
+    w = np.fft.fftshift(w)
+
+    Y = np.fft.fft(y)
+    Y = np.fft.fftshift(Y) * dt
+    return -w if inversew else w, Y

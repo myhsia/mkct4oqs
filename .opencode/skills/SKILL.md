@@ -111,9 +111,10 @@ the 4 cases, I wrote the `cases` matrix like
 and also, different from the implementation of [2](#mkct_2), I applied a `RUNLIST` instead of plenty of folders, especially in
 the original [folder](./bibliography/01-scalar_MKCT/code/03-parameter_regimes).
 
-Additionally, for convenient, I created the [matools.py](./source/library/matools.py) script for matrix operatioins,
-the [models](./source/library/models.py) script for storing different spin-boson models,
-and the [plotools.py](./source/library/pltools.py) script for plotting the results quickly.
+Additionally, for convenient, I created the [qutils.py](./source/library/qutils.py) script for quantum utilities
+(matrix operations, spin-boson models, expectation values, and FFT),
+the [fsutils.py](./source/library/fsutils.py) script for filesystem/output IO,
+and the [pltools.py](./source/library/pltools.py) script for plotting and xlims parsing quickly.
 
 2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](./source/library).
 

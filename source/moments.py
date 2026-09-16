@@ -5,9 +5,8 @@ mp.dps = 31
 import numpy as np
 import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
-from sharecfg import load_config
-from models import spin_boson
-from matools import Pauli, basis
+from fsutils import load_config
+from qutils import spin_boson, Pauli, basis
 from symb_moments.poly_moments import poly_moments, parse_coeffs
 from symb_moments.expval_bath_poly import expval_BathPoly
 from symb_moments.memory import memory_cache
