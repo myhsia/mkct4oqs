@@ -4,7 +4,7 @@ import mpmath as mp
 mp.dps = 31
 import numpy as np
 import os, sys, argparse
-sys.path.append(os.path.join(os.path.dirname(__file__), "../library"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 from sharecfg import load_config
 from models import spin_boson
 from matools import Pauli, basis
