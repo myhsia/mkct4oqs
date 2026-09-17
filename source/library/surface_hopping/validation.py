@@ -58,6 +58,36 @@ def exact_1mode(ws, Om, w0, c0, beta, t, rho0, Aop, Nf = 80, a = 0.0):
     return out
 
 
+def exact_1mode_qsbm(ws, Om, w0, c0, beta, t, rho0, Aop,
+                     alpha0 = 0.0, alpha1 = 1.0, alpha2 = 0.0, a = 0.0, Nf = 80):
+    """Exact single mode for QSBM: ``H_sys = 2 ws |1><1| + Om sigma_x``,
+    ``V = |1><1|``, ``U(q) = a0 + a1 Q + a2 Q^2`` with ``Q = c0 q``."""
+    a_op, ad = _fock_ops(Nf)
+    I2, Inf = np.eye(2), np.eye(Nf)
+    sx = np.array([[0, 1], [1, 0]], complex)
+    Hs = 2.0 * ws * np.array([[0, 0], [0, 1]], complex) + Om * sx
+    V = np.array([[0, 0], [0, 1]], complex)
+    q = (a_op + ad) / np.sqrt(2.0)
+    U = (alpha0 * Inf + alpha1 * c0 * q + alpha2 * c0 ** 2 * (q @ q))
+    H = (np.kron(Hs, Inf) + np.kron(V, U)
+         + np.kron(I2, w0 * (ad @ a_op + 0.5 * Inf)))
+    if a != 0.0:
+        H = H + np.kron(I2, (a ** 2 * w0 / 4.0) * (q @ q @ q @ q))
+    pn = np.exp(-beta * w0 * np.arange(Nf))
+    pn /= pn.sum()
+    rho = np.kron(rho0, np.diag(pn))
+    evals, evecs = np.linalg.eigh(H)
+    out = np.empty(len(t), complex)
+    for i, tt in enumerate(t):
+        rt = evecs.conj().T @ rho @ evecs
+        rt = rt * np.exp(-1j * (evals[:, None] - evals[None, :]) * tt)
+        rt = evecs @ rt @ evecs.conj().T
+        rs = np.array([[sum(rt[i1 * Nf + n, i2 * Nf + n] for n in range(Nf))
+                        for i2 in range(2)] for i1 in range(2)])
+        out[i] = np.trace(Aop @ rs)
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
@@ -127,10 +157,28 @@ def test_single_mode_anharmonic(tol = 0.06, n_traj = 30000, seed = 11):
     return worst, tol
 
 
+def test_single_mode_qsbm(tol = 0.08, n_traj = 30000, seed = 11):
+    """QSBM single mode (quadratic system-bath coupling)."""
+    ws, Om, beta = 1.0, 1.0, 0.6
+    w0, c0 = 1.0, 0.5
+    alpha0, alpha1, alpha2 = 0.5, 1.0, 0.3
+    rho0 = np.array([[1, 0], [0, 0]], complex)
+    pv0, pv1, pv2 = ws + alpha0 / 2.0, alpha1 / 2.0, alpha2 / 2.0
+    model = (pv0, pv1, pv2, -pv0, -pv1, -pv2)
+    om, cc = np.array([w0]), np.array([c0])
+    t = np.linspace(0.0, 4.0, 801)
+    res = mash.run_observables(ws, Om, om, cc, beta, t, quantum = True,
+                               n_traj = n_traj, seed = seed, model = model)
+    ex_pop = exact_1mode_qsbm(ws, Om, w0, c0, beta, t, rho0, rho0,
+                              alpha0 = alpha0, alpha1 = alpha1, alpha2 = alpha2)
+    return float(np.max(np.abs(res["pop"][:, 0] - ex_pop.real))), tol
+
+
 TESTS = [
     ("bare electronic exactness (estimator + sigma_y sign)", test_bare),
     ("single harmonic mode (NAC sign, hop rescaling)", test_single_mode),
     ("single quartic mode (anharmonic bath)", test_single_mode_anharmonic),
+    ("single QSBM mode (quadratic coupling)", test_single_mode_qsbm),
 ]
 
 
