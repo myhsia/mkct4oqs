@@ -10,17 +10,31 @@ from fsutils import load_config, save_time
 from pltools import parse_xlims
 
 
+# Mirror of the MKCT ``cases`` matrix: (quantum sampling, bath anharmonicity).
+CASES = {
+    "qhm": (True,  False),
+    "qah": (True,  True),
+    "chm": (False, False),
+    "cah": (False, True),
+}
+
+
+def _case_name(quantum: bool, anharm: bool) -> str:
+    for name, (q, ah) in CASES.items():
+        if q == quantum and ah == anharm:
+            return name
+    raise ValueError(f"No case for quantum={quantum}, anharm={anharm}")
+
+
 def _parse_args():
     parser = argparse.ArgumentParser(
         description = "Surface-hopping reference dynamics for the spin-boson model.")
     parser.add_argument("prefix", nargs = "?", default = None,
                         help = "Config prefix (default: run RUNLIST)")
-    parser.add_argument("-method", choices = ["mash", "fssh"], default = "mash",
-                        help = "Trajectory method")
-    parser.add_argument("-quantum", type = int, default = 1,
-                        help = "1 = Wigner (quantum) bath sampling, 0 = classical")
-    parser.add_argument("-anharm", type = int, default = 0,
-                        help = "1 = quartic (anharmonic) bath, 0 = harmonic")
+    parser.add_argument("-method", choices = ["mash", "fssh", "all"],
+                        default = "mash", help = "Trajectory method")
+    parser.add_argument("-case", choices = ["all", "qhm", "qah", "chm", "cah"],
+                        default = "all", help = "Which of the four cases to run")
     parser.add_argument("-n_traj", type = int, default = 40000,
                         help = "Number of trajectories")
     parser.add_argument("-N", type = int, default = 200,
@@ -65,7 +79,7 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
     t     = np.linspace(0.0, tf, int(tf / dt) + 1)
     omega, c = bath.ohmic_modes(lambd, wC, N = N, wmax_factor = wmax_factor)
 
-    tag = method + ("_ah" if anharm else "")
+    tag = f"{method}_{_case_name(quantum, anharm)}"
     outdir = "./output/data/" + prefix
     print(f"[{prefix}] {tag}: N={N} n_traj={n_traj} tf={tf:g} "
           f"beta={beta} wC={wC} lambd={lambd} a={a:.4f}")
@@ -76,10 +90,10 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
                                    anharmon = a, n_traj = n_traj, seed = seed,
                                    model = model)
     else:
-        psi0 = np.array([1.0, 0.0], dtype = complex)
-        res = fssh.run_observables(ws, Omega, omega, c, beta, t, psi0,
+        res = fssh.run_observables(ws, Omega, omega, c, beta, t,
                                    quantum = quantum, anharmon = a,
-                                   n_traj = n_traj, seed = seed)
+                                   n_traj = n_traj, seed = seed,
+                                   model = model)
 
     # 5. Save to npz (same schema as mkct_matrix.py / heom.py)
     save_time(t, res["pop"],
@@ -111,11 +125,25 @@ RUNLIST = [
     "K-strong_coupling",
     "L-linear_quad",
 ]
+def run(prefix: str, methods = ("mash", "fssh"), cases = tuple(CASES),
+        n_traj: int = 40000, N: int = 200, wmax_factor: float = 10.0,
+        dt: float = 0.005, seed: int = 0):
+    """Run one or more methods across the four cases for a single config."""
+    for method in methods:
+        for case in cases:
+            quantum, anharm = CASES[case]
+            main(prefix, method = method, quantum = quantum, anharm = anharm,
+                 n_traj = n_traj, N = N, wmax_factor = wmax_factor,
+                 dt = dt, seed = seed)
+
+
 if __name__ == "__main__":
     args = _parse_args()
+    methods = ("mash", "fssh") if args.method == "all" else (args.method,)
+    cases = tuple(CASES) if args.case == "all" else (args.case,)
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
-        main(prefix, method = args.method, quantum = bool(args.quantum),
-             anharm = bool(args.anharm), n_traj = args.n_traj, N = args.N,
-             wmax_factor = args.wmax_factor, dt = args.dt, seed = args.seed)
+        run(prefix, methods = methods, cases = cases, n_traj = args.n_traj,
+            N = args.N, wmax_factor = args.wmax_factor, dt = args.dt,
+            seed = args.seed)
 
 # %%
