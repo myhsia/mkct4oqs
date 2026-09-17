@@ -10,8 +10,15 @@ from fsutils import load_config, save_time
 from pltools import parse_xlims
 
 
-# Mirror of the MKCT ``cases`` matrix: (quantum sampling, bath anharmonicity).
-CASES = {
+# Run selection — comment out entries to skip.
+METHODS = ["mash", "fssh"]
+CASES   = ["qhm", "qah", "chm", "cah"]
+
+# Per-method trajectory budgets (used when ``-n_traj`` is not given).
+N_TRAJ = {"mash": 40000, "fssh": 20000}
+
+# Mirror of the MKCT ``cases`` matrix: case -> (quantum sampling, anharmonic).
+_CASE_MATRIX = {
     "qhm": (True,  False),
     "qah": (True,  True),
     "chm": (False, False),
@@ -20,7 +27,7 @@ CASES = {
 
 
 def _case_name(quantum: bool, anharm: bool) -> str:
-    for name, (q, ah) in CASES.items():
+    for name, (q, ah) in _CASE_MATRIX.items():
         if q == quantum and ah == anharm:
             return name
     raise ValueError(f"No case for quantum={quantum}, anharm={anharm}")
@@ -32,11 +39,9 @@ def _parse_args():
     parser.add_argument("prefix", nargs = "?", default = None,
                         help = "Config prefix (default: run RUNLIST)")
     parser.add_argument("-method", choices = ["mash", "fssh", "all"],
-                        default = "mash", help = "Trajectory method")
-    parser.add_argument("-case", choices = ["all", "qhm", "qah", "chm", "cah"],
-                        default = "all", help = "Which of the four cases to run")
-    parser.add_argument("-n_traj", type = int, default = 40000,
-                        help = "Number of trajectories")
+                        default = "all", help = "Trajectory method")
+    parser.add_argument("-n_traj", type = int, default = None,
+                        help = "Number of trajectories (default: per-method budget)")
     parser.add_argument("-N", type = int, default = 200,
                         help = "Number of bath modes")
     parser.add_argument("-wmax_factor", type = float, default = 10.0,
@@ -125,24 +130,27 @@ RUNLIST = [
     "K-strong_coupling",
     "L-linear_quad",
 ]
-def run(prefix: str, methods = ("mash", "fssh"), cases = tuple(CASES),
-        n_traj: int = 40000, N: int = 200, wmax_factor: float = 10.0,
-        dt: float = 0.005, seed: int = 0):
-    """Run one or more methods across the four cases for a single config."""
+def run(prefix: str, methods = METHODS, cases = CASES, n_traj = None,
+        N: int = 200, wmax_factor: float = 10.0, dt: float = 0.005,
+        seed: int = 0):
+    """Run one or more methods across the selected cases for a single config.
+
+    ``n_traj`` defaults to the per-method ``N_TRAJ`` budget.
+    """
     for method in methods:
+        nt = N_TRAJ[method] if n_traj is None else n_traj
         for case in cases:
-            quantum, anharm = CASES[case]
+            quantum, anharm = _CASE_MATRIX[case]
             main(prefix, method = method, quantum = quantum, anharm = anharm,
-                 n_traj = n_traj, N = N, wmax_factor = wmax_factor,
+                 n_traj = nt, N = N, wmax_factor = wmax_factor,
                  dt = dt, seed = seed)
 
 
 if __name__ == "__main__":
     args = _parse_args()
-    methods = ("mash", "fssh") if args.method == "all" else (args.method,)
-    cases = tuple(CASES) if args.case == "all" else (args.case,)
+    methods = METHODS if args.method == "all" else [args.method]
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
-        run(prefix, methods = methods, cases = cases, n_traj = args.n_traj,
+        run(prefix, methods = methods, cases = CASES, n_traj = args.n_traj,
             N = args.N, wmax_factor = args.wmax_factor, dt = args.dt,
             seed = args.seed)
 
