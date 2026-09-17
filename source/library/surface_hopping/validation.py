@@ -115,6 +115,22 @@ def test_bare(tol = 0.05, n_traj = 20000, seed = 3):
     return worst, tol
 
 
+def test_bare_fssh(tol = 0.05, n_traj = 20000, seed = 3):
+    """FSSH must be exact for a bare electronic system (density-matrix approach)."""
+    from surface_hopping import fssh
+    ws, Om = 1.0, 1.0
+    om, cc = np.array([1.0]), np.array([1e-6])
+    t = np.linspace(0.0, 8.0, 1601)
+    pairs = _pairs_bare()
+    Cs = fssh.run_correlations(ws, Om, om, cc, 1.0, t, pairs,
+                               quantum = True, n_traj = n_traj, seed = seed)
+    worst = 0.0
+    for (A, B), C in zip(pairs, Cs):
+        ex = exact_1mode(ws, Om, 1.0, 1e-6, 1e6, t, A, B)
+        worst = max(worst, float(np.max(np.abs(C - ex))))
+    return worst, tol
+
+
 def test_single_mode(tol = 0.13, n_traj = 30000, seed = 11):
     """Harmonic single mode; short-time window where MASH is near-exact.
 
@@ -175,7 +191,8 @@ def test_single_mode_qsbm(tol = 0.08, n_traj = 30000, seed = 11):
 
 
 TESTS = [
-    ("bare electronic exactness (estimator + sigma_y sign)", test_bare),
+    ("bare electronic exactness (MASH estimator + sigma_y sign)", test_bare),
+    ("bare electronic exactness (FSSH density matrix)", test_bare_fssh),
     ("single harmonic mode (NAC sign, hop rescaling)", test_single_mode),
     ("single quartic mode (anharmonic bath)", test_single_mode_anharmonic),
     ("single QSBM mode (quadratic coupling)", test_single_mode_qsbm),
