@@ -10,31 +10,28 @@ from fsutils import load_config, save_time
 from pltools import parse_xlims
 
 
-# 2. Arguments
-parser = argparse.ArgumentParser(
-    description = "Surface-hopping reference dynamics for the spin-boson model.")
-parser.add_argument("prefix", nargs = "?", default = None,
-                    help = "Config prefix (default: run RUNLIST)")
-parser.add_argument("-method", choices = ["mash", "fssh"], default = "mash",
-                    help = "Trajectory method")
-parser.add_argument("-quantum", type = int, default = 1,
-                    help = "1 = Wigner (quantum) bath sampling, 0 = classical")
-parser.add_argument("-anharm", type = int, default = 0,
-                    help = "1 = quartic (anharmonic) bath, 0 = harmonic")
-parser.add_argument("-n_traj", type = int, default = 40000,
-                    help = "Number of trajectories")
-parser.add_argument("-N", type = int, default = 200,
-                    help = "Number of bath modes")
-parser.add_argument("-wmax_factor", type = float, default = 10.0,
-                    help = "Quadrature cutoff, in units of wC")
-parser.add_argument("-dt", type = float, default = 0.005,
-                    help = "Output time step")
-parser.add_argument("-seed", type = int, default = 0,
-                    help = "RNG seed")
-args = parser.parse_args()
-
-QUANTUM = bool(args.quantum)
-ANHARMON = bool(args.anharm)
+def _parse_args():
+    parser = argparse.ArgumentParser(
+        description = "Surface-hopping reference dynamics for the spin-boson model.")
+    parser.add_argument("prefix", nargs = "?", default = None,
+                        help = "Config prefix (default: run RUNLIST)")
+    parser.add_argument("-method", choices = ["mash", "fssh"], default = "mash",
+                        help = "Trajectory method")
+    parser.add_argument("-quantum", type = int, default = 1,
+                        help = "1 = Wigner (quantum) bath sampling, 0 = classical")
+    parser.add_argument("-anharm", type = int, default = 0,
+                        help = "1 = quartic (anharmonic) bath, 0 = harmonic")
+    parser.add_argument("-n_traj", type = int, default = 40000,
+                        help = "Number of trajectories")
+    parser.add_argument("-N", type = int, default = 200,
+                        help = "Number of bath modes")
+    parser.add_argument("-wmax_factor", type = float, default = 10.0,
+                        help = "Quadrature cutoff, in units of wC")
+    parser.add_argument("-dt", type = float, default = 0.005,
+                        help = "Output time step")
+    parser.add_argument("-seed", type = int, default = 0,
+                        help = "RNG seed")
+    return parser.parse_args()
 
 
 def main(prefix: str, method: str = "mash", quantum: bool = True,
@@ -48,9 +45,20 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
     wC     = params["wC"]
     beta   = params["beta"]
     quadratic = params["quadratic"]
+    model = None
     if quadratic:
-        raise NotImplementedError(
-            "Quadratic (QSBM) coupling is handled in the anharmonic phase.")
+        # QSBM: H_sys = 2 ws |1><1| + Omega sigma_x, V = |1><1|,
+        # U(q) = a0 + a1 Q + a2 Q^2, so Vbar = ws + U/2 and A = -Vbar.
+        from symb_moments.poly_moments import parse_coeffs
+        theta_B = params["theta_B"]
+        wB      = params["wB"]
+        alp0 = lambd * theta_B ** 2
+        alp1 = -(2.0 * lambd * wB) ** 0.5 * theta_B ** 2
+        alp2 = 0.5 * wB * (theta_B ** 2 - 1.0)
+        a2, a1, a0 = parse_coeffs([alp2, alp1, alp0],
+                                  linear = params["linear"], quadratic = True)
+        pv0, pv1, pv2 = ws + a0 / 2.0, a1 / 2.0, a2 / 2.0
+        model = (pv0, pv1, pv2, -pv0, -pv1, -pv2)
     a = float(params["anharmon"]) * np.sqrt(7.0 / 6.0) if anharm else 0.0
     xlims = parse_xlims(params["xlims"], reorder = True)
     tf    = xlims[0][1]
@@ -65,7 +73,8 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
     # 4. Dynamics
     if method == "mash":
         res = mash.run_observables(ws, Omega, omega, c, beta, t, quantum = quantum,
-                                   anharmon = a, n_traj = n_traj, seed = seed)
+                                   anharmon = a, n_traj = n_traj, seed = seed,
+                                   model = model)
     else:
         psi0 = np.array([1.0, 0.0], dtype = complex)
         res = fssh.run_observables(ws, Omega, omega, c, beta, t, psi0,
@@ -103,9 +112,10 @@ RUNLIST = [
     "L-linear_quad",
 ]
 if __name__ == "__main__":
+    args = _parse_args()
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
-        main(prefix, method = args.method, quantum = QUANTUM, anharm = ANHARMON,
-             n_traj = args.n_traj, N = args.N, wmax_factor = args.wmax_factor,
-             dt = args.dt, seed = args.seed)
+        main(prefix, method = args.method, quantum = bool(args.quantum),
+             anharm = bool(args.anharm), n_traj = args.n_traj, N = args.N,
+             wmax_factor = args.wmax_factor, dt = args.dt, seed = args.seed)
 
 # %%
