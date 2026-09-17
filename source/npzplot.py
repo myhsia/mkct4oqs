@@ -9,24 +9,44 @@ from pltools import GridPlt, parse_xlims
 from fsutils import load_config, ensure_dir, load_npz
 
 
-def main(prefix: str, variants: np.array):
-    names = list(variants)
+# Styling keyed by the four cases + HEOM (shared by all groups)
+VARIANTS = {
+    "qhm":  ("C3", "-", 1.5, 1.0),
+    "qah":  ("C0", ":", 1.5, 1.0),
+    "chm":  ("C4", "-", 1.8, 0.5),
+    "cah":  ("C2", ":", 1.8, 0.5),
+    "heom": ("k",  "-", 1.2, 1.0),
+}
+
+# Group name -> {display name: npz file suffix}
+GROUPS = {
+    "matrix": {"qhm": "qhm",  "qah": "qah",  "chm": "chm",  "cah": "cah",  "heom": "heom"},
+    "mash":   {"qhm": "mash_qhm", "qah": "mash_qah", "chm": "mash_chm",
+               "cah": "mash_cah", "heom": "heom"},
+    "fssh":   {"qhm": "fssh_qhm", "qah": "fssh_qah", "chm": "fssh_chm",
+               "cah": "fssh_cah", "heom": "heom"},
+}
+
+
+def main(prefix: str, group: str = "matrix"):
+    names = list(VARIANTS)
+    suffix = GROUPS[group]
     # 2. Loading parameters and data
     params    = load_config(prefix)
-    xlims      = parse_xlims(params["xlims"], reorder = True)
-    # Load the npz data saved by mkct_matrix.py
+    xlims     = parse_xlims(params["xlims"], reorder = True)
     results = {}
     for n in names:
-        t, pop    = load_npz("./output/data/" + prefix + "/pop_"   + n + ".npz")
-        _, cohe_p = load_npz("./output/data/" + prefix + "/cohe_"  + n + ".npz")
-        _, cohe_m = load_npz("./output/data/" + prefix + "/cohem_" + n + ".npz")
-        _, C_mu   = load_npz("./output/data/" + prefix + "/corr_"  + n + ".npz")
-        _, C_x    = load_npz("./output/data/" + prefix + "/xorr_"  + n + ".npz")
+        d = "./output/data/" + prefix + "/"
+        t, pop    = load_npz(d + "pop_"   + suffix[n] + ".npz")
+        _, cohe_p = load_npz(d + "cohe_"  + suffix[n] + ".npz")
+        _, cohe_m = load_npz(d + "cohem_" + suffix[n] + ".npz")
+        _, C_mu   = load_npz(d + "corr_"  + suffix[n] + ".npz")
+        _, C_x    = load_npz(d + "xorr_"  + suffix[n] + ".npz")
         cohe = {"+": cohe_p, "-": cohe_m}
         results[n] = (t, pop, cohe, C_mu, C_x)
     # Plotting
     ensure_dir("./output/figures")
-    with PdfPages("./output/figures/matrix@" + prefix + ".pdf") as pdf:
+    with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
         (x_min, x_max), x_step = xlims[-2:]
         fig = plt.figure()
         ax = fig.add_subplot(111)
@@ -35,7 +55,7 @@ def main(prefix: str, variants: np.array):
         for n in names:
             t, P, _, _, _ = results[n]
             if n == "heom":
-                color, ls, lw, alpha = variants[n]
+                color, ls, lw, alpha = VARIANTS[n]
                 ax.plot(t, P[:, 0],
                         color = color, ls = ls,
                         alpha = alpha, lw = lw,
@@ -46,12 +66,12 @@ def main(prefix: str, variants: np.array):
                 continue
             p, q = mkct[mkct.index(n) % 2], mkct[2 + mkct.index(n) % 2]
             ax.plot(t, P[:, 0],
-                    color = variants[n][0], ls = variants[n][1],
-                    alpha = variants[p][3], lw = variants[p][2],
+                    color = VARIANTS[n][0], ls = VARIANTS[n][1],
+                    alpha = VARIANTS[p][3], lw = VARIANTS[p][2],
                     label = r"\ttfamily " + n.upper())
             ax.plot(t, P[:, 1],
-                    color = variants[n][0], ls = variants[n][1],
-                    alpha = variants[q][3], lw = variants[q][2])
+                    color = VARIANTS[n][0], ls = VARIANTS[n][1],
+                    alpha = VARIANTS[q][3], lw = VARIANTS[q][2])
         ax.set_xlabel(r"Time")
         ax.set_xlim(xlims[-2])
         ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
@@ -63,7 +83,7 @@ def main(prefix: str, variants: np.array):
         ax.set_yticks(np.arange(0.0, 1.5, .5))
         plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
                    loc  = "lower left", borderaxespad  = 0,
-                   ncol = len(variants))
+                   ncol = len(VARIANTS))
         pdf.savefig(fig)
         plt.close(fig)
 
@@ -74,10 +94,10 @@ def main(prefix: str, variants: np.array):
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                [(results[n][0], results[n][3], *variants[n],
-                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in variants],
-                [(results[n][0], results[n][4], *variants[n],
-                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in variants]],
+                [(results[n][0], results[n][3], *VARIANTS[n],
+                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in VARIANTS],
+                [(results[n][0], results[n][4], *VARIANTS[n],
+                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in VARIANTS]],
             pdf = pdf, close_fig = True
         )
 
@@ -87,22 +107,15 @@ def main(prefix: str, variants: np.array):
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                [(results[n][0], results[n][2]["+"], *variants[n],
-                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in variants],
-                [(results[n][0], results[n][2]["-"], *variants[n],
-                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in variants]],
+                [(results[n][0], results[n][2]["+"], *VARIANTS[n],
+                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in VARIANTS],
+                [(results[n][0], results[n][2]["-"], *VARIANTS[n],
+                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in VARIANTS]],
             pdf = pdf, close_fig = True
         )
 
 
 # Define the running demo list
-VARIANTS = {
-    "qhm":  ("C3", "-", 1.5, 1.0),
-    "qah":  ("C0", ":", 1.5, 1.0),
-    "chm":  ("C4", "-", 1.8, 0.5),
-    "cah":  ("C2", ":", 1.8, 0.5),
-    "heom": ("k",  "-", 1.2, 1.0),
-}
 RUNLIST = [
     "A-base_line",
     "B-slow_system",
@@ -118,7 +131,8 @@ RUNLIST = [
     "L-linear_quad",
 ]
 if __name__ == "__main__":
-    for prefix in RUNLIST:
-        main(prefix = prefix, variants = VARIANTS)
+    for group in GROUPS:
+        for prefix in RUNLIST:
+            main(prefix = prefix, group = group)
 
 # %%
