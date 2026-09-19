@@ -90,8 +90,8 @@ def main(prefix: str, group: str = "matrix"):
 
         # Figure 2 & 3. Autocorrelation & Crossing Correlation Function
         GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval*{S_x(t) S_x(0)}$",
-                         r"$\expval*{S_x(t) S_y(0)}$"],
+            biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
+                         r"$\expval*{\sigma_x(t) \sigma_y(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
@@ -104,7 +104,8 @@ def main(prefix: str, group: str = "matrix"):
 
         # Figure 4 & 5. Coherence ±
         GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval*{S_+(t)}$", r"$\expval*{S_-(t)}$"],
+            biylabel  = [r"$\expval*{\sigma_+(t)}$", \
+                         r"$\expval*{\sigma_-(t)}$"],
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
