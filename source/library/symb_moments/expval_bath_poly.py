@@ -12,6 +12,18 @@ def parse_reps(m_list):
                 m_reps[ii] += 1
     return m_set, m_reps
 
+
+def _parse_mode(mode):
+    """Parse a mode token ``sig_n[:fam]`` into ``(sig, n, fam)``."""
+    sig, rest = mode.split('_')
+    if ':' in rest:
+        n_str, fam_str = rest.split(':')
+        fam = int(fam_str)
+    else:
+        n_str, fam = rest, 0
+    return sig, int(n_str), fam
+
+
 type_i2c = Callable[[int], complex]
 def expval_BathPoly(
     bp_str: str,
@@ -24,11 +36,11 @@ def expval_BathPoly(
     m_list = []
     n_list = []
     for mode in modes:
-        sig, n = mode.split('_')
+        sig, n, fam = _parse_mode(mode)
         if sig == 'ρ':
-            m_list.append(int(n))
+            m_list.append((n, fam))
         else:
-            n_list.append(int(n))
+            n_list.append((n, fam))
 
     m_list.sort()
     n_list.sort()
@@ -55,58 +67,48 @@ def expval_BathPoly(
         eta_dict = {}
         theta_dict = {}
         # 1. Q-Q Generalized Covariances
-        for i, (li, mi) in enumerate(zip(l_list, m_list)):
-            for j, (lj, mj) in enumerate(zip(l_list, m_list)):
-                order = mi + mj
-                if order not in eta_dict.keys():
-                    eta_ij = sp.symbols(f'eta{order}', real=True)
-                    eta_dict[order] = eta_ij
-                else:
-                    eta_ij = eta_dict[order]
-                expo += li * lj * eta_ij / 2
+        for i, (li, (mi, fi)) in enumerate(zip(l_list, m_list)):
+            for j, (lj, (mj, fj)) in enumerate(zip(l_list, m_list)):
+                key = (mi + mj, min(fi, fj), max(fi, fj))
+                if key not in eta_dict:
+                    eta_dict[key] = sp.symbols(
+                        f'eta_{key[0]}_{key[1]}_{key[2]}', real=True)
+                expo += li * lj * eta_dict[key] / 2
         # 2. P-P Covariances
-        for i, (lpi, ni) in enumerate(zip(lp_list, n_list)):
-            for j, (lpj, nj) in enumerate(zip(lp_list, n_list)):
-                order = ni + nj
-                if order not in eta_dict.keys():
-                    eta_ij = sp.symbols(f'eta{order}', real=True)
-                    eta_dict[order] = eta_ij
-                else:
-                    eta_ij = eta_dict[order]
-                expo += lpi * lpj * eta_ij / 2
+        for i, (lpi, (ni, fi)) in enumerate(zip(lp_list, n_list)):
+            for j, (lpj, (nj, fj)) in enumerate(zip(lp_list, n_list)):
+                key = (ni + nj, min(fi, fj), max(fi, fj))
+                if key not in eta_dict:
+                    eta_dict[key] = sp.symbols(
+                        f'eta_{key[0]}_{key[1]}_{key[2]}', real=True)
+                expo += lpi * lpj * eta_dict[key] / 2
         # 3. Q-P Covariances (Quantum Commutator Cross-Terms)
         if quantum:
-            for i, (li, mi) in enumerate(zip(l_list, m_list)):
-                for j, (lpj, nj) in enumerate(zip(lp_list, n_list)):
-                    order = mi + nj
-                    if order not in theta_dict.keys():
-                        theta_ij = sp.symbols(f'theta{order}', real=True)
-                        theta_dict[order] = theta_ij
-                    else:
-                        theta_ij = theta_dict[order]
-                    expo += li * lpj * theta_ij * sp.I / 2
+            for i, (li, (mi, fi)) in enumerate(zip(l_list, m_list)):
+                for j, (lpj, (nj, fj)) in enumerate(zip(lp_list, n_list)):
+                    key = (mi + nj, fi, fj)
+                    if key not in theta_dict:
+                        theta_dict[key] = sp.symbols(
+                            f'theta_{key[0]}_{key[1]}_{key[2]}', real=True)
+                    expo += li * lpj * theta_dict[key] * sp.I / 2
         expr = sp.exp(expo)
 
         # Compute the derivative sequence (Evaluate Hafnian)
         all_sbs = l_list + lp_list
-        # for sb in reversed(all_sbs):
-        # for sb, reps in zip(all_sbs, m_reps + n_reps):
         for sb, reps in reversed(list(zip(all_sbs, m_reps + n_reps))):
-            # expr = expr.diff(sb)
             for _ in range(reps):
                 expr = expr.diff(sb)
             # evaluate the sb after all the derivatives are taken
             expr = expr.subs(sb, 0)
 
-        # for sb in all_sbs:
-        #     expr = expr.subs(sb, 0)
-
         # Evaluate all eta and theta symbols
         sub_dict = {}
         for key, val in eta_dict.items():
-            sub_dict[val] = eta(key)
+            order, fa, fb = key
+            sub_dict[val] = eta(order, fa, fb)
         for key, val in theta_dict.items():
-            sub_dict[val] = theta(key)
+            order, fa, fb = key
+            sub_dict[val] = theta(order, fa, fb)
 
         # Evaluate the eta and theta symbols
         val = expr.subs(sub_dict)

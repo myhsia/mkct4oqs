@@ -21,12 +21,12 @@ class BathPolynomial:
         self.sort_mom()
 
     def sort_pos(self, ):
-        # sort the current position modes
-        self.pos_modes.sort(key = lambda x: x.n)
+        # sort the current position modes (by power, then weight family)
+        self.pos_modes.sort(key = lambda x: (x.n, x.fam))
 
     def sort_mom(self, ):
-        # sort the current momentum modes
-        self.mom_modes.sort(key = lambda x: x.n)
+        # sort the current momentum modes (by power, then weight family)
+        self.mom_modes.sort(key = lambda x: (x.n, x.fam))
 
     def _str_coeff(self):
         # the coeff part
@@ -149,7 +149,7 @@ class BathPolynomial:
                 pos_modes = self.pos_modes.copy(),
                 mom_modes = self.mom_modes.copy(),
             )
-            insort(new_poly.pos_modes, mode, key = lambda x: x.n)
+            insort(new_poly.pos_modes, mode, key = lambda x: (x.n, x.fam))
             return [new_poly]
         else:
             if len(self.pos_modes) == 0:
@@ -160,7 +160,7 @@ class BathPolynomial:
                     mom_modes = self.mom_modes.copy(),
                 )
 
-                insort(new_poly.mom_modes, mode, key = lambda x: x.n)
+                insort(new_poly.mom_modes, mode, key = lambda x: (x.n, x.fam))
                 return [new_poly]
             else:
                 # get the coeffs and the new mode list
@@ -183,7 +183,7 @@ class BathPolynomial:
                     mom_modes = self.mom_modes.copy(),
                 )
 
-                insort(new_poly.mom_modes, mode, key = lambda x: x.n)
+                insort(new_poly.mom_modes, mode, key = lambda x: (x.n, x.fam))
                 new_poly_list.append(new_poly)
 
                 return self.combine(new_poly_list)
@@ -235,7 +235,7 @@ class BathPolynomial:
                 pos_modes = self.pos_modes.copy(),
                 mom_modes = self.mom_modes.copy(),
             )
-            insort(new_poly.mom_modes, mode, key = lambda x: x.n)
+            insort(new_poly.mom_modes, mode, key = lambda x: (x.n, x.fam))
             return [new_poly]
         else:
             # if there is no momentum operator on the right
@@ -246,7 +246,7 @@ class BathPolynomial:
                     pos_modes = self.pos_modes.copy(),
                     mom_modes = self.mom_modes.copy(),
                 )
-                insort(new_poly.pos_modes, mode, key = lambda x: x.n)
+                insort(new_poly.pos_modes, mode, key = lambda x: (x.n, x.fam))
                 return [new_poly]
             else:
                 # get the coeffs and the new mode list
@@ -268,7 +268,7 @@ class BathPolynomial:
                     pos_modes = self.pos_modes.copy(),
                     mom_modes = self.mom_modes.copy(),
                 )
-                insort(new_poly.pos_modes, mode, key = lambda x: x.n)
+                insort(new_poly.pos_modes, mode, key = lambda x: (x.n, x.fam))
                 new_poly_list.append(new_poly)
 
                 return self.combine(new_poly_list)
@@ -298,7 +298,8 @@ class BathPolynomial:
             tp = 0 if ii < n_pos else 1
             modes_before = all_modes[:ii]
             modes_after = all_modes[ii+1:]
-            lb_terms = apply_iLB(mode, anharmon = anharmon, beta = beta)
+            lb_terms = apply_iLB(mode, anharmon = anharmon, beta = beta,
+                                 quantum = quantum)
             for coeff, new_mode in lb_terms:
                 if tp == 0:
                     # The new mode is a momentum operator
