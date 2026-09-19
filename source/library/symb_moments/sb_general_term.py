@@ -7,6 +7,15 @@ from symb_moments.bath_mode import BathMode
 from symb_moments.bath_polynomial import BathPolynomial
 
 
+# Classical bath (system + interaction quantum).  The Liouvillian is derived
+# from the canonical detailed-balance condition L rho_eq = 0 with the classical
+# equilibrium rho_eq = exp(-beta h(q)) rho_B, h = H_S + V U(q):
+#   L rho = -i[h,rho] + {rho,H_B} + {rho,U(q)} V,
+# whose Heisenberg counterpart acting on a system operator A is
+#   iL A = i[H_S,A] + {A,H_B} + i[V,A]U + V{A,U} = i[V,A]U - V{U,A}.
+# Hence the Poisson term carries V on the LEFT: -V {U,A}.
+
+
 @dataclass
 class SBGeneralTerm:
     # op: NDArray[np.complex128]
@@ -216,13 +225,21 @@ class SBGeneralTerm:
                     SBGeneralTerm(op = _new_op1 * coeff, bathpoly = new_poly)
                 )
 
-            # --- Term 2: - (op @ V) * U'(q) * \sum_k \mu_{n_k} P_{n_k...} ---
+            # --- Term 2: - (V @ op) * U'(q) * \sum_k \mu_{n_k} P_{n_k...} ---
+            # Quantum-classical Liouville equation (QCLE, Moyal to first order):
+            #   ∂_t rho = -i[H_S,rho] + {H_B,rho} - i[V,rho]U
+            #             + 1/2 (V{U,rho} + {U,rho}V),
+            # whose Heisenberg adjoint coupling term is
+            #   i[V,O]U - V O U'(q) \sum_k \tilde\omega_{n_k} P_{...}.
+            # Hence V multiplies on the LEFT (V @ op); keeping the order makes
+            # the generator consistent with detailed balance.
             # Notice no 1.j here. The Poisson bracket naturally spits out the classical real term.
             if len(base_mom_modes) > 0:
+                # V {U, A} = -V {A, U}: V multiplies on the left (see header).
                 if is_scalar:
-                    _new_op2 = -np.dot(self.op, V)
+                    _new_op2 = -np.dot(V, self.op)
                 else:
-                    _new_op2 = -np.einsum('aij,jk->aik', self.op, V)
+                    _new_op2 = -np.einsum('ij,ajk->aik', V, self.op)
 
                 # Sum over all momenta to remove one by one and multiply by \mu_k
                 # Multiply by U'(q) = \sum n * a_n * q^{n-1}
