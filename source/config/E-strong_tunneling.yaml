@@ -1,5 +1,5 @@
 base: "A-base_line"
-Pade_m: 7
+Pade_m: 6
 Pade_n: 13
 # Symbolic Moments
 Omega: "*1.6"
