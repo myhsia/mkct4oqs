@@ -1,6 +1,6 @@
 # Padé
-Pade_m: 7
-Pade_n: 11
+Pade_m: 9
+Pade_n: 14
 # Symbolic Moments
 linear: true
 quadratic: false

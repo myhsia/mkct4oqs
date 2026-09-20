@@ -1,6 +1,6 @@
 base: "A-base_line"
 Pade_m: 7
-Pade_n: 13
+Pade_n: 11
 # Symbolic Moments
 lambd: "/1.6"
 scale: "*1.6"
