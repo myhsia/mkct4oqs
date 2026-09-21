@@ -9,6 +9,10 @@
 # macOS DS
 .DS_Store
 
+# Bib files: only reference.bib is tracked
+*.bib
+!reference.bib
+
 # LaTeX aux files
 *.aux
 *.bbl
