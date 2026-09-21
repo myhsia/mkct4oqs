@@ -1,4 +1,4 @@
-\documentclass[aps, pra, reprint, floatfix, showkeys]{revtex4-2}
+\documentclass[aip, jcp, reprint, floatfix, showkeys]{revtex4-2}
 
 \usepackage{mathtools, bm, amssymb, fixdif, derivative, physics3, siunitx,
             microtype, tcolorbox, tikz}
@@ -7,27 +7,58 @@
 \tikzset{> = stealth', every picture/.style = {line cap = round}}
 \DeclareSIUnit \bohr {bohr}
 \usephxmodu{ab, ab.braket, operator}
-\usepackage[mono = false]{libertine}
+\usepackage{lmodern, newtxtext, helvet}
 \usepackage[hidelinks, colorlinks]{hyperref}
-\usepackage{zref-clever, graphicx}
+\usepackage[user]{zref}
+\usepackage{graphicx, orcidlink}
 \graphicspath{{./figure/}}
-\zcRefTypeSetup{figure}
-  {
-    Name-sg = FIG,  name-sg = FIG,
-    name-pl = FIGs, name-pl = FIGs,
-  }
+\makeatletter
+\AddToHookWithArguments{label}{\zref@wrapper@babel\zref@label{#1}}
+\def\frontmatter@RRAPformat#1{%
+ \removelastskip
+ \begingroup
+  \frontmatter@RRAP@format
+  #1\par
+ \endgroup
+}%
+\def\@email#1#2{%
+ \endgroup
+ \patchcmd{\titleblock@produce}
+  {\frontmatter@RRAPformat}
+  {\frontmatter@RRAPformat{\unskip\ \hbox{Author to whom correspondence should be addressed: #1\href{mailto:#2}{\texttt{#2}}}}\frontmatter@RRAPformat}
+  {}{}
+}%
+\makeatother
 
 \begin{document}
 
-\title{MKCT: Note on Quantum Case v.s. Classical Case (?with Surface Hopping)}
-\author{Mingyu Xia}
-\email{xiamingyu@westlake.edu.cn}
-\affiliation{Department of Physics, Westlake University}
-\date{Released 2026-mm-dd}
+\title[Quantum and Classical Spin-Boson Dynamics from MKCT]{Quantum and Classical Spin-Boson Dynamics with Harmonic and Anharmonic Baths from Memory Kernel Coupling Theory}
+
+\author{Mingyu Xia\,\orcidlink{0009-0000-9273-0817}}
+\affiliation{%
+  Department of Physics,
+  Westlake University, Hangzhou 310030, China%
+}
+
+\author{Wenjie Dou\,\orcidlink{0000-0001-5410-6183}}
+\email{douwenjie@westlake.edu.cn}
+\affiliation{%
+  Department of Chemistry,
+  Westlake University, Hangzhou 310030, China%
+}
+\affiliation{%
+  Department of Physics,
+  Westlake University, Hangzhou 310030, China%
+}
+\affiliation{%
+  Institute of Natural Sciences,
+  Westlake Institute for Advanced Study, Hangzhou 310024 Zhejiang, China%
+}
+\date \today
 
 \begin{abstract}
   This article talked about MKCT under quantum and classical cases, \dots
-  \keywords{Open Quantum System, Memory Kernel Coupling Theory,}
+  \keywords{Memory Kernel Coupling Theory; spin-boson model; open quantum systems; populations and coherences; auto- and cross-correlation functions; quantum and classical baths; anharmonic bath; surface hopping}
 \end{abstract}
 
 \maketitle
@@ -163,8 +194,8 @@ $\hat P_n$ and $\hat Q_m$, one can obtain
   \iu\mathcal L_\text{bath} \hat Q_m = +\hat P_{m+1}.
 \end{equation}
 
-Next, by substituting~\zcref{eq:quantum.Liouvillian.act.coordinate_momentum}
-and $H_\text{bath}$ in~\zcref{eq:quantum.Liouvillian},
+Next, by substituting Eq.~(\zref{eq:quantum.Liouvillian.act.coordinate_momentum})
+and $H_\text{bath}$ in Eq.~(\zref{eq:quantum.Liouvillian}),
 making use of the general commutation relation,
 \[
   \ab[A, \prod_{i=1}^N B_i]
@@ -237,7 +268,7 @@ with $O$ a function of the system variables and
 \]
 
 In contrast to the quantum case,
-the Liouvillian in \zcref{eq:quantum.Liouvillian} will become
+the Liouvillian in Eq.~(\zref{eq:quantum.Liouvillian}) will become
 \begin{equation}\label{eq:classical.Liouvillian.Poisson}
   \iu\mathcal L \cdot = \{\cdot, H\}
 = \sum_i \ab(\pdv{\,\mathord\cdot}{q_i} \pdv H {p_i}
@@ -262,7 +293,7 @@ it is straightforward that
 \subsubsection{The bath term in classical case}
 
 For the second (bath) term, act the Liouvillian on $q_j$ and $p_j$
-respectively first using~\zcref{eq:classical.Liouvillian.Poisson}
+respectively first using Eq.~(\zref{eq:classical.Liouvillian.Poisson})
 \begin{equation}\label{eq:classical.Liouvillian.act.qp}
   \begin{aligned}
     \iu \mathcal L_\text{bath}^\text{I} q_j & = \{q_j, H_\text{bath}^\text{I}\}
@@ -742,7 +773,7 @@ Parameters are chosen as ...
 
 To demonstrate the robustness of MKCT, parameters are chosen under extreme
 conditions for benchmarking it.
-\zcref[S]{fig:roubustness.ref} shows the reference scenario,
+Figure~\zref{fig:roubustness.ref} shows the reference scenario,
 parameters are chosen as $\omega_s = 1$, $\Omega = 0$, $\lambda = 1$,
 $\omega_D = 1$, $\beta = 1$.
 The overall trend of the classical line matches that of the quantum line,
@@ -763,13 +794,13 @@ only with a slight shift.
   \label{fig:roubustness.ref}
 \end{figure}
 
-Similarly to~\zcref{fig:roubustness.ref}, the minimal bias~($\omega_s = 0.01$),
+Similarly to Fig.~\zref{fig:roubustness.ref}, the minimal bias~($\omega_s = 0.01$),
 as well as the completely unbiased system~($\omega_s = 0.0$) also show a
 sightly shift in the classical lines, which has been demonstrated
-in~\zcref{fig:roubustness.bias}.
+in Fig.~\zref{fig:roubustness.bias}.
 
 By comparing the right panels
-in~\zcref{fig:roubustness.ref, fig:roubustness.bias},
+in Fig.~\zref{fig:roubustness.ref} and~\zref{fig:roubustness.bias},
 the classical lines have the same trend as the quantum lines:
 the absorption lineshapes gradually become sharper.
 
@@ -798,7 +829,7 @@ the absorption lineshapes gradually become sharper.
 \end{figure}
 
 Additionally, fast and slow bath dynamics are benchmarked
-in~\zcref{fig:roubustness.dynamics} with modified parameters $\omega_D = 10$
+in Fig.~\zref{fig:roubustness.dynamics} with modified parameters $\omega_D = 10$
 and $\omega_D = 0.1$ respectively.
 In the fast bath dynamic, the classical lines of the kernel function and
 the correlation function show a striking fluctuation in
@@ -836,7 +867,7 @@ We conclude that the classical case holds true under slow dynamics.
 
 Furthermore, different temperatures are taken to simulate the
 low temperature~($\beta = 10$) and high temperature~($\beta = 0.1$) limitations
-in~\zcref{fig:roubustness.temperatures}.
+in Fig.~\zref{fig:roubustness.temperatures}.
 
 In the low temperature limitation, the classical lines shows obvious deviations
 in comparison with the quantum lines.
@@ -871,7 +902,7 @@ We conclude that the classical case holds true under high temperatures.
 
 Finally, strong and weak strengths for system-bath
 coupling~($\lambda = 0.1$ and $10$ respectively) are varied
-in~\zcref{fig:roubustness.couplings}.
+in Fig.~\zref{fig:roubustness.couplings}.
 The classical lines are sightly shifted in contrast to the quantum lines.
 The deviation under the weak coupling is sightly larger than that
 under the strong coupling.
