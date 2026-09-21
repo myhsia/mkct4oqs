@@ -10,8 +10,8 @@ metadata:
 
 ## Background
 
-MKCT is a calculation method for the open quantum systems. Moments should asd be calculated first, then the memory kernel will
-be obtained, and finally the population, auto-correlation function, coherence and cross-correlation function can be computed.
+MKCT is a calculation method for open quantum systems. The moments should be calculated first, then the memory kernel is
+obtained, and finally the population, auto-correlation function, coherence and cross-correlation function can be computed.
 
 The spin-boson system is a typical system for research. The Hamiltonian contains: the system part, the bath part, and the
 interaction part
@@ -134,4 +134,56 @@ After the above modifications, the `cases` matrix is changed to
   (True,  anharmon, A_list, sigma_0_list, "matrix"),
   (False, 0.0,      A_list, sigma_0_list, "matrix"),
   (False, anharmon, A_list, sigma_0_list, "matrix"),
+```
+
+### 3. The classical and anharmonic branches (current session)
+
+Building on the four cases above, the moment library now supports:
+
+- **Classical bath** (system + interaction stay quantum): the classical system–bath coupling is derived from the
+  canonical detailed-balance condition `L rho_eq = 0`, giving the Poisson term `-V {U, A}` (V on the left) in
+  [`sb_general_term.py`](./source/library/symb_moments/sb_general_term.py). The classical branch drops the quantum
+  commutator cross-terms (`theta`) and uses `eta^{class} = (2/pi beta) int J(w) w^{n-1}`.
+- **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
+  [`bath_mode.py`](./source/library/symb_moments/bath_mode.py), [`memory.py`](./source/library/symb_moments/memory.py),
+  [`expval_bath_poly.py`](./source/library/symb_moments/expval_bath_poly.py)) linearises the quartic residual
+  `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_n`,
+  `R_n = sum_j c_j w_j^n coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
+- Regression check: `python source/library/surface_hopping/validation.py`.
+
+### 4. Surface-hopping reference dynamics (current session)
+
+An independent classical-nuclei reference, implemented in
+[`./source/library/surface_hopping`](./source/library/surface_hopping) and driven by
+[`./source/sh.py`](./source/sh.py):
+
+- Methods: **MASH** and **FSSH**.
+- Covers the harmonic/anharmonic bath and the linear (`V = sigma_z`) and quadratic (`V = |1><1|`) couplings.
+- Generates the four cases and writes `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`.
+- `npzplot.py` overlays them as separate figure groups: `matrix@` (MKCT + HEOM), `mash@`, `fssh@`
+  (HEOM + MASH, HEOM + FSSH).
+- Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
+
+### 5. Padé-order optimization (current session)
+
+MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
+[`./source/library/mkct_pade_matrix/pade_scan.py`](./source/library/mkct_pade_matrix/pade_scan.py) scans every
+admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
+`E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/5)*100 %`), writing
+`output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`.
+
+## Conventions
+
+- Run everything from `./source` with the `mkct` conda env active.
+- `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
+  reported time axis is physical.
+- Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
+- The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
+
+## Workflows and validation
+
+```bash
+python moments.py && python heom.py && python sh.py && python mkct_matrix.py && python npzplot.py
+python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
+python source/library/surface_hopping/validation.py       # SH regression suite
 ```
