@@ -56,7 +56,8 @@ def apply_iLB(
         Q_n -> P_{n+1}
         P_n -> -Q_{n+1}
     - Anharmonic (thermal-variance linearisation of -a^2 ∑_j c_j ω_j^{n+1} q_j^3):
-        P_n -> -Q_{n+1} - (3 a^2 / 2) R_n,   R_n = ∑_j c_j ω_j^n coth(βω_j/2) q_j
+        P_n -> -Q_{n+1} - (3 a^2 / 2) R_{n+1},
+        R_{n+1} = ∑_j c_j ω_j^{n+1} coth(βω_j/2) q_j
         (quantum; family 1),  and  -3 a^2 / beta Q_n  (classical; family 0).
     """
     if mode.sig == 1:
@@ -69,7 +70,7 @@ def apply_iLB(
             if quantum:
                 result.append(
                     (-1.5 * anharmon ** 2,
-                     BathMode(sig = 1, n = mode.n, fam = 1)))
+                     BathMode(sig = 1, n = mode.n + 1, fam = 1)))
             else:
                 result.append(
                     (-3.0 * anharmon ** 2 / beta,
