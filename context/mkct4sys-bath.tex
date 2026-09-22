@@ -1,14 +1,14 @@
-\documentclass[aip, jcp, reprint, floatfix, showkeys]{revtex4-2}
+\documentclass[aip, jcp, amssymb, reprint, floatfix, showkeys]{revtex4-2}
 
-\usepackage{mathtools, bm, amssymb, fixdif, derivative, physics3, siunitx,
-            booktabs, microtype, tcolorbox, graphicx, orcidlink}
+\usepackage{mathtools, bm, xfrac, anyfontsize, fixdif, derivative, physics3,
+            siunitx, tabularx, graphicx, orcidlink}
 \graphicspath{{./figure/}}
 \DeclareSIUnit \bohr {bohr}
 \usephxmodu{ab, ab.braket, operator}
-\usepackage{lmodern, newtxtext, helvet}
+\usepackage{lmodern, newtxtext, helvet, microtype}
 \usepackage[user]{zref}
 \usepackage{hyperref}
-\hypersetup{hidelinks, colorlinks}
+\hypersetup{hidelinks, colorlinks, citecolor = blue}
 \newcommand{\benchfig}[1]{%
   \begin{minipage}{.48\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{matrix@#1.pdf}
@@ -65,7 +65,7 @@
 
 \begin{abstract}
   Memory kernel coupling theory (MKCT) recasts the generalized quantum master
-  equation (GQME) into a hierarchy of higher-order moments and auxiliary
+  equation into a hierarchy of higher-order moments and auxiliary
   kernels, allowing non-Markovian dynamics to be obtained without evolving the
   composite system. In this work, building on the tensorial formulation of
   MKCT \cite{bi2026gqme}, a unified framework is developed for \emph{quantum}
@@ -80,9 +80,9 @@
   frequencies. This single difference controls the temperature, coupling, and
   bath-timescale dependence of the dynamics. The tensorial MKCT then yields
   the populations and the auto- and cross-correlation functions from the same
-  basis correlation matrix. The four cases are benchmarked against
-  hierarchical equations of motion (HEOM) as well as against the independent
-  MASH and FSSH surface-hopping references, and the system bias, tunnelling,
+  basis correlation matrix.   The four cases are benchmarked against
+  hierarchical equations of motion as well as against independent
+  surface-hopping references, and the system bias, tunnelling,
   bath timescale, temperature, coupling strength, and linear--quadratic
   coupling are systematically explored. The   observed trends are rationalised in terms of the quantum thermal variance.
   They include the suppression of classical and anharmonic effects at high
@@ -146,7 +146,8 @@ obtained from the same moment machinery with only the Liouvillian action and
 the thermal bath averages changed. The four cases are benchmarked against
 hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
 where available (linear coupling) and against two independent classical-nuclei
-references, FSSH \cite{tully90fssh} and MASH \cite{Mannouch2023MASH}.
+references, fewest-switches surface hopping (FSSH) \cite{tully90fssh} and the
+mapping approach to surface hopping (MASH) \cite{Mannouch2023MASH}.
 
 The article is organised as follows. Section~\ref{sec:theory} presents the
 Hamiltonian, the action of the Liouvillian for the four cases, the thermal
@@ -208,7 +209,7 @@ The system part is common to all cases and stays quantum,
 = \iu[\hat H_\text{sys},\hat O]\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}.
 \end{equation}
 
-\subsubsection{Quantum harmonic bath (QHM)}
+\subsubsection{Quantum harmonic bath}
 For a harmonic bath the bath Liouvillian acts on the generalized modes as
 \begin{equation}\label{eq:quantum.Liouvillian.act.coordinate_momentum}
   \iu\mathcal L_\text{bath} \hat Q_m = +\hat P_{m+1},\quad
@@ -249,7 +250,7 @@ with the product rule and Eq.~\eqref{eq:order_P_prod_Q} gives the bath action
 where the second line is subsequently normal ordered with
 Eq.~\eqref{eq:order_prod_P_Q}.
 
-\subsubsection{Classical harmonic bath (CHM)}
+\subsubsection{Classical harmonic bath}
 Here the bath variables are canonical phase-space functions with Poisson
 bracket $\{q_j,p_k\}=\delta_{jk}$, while the \emph{system and interaction stay
 quantum}. The bath Liouvillian is then the Poisson bracket with $\hat H_\text{bath}$,
@@ -285,7 +286,7 @@ reads
   \end{aligned}
 \end{equation}
 
-\subsubsection{The anharmonic bath}
+\subsubsection{Quantum and classical anharmonic bath}
 Replacing the harmonic potential by a Morse potential and expanding to quartic
 order gives \cite{baird2025anharmonic}
 \begin{equation}\label{eq:anharmonic.bath}
@@ -487,28 +488,31 @@ the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
 
 \begin{table}[htbp]
+  \renewcommand*\arraystretch{1.5}
   \centering
   \caption{\label{tab:cases}The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
     operator on which the bath Liouvillian acts.}
-  \begin{tabular}{lllll}
-    \toprule
-    Cases & $\iu\mathcal L_\text{bath}$ & $\theta$ terms
-          & $\iu\mathcal L_\text{bath}^\text{II}\hat P_n$
-          & variance $\expval*{\hat q_j^2}$\\
-    \midrule
-    QHM & $\iu[\hat H_\text{bath},\mathord{\cdot}]$ & yes & $-\hat Q_{n+1}$
-      & $\frac12\coth\frac{\beta\omega_j}{2}$\\
-    QAH & $\iu[\hat H_\text{bath},\mathord{\cdot}]$ & mixed
-      & $-\hat Q_{n+1}-\frac{3a^2}{2}\hat R_{n+1}$
-      & $\frac12\coth\frac{\beta\omega_j}{2}$\\
-    CHM & $\{\mathord{\cdot},\hat H_\text{bath}\}$ & no & $-\hat Q_{n+1}$
-      & $1/\beta\omega_j$\\
-    CAH & $\{\mathord{\cdot},\hat H_\text{bath}\}$ & no
-      & $-\hat Q_{n+1}-\frac{3a^2}{\beta}\hat Q_n$
-      & $1/\beta\omega_j$\\
-    \bottomrule
-  \end{tabular}
+    \begin{ruledtabular}
+    \begin{tabular}{lllll}
+      Cases & $\iu\mathcal L_\text{bath}$ & $\theta$ terms
+            & $\iu\mathcal L_\text{bath}^\text{II}\hat P_n$
+            & Variance $\expval*{\hat q_j^2}$\\
+      \hline
+      QHM   & $\iu[\hat H_\text{bath},\mathord{\cdot}]$ & yes
+            & $-\hat Q_{n+1}$
+            & $\frac12\coth\sfrac{\beta\omega_j}{2}$\\
+      QAH   & $\iu[\hat H_\text{bath},\mathord{\cdot}]$ & mixed
+            & $-\hat Q_{n+1}-\sfrac{3a^2}{2}\hat R_{n+1}$
+            & $\frac12\coth\sfrac{\beta\omega_j}{2}$\\
+      CHM   & $\{\mathord{\cdot},\hat H_\text{bath}\}$  & no
+            & $-\hat Q_{n+1}$
+            & $1/\beta\omega_j$\\
+      CAH   & $\{\mathord{\cdot},\hat H_\text{bath}\}$ & no
+            & $-\hat Q_{n+1}-\sfrac{3a^2}{\beta}\hat Q_n$
+            & $1/\beta\omega_j$\\
+    \end{tabular}
+  \end{ruledtabular}
 \end{table}
 Here, ``mixed'' indicates that both the bare and the thermal-weight
 families contribute.
@@ -648,7 +652,7 @@ The quadratic coupling introduces no linear bias and opens a much weaker
 dissipation channel than the linear coupling, so the resulting dynamics is
 highly oscillatory and decays slowly. For the same reason the reference
 dynamics is no longer accessible to the standard HEOM (which assumes linear
-coupling) and is instead obtained from the extended (nonlinear) HEOM/DEOM
+coupling) and is instead obtained from the extended (nonlinear) HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2=0$.
 
@@ -665,7 +669,7 @@ cross-correlation for this model. Compared with the linear coupling, all four
 variants converge markedly more slowly, the classical case slowest of all
 because its classical-nuclei fluctuations persist longest. The two populations
 \emph{never cross} within the simulated window: the equilibrium is strongly
-$|0\rangle$-polarised, so the population splitting never changes sign. Finally,
+$\ket|0>$-polarised, so the population splitting never changes sign. Finally,
 the separation between the quantum and classical groups is the largest of all
 cases considered.
 
@@ -836,7 +840,41 @@ regimes studied.
 
 \appendix
 
-\section{Placeholder}
+\section*{Acknowledgments}
+
+\section*{Author Declarations}
+
+\subsection*{Conflict of Interest}
+
+The authors have no conflicts to disclose.
+
+\subsection*{Author Contributions}
+
+\begin{description}
+  \item[Mingyu Xia]\leavevmode
+  \begin{itemize}
+    \item Data curation (equal);
+    \item Software (equal);
+    \item Visualization (equal);
+    \item Writing --- original draft (equal);
+    \item Writing --- review \& editing (equal).
+  \end{itemize}
+  \item[Wenjie Dou]\leavevmode
+  \begin{itemize}
+    \item Conceptualization (equal);
+    \item Data curation (equal);
+    \item Methodology (equal);
+    \item Writing --- original draft (equal);
+    \item Writing --- review \& editing (equal).
+  \end{itemize}
+\end{description}
+
+\subsection*{Data Avaliability}
+
+The data and code implementing the theory presented in Sec.~\zref{sec:theory}
+are available from the Zenodo repository (Ref~).
+
+\section{}
 
 % TODO: the author will supply the intended appendix material here.
 
