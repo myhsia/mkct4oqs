@@ -86,6 +86,17 @@ python library/mkct_pade_matrix/pade_scan.py            # reuse cached JSON
 python library/mkct_pade_matrix/pade_scan.py --rescan   # fresh scan
 ```
 
+## Manuscript (`./context`)
+
+The draft `context/mkct4sys-bath.tex` (RevTeX; bibliography in `context/reference.bib`)
+is compiled with `latexmk`, which runs the bibtex passes automatically. Run from `./context`:
+
+```bash
+latexmk -pdf -synctex=1 mkct4sys-bath.tex
+```
+
+Figures are read from `context/figure/` (copies of `source/output/figures/*.pdf`).
+
 ## Validation
 
 ```bash
