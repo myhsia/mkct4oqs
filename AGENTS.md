@@ -59,7 +59,9 @@ Library in `./source/library`:
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
-  linearised with the quantum thermal variance (`coth(beta*w/2)`); the classical (`CAH`) branch keeps `1/(beta*w)`.
+  linearised with the quantum thermal variance: `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` with
+  `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j/2) q_j`; the classical (`CAH`) branch keeps `-(3a^2/beta) Q_n`
+  (i.e. `1/(beta*w)` variance).
 - `surface_hopping/validation.py` is the regression suite for the SH solvers (run directly).
 - Set `sys.pycache_prefix = os.path.abspath("./output/pycache")` **after** third-party imports and **before**
   the first project import in every run script.
