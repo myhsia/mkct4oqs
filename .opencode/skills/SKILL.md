@@ -147,8 +147,8 @@ Building on the four cases above, the moment library now supports:
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
   [`bath_mode.py`](./source/library/symb_moments/bath_mode.py), [`memory.py`](./source/library/symb_moments/memory.py),
   [`expval_bath_poly.py`](./source/library/symb_moments/expval_bath_poly.py)) linearises the quartic residual
-  `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_n`,
-  `R_n = sum_j c_j w_j^n coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
+  `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_{n+1}`,
+  `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
 - Regression check: `python source/library/surface_hopping/validation.py`.
 
 ### 4. Surface-hopping reference dynamics (current session)
