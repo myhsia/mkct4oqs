@@ -1,14 +1,15 @@
 \documentclass[aip, jcp, amssymb, reprint, floatfix, showkeys]{revtex4-2}
 
-\usepackage{mathtools, bm, xfrac, anyfontsize, fixdif, derivative, physics3,
-            siunitx, tabularx, graphicx, orcidlink}
+\usepackage{mathtools, bm, anyfontsize, fixdif, derivative, physics3,
+            siunitx, orcidlink, caption}
+\captionsetup{justification = raggedright, singlelinecheck = off}
 \graphicspath{{./figure/}}
 \DeclareSIUnit \bohr {bohr}
 \usephxmodu{ab, ab.braket, operator}
 \usepackage{lmodern, newtxtext, helvet, microtype}
 \usepackage[user]{zref}
 \usepackage{hyperref}
-\hypersetup{hidelinks, colorlinks, citecolor = blue}
+\hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
 \newcommand{\benchfig}[1]{%
   \begin{minipage}{.48\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{matrix@#1.pdf}
@@ -37,6 +38,7 @@
     \href{mailto:#2}{\texttt{#2}}}}\frontmatter@RRAPformat}{}{}
 }
 \makeatother
+\renewcommand\bibsection{\section*{References}}
 
 \begin{document}
 
@@ -106,7 +108,7 @@ central to charge and energy transfer
 set of harmonic modes, yet two ingredients strongly affect the reduced
 dynamics: whether the bath is treated quantum-mechanically, so that its
 zero-point fluctuations are retained, or classically, and whether its potential
-is harmonic or anharmonic \cite{baird2025anharmonic,zihao2023CaldeiraLeggett}.
+is harmonic or anharmonic \cite{baird2025anharmonic,Chen2023Quad}.
 Among the available frameworks, the generalized quantum master equation (GQME)
 obtained from the Mori or Zwanzig projection
 \cite{Nakajima1958projection,zwanzig1960projection,Zwanzig1961projection,mori1965projection,kelly_generalized_2016,xiang_2021_gqmerev}
@@ -117,14 +119,14 @@ the evaluation of that kernel.
 
 Memory kernel coupling theory (MKCT) addresses this bottleneck by expressing
 the kernel through a closed hierarchy of higher-order moments and auxiliary
-kernels \cite{liu2024mkct,liu2025mkct,10.1063/5.0273707}. In its original \emph{scalar}
+kernels \cite{liu2025mkct,bi2025universal}. In its original \emph{scalar}
 form, MKCT targets a single autocorrelation function,
 \begin{equation}
   C_{AA}(t) = \Tr[\upe^{\iu\hat Ht}\hat A\upe^{-\iu\hat Ht}\hat A\hat\rho_0],
 \end{equation}
 whose trailing operator $\hat A$ restricts the method to autocorrelations and
 prevents the evaluation of general expectation values such as populations
-\cite{liu2025mkct,10.1063/5.0273707}. Promoting the moments and kernels to
+\cite{liu2025mkct,bi2025universal}. Promoting the moments and kernels to
 matrices in a system Liouville basis \cite{bi2026gqme} yields a single basis
 correlation matrix $\bm{\mathcal{C}}(t)$, from which both the auto- and
 cross-correlation functions and the populations follow through an overlap with
@@ -321,7 +323,10 @@ classical anharmonic cases resides in the thermal variance}:
   \end{aligned}
 \end{equation}
 with the thermal-weight mode
-$\hat R_m=\sum_j c_j\omega_j^m\coth(\beta\omega_j/2)\hat q_j$. Since the
+\[
+  \hat R_m=\sum_j c_j\omega_j^m\coth(\beta\omega_j/2)\hat q_j.
+\]
+Since the
 $R$-modes belong to a different weight family, they do not commute trivially
 with the momentum modes, and the ordering terms
 Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} reappear with
@@ -333,10 +338,10 @@ shows that the anharmonic correction corresponds to a temperature-dependent
 renormalisation of each bath frequency,
 \begin{equation}\label{eq:dw2}
   \delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}
-= \begin{cases}
-  \dfrac{3a^2}{2}\coth\dfrac{\beta\omega_j}{2}, & \text{(quantum)},\\[2mm]
-  \dfrac{3a^2}{\beta\omega_j}, & \text{(classical)}.
-\end{cases}
+= \begin{dcases*}
+    \frac{3a^2}{2} \coth\frac{\beta\omega_j}{2}, & (quantum),\\
+    \frac{3a^2}{\beta\omega_j},                  & (classical).
+  \end{dcases*}
 \end{equation}
 As $T\to0$ the quantum correction saturates at $3a^2/2$ (zero-point motion),
 whereas the classical correction vanishes; as $T\to\infty$ both tend to
@@ -355,8 +360,8 @@ so only the Gaussian bath moments are needed. For the quantum bath,
 \begin{equation}\label{eq:eta_quantum}
   \begin{aligned}
     \expval*{\hat Q_m\hat Q_n}&=\expval*{\hat P_m\hat P_n}
-      =\eta_{m+n}^{\text{q}},\\
-    \eta_{m}^{\text{q}}&=\frac1\pi\int_0^\infty \d\omega
+      =\eta_{m+n}^\text{q},\\
+    \eta_{m}^\text{q}&=\frac1\pi\int_0^\infty \d\omega
       J(\omega)\omega^{m}\coth\frac{\beta\omega}{2},
   \end{aligned}
 \end{equation}
@@ -376,7 +381,7 @@ label $f$ with weight $g(\omega)=\coth(\beta\omega/2)$, so that
 \begin{align}
   \theta(n;f_a,f_b) &= \frac{2}{\pi}\int\d\omega J(\omega)\omega^n
     g^{f_a}g^{f_b}, \label{eq:theta_fam}\\
-  \eta^{\text{q}}(n;f_a,f_b) &= \frac1\pi\int\d\omega J(\omega)\omega^n
+  \eta^\text{q}(n;f_a,f_b) &= \frac1\pi\int\d\omega J(\omega)\omega^n
     g^{f_a}g^{f_b}\coth\frac{\beta\omega}{2}, \label{eq:eta_fam_q}\\
   \eta^{\text{cl}}(n;f_a,f_b) &= \frac{2}{\pi\beta}\int\d\omega J(\omega)
     \omega^{n-1}g^{f_a}g^{f_b}. \label{eq:eta_fam_cl}
@@ -388,13 +393,13 @@ Eqs.~\eqref{eq:eta_quantum}--\eqref{eq:theta}.
 The bath average in Eq.~\eqref{eq:gen_mori_product} is generated by the
 Gaussian generating function. For the quantum case,
 \begin{multline}\label{eq:genfunc}
-  f(\{\lambda\},\{\lambda'\}) = \exp\Bigl[
-    \tfrac12\sum_{a,a'}\lambda_a\lambda_{a'}
-      \eta_{m_a+m_{a'}}^{\text{q}}\\
-    +\tfrac12\sum_{c,c'}\lambda'_c\lambda'_{c'}
-      \eta_{n_c+n_{c'}}^{\text{q}}
-    +\tfrac{\iu}{2}\sum_{a,c}\lambda_a\lambda'_c
-      \theta_{m_a+n_c}\Bigr],
+  f(\{\lambda\},\{\lambda'\}) = \exp\Biggl(
+    \frac12\sum_{a,a'}\lambda_a\lambda_{a'}
+      \eta_{m_a+m_{a'}}^\text{q}\\
+    +\frac12\sum_{c,c'}\lambda'_c\lambda'_{c'}
+      \eta_{n_c+n_{c'}}^\text{q}
+    +\frac{\iu}{2}\sum_{a,c}\lambda_a\lambda'_c
+      \theta_{m_a+n_c}\Biggr),
 \end{multline}
 and the desired average is
 $\prod_a\partial_{\lambda_a}\prod_c\partial_{\lambda'_c}
@@ -415,7 +420,7 @@ density used below falls in this class.
 
 \subsection{Tensorial MKCT and the GQME}\label{subsec:matrix_mkct}
 
-Following Refs.~\cite{bi2026gqme,10.1063/5.0273707}, the system Liouville space
+Following Refs.~\cite{bi2026gqme,bi2025universal}, the system Liouville space
 is spanned by an orthonormal operator basis $\{\hat\phi_i\}$ with
 $\Tr[\hat\phi_i\hat\phi_j^\dagger]=\delta_{ij}$ and projected with
 $\mathcal P=\sum_i\mathcal P_i$,
@@ -466,7 +471,7 @@ where the auxiliary moments satisfy
 so that every derivative is determined solely by the moments
 $\{\bm\Omega_n\}$. A Pad\'e approximant of the resulting Taylor series,
 $\bm{\mathcal K}_1(t)\approx\bm p_{M_1}(t)/\bm q_{M_2}(t)$, then closes the
-hierarchy at finite order \cite{10.1063/5.0273707,bi2026gqme,Baker1996pade}: the moments
+hierarchy at finite order \cite{bi2025universal,bi2026gqme,Baker1996pade}: the moments
 yield the kernel, the kernel yields the basis correlation matrix through
 Eq.~\eqref{eqn:mori_gqme}, and the observables follow from
 \begin{align}\label{eqn:observables}
@@ -501,15 +506,15 @@ all four cases can be treated within one common framework.
       \hline
       QHM   & $\iu[\hat H_\text{bath},\mathord{\cdot}]$ & yes
             & $-\hat Q_{n+1}$
-            & $\frac12\coth\sfrac{\beta\omega_j}{2}$\\
+            & $\frac12\coth\frac{\beta\omega_j}{2}$\\
       QAH   & $\iu[\hat H_\text{bath},\mathord{\cdot}]$ & mixed
-            & $-\hat Q_{n+1}-\sfrac{3a^2}{2}\hat R_{n+1}$
-            & $\frac12\coth\sfrac{\beta\omega_j}{2}$\\
+            & $-\hat Q_{n+1}-\frac{3a^2}{2}\hat R_{n+1}$
+            & $\frac12\coth\frac{\beta\omega_j}{2}$\\
       CHM   & $\{\mathord{\cdot},\hat H_\text{bath}\}$  & no
             & $-\hat Q_{n+1}$
             & $1/\beta\omega_j$\\
       CAH   & $\{\mathord{\cdot},\hat H_\text{bath}\}$ & no
-            & $-\hat Q_{n+1}-\sfrac{3a^2}{\beta}\hat Q_n$
+            & $-\hat Q_{n+1}-\frac{3a^2}{\beta}\hat Q_n$
             & $1/\beta\omega_j$\\
     \end{tabular}
   \end{ruledtabular}
@@ -646,7 +651,7 @@ with the polynomial interaction
 $U(\hat q)=\alpha_0+\alpha_1\hat q+\alpha_2\hat q^2$, whose coefficients
 $\alpha_0=\lambda\theta_B^2$, $\alpha_1=-(2\lambda w_B)^{1/2}\theta_B^2$ and
 $\alpha_2=\tfrac12 w_B(\theta_B^2-1)$ follow from the shifted-bath
-decomposition \cite{10.1063/5.0273707,Bi2024quad}; the initial state is
+decomposition \cite{bi2025universal,Bi2024quad}; the initial state is
 $\hat\sigma_0=\kbproj0$.
 The quadratic coupling introduces no linear bias and opens a much weaker
 dissipation channel than the linear coupling, so the resulting dynamics is
@@ -842,6 +847,10 @@ regimes studied.
 
 \section*{Acknowledgments}
 
+W.D. acknowledges financial support from the National Natural Science
+Foundation of China (Grant Nos. 22273075 and 22361142829) and the Zhejiang
+Provincial Natural Science Foundation (Grant No. XHD24B0301). 
+
 \section*{Author Declarations}
 
 \subsection*{Conflict of Interest}
@@ -875,8 +884,6 @@ The data and code implementing the theory presented in Sec.~\zref{sec:theory}
 are available from the Zenodo repository (Ref~).
 
 \section{}
-
-% TODO: the author will supply the intended appendix material here.
 
 \bibliography{reference}
 
