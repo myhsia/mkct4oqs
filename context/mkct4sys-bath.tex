@@ -258,8 +258,8 @@ bracket $\{q_j,p_k\}=\delta_{jk}$, while the \emph{system and interaction stay
 quantum}. The bath Liouvillian is then the Poisson bracket with $\hat H_\text{bath}$,
 and the mode action has the same form as Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum},
 \begin{equation}\label{eq:classical.Liouvillian.act.QP}
-  \iu\mathcal L_\text{bath}^\text{I}\hat Q_m = +\hat P_{m+1},\quad
-  \iu\mathcal L_\text{bath}^\text{I}\hat P_n = -\hat Q_{n+1}.
+  \iu\mathcal L_\text{bath}\hat Q_m = +\hat P_{m+1},\quad
+  \iu\mathcal L_\text{bath}\hat P_n = -\hat Q_{n+1}.
 \end{equation}
 Since classical variables commute, \emph{all} ordering terms in
 Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} vanish identically,
@@ -292,7 +292,7 @@ reads
 Replacing the harmonic potential by a Morse potential and expanding to quartic
 order gives \cite{baird2025anharmonic}
 \begin{equation}\label{eq:anharmonic.bath}
-  \hat H_\text{bath}^\text{II}
+  \hat H_\text{bath}^\text{anh}
 = \sum_j \ab[\frac{\omega_j}{2}(\hat p_j^2+\hat q_j^2)
         + \frac14\omega_j a^2\hat q_j^4],
 \end{equation}
@@ -300,11 +300,11 @@ where the quartic coefficient is related to the usual expansion parameter by
 $a^2=\tfrac76 a'^2$ (in this work $a'=\qty{0.4}{\per\bohr}$, hence
 $a = \sqrt{7/6} a'\approx0.432$). The coordinate equation is unchanged,
 \begin{equation}\label{eq:anharm.Q}
-  \iu\mathcal L_\text{bath}^\text{II}\hat Q_m = +\hat P_{m+1},
+  \iu\mathcal L_\text{bath}^\text{anh}\hat Q_m = +\hat P_{m+1},
 \end{equation}
 whereas the momentum equation acquires a residual,
 \begin{equation}\label{eq:anharm.P}
-  \iu\mathcal L_\text{bath}^\text{II}\hat P_n
+  \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
 = -\hat Q_{n+1}-a^2\sum_j c_j\omega_j^{n+1}\hat q_j^3 .
 \end{equation}
 The quartic residual is not expressible in the generalized modes. To close the
@@ -315,10 +315,10 @@ classical anharmonic cases resides in the thermal variance}:
 \begin{equation}\label{eq:anharm.linearised}
   \begin{aligned}
     \text{QAH:}\quad
-    \iu\mathcal L_\text{bath}^\text{II}\hat P_n
+    \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
       & = -\hat Q_{n+1}-\tfrac{3a^2}{2}\hat R_{n+1},\\
     \text{CAH:}\quad
-    \iu\mathcal L_\text{bath}^\text{II}\hat P_n
+    \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
       & = -\hat Q_{n+1}-\tfrac{3a^2}{\beta}\hat Q_n ,
   \end{aligned}
 \end{equation}
@@ -501,7 +501,7 @@ all four cases can be treated within one common framework.
     \begin{ruledtabular}
     \begin{tabular}{lllll}
       Cases & $\iu\mathcal L_\text{bath}$ & $\theta$ terms
-            & $\iu\mathcal L_\text{bath}^\text{II}\hat P_n$
+            & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
             & Variance $\expval*{\hat q_j^2}$\\
       \hline
       QHM   & $\iu[\hat H_\text{bath},\mathord{\cdot}]$ & yes
