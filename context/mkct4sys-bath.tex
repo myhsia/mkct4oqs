@@ -77,7 +77,7 @@
   anharmonic. It is shown that the anharmonic
   quartic residual is conveniently linearised by the first moment of the bath
   coordinate. The thermal average of this moment encodes the entire
-  quantum--classical distinction, retaining the zero-point fluctuations of the
+  quantum-classical distinction, retaining the zero-point fluctuations of the
   quantum bath while discarding them classically, and renormalises the bath
   frequencies. This single difference controls the temperature, coupling, and
   bath-timescale dependence of the dynamics. The tensorial MKCT then yields
@@ -85,13 +85,13 @@
   basis correlation matrix.   The four cases are benchmarked against
   hierarchical equations of motion as well as against independent
   surface-hopping references, and the system bias, tunnelling,
-  bath timescale, temperature, coupling strength, and linear--quadratic
+  bath timescale, temperature, coupling strength, and linear-quadratic
   coupling are systematically explored. The   observed trends are rationalised in terms of the quantum thermal variance.
   They include the suppression of classical and anharmonic effects at high
   temperature, the pronounced anharmonic shift at low temperature, and the
   peculiar insensitivity of the correlation functions to that shift.
   \keywords{Memory kernel coupling theory, generalized quantum master
-    equation, anharmonicity, quantum--classical dynamics, spin-boson model,
+    equation, anharmonicity, quantum-classical dynamics, spin-boson model,
     surface hopping}
 \end{abstract}
 
@@ -139,10 +139,10 @@ projected variants \cite{liu2026pmkct}.
 
 The present work extends this tensorial MKCT in two directions. First, the bath is treated
 classically, while the system and its coupling remain quantum, with the
-classical system--bath coupling fixed by the canonical detailed-balance
+classical system-bath coupling fixed by the canonical detailed-balance
 condition. Second, the harmonic bath is replaced by a quartic-anharmonic (Morse
 truncation) bath \cite{baird2025anharmonic}, both quantum and classical.
-Nonlinear system--bath coupling and anharmonic environments are increasingly
+Nonlinear system-bath coupling and anharmonic environments are increasingly
 relevant in molecular and condensed-phase settings
 \cite{Xu2018Nonlinear,Zhang2020nonlinear,Chen2023Quad,Han2024quad,Bi2024quad}.
 
@@ -187,8 +187,8 @@ polynomial in the collective mode $\hat q=\sum_j c_j\hat q_j$,
 \end{equation}
 
 The system will be a two-level spin-boson model with either a linear coupling
-($V=\hat\sigma_z$) or a linear--quadratic coupling ($V = \kbproj1$).
-Throughout, $\hbar=1$ is set. The two-time correlation function of an operator
+($V=\hat\sigma_z$) or a linear-quadratic coupling ($V = \kbproj1$).
+Throughout, $\hbar = k_B = 1$ is set. The two-time correlation function of an operator
 $\hat A$ is
 \begin{equation}\label{eq:two-time-corr}
   C_{AB}(t) \equiv \Tr\ab(\upe^{\iu\hat Ht} \hat A \upe^{-\iu\hat Ht}
@@ -201,7 +201,15 @@ described in Sec.~\ref{subsec:matrix_mkct}.
 
 \subsection{Action of the Liouvillian}
 
-Writing the generator as $\hat G=\hat O\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}$
+In the Heisenberg picture an operator evolves as
+\[
+  \odv*{\hat A}t = \iu\mathcal L\hat A(t) = e^{\iu\mathcal Lt}\hat A
+\]
+with $\iu \mathcal L \mathord\cdot = \iu[\hat H, \mathord\cdot]$.
+A generator can be written as
+\[
+  \hat G = \hat O\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}
+\]
 with the generalized bath modes
 \begin{equation}\label{eq:QmPn}
   \hat Q_m=\sum_j c_j\omega_j^m\hat q_j,\qquad
@@ -355,8 +363,8 @@ renormalisation of each bath frequency,
 
 As $T\to0$ the quantum correction saturates at $3a^2/2$ (zero-point motion),
 whereas the classical correction vanishes; as $T\to\infty$ both tend to
-$3a^2/(\beta\omega_j)$ and coincide. This is why the QAH--QHM shift dominates
-at low temperature while the CAH--CHM shift collapses, and why both shrink as
+$3a^2/(\beta\omega_j)$ and coincide. This is why the QAH-QHM shift dominates
+at low temperature while the CAH-CHM shift collapses, and why both shrink as
 the temperature is raised.
 
 \subsection{Thermal bath averages and weight families}
@@ -412,14 +420,16 @@ Gaussian generating function of Eq.~\eqref{eq:genfunc}. For the quantum case,
     +\frac{\iu}{2}\sum_{a,c}\lambda_a\lambda'_c
       \theta_{m_a+n_c}\Biggr),
 \end{multline}
-and the desired average is
+which follows from the harmonic-bath operator identity for
+$\exp(\lambda\hat Q)\exp(\lambda'\hat P)$ (see, e.g.,
+Ref.~\cite{bi2025universal}). The desired average is
 $\prod_a\partial_{\lambda_a}\prod_c\partial_{\lambda'_c}
 f|_{\lambda=\lambda'=0}$. Because $f$ is even, the average vanishes unless both
 the number of $Q$ factors and the number of $P$ factors are even, and when it
 is non-zero it reduces to a sum over pairings (Hafnian).
 
 In the classical case
-the $Q$--$P$ cross term $\iu\theta/2$ is absent. For the anharmonic cases the
+the $Q$-$P$ cross term $\iu\theta/2$ is absent. For the anharmonic cases the
 same formulas hold with the family-resolved kernels
 \eqref{eq:theta_fam}--\eqref{eq:eta_fam_cl}. This is the only change in the
 moment evaluation: no additional operator algebra is required.
@@ -427,7 +437,7 @@ moment evaluation: no additional operator algebra is required.
 The quantities $\theta_n$ and $\eta_n$ are moments of the spectral density
 $J(\omega)$, and the hierarchy requires them to be finite. They converge for
 spectral densities with well-defined moments, such as the Ohmic and Gaussian
-forms, but diverge for Drude--Lorentz and Brownian-oscillator forms; the
+forms, but diverge for Drude-Lorentz and Brownian-oscillator forms; the
 present implementation is therefore restricted to the former, and the Ohmic
 density of Eq.~\eqref{eq:ohmic} used below falls in this class.
 
@@ -442,7 +452,9 @@ $\mathcal P$ of Eq.~\eqref{eq:proj_rules},
 \qquad
   (\hat X,\hat\phi_i)=\Tr[\hat X\hat\phi_i^\dagger\hat\rho_\text{eq}^\text{bath}].
 \end{equation}
-The basis correlation matrix
+An arbitrary operator is expanded as
+$\hat A=\sum_i A_i\hat\phi_i$ with
+$A_i=\Tr[\hat A\hat\phi_i^\dagger]$. The basis correlation matrix
 $\mathcal C_{ij}(t)=\Tr[(e^{\iu\mathcal Lt}\hat\phi_i)\hat\phi_j^\dagger
 \hat\rho_\text{eq}^\text{bath}]$ obeys the GQME
 \begin{equation}\label{eqn:mori_gqme}
@@ -450,6 +462,19 @@ $\mathcal C_{ij}(t)=\Tr[(e^{\iu\mathcal Lt}\hat\phi_i)\hat\phi_j^\dagger
 = \bm\Omega\bm{\mathcal C}(t)+\int_0^t\d\tau \bm{\mathcal K}(\tau)
     \bm{\mathcal C}(t-\tau),
 \end{equation}
+This follows from the Dyson identity
+\[
+  \upe^{\iu\mathcal Lt} = \upe^{\mathcal Q\iu\mathcal Lt} + \int_0^t \d\tau
+    \upe^{\iu\mathcal L(t-\tau)}\mathcal P\iu\mathcal L
+    \upe^{\mathcal Q\iu\mathcal L\tau}
+\]
+applying it to
+$\mathcal Q\iu\mathcal L\hat\phi_i$ and projecting gives an equation for
+$\odv{\hat\phi_i}/t$ whose inhomogeneous term $\hat f_i(t)$
+vanishes, since $\hat f_i(0)=0$ and
+$\odv{\hat f_i}/t = \mathcal Q\iu\mathcal L\hat f_i(t)$ has zero
+projection, yielding Eq.~\eqref{eqn:mori_gqme}.
+
 with the frequency matrix and memory kernel
 \begin{equation}\label{eqn:freq_kernel}
   \Omega_{ij}\equiv(\iu\mathcal L\hat\phi_i,\hat\phi_j),\qquad
@@ -560,6 +585,16 @@ and the linear spin-boson model with the interaction operator
   \hat H_\text{sys} = \omega_s\hat\sigma_z+\Omega\hat\sigma_x, \quad
   \hat V = \hat\sigma_z
 \]
+
+The Ohmic density of Eq.~\eqref{eq:ohmic} is characterised by the coupling
+strength $\lambda$, a dimensionless measure of the system-bath interaction,
+and by the cutoff frequency $\omega_C$, which sets the bath memory time
+$\tau_c\sim\omega_C^{-1}$; the associated reorganization energy is
+$E_r=\pi\lambda$. The system is specified by its bias $\omega_s$, its
+tunnelling amplitude $\Omega$, and the inverse temperature $\beta=1/T$, while
+the quartic bath anharmonicity is set by $a'$ (with
+$a=\sqrt{7/6} a'$).
+
 The reference parameters are $\omega_s=1$, $\Omega=1$,
 $\lambda=0.4$, $\omega_C=4$, $\beta=0.6$ and $a'=0.4$; the
 Pad\'e order used for each scenario is given in the figure captions. The
@@ -795,14 +830,14 @@ pushes the classical group strongly toward the unpolarised value, and the
 classical populations fluctuate more before converging. High-frequency modes
 carry the largest zero-point energy, so the classical variance
 $1/(\beta\omega)$ underestimates their fluctuations most severely. The relative
-quantum--classical mismatch of the thermal variance,
+quantum-classical mismatch of the thermal variance,
 \[
   g(\beta\omega)
 = \frac{\beta\omega}{2}\coth\frac{\beta\omega}{2}-1,
 \]
 grows with $\omega$ ($0.08$ at $\beta\omega=1$ and $1.07$ at
 $\beta\omega=4$), so a fast bath probes the large-$\omega$ modes where $g$ is
-of order unity. This is the large quantum--classical gap seen in the top row of
+of order unity. This is the large quantum-classical gap seen in the top row of
 Fig.~\zref{fig:FG}; a fast bath is therefore the worst case for the classical
 approximation.
 
@@ -847,7 +882,7 @@ the classical one does not.
 The population splitting of the quantum harmonic
 case \emph{widens} while that of the quantum anharmonic case \emph{narrows},
 and both classical cases narrow; the classical lines again fluctuate more than
-the quantum ones. Remarkably, the large QAH--QHM shift appears almost
+the quantum ones. Remarkably, the large QAH-QHM shift appears almost
 exclusively in the populations and barely at all in the auto- and
 cross-correlation functions. This is a direct consequence of the fact that the
 anharmonic term acts through the frequency renormalisation \eqref{eq:dw2}: to
@@ -873,7 +908,7 @@ scenario (top) retains pronounced coherent oscillations, and its anharmonic
 lines nearly coincide with the corresponding harmonic ones, so the quartic
 correction is barely visible. The strongly coupled scenario (bottom) produces
 smoother populations, because the dephasing/broadening grows with the coupling,
-$\Gamma\propto\lambda$; here the QAH--QHM separation is wider, while the two
+$\Gamma\propto\lambda$; here the QAH-QHM separation is wider, while the two
 classical lines remain close. Since the anharmonic shift
 $\delta\omega_j^2\simeq3a^2\expval*{\hat q_j^2}$ of Eq.~\eqref{eq:dw2} is not
 proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
@@ -897,7 +932,7 @@ four cases share the same operator algebra and differ only in the bath
 Liouvillian and in the thermal bath average: the quartic residual is
 linearised with the first moment of the bath coordinate, whose quantum
 zero-point weight $\coth(\beta\omega/2)$ and classical weight $1/(\beta\omega)$
-encode the entire quantum--classical distinction through the frequency
+encode the entire quantum-classical distinction through the frequency
 renormalisation $\delta\omega_j^2\simeq3a^2\expval*{\hat q_j^2}$.
 
 This single relation rationalises the numerical trends: the collapse of the quantum and
@@ -945,7 +980,7 @@ The authors have no conflicts to disclose.
   \end{itemize}
 \end{description}
 
-\subsection*{Data Avaliability}
+\subsection*{Data Availability}
 
 The data and code implementing the theory presented in Sec.~\zref{sec:theory}
 are available from the Zenodo repository (Ref~).
