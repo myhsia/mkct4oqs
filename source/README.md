@@ -151,17 +151,10 @@ conda activate mkct
 conda install --yes --file /path/to/requirements.txt
 ```
 
-Install local package with specific path (if necessary)
-
-```bash
-conda install conda-build
-conda develop /path/to/folder
-```
-
 Build all the examples
 
 ```bash
-texlua build.lua --all   # or `lua build.lua --all` if a standalone interpreter is installed
+lua build.lua --all
 ```
 
 `build.lua` accepts the following flags:
