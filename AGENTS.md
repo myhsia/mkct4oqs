@@ -22,6 +22,21 @@ Any tool that reads files (`read`, `glob`, `grep`, `bash` with file-reading comm
 2. All project commands assume the working directory is `./source` and the `mkct` env is active
    (the drivers use paths relative to `./source`, e.g. `./config`, `./output`).
 
+## Network access
+
+An HTTP/HTTPS proxy for international access is available at `10.11.50.100:1082`.
+
+- The built-in `webfetch` tool does not use the proxy and may time out; prefer the
+  proxy with CLI tools and parse the output (e.g. pipe to `python3`).
+- Export it for `curl`, `wget`, `pip`, `git` (https), etc.:
+
+```bash
+export https_proxy=http://10.11.50.100:1082 http_proxy=http://10.11.50.100:1082
+curl -s --max-time 30 "https://api.crossref.org/works/<doi>"
+```
+
+- Always pass `--max-time` to avoid hangs.
+
 ## Project layout
 
 Running scripts in `./source`:
