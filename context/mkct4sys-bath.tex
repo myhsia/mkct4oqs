@@ -109,6 +109,7 @@ set of harmonic modes, yet two ingredients strongly affect the reduced
 dynamics: whether the bath is treated quantum-mechanically, so that its
 zero-point fluctuations are retained, or classically, and whether its potential
 is harmonic or anharmonic \cite{baird2025anharmonic,Chen2023Quad}.
+
 Among the available frameworks, the generalized quantum master equation (GQME)
 obtained from the Mori or Zwanzig projection
 \cite{Nakajima1958projection,zwanzig1960projection,Zwanzig1961projection,mori1965projection,kelly_generalized_2016,xiang_2021_gqmerev}
@@ -121,12 +122,14 @@ Memory kernel coupling theory (MKCT) addresses this bottleneck by expressing
 the kernel through a closed hierarchy of higher-order moments and auxiliary
 kernels \cite{liu2025mkct,bi2025universal}. In its original \emph{scalar}
 form, MKCT targets a single autocorrelation function,
-\begin{equation}
+\[
   C_{AA}(t) = \Tr[\upe^{\iu\hat Ht}\hat A\upe^{-\iu\hat Ht}\hat A\hat\rho_0],
-\end{equation}
+\]
 whose trailing operator $\hat A$ restricts the method to autocorrelations and
 prevents the evaluation of general expectation values such as populations
-\cite{liu2025mkct,bi2025universal}. Promoting the moments and kernels to
+\cite{liu2025mkct,bi2025universal}.
+
+Promoting the moments and kernels to
 matrices in a system Liouville basis \cite{bi2026gqme} yields a single basis
 correlation matrix $\bm{\mathcal{C}}(t)$, from which both the auto- and
 cross-correlation functions and the populations follow through an overlap with
@@ -142,6 +145,7 @@ truncation) bath \cite{baird2025anharmonic}, both quantum and classical.
 Nonlinear system--bath coupling and anharmonic environments are increasingly
 relevant in molecular and condensed-phase settings
 \cite{Xu2018Nonlinear,Zhang2020nonlinear,Chen2023Quad,Han2024quad,Bi2024quad}.
+
 This produces four cases (quantum harmonic, QHM; quantum anharmonic, QAH; classical
 harmonic, CHM; and classical anharmonic, CAH), all of which are
 obtained from the same moment machinery with only the Liouvillian action and
@@ -181,6 +185,7 @@ polynomial in the collective mode $\hat q=\sum_j c_j\hat q_j$,
 \begin{equation}\label{eq:poly}
   U(\hat q)=\alpha_0+\alpha_1\hat q+\alpha_2\hat q^2+\cdots .
 \end{equation}
+
 The system will be a two-level spin-boson model with either a linear coupling
 ($V=\hat\sigma_z$) or a linear--quadratic coupling ($V = \kbproj1$).
 Throughout, $\hbar=1$ is set. The two-time correlation function of an operator
@@ -205,11 +210,11 @@ with the generalized bath modes
 the moments needed by MKCT are obtained by repeatedly acting with the
 Liouvillian. The necessary ingredients for the four cases are collected below.
 The system part is common to all cases and stays quantum,
-\begin{equation}\label{eq:quantum.Liouvillian.sys}
+\[
   \iu\mathcal L_\text{sys}\hat G
 = \iu[\hat H_\text{sys},\hat G]
 = \iu[\hat H_\text{sys},\hat O]\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}.
-\end{equation}
+\]
 
 \subsubsection{Quantum harmonic bath}
 For a harmonic bath the bath Liouvillian acts on the generalized modes as
@@ -223,8 +228,8 @@ Because position and momentum do not commute,
 = \frac{2\iu}{\pi}\int_0^\infty \d\omega J(\omega) \omega^{m+n}
 = \iu\theta_{m+n},
 \end{equation}
-moving a momentum operator past a product of position operators generates
-additional terms,
+using Eq.~\eqref{eq:comm_Q_P}, moving a momentum operator past a product of
+position operators generates additional terms,
 \begin{align}
   \hat P_n\prod_j\hat Q_{m_j}
 & = \prod_j\hat Q_{m_j}\hat P_n
@@ -264,7 +269,8 @@ and the mode action has the same form as Eq.~\eqref{eq:quantum.Liouvillian.act.c
 Since classical variables commute, \emph{all} ordering terms in
 Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} vanish identically,
 i.e.\ $\theta\equiv0$ for the classical cases; the bath action is just the
-direct term of Eq.~\eqref{eq:quantum.Liouvillian.act.bath}.
+direct term of Eq.~\eqref{eq:quantum.Liouvillian.act.bath}, with the mode
+action of Eq.~\eqref{eq:classical.Liouvillian.act.QP}.
 
 The interaction Liouvillian is fixed by imposing the canonical detailed-balance
 condition $\mathcal L\hat\rho_\text{eq}=0$ for
@@ -275,18 +281,18 @@ $\hat\rho_\text{eq}=\upe^{-\beta(\hat H_\text{sys}+VU(\hat q))}
 = \iu[\hat V,\hat A]U(\hat q)-\hat V\{\hat U(\hat q),\hat A\},
 \end{equation}
 so that $\hat V$ multiplies on the left; this ordering is essential for
-consistency with detailed balance. For a general generator
+consistency with detailed balance.
+
+For a general generator
 $\hat G$, using $\{\hat P_{n_k},U(\hat q)\}=-U'(\hat q)\tilde\omega_{n_k}$ with
 the spectral moments $\tilde\omega_n=\sum_jc_j^2\omega_j^n$, the Poisson part
 reads
-\begin{equation}\label{eq:classical.Liouvillian.act.sys-bath}
-  \begin{aligned}
+\begin{align*}
     \iu\mathcal L_\text{sys-bath}\hat G
   & = \iu[\hat V,\hat O]U(\hat q)\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}\\
   & \quad - \hat V\hat O U'(\hat q)\prod_j\hat Q_{m_j}
     \sum_k\tilde\omega_{n_k}\prod_{\alpha\neq k}\hat P_{n_\alpha}.
-  \end{aligned}
-\end{equation}
+\end{align*}
 
 \subsubsection{Quantum and classical anharmonic bath}
 Replacing the harmonic potential by a Morse potential and expanding to quartic
@@ -307,7 +313,8 @@ whereas the momentum equation acquires a residual,
   \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
 = -\hat Q_{n+1}-a^2\sum_j c_j\omega_j^{n+1}\hat q_j^3 .
 \end{equation}
-The quartic residual is not expressible in the generalized modes. To close the
+The quartic residual is not expressible in the generalized modes of
+Eq.~\eqref{eq:QmPn}. To close the
 hierarchy, the residual is linearised with the first moment of the bath
 coordinate, i.e.\ $\hat q_j^3\to3\expval*{\hat q_j^2}\hat q_j$ is used in the
 spirit of a Gaussian (Wick) decoupling. \emph{The entire difference between the quantum and
@@ -323,18 +330,20 @@ classical anharmonic cases resides in the thermal variance}:
   \end{aligned}
 \end{equation}
 with the thermal-weight mode
-\[
+\begin{equation}\label{eq:Rm}
   \hat R_m=\sum_j c_j\omega_j^m\coth(\beta\omega_j/2)\hat q_j.
-\]
+\end{equation}
 Since the
-$R$-modes belong to a different weight family, they do not commute trivially
+$\hat R_m$ of Eq.~\eqref{eq:Rm} belong to a different weight family, they do not commute trivially
 with the momentum modes, and the ordering terms
 Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} reappear with
 mixed families (see below). For the classical case the correction
 $-(3a^2/\beta)\hat Q_n$ is purely real and carries the bare family only.
 
-Equation~\eqref{eq:anharm.linearised} is the central relation of this work. It
-shows that the anharmonic correction corresponds to a temperature-dependent
+Equation~\eqref{eq:anharm.linearised}, obtained from
+Equations~\eqref{eq:anharmonic.bath}, \eqref{eq:anharm.Q},
+and~\eqref{eq:anharm.P}, are the central relation of this work.
+They shows that the anharmonic correction corresponds to a temperature-dependent
 renormalisation of each bath frequency,
 \begin{equation}\label{eq:dw2}
   \delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}
@@ -343,6 +352,7 @@ renormalisation of each bath frequency,
     \frac{3a^2}{\beta\omega_j},                  & (classical).
   \end{dcases*}
 \end{equation}
+
 As $T\to0$ the quantum correction saturates at $3a^2/2$ (zero-point motion),
 whereas the classical correction vanishes; as $T\to\infty$ both tend to
 $3a^2/(\beta\omega_j)$ and coincide. This is why the QAH--QHM shift dominates
@@ -376,6 +386,7 @@ controlled by
 \begin{equation}\label{eq:theta}
   \theta_n=\frac{2}{\pi}\int_0^\infty\d\omega J(\omega)\omega^n .
 \end{equation}
+
 To handle the anharmonic weight family it is convenient to introduce a family
 label $f$ with weight $g(\omega)=\coth(\beta\omega/2)$, so that
 \begin{align}
@@ -391,7 +402,7 @@ $f=1$. The family-0 expressions reduce to
 Eqs.~\eqref{eq:eta_quantum}--\eqref{eq:theta}.
 
 The bath average in Eq.~\eqref{eq:gen_mori_product} is generated by the
-Gaussian generating function. For the quantum case,
+Gaussian generating function of Eq.~\eqref{eq:genfunc}. For the quantum case,
 \begin{multline}\label{eq:genfunc}
   f(\{\lambda\},\{\lambda'\}) = \exp\Biggl(
     \frac12\sum_{a,a'}\lambda_a\lambda_{a'}
@@ -405,7 +416,9 @@ and the desired average is
 $\prod_a\partial_{\lambda_a}\prod_c\partial_{\lambda'_c}
 f|_{\lambda=\lambda'=0}$. Because $f$ is even, the average vanishes unless both
 the number of $Q$ factors and the number of $P$ factors are even, and when it
-is non-zero it reduces to a sum over pairings (Hafnian). In the classical case
+is non-zero it reduces to a sum over pairings (Hafnian).
+
+In the classical case
 the $Q$--$P$ cross term $\iu\theta/2$ is absent. For the anharmonic cases the
 same formulas hold with the family-resolved kernels
 \eqref{eq:theta_fam}--\eqref{eq:eta_fam_cl}. This is the only change in the
@@ -416,14 +429,14 @@ $J(\omega)$, and the hierarchy requires them to be finite. They converge for
 spectral densities with well-defined moments, such as the Ohmic and Gaussian
 forms, but diverge for Drude--Lorentz and Brownian-oscillator forms; the
 present implementation is therefore restricted to the former, and the Ohmic
-density used below falls in this class.
+density of Eq.~\eqref{eq:ohmic} used below falls in this class.
 
 \subsection{Tensorial MKCT and the GQME}\label{subsec:matrix_mkct}
 
 Following Refs.~\cite{bi2026gqme,bi2025universal}, the system Liouville space
 is spanned by an orthonormal operator basis $\{\hat\phi_i\}$ with
-$\Tr[\hat\phi_i\hat\phi_j^\dagger]=\delta_{ij}$ and projected with
-$\mathcal P=\sum_i\mathcal P_i$,
+$\Tr[\hat\phi_i\hat\phi_j^\dagger]=\delta_{ij}$ and projected with the
+$\mathcal P$ of Eq.~\eqref{eq:proj_rules},
 \begin{equation}\label{eq:proj_rules}
   \mathcal P_i\hat X=\hat\phi_i (\hat X,\hat\phi_i),
 \qquad
@@ -438,13 +451,17 @@ $\mathcal C_{ij}(t)=\Tr[(e^{\iu\mathcal Lt}\hat\phi_i)\hat\phi_j^\dagger
     \bm{\mathcal C}(t-\tau),
 \end{equation}
 with the frequency matrix and memory kernel
-\begin{equation}
+\begin{equation}\label{eqn:freq_kernel}
   \Omega_{ij}\equiv(\iu\mathcal L\hat\phi_i,\hat\phi_j),\qquad
   \mathcal K_{ij}(t)\equiv(\iu\mathcal L\hat f_i(t),\hat\phi_j),
 \end{equation}
 $\hat f_i(t)=e^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i$
-and $\mathcal Q=\bm1-\mathcal P$. The tensorial MKCT promotes the scalar
-hierarchy to matrix form,
+and $\mathcal Q=\bm1-\mathcal P$.
+
+The tensorial MKCT promotes the scalar
+hierarchy to the matrix form of Eqs.~\eqref{eqn:mkct_eom}
+and~\eqref{eqn:mkct_init}, built from the frequency matrix and kernel of
+Eq.~\eqref{eqn:freq_kernel},
 \begin{equation}\label{eqn:mkct_eom}
   \odv*{\bm{\mathcal K}_n(t)}t = \bm{\mathcal K}_{n+1}(t)
     -\bm{\mathcal K}_1(t)\bm\Omega_n,
@@ -455,14 +472,15 @@ with
 \qquad
   \Omega_{n,ij}=((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j).
 \end{equation}
+
 The higher-order time derivatives of the kernel at $t=0$ follow from the
-recursion
+recursion of Eq.~\eqref{eqn:dK},
 \begin{equation}\label{eqn:dK}
   \odv*[order = m]{\bm{\mathcal K}_n(0)}t = \bm\Omega_{m+n+1}
     -\bm\Omega_{m+n}\tilde{\bm\Omega}_0
     -\dots-\tilde{\bm\Omega}_m\bm\Omega_n,
 \end{equation}
-where the auxiliary moments satisfy
+where the auxiliary moments satisfy Eq.~\eqref{eqn:tildeOmega},
 \begin{equation}\label{eqn:tildeOmega}
   \tilde{\bm\Omega}_m=\bm\Omega_{m+1}
     -\tilde{\bm\Omega}_0\bm\Omega_m
@@ -474,19 +492,25 @@ $\bm{\mathcal K}_1(t)\approx\bm p_{M_1}(t)/\bm q_{M_2}(t)$, then closes the
 hierarchy at finite order \cite{bi2025universal,bi2026gqme,Baker1996pade}: the moments
 yield the kernel, the kernel yields the basis correlation matrix through
 Eq.~\eqref{eqn:mori_gqme}, and the observables follow from
-\begin{align}\label{eqn:observables}
-  \expval*{\hat A(t)}&=\sum_{ij}A_i\mathcal C_{ij}(t)\sigma_{0,j}^{*},\\
-  C_{AB}(t)&=\sum_{ij}A_i\mathcal C_{ij}(t)
-    \Tr\ab[\hat\phi_j(\hat B\hat\sigma_0)^\dagger].\notag
-\end{align}
+Eq.~\eqref{eqn:observables},
+\begin{equation}\label{eqn:observables}
+  \begin{aligned}
+  \expval*{\hat A(t)} & = \sum_{ij} A_i\mathcal C_{ij}(t)\sigma_{0,j}^{*},\\
+  C_{AB}(t)           & = \sum_{ij} A_i\mathcal C_{ij}(t)
+    \Tr\ab[\hat\phi_j(\hat B\hat\sigma_0)^\dagger].
+  \end{aligned}
+\end{equation}
+
 In practice, Eq.~\eqref{eqn:mori_gqme} is integrated directly in the time
 domain once the kernel is available.
 
 \subsection{Summary of the four cases}
 
-Table~\ref{tab:cases} collects the differences between the four cases. The
-system and the interaction remain quantum in all of them; the ``classical''
-label refers exclusively to the bath. For each case the table lists the bath
+Table~\ref{tab:cases} collects the differences between the four cases, which
+share the Hamiltonian of Eq.~\eqref{eq:tot.hamiltonian}. The system and the
+interaction remain quantum in all of them; the ``classical'' label refers
+exclusively to the bath, whose interaction Liouvillian is that of
+Eq.~\eqref{eq:classical.system-bath}. For each case the table lists the bath
 Liouvillian, the ordering (commutator) terms $\theta$, the
 action of the anharmonic bath Liouvillian on the momentum mode $\hat P_n$, and
 the thermal variance of a bath coordinate. Only these ingredients change, so
@@ -531,16 +555,21 @@ Unless otherwise stated, an Ohmic spectral density is used
 \begin{equation}\label{eq:ohmic}
   J(\omega)=\pi\frac{\lambda}{\omega_C}\omega \upe^{-\omega/\omega_C},
 \end{equation}
-and the linear spin-boson model
-$\hat H_\text{sys}=\omega_s\hat\sigma_z+\Omega\hat\sigma_x$ with
-$\hat V=\hat\sigma_z$. The reference parameters are $\omega_s=1$, $\Omega=1$,
+and the linear spin-boson model with the interaction operator
+\[
+  \hat H_\text{sys} = \omega_s\hat\sigma_z+\Omega\hat\sigma_x, \quad
+  \hat V = \hat\sigma_z
+\]
+The reference parameters are $\omega_s=1$, $\Omega=1$,
 $\lambda=0.4$, $\omega_C=4$, $\beta=0.6$ and $a'=0.4$; the
 Pad\'e order used for each scenario is given in the figure captions. The
 quadratic spin-boson model is introduced separately in
-Sec.~\ref{subsec:qsbm}. The populations are computed from the factorized
+Sec.~\ref{subsec:qsbm}.
+
+The populations are computed from the factorized
 initial state $\hat\rho_0=\kbproj0$, the autocorrelation
-$\expval*{\sigma_x(t)\sigma_x(0)}$ from the time-zero operator
-$\sigma_x\kbproj0$, and the cross-correlation
+$\expval*{\sigma_x(t)\sigma_x(0)}$ of Eq.~\eqref{eq:two-time-corr} from the
+time-zero operator $\sigma_x\kbproj0$, and the cross-correlation
 $\expval*{\sigma_x(t)\sigma_y(0)}$ from $\sigma_y\kbproj\psi$ with
 $\ket|\psi> = \frac12\ket|0> + \frac{\sqrt3}2\ket|1>$.
 
@@ -560,12 +589,22 @@ solid lines), and against MASH and FSSH surface hopping
 \cite{Mannouch2023MASH,tully90fssh}, which use classical nuclei and therefore
 provide an independent semi-classical cross-check that is most reliable for
 slow baths and high temperatures.
-The four variants share the same colour code throughout: QHM (red solid),
-QAH (blue dotted), CHM (purple solid), CAH (green dotted), and HEOM (black).
 
 \subsection{Reference scenario}
 
-\begin{figure*}[tbp]
+Figures~\zref{fig:A.pop}--\zref{fig:A.xorr} show the reference scenario.
+The MKCT populations agree with HEOM quantitatively.
+The four variants split into two clearly separated groups:
+the quantum lines (QHM, QAH) and the classical lines (CHM, CAH).
+
+The quantum group settles at a large population splitting, whereas the
+classical group settles at a noticeably smaller splitting; equivalently,
+the classical bath relaxes closer to the unpolarised state, underestimating the
+equilibrium polarisation.
+
+\onecolumngrid
+
+\begin{figure}[htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{matrix@A-base_line.pdf}
@@ -576,14 +615,14 @@ QAH (blue dotted), CHM (purple solid), CAH (green dotted), and HEOM (black).
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{fssh@A-base_line.pdf}
   \end{minipage}
-  \caption{\label{fig:A.pop}Populations $\expval*{\kbproj0(t)}$ and
-    $\expval*{\kbproj1(t)}$ for the reference scenario, computed with MKCT
+  \caption{\label{fig:A.pop}Populations
+    for the reference scenario, computed with MKCT
     (left), MASH (centre), and FSSH (right). Each panel also shows the HEOM
     reference. The parameters are $\omega_s=1$, $\Omega=1$, $\lambda=0.4$,
     $\omega_C=4$, $\beta=0.6$, and $a'=0.4$; the MKCT Pad\'e order is $[9/14]$.}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[tbp]
+\begin{figure}[htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=2]{matrix@A-base_line.pdf}
@@ -594,14 +633,13 @@ QAH (blue dotted), CHM (purple solid), CAH (green dotted), and HEOM (black).
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=2]{fssh@A-base_line.pdf}
   \end{minipage}
-  \caption{\label{fig:A.corr}Autocorrelation function
-    $\expval*{\sigma_x(t)\sigma_x(0)}$ for the reference scenario. The
-    two-window ``cut'' layout shows an early window (left) and a late window
-    (right), demonstrating that the MKCT kernel has converged. Parameters as in
-    Fig.~\zref{fig:A.pop}.}
-\end{figure*}
+  \caption{Autocorrelation function for the reference scenario,
+    demonstrating that the MKCT has converged.
+    Parameters as in Fig.~\zref{fig:A.pop}.}
+  \label{fig:A.corr}
+\end{figure}
 
-\begin{figure*}[tbp]
+\begin{figure}[htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=3]{matrix@A-base_line.pdf}
@@ -613,18 +651,14 @@ QAH (blue dotted), CHM (purple solid), CAH (green dotted), and HEOM (black).
     \includegraphics[width=\linewidth,page=3]{fssh@A-base_line.pdf}
   \end{minipage}
   \caption{\label{fig:A.xorr}Cross-correlation function
-    $\expval*{\sigma_x(t)\sigma_y(0)}$ for the reference scenario. Same layout
+    for the reference scenario. Same layout
     as Fig.~\zref{fig:A.corr}; parameters as in Fig.~\zref{fig:A.pop}.}
-\end{figure*}
+\end{figure}
 
-Figures~\zref{fig:A.pop}--\zref{fig:A.xorr} show the reference scenario.
-The MKCT populations agree with HEOM quantitatively. The four variants split
-into two clearly separated groups: the quantum lines (QHM, QAH) and the
-classical lines (CHM, CAH). The quantum group settles at a large population
-splitting, whereas the classical group settles at a noticeably smaller
-splitting; equivalently, the classical bath relaxes closer to the unpolarised
-state, underestimating the equilibrium polarisation. The classical populations also
-show noticeably more oscillations during the approach to the stationary value.
+\twocolumngrid
+
+The classical populations also show noticeably more oscillations during the
+approach to the stationary value.
 This is the familiar zero-point deficit of a classical bath: it lacks the
 fluctuation strength of the quantum bath, Eq.~\eqref{eq:eta_quantum} versus
 Eq.~\eqref{eq:eta_classical}, and therefore renormalises the adiabatic bias
@@ -640,19 +674,23 @@ deviations at longer times, as expected.
 The linear spin-boson model considered above couples the bath to the system
 through the Pauli operator $\hat\sigma_z$. A qualitatively different dynamics
 arises when the bath couples to a projection operator instead. Here the
-quadratic model of Ref.~\cite{Xu2018Nonlinear} is adopted, whose system
+quadratic model\cite{Xu2018Nonlinear} is adopted, whose system
 Hamiltonian and coupling operator are written in Dirac notation as
 \begin{equation}\label{eq:qsbm}
   \hat H_\text{sys}=2\omega_s\kbproj1
     +\Omega\ab(\ketbra|0><1| + \ketbra|1><0|),\quad
   \hat V=\kbproj1,
 \end{equation}
-with the polynomial interaction
-$U(\hat q)=\alpha_0+\alpha_1\hat q+\alpha_2\hat q^2$, whose coefficients
-$\alpha_0=\lambda\theta_B^2$, $\alpha_1=-(2\lambda w_B)^{1/2}\theta_B^2$ and
-$\alpha_2=\tfrac12 w_B(\theta_B^2-1)$ follow from the shifted-bath
-decomposition \cite{bi2025universal,Bi2024quad}; the initial state is
-$\hat\sigma_0=\kbproj0$.
+with the polynomial interaction $U(\hat q)$ of Eq.~\eqref{eq:poly}, whose
+coefficients
+\begin{align*}
+  \alpha_0 & = \lambda\theta_B^2 = 0.708,\\
+  \alpha_1 & = -(2\lambda w_B)^{\frac12}\theta_B^2 = -1.19,\\
+  \alpha_2 & = \frac12 w_B(\theta_B^2 - 1) = 0.384
+\end{align*}
+follow from the shifted-bath decomposition \cite{bi2025universal,Bi2024quad};
+the initial state is $\hat\sigma_0 = \kbproj0$.
+
 The quadratic coupling introduces no linear bias and opens a much weaker
 dissipation channel than the linear coupling, so the resulting dynamics is
 highly oscillatory and decays slowly. For the same reason the reference
@@ -661,13 +699,17 @@ coupling) and is instead obtained from the extended (nonlinear) HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2=0$.
 
-\begin{figure*}[tbp]
+\onecolumngrid
+
+\begin{figure}[htbp]
   \centering
   \figrowthree{matrix}{L-linear_quad}
   \caption{\label{fig:L}The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     case. The two populations do not cross within the simulated window.}
-\end{figure*}
+\end{figure}
+
+\twocolumngrid
 
 Figure~\zref{fig:L} shows the population, autocorrelation, and
 cross-correlation for this model. Compared with the linear coupling, all four
@@ -741,7 +783,9 @@ pushes the classical group strongly toward the unpolarised value, and the
 classical populations fluctuate more before converging. High-frequency modes carry the largest
 zero-point energy, so the classical variance $1/(\beta\omega)$ underestimates
 their fluctuations most severely; a fast bath is therefore the worst case for
-the classical approximation. Conversely, the slow bath is dominated by
+the classical approximation.
+
+Conversely, the slow bath is dominated by
 low-frequency modes, for which $\coth(\beta\omega/2)\to2/(\beta\omega)$ and the
 classical bath is closer to the quantum one. In the slow-bath case the
 anharmonic and classical lines nearly coincide, while QHM is the outlier and
@@ -775,7 +819,9 @@ much more so than in the reference case, while CAH and CHM remain almost
 coincident. This follows immediately from Eq.~\eqref{eq:dw2}: the quantum
 variance saturates at $1/2$ as $T\to0$, whereas the classical variance
 $1/(\beta\omega)$ vanishes, so the quantum anharmonic correction survives and
-the classical one does not. The population splitting of the quantum harmonic
+the classical one does not.
+
+The population splitting of the quantum harmonic
 case \emph{widens} while that of the quantum anharmonic case \emph{narrows},
 and both classical cases narrow; the classical lines again fluctuate more than
 the quantum ones. Remarkably, the large QAH--QHM shift appears almost
@@ -832,8 +878,9 @@ Liouvillian and in the thermal bath average: the quartic residual is
 linearised with the first moment of the bath coordinate, whose quantum
 zero-point weight $\coth(\beta\omega/2)$ and classical weight $1/(\beta\omega)$
 encode the entire quantum--classical distinction through the frequency
-renormalisation $\delta\omega_j^2\simeq3a^2\expval*{\hat q_j^2}$. This single
-relation rationalises the numerical trends: the collapse of the quantum and
+renormalisation $\delta\omega_j^2\simeq3a^2\expval*{\hat q_j^2}$.
+
+This single relation rationalises the numerical trends: the collapse of the quantum and
 classical lines at high temperature and their divergence at low temperature;
 the survival of the quantum anharmonic shift and the suppression of the
 classical one at low temperature; the worsening of the classical approximation
