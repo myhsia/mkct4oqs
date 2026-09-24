@@ -2,7 +2,7 @@
 
 \usepackage{mathtools, bm, anyfontsize, fixdif, derivative, physics3,
             siunitx, orcidlink, caption}
-\captionsetup{justification = raggedright, singlelinecheck = off}
+\captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
 \graphicspath{{./figure/}}
 \DeclareSIUnit \bohr {bohr}
 \usephxmodu{ab, ab.braket, operator}
@@ -121,11 +121,11 @@ the evaluation of that kernel.
 Memory kernel coupling theory (MKCT) addresses this bottleneck by expressing
 the kernel through a closed hierarchy of higher-order moments and auxiliary
 kernels \cite{liu2025mkct,bi2025universal}. In its original \emph{scalar}
-form, MKCT targets a single autocorrelation function,
+form, MKCT targets a single auto-correlation function,
 \[
   C_{AA}(t) = \Tr[\upe^{\iu\hat Ht}\hat A\upe^{-\iu\hat Ht}\hat A\hat\rho_0],
 \]
-whose trailing operator $\hat A$ restricts the method to autocorrelations and
+whose trailing operator $\hat A$ restricts the method to auto-correlations and
 prevents the evaluation of general expectation values such as populations
 \cite{liu2025mkct,bi2025universal}.
 
@@ -458,7 +458,7 @@ For the two-level spin-boson model we use the orthonormal basis
   \hat\phi_1=\ketbra|0><1|,\quad
   \hat\phi_2=\ketbra|1><0|,\quad
   \hat\phi_3=\kbproj1.
-\end{equation}
+\end{equation}j
 An arbitrary operator is expanded as
 $\hat A=\sum_i A_i\hat\phi_i$ with
 $A_i=\Tr[\hat A\hat\phi_i^\dagger]$. The basis correlation matrix
@@ -569,7 +569,7 @@ the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
 
 \begin{table}[htbp]
-  \renewcommand*\arraystretch{1.5}
+  \renewcommand*\arraystretch{1.2}
   \centering
   \caption{\label{tab:cases}The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
@@ -600,7 +600,7 @@ families contribute.
 
 \section{Numerical Results}\label{sec:num}
 
-\subsection{Model, parameters, and methods}
+\subsection{Model, parameters, and methods}\label{subsec:methods}
 
 Unless otherwise stated, an Ohmic spectral density is used
 \cite{Leggett1984,Garg1985},
@@ -627,7 +627,7 @@ Eqs.~\eqref{eq:eta_quantum}--\eqref{eq:theta} evaluate in closed form to
 \begin{equation}\label{eq:ohmic_kernels}
   \begin{aligned}
     \theta_n&=2\lambda(n+1)!\omega_C^{n+1},\\
-    \eta_n^\text{cl}&=2\lambda n!\frac{\omega_C^{n}}{\beta},\\
+    \eta_n^\text{cl}&=2\lambda n! \omega_C^{n}/\beta,\\
     \eta_n^\text{q}&=\lambda(n+1)!
       \ab[\omega_C^{n+1}+\frac{2}{\omega_C}\sum_{k=1}^\infty
       \ab(\frac1{\omega_C}+k\beta)^{-(n+2)}],
@@ -643,7 +643,7 @@ quadratic spin-boson model is introduced separately in
 Sec.~\ref{subsec:qsbm}.
 
 The populations are computed from the factorized
-initial state $\hat\rho_0=\kbproj0$, the autocorrelation
+initial state $\hat\rho_0=\kbproj0$, the auto-correlation
 $\expval*{\sigma_x(t)\sigma_x(0)}$ of Eq.~\eqref{eq:two-time-corr} from the
 time-zero operator $\sigma_x\kbproj0$, and the cross-correlation
 $\expval*{\sigma_x(t)\sigma_y(0)}$ from $\sigma_y\kbproj\psi$ with
@@ -709,7 +709,7 @@ equilibrium polarisation.
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=2]{fssh@A-base_line.pdf}
   \end{minipage}
-  \caption{Autocorrelation function for the reference scenario,
+  \caption{Auto-correlation function for the reference scenario,
     demonstrating that the MKCT has converged.
     Parameters as in Fig.~\zref{fig:A.pop}.}
   \label{fig:A.corr}
@@ -787,7 +787,7 @@ when $\alpha_2=0$.
 
 \twocolumngrid
 
-Figure~\zref{fig:L} shows the population, autocorrelation, and
+Figure~\zref{fig:L} shows the population, auto-correlation, and
 cross-correlation for this model. Compared with the linear coupling, all four
 variants converge markedly more slowly, the classical case slowest of all
 because its classical-nuclei fluctuations persist longest. The two populations
@@ -813,7 +813,7 @@ $\hat V=\hat\sigma_z$, the Hamiltonian commutes with the spin-flip/parity
 operator $\hat P=\hat\sigma_x\otimes\hat\Pi$
 ($\hat\Pi:\hat q_j\mapsto-\hat q_j$, $\hat p_j\mapsto-\hat p_j$), which leaves
 the measured operator invariant and keeps the quantum reduced state real, so
-the commutator part of the autocorrelation vanishes \cite{Leggett1984},
+the commutator part of the auto-correlation vanishes \cite{Leggett1984},
 \[
   \Im C_{xx}(t)
 = -\frac\iu2\expval{[\hat\sigma_x(t), \hat\sigma_x(0)]}
@@ -1030,7 +1030,7 @@ are available from the Zenodo repository (Ref~).
 \label{app:workflow}
 
 This appendix computes, step by step, the first few matrix moments for the
-reference parameter set (\texttt{A-base\_line}) and for all four bath cases.
+reference parameters of Sec.~\zref{subsec:methods} and for all four bath cases.
 Only matrix multiplication and elementary integrals are used, and every
 intermediate quantity is given explicitly.
 
@@ -1046,7 +1046,8 @@ order no Liouvillian acts, so $\bm\Omega_0=\bm 1_4$.
 
 \subsection{The model in numbers}
 
-For \texttt{A-base\_line} the two-level system and coupling are
+For the reference parameters of Sec.~\zref{subsec:methods} the two-level
+system and coupling are
 \begin{equation}
   \hat H_\text{sys}=\omega_s\hat\sigma_z+\Omega\hat\sigma_x,
 \qquad
@@ -1061,9 +1062,9 @@ described below,
 
 \subsection{Rescaling (numerical device)}
 
-The raw parameters of \texttt{A-base\_line} are $\omega_s=\Omega=1$,
+The raw reference parameters are $\omega_s=\Omega=1$,
 $\beta=0.6$, $\lambda=0.4$, $\omega_C=4$, and $a'=0.4$. Before evaluating the
-integrals, the moment code (\texttt{moments.py}) multiplies every frequency and
+integrals, the moment code multiplies every frequency and
 $\lambda$ by $\text{scale}=s=0.3$ and divides $\beta$ by the same factor, which
 keeps the hierarchy numerically well conditioned. The kernels and moments
 actually computed (and stored) therefore carry the factor
@@ -1233,7 +1234,7 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
 
 \begin{table}[htbp]
   \centering
-  \caption{\label{tab:app:kernels}Bath kernels for \texttt{A-base\_line}
+  \caption{\label{tab:app:kernels}Bath kernels for the reference parameters
     (rescaled units).}
   \begin{ruledtabular}
   \begin{tabular}{lcccc}
@@ -1269,7 +1270,7 @@ The populations follow from the diagonal basis operators,
   P_1(t)=\sum_{ij}(\phi_3)_i\mathcal C_{ij}(t)\sigma_{0,j}^*,
 \end{equation}
 with $\mathcal C_{ij}(t)$ obtained from the GQME \eqref{eqn:mori_gqme} and the
-kernel built from $\{\bm\Omega_n\}$. The autocorrelation is the $\hat\phi_1$,
+kernel built from $\{\bm\Omega_n\}$. The auto-correlation is the $\hat\phi_1$,
 $\hat\phi_2$ block of the same matrix (since
 $\hat\sigma_x=\hat\phi_1+\hat\phi_2+\text{h.c.}$), and the cross-correlation
 uses $\hat\sigma_y=\iu(\hat\phi_2-\hat\phi_1)+\text{h.c.}$. Repeating the
