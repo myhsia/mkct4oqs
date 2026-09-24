@@ -307,16 +307,27 @@ reads
 \end{align*}
 
 \subsubsection{Quantum and classical anharmonic bath}
-Replacing the harmonic potential by a Morse potential and expanding to quartic
-order gives \cite{baird2025anharmonic}
+Replacing the harmonic potential of each mode by a Morse potential
+$V_\text{Morse}(\hat q_j)=D_j(1-\upe^{-a'\hat q_j})^2$ with
+$D_j=\omega_j/(2a'^2)$ (so that its harmonic part is $(\omega_j/2)\hat q_j^2$),
+and expanding to quartic order \cite{baird2025anharmonic},
+\[
+  (1-\upe^{-a'\hat q_j})^2
+= a'^2\hat q_j^2-a'^3\hat q_j^3+\frac{7a'^4}{12}\hat q_j^4+o(\hat q_j^5).
+\]
+Retaining only the even quartic truncation---the odd cubic term, which would
+merely shift the equilibrium, is dropped---and writing it as
+$(\omega_j/4)a^2\hat q_j^4$ gives the quartic coefficient used in this work,
+\[
+  a^2=\frac76 a'^2,\qquad a=\sqrt{\frac76}\,a'\approx0.432,
+\]
+and hence
 \begin{equation}\label{eq:anharmonic.bath}
   \hat H_\text{bath}^\text{anh}
 = \sum_j \ab[\frac{\omega_j}{2}(\hat p_j^2+\hat q_j^2)
         + \frac14\omega_j a^2\hat q_j^4],
 \end{equation}
-where the quartic coefficient is related to the usual expansion parameter by
-$a^2=\frac76 a'^2$ (in this work $a'=\qty{0.4}{\per\bohr}$, hence
-$a = \sqrt{7/6} a'\approx0.432$). The coordinate equation is unchanged,
+where $a'=\qty{0.4}{\per\bohr}$ is the Morse range parameter. The coordinate equation is unchanged,
 \begin{equation}\label{eq:anharm.Q}
   \iu\mathcal L_\text{bath}^\text{anh}\hat Q_m = +\hat P_{m+1},
 \end{equation}
