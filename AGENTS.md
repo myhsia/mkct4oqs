@@ -178,6 +178,16 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
 - Keep cross-references label-strong: every symbol used should link, directly or via a chain,
   to its defining equation, and each `\eqref` should point to the equation that *explains* the
   quantity; after moving an equation, fix any ranges that then read backwards.
+- LaTeX source style (spacing is cosmetic but kept uniform): put spaces around relations and
+  binary operators (`a = b`, `a + b`, `a - b`), space before operator-like macros and before
+  `\d` (`\lambda\omega_C \int ... \d x`), and align continuation lines under the leading
+  expression; leave scripts compact (`\sum_{k=1}`). Write single-token `\frac` arguments
+  without braces (`\frac12`, `\frac2\pi`, `\frac\iu2`). Do not use `\,` in math. A delimiter
+  that would span a `\\` must use manual sizes (`\big`/`\Big`/`\Biggl`), since `\ab` cannot
+  cross a line break.
+- Alignment style: in `align`/`aligned`/`alignat` etc. write `& =` with a space (never `&=`);
+  column-align the entries of matrices (`pmatrix`), `dcases`/`cases`, and tables in the source
+  (pad each column to its maximum width, single ` & ` separators).
 
 **Figures.** Read from `context/figure/`, which holds copies of `source/output/figures/*.pdf`
 (and is gitignored). After changing the pipeline, regenerate and re-copy them.

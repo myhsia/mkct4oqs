@@ -14,7 +14,10 @@ metadata:
   not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
   them back; build on top of them, and if they cause a problem (e.g., a compile overfull), flag it
   instead of silently undoing.
-- Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style).
+- Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style):
+  impersonal prose, label-strong cross-references, no `\,`/em dashes/code-like strings, and the
+  house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`),
+  `& =` alignment tabs, and column-aligned matrices/tables in the source.
 
 ## Background
 
