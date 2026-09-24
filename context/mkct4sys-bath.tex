@@ -281,9 +281,12 @@ direct term of Eq.~\eqref{eq:quantum.Liouvillian.act.bath}, with the mode
 action of Eq.~\eqref{eq:classical.Liouvillian.act.QP}.
 
 The interaction Liouvillian is fixed by imposing the canonical detailed-balance
-condition $\mathcal L\hat\rho_\text{eq}=0$ for
-$\hat\rho_\text{eq}=\upe^{-\beta(\hat H_\text{sys}+VU(\hat q))}
-\hat\rho_\text{eq}^\text{bath}$. The resulting Heisenberg action is
+condition $\mathcal L\hat\rho_\text{eq}=0$ for the equilibrium state
+\[
+  \hat\rho_\text{eq}
+= \upe^{-\beta(\hat H_\text{sys}+VU(\hat q))}\hat\rho_\text{eq}^\text{bath}.
+\]
+The resulting Heisenberg action is
 \begin{equation}\label{eq:classical.system-bath}
   \iu\mathcal L_\text{sys-bath}\hat A
 = \iu[\hat V,\hat A]U(\hat q)-\hat V\{\hat U(\hat q),\hat A\},
@@ -423,8 +426,11 @@ Gaussian generating function of Eq.~\eqref{eq:genfunc}. For the quantum case,
 which follows from the harmonic-bath operator identity for
 $\exp(\lambda\hat Q)\exp(\lambda'\hat P)$ (see, e.g.,
 Ref.~\cite{bi2025universal}). The desired average is
-$\prod_a\partial_{\lambda_a}\prod_c\partial_{\lambda'_c}
-f|_{\lambda=\lambda'=0}$. Because $f$ is even, the average vanishes unless both
+\[
+  \prod_a\partial_{\lambda_a}\prod_c\partial_{\lambda'_c}
+  f\Big|_{\lambda=\lambda'=0}.
+\]
+Because $f$ is even, the average vanishes unless both
 the number of $Q$ factors and the number of $P$ factors are even, and when it
 is non-zero it reduces to a sum over pairings (Hafnian).
 
@@ -458,12 +464,16 @@ For the two-level spin-boson model we use the orthonormal basis
   \hat\phi_1=\ketbra|0><1|,\quad
   \hat\phi_2=\ketbra|1><0|,\quad
   \hat\phi_3=\kbproj1.
-\end{equation}j
+\end{equation}
 An arbitrary operator is expanded as
 $\hat A=\sum_i A_i\hat\phi_i$ with
 $A_i=\Tr[\hat A\hat\phi_i^\dagger]$. The basis correlation matrix
-$\mathcal C_{ij}(t)=\Tr[(\upe^{\iu\mathcal Lt}\hat\phi_i)\hat\phi_j^\dagger
-\hat\rho_\text{eq}^\text{bath}]$ obeys the GQME
+\begin{equation}\label{eq:Cij}
+  \mathcal C_{ij}(t)
+= \Tr\ab[(\upe^{\iu\mathcal Lt}\hat\phi_i)\hat\phi_j^\dagger
+  \hat\rho_\text{eq}^\text{bath}]
+\end{equation}
+obeys the GQME
 \begin{equation}\label{eqn:mori_gqme}
   \odv*{\bm{\mathcal C}(t)}t
 = \bm\Omega\bm{\mathcal C}(t)+\int_0^t\d\tau \bm{\mathcal K}(\tau)
@@ -487,7 +497,9 @@ with the frequency matrix and memory kernel
   \Omega_{ij}\equiv(\iu\mathcal L\hat\phi_i,\hat\phi_j),\qquad
   \mathcal K_{ij}(t)\equiv(\iu\mathcal L\hat f_i(t),\hat\phi_j),
 \end{equation}
-$\hat f_i(t)=\upe^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i$
+\[
+  \hat f_i(t)=\upe^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i,
+\]
 and $\mathcal Q=\bm1-\mathcal P$.
 
 The tensorial MKCT promotes the scalar
@@ -1110,9 +1122,15 @@ with the Gaussian (Wick) pairings giving all higher moments.
 
 \subsection{The Liouvillian on the basis}
 
-Acting with $\iu\mathcal L=\iu[\hat H_\text{sys}, \mathord \cdot]+\iu\mathcal
-L_\text{bath}+\iu[\hat V\hat q,\mathord \cdot]$ on the four basis operators and using
-the algebra above, one obtains the four compact results
+Acting with
+\[
+  \iu\mathcal L
+= \iu[\hat H_\text{sys},\mathord\cdot]
++ \iu\mathcal L_\text{bath}
++ \iu[\hat V\hat q,\mathord\cdot]
+\]
+on the four basis operators and using the algebra above, one obtains the four
+compact results
 \begin{align}
   \iu\mathcal L\hat\phi_0
   &=\iu\Omega(\hat\phi_2-\hat\phi_1),\\
@@ -1269,7 +1287,8 @@ The populations follow from the diagonal basis operators,
   P_0(t)=\sum_{ij}(\phi_0)_i\mathcal C_{ij}(t)\sigma_{0,j}^*,\qquad
   P_1(t)=\sum_{ij}(\phi_3)_i\mathcal C_{ij}(t)\sigma_{0,j}^*,
 \end{equation}
-with $\mathcal C_{ij}(t)$ obtained from the GQME \eqref{eqn:mori_gqme} and the
+with $\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij} obtained from the GQME
+\eqref{eqn:mori_gqme} and the
 kernel built from $\{\bm\Omega_n\}$. The auto-correlation is the $\hat\phi_1$,
 $\hat\phi_2$ block of the same matrix (since
 $\hat\sigma_x=\hat\phi_1+\hat\phi_2+\text{h.c.}$), and the cross-correlation
