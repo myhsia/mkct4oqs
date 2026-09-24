@@ -8,6 +8,14 @@ metadata:
   workflow: github
 ---
 
+## Repository rules
+
+- **Preserve the user's uncommitted changes.** If `git status` shows uncommitted changes you did
+  not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
+  them back; build on top of them, and if they cause a problem (e.g., a compile overfull), flag it
+  instead of silently undoing.
+- Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style).
+
 ## Background
 
 MKCT is a calculation method for open quantum systems. The moments should be calculated first, then the memory kernel is

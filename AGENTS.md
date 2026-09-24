@@ -19,6 +19,13 @@ Any tool that reads files (`read`, `glob`, `grep`, `bash` with file-reading comm
 Scientific background, MKCT theory, and the former/current work are described in
 [`.opencode/skills/SKILL.md`](./.opencode/skills/SKILL.md); load the `mkct` skill for the physics.
 
+## Working with this repository
+
+- **Preserve the user's uncommitted changes.** If `git status` shows uncommitted changes you did
+  not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
+  them back. Build on top of them; if they cause a problem (e.g., a compile overfull), flag it
+  instead of silently undoing.
+
 ## Environment
 
 1. A conda virtual environment `mkct` has been created with the packages in `./source/requirements.txt` installed.
@@ -160,6 +167,17 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   products; `\iu` (imaginary), `\upe^{}` (exponential), `\d` (differential; never `\,`/`\!`
   or `\, \mathrm d`), `\ab(...)` delimiters (not `\left/\right`), and `\mathord\cdot`
   (not bare `\cdot`); use the `physics3` macros.
+- No code-like strings in the rendered text (`\texttt{A-base\_line}`, filenames such as
+  `moments.py`); describe physically and `\eqref`/`\zref` the relevant definition or section.
+- Move over-long or multi-line inline formulas to a display (`\[...\]`, `align*`, `multline*`);
+  label and `\eqref` only if the equation is actually referenced.
+- After an equation environment the text continues *without* paragraph indent; insert a blank
+  line when the following sentence begins a new paragraph.
+- Use `\equiv` when defining a new symbol; use `=` for derived relations and physical
+  assignments.
+- Keep cross-references label-strong: every symbol used should link, directly or via a chain,
+  to its defining equation, and each `\eqref` should point to the equation that *explains* the
+  quantity; after moving an equation, fix any ranges that then read backwards.
 
 **Figures.** Read from `context/figure/`, which holds copies of `source/output/figures/*.pdf`
 (and is gitignored). After changing the pipeline, regenerate and re-copy them.
