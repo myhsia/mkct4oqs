@@ -64,6 +64,7 @@ This article is originally implemented in [this folder](./bibliography/01-scalar
 
 3. <a id="tensor_mkct"></a>The published article
 [Generalized quantum master equation from memory kernel coupling theory](./bibliography/03-tensor_MKCT/drafts/05-population.tex)
+(*J. Chem. Theory Comput.* **22**, 4288 (2026); key `bi2026gqme`)
 is based on [2](#mkct_2), it calculated the moments under the quantum harmonic case in the matrix form by
 
     - replacing the basis operator to a basis operator list and
@@ -149,7 +150,11 @@ Building on the four cases above, the moment library now supports:
   [`expval_bath_poly.py`](./source/library/symb_moments/expval_bath_poly.py)) linearises the quartic residual
   `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_{n+1}`,
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
-- Regression check: `python source/library/surface_hopping/validation.py`.
+- **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
+  `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
+- **Coupling strength**: a larger `lambd` is a stronger system–bath coupling; `J-weak_coupling` is
+  `lambd: "/1.6"` (λ=0.25) and `K-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
+- Regression check: `python library/surface_hopping/validation.py` (run from `./source`).
 
 ### 4. Surface-hopping reference dynamics (current session)
 
@@ -176,7 +181,10 @@ admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 
 - Run everything from `./source` with the `mkct` conda env active.
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
-  reported time axis is physical.
+  reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
+  and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
+- A larger `lambd` is a stronger system–bath coupling; `J-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
+  `K-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
 - The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
 
@@ -185,5 +193,5 @@ admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 ```bash
 python moments.py && python heom.py && python sh.py && python mkct_matrix.py && python npzplot.py
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
-python source/library/surface_hopping/validation.py       # SH regression suite
+python library/surface_hopping/validation.py              # SH regression suite
 ```

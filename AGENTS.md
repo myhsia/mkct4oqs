@@ -62,12 +62,19 @@ Library in `./source/library`:
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
 - **`scale` is a numerical device only.** Physical parameters are the raw YAML values and the reported
-  time axis is physical; the solver internally rescales by `scale`. Do not treat `scale` as a physical parameter.
+  time axis is physical; the solver internally rescales by `scale`. With `scale = s`, the stored moments and
+  kernels carry `Omega_n^s = s^n Omega_n` and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers
+  physical values via `Omega/s` and `Kt/s^2` (i.e. `Omega_n = Omega_n^s / s^n`). Do not treat `scale` as a
+  physical parameter.
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
 - **System–bath coupling**: `LSBM` uses `V = sigma_z`; `QSBM` (config `L-linear_quad`) uses `V = |1><1|`
   (quadratic coupling), with `H_sys = 2*ws|1><1| + Omega*sigma_x`.
+- **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `J-weak_coupling` uses
+  `lambd: "/1.6"` (λ=0.25) and `K-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
+- **Figure colours** (`npzplot.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
+  solid, CAH `C2` green dotted, HEOM black solid.
 - **Output schema**: results are written with `fsutils.save_time` as
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`); `<tag>` is `qhm/qah/chm/cah`,
   `heom`, or `<method>_<case>` (`mash`/`fssh`).
@@ -112,7 +119,31 @@ is compiled with `latexmk`, which runs the bibtex passes automatically. Run from
 latexmk -pdf -synctex=1 mkct4sys-bath.tex
 ```
 
-Figures are read from `context/figure/` (copies of `source/output/figures/*.pdf`).
+**Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath
+averages; Tensorial MKCT and the GQME; Summary of the four cases), Numerical Results
+(Model, parameters, and methods; Reference scenario; Spin-boson model with linear and
+quadratic coupling; Robustness across parameter regimes), Conclusion, and the appendix
+"Detailed workflow of the moment calculation".
+
+**Bibliography.** `context/reference.bib` uses a canonical field order, aligned `=`,
+lowercase field names, braced values, numeric months, and official journal abbreviations;
+duplicate keys are merged (currently ~35 entries).
+
+**Writing style.**
+- Impersonal prose (no first-person "we"); prefer "detailed workflow" over "by hand".
+- Avoid em dashes (`---`) and long itemized lists; prefer prose with paragraph breaks.
+- Name scenarios by physical descriptions, not config codes; put the real parameter values
+  in the figure captions; keep trend statements qualitative (natural units make numerical
+  values meaningless).
+- Define each acronym once at first body use (the abstract defines only those it reuses,
+  e.g. MKCT).
+- LaTeX: `\kbproj0`/`\kbproj1` for same-label outer products and `\ketbra|a><b|` for cross
+  products; `\iu` (imaginary), `\upe^{}` (exponential), `\d` (differential; never `\,`/`\!`
+  or `\, \mathrm d`), `\ab(...)` delimiters (not `\left/\right`), and `\mathord\cdot`
+  (not bare `\cdot`); use the `physics3` macros.
+
+**Figures.** Read from `context/figure/`, which holds copies of `source/output/figures/*.pdf`
+(and is gitignored). After changing the pipeline, regenerate and re-copy them.
 
 ## Validation
 
