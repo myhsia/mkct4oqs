@@ -16,6 +16,9 @@ Additionally, `./output/` and all its subdirectories except for `./output/data/`
 
 Any tool that reads files (`read`, `glob`, `grep`, `bash` with file-reading commands) must respect these restrictions.
 
+Scientific background, MKCT theory, and the former/current work are described in
+[`.opencode/skills/SKILL.md`](./.opencode/skills/SKILL.md); load the `mkct` skill for the physics.
+
 ## Environment
 
 1. A conda virtual environment `mkct` has been created with the packages in `./source/requirements.txt` installed.
@@ -69,8 +72,10 @@ Library in `./source/library`:
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
-- **System–bath coupling**: `LSBM` uses `V = sigma_z`; `QSBM` (config `L-linear_quad`) uses `V = |1><1|`
-  (quadratic coupling), with `H_sys = 2*ws|1><1| + Omega*sigma_x`.
+- **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
+  factors of the papers are doubled — `LSBM` has `H_sys = ws*sigma_z + Omega*sigma_x`, `V = sigma_z`; `QSBM`
+  (config `L-linear_quad`) has `H_sys = 2*ws|1><1| + Omega*sigma_x`, `V = |1><1|`. Notation map: paper
+  `epsilon` (bias) ↔ config `ws`, paper `Delta` (tunnelling) ↔ config `Omega`.
 - **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `J-weak_coupling` uses
   `lambd: "/1.6"` (λ=0.25) and `K-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
 - **Figure colours** (`npzplot.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
@@ -119,6 +124,15 @@ is compiled with `latexmk`, which runs the bibtex passes automatically. Run from
 latexmk -pdf -synctex=1 mkct4sys-bath.tex
 ```
 
+**Contribution.** Following the scalar MKCT of `10.1063/5.0273707` and the tensorial MKCT of
+`bi2026gqme`, the manuscript extends the framework to anharmonic (`QAH`/`CAH`) and classical
+(`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
+moments, and benchmarks them against HEOM and the MASH/FSSH surface-hopping references. It uses
+the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
+(`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+scenarios are `B`–`K` (bias, tunnelling, bath timescale, temperature, coupling) plus `L`
+(linear–quadratic).
+
 **Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath
 averages; Tensorial MKCT and the GQME; Summary of the four cases), Numerical Results
 (Model, parameters, and methods; Reference scenario; Spin-boson model with linear and
@@ -128,6 +142,11 @@ quadratic coupling; Robustness across parameter regimes), Conclusion, and the ap
 **Bibliography.** `context/reference.bib` uses a canonical field order, aligned `=`,
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
+
+**Figure layout.** `npzplot.py` writes 5-page `A`/`L` PDFs (pop; auto; cross; coherence±) and
+3-page `B`–`K` PDFs (pop; auto+cross; coherence). The manuscript uses only the populations and
+the auto-/cross-correlations: `A` with all three groups (`matrix@`/`mash@`/`fssh@`), `B`–`K` as
+paired `matrix@`-only figures, and `L` in its own subsection; all copies live in `context/figure/`.
 
 **Writing style.**
 - Impersonal prose (no first-person "we"); prefer "detailed workflow" over "by hand".
@@ -156,3 +175,10 @@ python source/library/surface_hopping/validation.py     # SH regression suite (b
 Commits follow the existing history: `type(scope): short summary` with `type` among
 `feat`, `fix`, `tune`, `refactor`, `docs`, `chore`; keep the subject imperative and concise.
 Only commit when explicitly requested; never commit secrets or `output/` artifacts (gitignored).
+
+## Open items
+
+- Regenerate the `J`/`K` figures after the coupling-config swap (the manuscript's coupling text
+  anticipates the corrected figures; the current PDFs predate it).
+- The manuscript appendix is reserved for additional content the author will supply; the current
+  one is the moment-workflow calculation.
