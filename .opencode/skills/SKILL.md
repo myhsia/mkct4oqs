@@ -50,6 +50,11 @@ See the published article
 [Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](./bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
 to learn more.
 
+In the code (`source/library/qutils.py`) `spin_boson(..., nohalf=True)` doubles the system and interaction, so the
+implemented Hamiltonians are `H_sys = ws*sigma_z + Omega*sigma_x`, `V = sigma_z` (LSBM) and
+`H_sys = 2*ws|1><1| + Omega*sigma_x`, `V = |1><1|` (QSBM). The spectral density used throughout is the Ohmic
+`J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`.
+
 ## Former Work
 
 1. <a id="mkct_1"></a>The published article
@@ -90,6 +95,13 @@ configurations in [`./source/config`](./source/config):
 The numerical reference dynamics are computed with qutip's `HEOMSolver` for linear coupling and with the
 extended HEOM (extended DEOM) solver in [`./source/library/extended_heom.py`](./source/library/extended_heom.py)
 for quadratic coupling; see [`./source/heom.py`](./source/heom.py).
+
+**Contribution.** Following the scalar MKCT of [2](#mkct_2) and the tensorial MKCT of [3](#tensor_mkct), the
+project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
+coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the MASH/FSSH
+surface-hopping references. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
+reference parameters (`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+scenarios are `B`–`K` (bias, tunnelling, bath timescale, temperature, coupling) plus `L` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
 
@@ -137,7 +149,7 @@ After the above modifications, the `cases` matrix is changed to
   (False, anharmon, A_list, sigma_0_list, "matrix"),
 ```
 
-### 3. The classical and anharmonic branches (current session)
+### 3. The classical and anharmonic branches
 
 Building on the four cases above, the moment library now supports:
 
@@ -156,7 +168,7 @@ Building on the four cases above, the moment library now supports:
   `lambd: "/1.6"` (λ=0.25) and `K-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Regression check: `python library/surface_hopping/validation.py` (run from `./source`).
 
-### 4. Surface-hopping reference dynamics (current session)
+### 4. Surface-hopping reference dynamics
 
 An independent classical-nuclei reference, implemented in
 [`./source/library/surface_hopping`](./source/library/surface_hopping) and driven by
@@ -169,7 +181,7 @@ An independent classical-nuclei reference, implemented in
   (HEOM + MASH, HEOM + FSSH).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
 
-### 5. Padé-order optimization (current session)
+### 5. Padé-order optimization
 
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
 [`./source/library/mkct_pade_matrix/pade_scan.py`](./source/library/mkct_pade_matrix/pade_scan.py) scans every
@@ -195,3 +207,10 @@ python moments.py && python heom.py && python sh.py && python mkct_matrix.py && 
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
 ```
+
+## Open items
+
+- Regenerate the `J`/`K` figures after the coupling-config swap (the manuscript's coupling text anticipates the
+  corrected figures; the current PDFs predate it).
+- The manuscript appendix is reserved for additional content the author will supply; the current one is the
+  moment-workflow calculation.
