@@ -1110,11 +1110,11 @@ order no Liouvillian acts, so $\bm\Omega_0=\bm 1_4$.
 
 For the reference parameters of Sec.~\zref{subsec:methods} the two-level
 system and coupling are
-\begin{equation}
+\[
   \hat H_\text{sys}=\omega_s\hat\sigma_z+\Omega\hat\sigma_x,
 \qquad
   \hat V U(\hat q)=\hat\sigma_z \hat q,
-\end{equation}
+\]
 with the Ohmic density of Eq.~\eqref{eq:ohmic} and, in the rescaled units
 described below,
 \begin{equation}\label{eq:app:params}
@@ -1130,7 +1130,7 @@ integrals, the moment code multiplies every frequency and
 $\lambda$ by $\text{scale}=s=0.3$ and divides $\beta$ by the same factor, which
 keeps the hierarchy numerically well conditioned. The kernels and moments
 actually computed (and stored) therefore carry the factor
-\begin{equation}
+\begin{equation}\label{eq:app:rescale}
   \theta_n^s=s^{n+2}\theta_n,\qquad
   \eta_n^s=s^{n+2}\eta_n,\qquad
   \bm\Omega_n^s=s^n\bm\Omega_n,
@@ -1138,19 +1138,19 @@ actually computed (and stored) therefore carry the factor
 and the solver recovers physical quantities by dividing the frequency matrix by
 $s$ and the kernel by $s^2$. \emph{Every number in this appendix is the stored
 (rescaled) one}, which is identical to the outputted moment data calculated
-from the supplement material;
-the physical moments follow as $\bm\Omega_n=\bm\Omega_n^s/s^n$.
+from the supplement material; by Eq.~\eqref{eq:app:rescale} the physical
+moments follow as $\bm\Omega_n=\bm\Omega_n^s/s^n$.
 
 \subsection{Pauli and bath algebra}
 
 The two-level system obeys the usual commutators,
-\begin{equation}
+\[
   [\hat\sigma_x,\hat\sigma_y]=2\iu\hat\sigma_z,\quad
   [\hat\sigma_y,\hat\sigma_z]=2\iu\hat\sigma_x,\quad
   [\hat\sigma_z,\hat\sigma_x]=2\iu\hat\sigma_y,
-\end{equation}
+\]
 which, for the basis of Eq.~\eqref{eq:basis}, give the useful products
-\begin{alignat}{2}
+\begin{alignat}{2}\label{eq:app:phi_products}
   [\hat\sigma_x,\hat\phi_0]&=\hat\phi_2-\hat\phi_1,&\quad
   [\hat\sigma_x,\hat\phi_3]&=\hat\phi_1-\hat\phi_2,\\
   [\hat\sigma_x,\hat\phi_1]&=\hat\phi_3-\hat\phi_0,&\quad
@@ -1181,9 +1181,9 @@ Acting with
 + \iu\mathcal L_\text{bath}
 + \iu[\hat V\hat q,\mathord\cdot]
 \]
-on the four basis operators and using the algebra above, one obtains the four
-compact results
-\begin{align}
+on the four basis operators and using the products of
+Eq.~\eqref{eq:app:phi_products}, one obtains the four compact results
+\begin{align}\label{eq:app:Liouv}
   \iu\mathcal L\hat\phi_0
   &=\iu\Omega(\hat\phi_2-\hat\phi_1),\\
   \iu\mathcal L\hat\phi_1
@@ -1203,7 +1203,7 @@ $\expval*{\hat Q_0^2} = \eta_0$.
 \subsection{The moment matrices}
 
 \paragraph{First moment $\bm\Omega_1$.}
-Reading off the coefficients of $(\iu\mathcal L\hat\phi_i)$ in the basis and
+Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
 using $\omega_s=\Omega=0.3$ gives the purely imaginary matrix
 \begin{equation}\label{eq:app:O1}
   \bm\Omega_1=
