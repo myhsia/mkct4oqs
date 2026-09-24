@@ -243,7 +243,6 @@ The system part is common to all cases and stays quantum,
 = \iu[\hat H_\text{sys},\hat O]\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}.
 \]
 
-\subsubsection{Quantum harmonic bath}
 For a harmonic bath the bath Liouvillian acts on the generalized modes as
 \begin{equation}\label{eq:quantum.Liouvillian.act.coordinate_momentum}
   \iu\mathcal L_\text{bath} \hat Q_m = +\hat P_{m+1},\quad
@@ -289,8 +288,8 @@ with the product rule and Eq.~\eqref{eq:order_P_prod_Q} gives the bath action
 where the second line is subsequently normal ordered with
 Eq.~\eqref{eq:order_prod_P_Q}.
 
-\subsubsection{Classical harmonic bath}
-Here the bath variables are canonical phase-space functions with Poisson
+In the classical treatment the bath variables are canonical phase-space
+functions with Poisson
 bracket $\{q_j,p_k\}=\delta_{jk}$, while the \emph{system and interaction stay
 quantum}. The bath Liouvillian is then the Poisson bracket with $\hat H_\text{bath}$,
 and the mode action is identical to Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}.
@@ -325,7 +324,6 @@ reads
     \sum_k\tilde\omega_{n_k}\prod_{\alpha\neq k}\hat P_{n_\alpha}.
 \end{align*}
 
-\subsubsection{Quantum and classical anharmonic bath}
 Replacing the harmonic potential of each mode by a Morse potential
 $V_\text{Morse}(\hat q_j)=D_j(1-\upe^{-a'\hat q_j})^2$ with
 $D_j=\omega_j/(2a'^2)$ (so that its harmonic part is $(\omega_j/2)\hat q_j^2$),
@@ -599,8 +597,6 @@ Eq.~\eqref{eqn:observables},
 In practice, Eq.~\eqref{eqn:mori_gqme} is integrated directly in the time
 domain once the kernel is available.
 
-\subsection{Summary of the four cases}
-
 Table~\ref{tab:cases} collects the differences between the four cases, which
 share the Hamiltonian of Eq.~\eqref{eq:tot.hamiltonian}. The system and the
 interaction remain quantum in all of them; the ``classical'' label refers
@@ -861,7 +857,6 @@ One parameter at a time is now varied relative to the reference case. To keep
 the discussion compact, the scenarios are paired by theme, and each figure
 shows the populations together with the auto- and cross-correlation functions.
 
-\subsubsection{Bias and tunnelling}
 
 Figure~\zref{fig:BC} shows the two bias scenarios. In the first the bias is
 reduced substantially, and in the second it is removed entirely. With a
@@ -895,7 +890,6 @@ much smaller splitting than in the reference case.
     those of the reference case.}
 \end{figure}
 
-\subsubsection{Tunnelling strength}
 
 Figure~\zref{fig:DE} compares the two tunnelling scenarios. The
 weak-tunnelling scenario reduces the tunnelling amplitude and the
@@ -920,7 +914,6 @@ equilibrium.
     case.}
 \end{figure}
 
-\subsubsection{Bath timescale}
 
 Figure~\zref{fig:FG} compares the two bath timescales. The fast-bath scenario
 raises the cutoff frequency and the slow-bath scenario lowers it, so the bath
@@ -959,7 +952,6 @@ slow-bath regime.
     respectively. All other parameters are those of the reference case.}
 \end{figure}
 
-\subsubsection{Temperature}
 
 Temperature is the most informative knob because it enters the zero-point
 factor directly; Fig.~\zref{fig:HI} contrasts the low- and high-temperature
@@ -1002,7 +994,6 @@ equilibrium and respond only linearly to the same correction.
     case.}
 \end{figure}
 
-\subsubsection{Coupling strength}
 
 Figure~\zref{fig:JK} compares the two coupling strengths. The weakly coupled
 scenario (top) retains pronounced coherent oscillations, and its anharmonic
@@ -1064,24 +1055,19 @@ The authors have no conflicts to disclose.
 
 \subsection*{Author Contributions}
 
-\begin{description}
-  \item[Mingyu Xia]\leavevmode
-  \begin{itemize}
-    \item Data curation (equal);
-    \item Software (equal);
-    \item Visualization (equal);
-    \item Writing --- original draft (equal);
-    \item Writing --- review \& editing (equal).
-  \end{itemize}
-  \item[Wenjie Dou]\leavevmode
-  \begin{itemize}
-    \item Conceptualization (equal);
-    \item Data curation (equal);
-    \item Methodology (equal);
-    \item Writing --- original draft (equal);
-    \item Writing --- review \& editing (equal).
-  \end{itemize}
-\end{description}
+\noindent \textbf{Mingyu Xia:}
+Data curation (equal);
+Software (equal);
+Visualization (equal);
+Writing --- original draft (equal);
+Writing --- review \& editing (equal).
+
+\noindent \textbf{Wenjie Dou:}
+Conceptualization (equal);
+Data curation (equal);
+Methodology (equal);
+Writing --- original draft (equal);
+Writing --- review \& editing (equal).
 
 \subsection*{Data Availability}
 
@@ -1096,7 +1082,7 @@ reference parameters of Sec.~\zref{subsec:methods} and for all four bath cases.
 Only matrix multiplication and elementary integrals are used, and every
 intermediate quantity is given explicitly.
 
-\subsection{The recipe}
+\subsection{Setup and conventions}
 
 The moments are the Mori projections defined by Eq.~\eqref{eq:proj_rules} and
 Eq.~\eqref{eqn:mkct_init}, evaluated in the two-level basis of
@@ -1105,8 +1091,6 @@ absorbed into the basis. Because the basis is orthonormal, the projected moment
 is simply the coefficient matrix of the generator, and the only non-trivial
 input is the Gaussian bath average of the accompanying polynomial. At zeroth
 order no Liouvillian acts, so $\bm\Omega_0=\bm 1_4$.
-
-\subsection{The model in numbers}
 
 For the reference parameters of Sec.~\zref{subsec:methods} the two-level
 system and coupling are
@@ -1121,8 +1105,6 @@ described below,
   \omega_s=\Omega=0.3,\quad \beta=2.0,\quad \lambda=0.12,\quad
   \omega_C=1.2,\quad a'=0.12\ (a=0.1296).
 \end{equation}
-
-\subsection{Rescaling (numerical device)}
 
 The raw reference parameters are $\omega_s=\Omega=1$,
 $\beta=0.6$, $\lambda=0.4$, $\omega_C=4$, and $a'=0.4$. Before evaluating the
@@ -1141,7 +1123,7 @@ $s$ and the kernel by $s^2$. \emph{Every number in this appendix is the stored
 from the supplement material; by Eq.~\eqref{eq:app:rescale} the physical
 moments follow as $\bm\Omega_n=\bm\Omega_n^s/s^n$.
 
-\subsection{Pauli and bath algebra}
+\subsection{Basis algebra and the Liouvillian}
 
 The two-level system obeys the usual commutators,
 \[
@@ -1171,8 +1153,6 @@ $\hat P_1$. The bath averages needed below are
 with $\eta_0$ defined in Eq.~\eqref{eq:eta_quantum} (quantum) and
 Eq.~\eqref{eq:eta_classical} (classical), and the Gaussian (Wick) pairings
 giving all higher moments.
-
-\subsection{The Liouvillian on the basis}
 
 Acting with
 \[
@@ -1312,7 +1292,7 @@ shift proportional to $a^2$ that is built from the family-weighted bath
 averages of Eqs.~\eqref{eq:eta_fam_q} (the $g=\coth(\beta\omega/2)$ family, QAH)
 and~\eqref{eq:eta_fam_cl} (the bare family, CAH).
 
-\subsection{Bath averages}
+\subsection{Bath averages and observables}
 
 The kernels entering the moments are the general bath integrals of
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical},
@@ -1337,8 +1317,6 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
   \end{ruledtabular}
 \end{table}
 
-\subsection{The four cases}
-
 Only two ingredients distinguish the four cases: the ordering terms
 $\theta_n$ and the thermal variance. In QHM both the commutators and the
 quantum variance are present; QAH adds the quartic correction
@@ -1352,8 +1330,6 @@ $\bm\Omega_2$ and $\bm\Omega_3$ differ only between the quantum/classical
 pairs; and the anharmonicity first shows up at $\bm\Omega_4$, where the
 quartic correction shifts the $\hat\phi_1$--$\hat\phi_1$ (and
 $\hat\phi_2$--$\hat\phi_2$) entry.
-
-\subsection{From moments to observables}
 
 The same moments determine all the quantities plotted in Sec.~\ref{sec:num}.
 The populations follow from the diagonal basis operators,
