@@ -182,14 +182,21 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   binary operators (`a = b`, `a + b`, `a - b`), space before operator-like macros and before
   `\d` (`\lambda\omega_C \int ... \d x`), and align continuation lines under the leading
   expression; leave scripts compact (`\sum_{k=1}`). Write single-token `\frac` arguments
-  without braces (`\frac12`, `\frac2\pi`, `\frac\iu2`). Do not use `\,` in math. A delimiter
-  that would span a `\\` must use manual sizes (`\big`/`\Big`/`\Biggl`), since `\ab` cannot
-  cross a line break.
+  without braces (`\frac12`, `\frac2\pi`, `\frac\iu2`), and unbrace single-token sub/superscripts
+  and `\text` arguments (`x^*`, `\omega_C^n`, `\text P`; keep braces for `^{-1}`, `^{\dagger}`).
+  Do not use `\,` in math.
+- Delimiters: use `\ab` (auto-sizing and horizontally compact, since it wraps `\left...\right`
+  in `\mathopen{}\mathclose`); do not use bare `\left...\right`. When the auto size over-grows
+  (e.g. the content only carries a `\hat`), set the size explicitly with `\ab\big(...)` /
+  `\ab\Big[...]`. A delimiter that must span a `\\` uses manual sizes (`\big`/`\Big`/`\Biggl`),
+  since `\ab` cannot cross a line break.
 - Alignment style: in `align`/`aligned`/`alignat` etc. write `& =` with a space (never `&=`);
   column-align the entries of matrices (`pmatrix`), `dcases`/`cases`, and tables in the source
   (pad each column to its maximum width, single ` & ` separators).
 - Labelled (first-row/first-col) matrices: use `kbordermatrix` (`\kbordermatrix(){...}`);
   `nicematrix` cannot be used because it is incompatible with RevTeX (`revtex4-2`).
+  Leave the `\kbordermatrix` source layout as is (its label row/column need not be
+  column-aligned); do not ``tidy'' it.
 - Multi-line displays: a single formula broken at a binary operator (`+`, `-`, `\times`) uses
   `multline`/`multline*`; a display with two or more relations (several `=`) stays
   `align`/`aligned`.
