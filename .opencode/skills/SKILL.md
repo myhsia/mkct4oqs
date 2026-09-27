@@ -16,9 +16,11 @@ metadata:
   instead of silently undoing.
 - Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style):
   impersonal prose, label-strong cross-references, no `\,`/em dashes/code-like strings, and the
-  house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`),
-  `& =` alignment tabs, column-aligned matrices/tables in the source, and labelled matrices via
-  `kbordermatrix` (`nicematrix` is incompatible with RevTeX). Display environments: `multline`
+  house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`
+  and sub/superscripts/`\text`), `\ab` delimiters (auto or fixed size `\ab\big(...)`, never bare
+  `\left...\right`), `& =` alignment tabs, column-aligned matrices/tables in the source, and
+  labelled matrices via `kbordermatrix` (`nicematrix` is incompatible with RevTeX; its source
+  layout is exempt from column-alignment and left as is). Display environments: `multline`
   for a single formula split at a binary operator, `align` for multi-relation/labelled-case
   displays, `dcases` for identical-operator case distinctions, and `psmallmatrix` for
   pure-numerical matrices.

@@ -255,7 +255,7 @@ For a harmonic bath the bath Liouvillian acts on the generalized modes as
 Because position and momentum do not commute, the commutator is governed by the
 spectral density $J(\omega)$ of Eq.~\eqref{eq:J},
 \begin{equation}\label{eq:comm_Q_P}
-  \ab[\hat Q_m,\hat P_n]
+  \ab\big[\hat Q_m,\hat P_n]
 = \frac{2\iu}\pi \int_0^\infty \d\omega J(\omega) \omega^{m+n}
 = \iu\theta_{m+n},
 \end{equation}
@@ -566,38 +566,31 @@ projected. The first moment $\bm\Omega \equiv \bm\Omega_1$ is the frequency
 matrix of Eq.~\eqref{eqn:freq_kernel}. Since $\hat\phi_0$ and $\hat\phi_3$ span
 the population sector and $\hat\phi_1$, $\hat\phi_2$ the coherence sector, the
 corresponding sub-matrices of Eq.~\eqref{eqn:Omegan_matrix} are
-\[
-  \bm\Omega_n^\text{P} = \bigl[\Omega_{n,ij}\bigr]_{i,j\in\{0,3\}},
-  \quad
-  \bm\Omega_n^\text{C} = \bigl[\Omega_{n,ij}\bigr]_{i,j\in\{1,2\}},
-\]
-\[
-  \bm\Omega_n^\text{X} = \bigl[\Omega_{n,ij}\bigr]_{i\in\{0,3\},j\in\{1,2\}},
-  \quad
-  \bm\Omega_n^\text{Y} = \bigl[\Omega_{n,ij}\bigr]_{i\in\{1,2\},j\in\{0,3\}},
-\]
-whose explicit elements are
-\begin{align*}
-  \bm\Omega_n^\text{P} &=
-  \kbordermatrix(){ & \kbproj0 & \kbproj1 \\
-                    \kbproj0 & \Omega_{n,00} & \Omega_{n,03}\\
-                    \kbproj1 & \Omega_{n,30} & \Omega_{n,33} },\\
-  \bm\Omega_n^\text{C} &=
-  \kbordermatrix(){ & \ketbra|0><1| & \ketbra|1><0| \\
-                    \ketbra|0><1| & \Omega_{n,11} & \Omega_{n,12}\\
-                    \ketbra|1><0| & \Omega_{n,21} & \Omega_{n,22} },\\
-  \bm\Omega_n^\text{X} &=
-  \kbordermatrix(){ & \ketbra|0><1| & \ketbra|1><0| \\
-                    \kbproj0 & \Omega_{n,01} & \Omega_{n,02}\\
-                    \kbproj1 & \Omega_{n,31} & \Omega_{n,32} },\\
-  \bm\Omega_n^\text{Y} &=
-  \kbordermatrix(){ & \kbproj0 & \kbproj1 \\
-                    \ketbra|0><1| & \Omega_{n,10} & \Omega_{n,13}\\
-                    \ketbra|1><0| & \Omega_{n,20} & \Omega_{n,23} }.
-\end{align*}
-The coupling blocks $\bm\Omega_n^\text{X}$ and $\bm\Omega_n^\text{Y}$ are in
+\begin{alignat*}{3}
+& \bm\Omega_n^\text P &&
+= \ab[\Omega_{n,ij}]_{i,j\in\{0,3\}} &&
+= \kbordermatrix(){ & \kbproj0 & \kbproj1 \\
+           \kbproj0 & \Omega_{n,00} & \Omega_{n,03}\\
+           \kbproj1 & \Omega_{n,30} & \Omega_{n,33} },\\
+& \bm\Omega_n^\text C &&
+= \ab[\Omega_{n,ij}]_{i,j\in\{1,2\}} &&
+= \kbordermatrix(){ & \ketbra|0><1| & \ketbra|1><0| \\
+      \ketbra|0><1| & \Omega_{n,11} & \Omega_{n,12}\\
+      \ketbra|1><0| & \Omega_{n,21} & \Omega_{n,22} },\\
+& \bm\Omega_n^\text X &&
+= \ab[\Omega_{n,ij}]_{\substack{i\in\{0,3\}\\j\in\{1,2\}}} &&
+= \kbordermatrix(){ & \ketbra|0><1| & \ketbra|1><0| \\
+           \kbproj0 & \Omega_{n,01} & \Omega_{n,02}\\
+           \kbproj1 & \Omega_{n,31} & \Omega_{n,32} },\\
+& \bm\Omega_n^\text Y &&
+= \ab[\Omega_{n,ij}]_{\substack{i\in\{1,2\}\\j\in\{0,3\}}} &&
+= \kbordermatrix(){ & \kbproj0 & \kbproj1 \\
+      \ketbra|0><1| & \Omega_{n,10} & \Omega_{n,13}\\
+      \ketbra|1><0| & \Omega_{n,20} & \Omega_{n,23} }.
+\end{alignat*}
+The coupling blocks $\bm\Omega_n^\text X$ and $\bm\Omega_n^\text Y$ are in
 general non-zero, so $\bm\Omega_n$ is a full block matrix rather than a direct
-sum $\bm\Omega_n^\text{P} \oplus \bm\Omega_n^\text{C}$ of the two sectors.
+sum $\bm\Omega_n^\text P \oplus \bm\Omega_n^\text C$ of the two sectors.
 
 The higher-order time derivatives of the kernel at $t = 0$ follow from the
 recursion of Eq.~\eqref{eqn:dK},
@@ -642,13 +635,13 @@ $\bm{\mathcal C}(t)$ of Eq.~\eqref{eq:Cij} through Eq.~\eqref{eqn:mori_gqme},
 and the observables follow from
 Eq.~\eqref{eqn:observables},
 \begin{equation}\label{eqn:observables}
-  \begin{aligned}
+  \begin{alignedat}{2}
     & \expval*{\hat A(t)} &&
-    = \sum_{ij} A_i\mathcal C_{ij}(t)\sigma_{0,j}^{*},\\
+    = \sum_{ij} A_i\mathcal C_{ij}(t)\sigma_{0,j}^*,\\
     & C_{AB}(t)           &&
     = \sum_{ij} A_i\mathcal C_{ij}(t)
       \Tr \ab[\hat\phi_j(\hat B\hat\sigma_0)^\dagger].
-  \end{aligned}
+  \end{alignedat}
 \end{equation}
 
 In practice, Eq.~\eqref{eqn:mori_gqme} is integrated directly in the time
@@ -1162,7 +1155,8 @@ described below,
 \begin{equation}\label{eq:app:params}
   \begin{alignedat}{3}
   & \omega_s = 0.3, & \quad & \beta    = 2.0, & \quad & \lambda = 0.12,\\
-  & \Omega   = 0.3, & \quad & \omega_C = 1.2, & \quad & a' = 0.12\ (a = 0.1296).
+  & \Omega   = 0.3, & \quad & \omega_C = 1.2, & \quad & a' = 0.12
+    \enspace (a = 0.1296).
   \end{alignedat}
 \end{equation}
 
@@ -1225,15 +1219,15 @@ on the four basis operators and using the products of
 Eq.~\eqref{eq:app:phi_products}, one obtains the four compact results
 \begin{align}\label{eq:app:Liouv}
   \iu\mathcal L\hat\phi_0
-  & = \iu\Omega(\hat\phi_2 - \hat\phi_1),\\
+  & = \iu \Omega \ab\big(\hat\phi_2 - \hat\phi_1),\\
   \iu\mathcal L\hat\phi_1
-  & = \iu\big(2\omega_s\hat\phi_1 + \Omega(\hat\phi_3 - \hat\phi_0)\big)
+  & = \iu \ab\big(2\omega_s\hat\phi_1 + \Omega\ab\big(\hat\phi_3 - \hat\phi_0))
     + 2\iu\hat\phi_1\hat Q_0,\\
   \iu\mathcal L\hat\phi_2
-  & = \iu \ab( -2\omega_s\hat\phi_2 + \Omega(\hat\phi_0 - \hat\phi_3))
+  & = \iu \ab\big(-2\omega_s\hat\phi_2 + \Omega\ab\big(\hat\phi_0 - \hat\phi_3))
     - 2\iu\hat\phi_2\hat Q_0,\\
   \iu\mathcal L\hat\phi_3
-  & = \iu\Omega(\hat\phi_1 - \hat\phi_2).
+  & = \iu \Omega \ab\big(\hat\phi_1 - \hat\phi_2).
 \end{align}
 The terms carrying a single $\hat Q_0$ will drop out on average because
 $\expval*{\hat Q_0} = 0$ [Eq.~\eqref{eq:app:bathavg}]; they only matter at the
