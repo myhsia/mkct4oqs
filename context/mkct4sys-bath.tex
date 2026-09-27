@@ -198,7 +198,7 @@ The coupling defines the spectral density
 \end{equation}
 
 The system will be a two-level spin-boson model with either a linear coupling
-($V = \hat\sigma_z$) or a linear-quadratic coupling ($V = \kbproj1$).
+($\hat V = \hat\sigma_z$) or a linear-quadratic coupling ($\hat V = \kbproj1$).
 Throughout, $\hbar = k_B = 1$ is set. The two-time correlation function of an operator
 $\hat A$ is
 \begin{equation}\label{eq:two-time-corr}
@@ -293,7 +293,7 @@ Eq.~\eqref{eq:order_prod_P_Q}.
 In the classical treatment the bath variables are canonical phase-space
 functions with Poisson
 bracket $\{q_j,p_k\} = \delta_{jk}$, while the \emph{system and interaction stay
-quantum}. The bath Liouvillian is then the Poisson bracket with $\hat H_\text{bath}$,
+quantum}. The bath Liouvillian is then the Poisson bracket with $H_\text{bath}$,
 and the mode action is identical to Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}.
 Since classical variables commute, \emph{all} ordering terms in
 Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} vanish identically,
@@ -305,25 +305,25 @@ The interaction Liouvillian is fixed by imposing the canonical detailed-balance
 condition $\mathcal L\hat\rho_\text{eq} = 0$ for the equilibrium state
 \begin{equation}\label{eq:rho_eq}
   \hat\rho_\text{eq}
-= \upe^{-\beta(\hat H_\text{sys}+VU(\hat q))}\hat\rho_\text{eq}^\text{bath}.
+= \upe^{-\beta(\hat H_\text{sys}+\hat V U(q))}\hat\rho_\text{eq}^\text{bath}.
 \end{equation}
 The resulting Heisenberg action is
 \begin{equation}\label{eq:classical.system-bath}
   \iu\mathcal L_\text{sys-bath}\hat A
-= \iu[\hat V,\hat A]U(\hat q) - \hat V\{\hat U(\hat q),\hat A\},
+= \iu[\hat V,\hat A]U(q) - \hat V\{U(q),\hat A\},
 \end{equation}
 so that $\hat V$ multiplies on the left; this ordering is essential for
 consistency with detailed balance, Eq.~\eqref{eq:rho_eq}.
 
 For a general generator
-$\hat G$, using $\{\hat P_{n_k},U(\hat q)\} = -U'(\hat q)\tilde\omega_{n_k}$ with
+$\hat G$, using $\{P_{n_k},U(q)\} = -U'(q)\tilde\omega_{n_k}$ with
 the spectral moments $\tilde\omega_n = \sum_jc_j^2\omega_j^n$, the Poisson part
 reads
 \begin{multline*}
     \iu\mathcal L_\text{sys-bath}\hat G
-  = \iu[\hat V,\hat O]U(\hat q) \prod_j\hat Q_{m_j} \prod_k\hat P_{n_k}\\
-    - \hat V\hat O U'(\hat q) \prod_j\hat Q_{m_j}
-    \sum_k\tilde\omega_{n_k} \prod_{\alpha\neq k}\hat P_{n_\alpha}.
+  = \iu[\hat V,\hat O]U(q) \prod_j Q_{m_j} \prod_k P_{n_k}\\
+    - \hat V\hat O U'(q) \prod_j Q_{m_j}
+    \sum_k\tilde\omega_{n_k} \prod_{\alpha\neq k} P_{n_\alpha}.
 \end{multline*}
 
 Replacing the harmonic potential of each mode by a Morse potential
@@ -361,11 +361,12 @@ coordinate, i.e.\ $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ is used in the
 spirit of a Gaussian (Wick) decoupling~\cite{bi2025universal}. \emph{The entire difference between the quantum and
 classical anharmonic cases resides in the thermal variance}:
 \begin{equation}\label{eq:anharm.linearised}
-  \iu\mathcal L_\text{bath}^\text{anh}\hat P_n =
-  \begin{dcases*}
-    -\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}, & (QAH)\\
-    -\hat Q_{n+1} - \frac{3a^2}\beta\hat Q_n, & (CAH)
-  \end{dcases*}
+  \begin{aligned}
+    \text{QAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
+      & = -\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1},\\
+    \text{CAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}P_n
+      & = -Q_{n+1} - \frac{3a^2}\beta Q_n,
+  \end{aligned}
 \end{equation}
 with the thermal-weight mode
 \begin{equation}\label{eq:Rm}
@@ -376,7 +377,7 @@ $\hat R_m$ of Eq.~\eqref{eq:Rm} belong to a different weight family, they do not
 with the momentum modes, and the ordering terms
 Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} reappear with
 mixed families (see below). For the classical case the correction
-$-(3a^2/\beta)\hat Q_n$ is purely real and carries the bare family only.
+$-(3a^2/\beta)Q_n$ is purely real and carries the bare family only.
 
 Equation~\eqref{eq:anharm.linearised}, obtained from
 Eqs.~\eqref{eq:anharmonic.bath} and~\eqref{eq:anharm.P} together with the
@@ -417,10 +418,10 @@ so only the Gaussian bath moments are needed. For the quantum bath,
 while the classical bath (no zero-point motion) gives
 \begin{multline}\label{eq:eta_classical}
   \eta_{m+n}^\text c
-\equiv \expval*{\hat Q_m\hat Q_n} = \expval*{\hat P_m\hat P_n}\\
+\equiv \expval*{Q_m Q_n} = \expval*{P_m P_n}\\
 = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{m+n-1},
 \end{multline}
-with $\expval*{\hat Q_m\hat P_n} = 0$ classically.
+with $\expval*{Q_m P_n} = 0$ classically.
 
 To handle the anharmonic weight family it is convenient to introduce a family
 label $f$ with weight $g(\omega) = \coth(\beta\omega/2)$, so that
@@ -512,7 +513,7 @@ and the fluctuation operator
 \begin{equation}\label{eqn:fluct}
   \hat f_i(t) = \upe^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i,
   \qquad
-  \mathcal Q = \bm1 - \mathcal P.
+  \mathcal Q = \bm 1 - \mathcal P.
 \end{equation}
 
 Equation~\eqref{eqn:mori_gqme} follows from the Dyson identity of
@@ -545,7 +546,7 @@ with
 \end{equation}
 In the basis of Eq.~\eqref{eq:basis} the general moment is the matrix
 \begin{equation}\label{eqn:Omegan_matrix}
-  \bm \Omega_n = \kbordermatrix(){
+  \bm\Omega_n = \kbordermatrix(){
                 & \kbproj0 & \ketbra|0><1|  & \ketbra|1><0| & \kbproj1 \\
 \kbproj0        &
   \Omega_{n,00} & \Omega_{n,01} & \Omega_{n,02} & \Omega_{n,03}\\
@@ -650,11 +651,11 @@ all four cases can be treated within one common framework.
     QAH   & $\iu[\hat H_\text{bath},\mathord\cdot]$        & mixed
           & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
           & $\frac12 \coth \frac{\beta\omega_j}2$\\
-    CHM   & $\{\mathord\cdot,\hat H_\text{bath}\}$         & no
-          & $-\hat Q_{n+1}$
+    CHM   & $\{\mathord\cdot,H_\text{bath}\}$              & no
+          & $-Q_{n+1}$
           & $1/\beta\omega_j$\\
-    CAH   & $\{\mathord\cdot,\hat H_\text{bath}\}$         & no
-          & $-\hat Q_{n+1} - \frac{3a^2}\beta\hat Q_n$
+    CAH   & $\{\mathord\cdot,H_\text{bath}\}$              & no
+          & $-Q_{n+1} - \frac{3a^2}\beta Q_n$
           & $1/\beta\omega_j$\\
     \end{tabular}
   \end{ruledtabular}
