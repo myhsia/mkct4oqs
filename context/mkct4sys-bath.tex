@@ -216,8 +216,11 @@ and the Mori product
 \equiv \Tr \ab[\hat X\hat Y^\dagger\hat\rho_\text{eq}^\text{bath}].
 \end{equation}
 The populations are the expectation values
-$P_i(t) = \Tr[\hat\rho_S(t)\kbproj i]$, obtained from the same framework as
-described in Sec.~\ref{subsec:matrix_mkct}.
+\[
+  P_i(t) = \Tr[\hat\rho_S(t)\kbproj i],
+\]
+which has been obtained from the same framework as described in
+Sec.~\ref{subsec:matrix_mkct}.
 
 \subsection{Action of the Liouvillian}
 
@@ -274,18 +277,16 @@ position operators generates additional terms,
 \end{align}
 Applying Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum} together
 with the product rule and Eq.~\eqref{eq:order_P_prod_Q} gives the bath action
-\begin{equation}\label{eq:quantum.Liouvillian.act.bath}
-  \begin{aligned}
+\begin{multline}\label{eq:quantum.Liouvillian.act.bath}
   \iu\mathcal L_\text{bath} \hat G
-& = \hat O \Biggl(\sum_j
+= \hat O \Biggl(\sum_j
     \prod_{\mu<j} \hat Q_{m_\mu} \hat P_{m_j+1}
     \prod_{\nu>j} \hat Q_{m_\nu}
     \prod_k \hat P_{n_k}\\
-& \quad - \prod_j \hat Q_{m_j} \sum_k
+  - \prod_j \hat Q_{m_j} \sum_k
     \prod_{\mu<k} \hat P_{n_\mu} \hat Q_{n_k+1}
     \prod_{\nu>k} \hat P_{n_\nu}\Biggr),
-  \end{aligned}
-\end{equation}
+\end{multline}
 where the second line is subsequently normal ordered with
 Eq.~\eqref{eq:order_prod_P_Q}.
 
@@ -318,12 +319,12 @@ For a general generator
 $\hat G$, using $\{\hat P_{n_k},U(\hat q)\} = -U'(\hat q)\tilde\omega_{n_k}$ with
 the spectral moments $\tilde\omega_n = \sum_jc_j^2\omega_j^n$, the Poisson part
 reads
-\begin{align*}
+\begin{multline*}
     \iu\mathcal L_\text{sys-bath}\hat G
-  & = \iu[\hat V,\hat O]U(\hat q) \prod_j\hat Q_{m_j} \prod_k\hat P_{n_k}\\
-  & \quad - \hat V\hat O U'(\hat q) \prod_j\hat Q_{m_j}
+  = \iu[\hat V,\hat O]U(\hat q) \prod_j\hat Q_{m_j} \prod_k\hat P_{n_k}\\
+    - \hat V\hat O U'(\hat q) \prod_j\hat Q_{m_j}
     \sum_k\tilde\omega_{n_k} \prod_{\alpha\neq k}\hat P_{n_\alpha}.
-\end{align*}
+\end{multline*}
 
 Replacing the harmonic potential of each mode by a Morse potential
 $V_\text{Morse}(\hat q_j) = D_j(1 - \upe^{-a'\hat q_j})^2$ with
@@ -360,14 +361,11 @@ coordinate, i.e.\ $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ is used in the
 spirit of a Gaussian (Wick) decoupling~\cite{bi2025universal}. \emph{The entire difference between the quantum and
 classical anharmonic cases resides in the thermal variance}:
 \begin{equation}\label{eq:anharm.linearised}
-  \begin{aligned}
-    \text{QAH:}\quad
-    \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
-      & = -\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1},\\
-    \text{CAH:}\quad
-    \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
-      & = -\hat Q_{n+1} - \frac{3a^2}\beta\hat Q_n ,
-  \end{aligned}
+  \iu\mathcal L_\text{bath}^\text{anh}\hat P_n =
+  \begin{dcases*}
+    -\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}, & (QAH)\\
+    -\hat Q_{n+1} - \frac{3a^2}\beta\hat Q_n, & (CAH)
+  \end{dcases*}
 \end{equation}
 with the thermal-weight mode
 \begin{equation}\label{eq:Rm}
@@ -547,13 +545,16 @@ with
 \end{equation}
 In the basis of Eq.~\eqref{eq:basis} the general moment is the matrix
 \begin{equation}\label{eqn:Omegan_matrix}
-  \bm\Omega_n =
-  \kbordermatrix(){
-                   & \kbproj0       & \ketbra|0><1| & \ketbra|1><0| & \kbproj1 \\
-    \kbproj0       & \Omega_{n,00}  & \Omega_{n,01} & \Omega_{n,02} & \Omega_{n,03}\\
-    \ketbra|0><1|  & \Omega_{n,10}  & \Omega_{n,11} & \Omega_{n,12} & \Omega_{n,13}\\
-    \ketbra|1><0|  & \Omega_{n,20}  & \Omega_{n,21} & \Omega_{n,22} & \Omega_{n,23}\\
-    \kbproj1       & \Omega_{n,30}  & \Omega_{n,31} & \Omega_{n,32} & \Omega_{n,33}
+  \bm \Omega_n = \kbordermatrix(){
+                & \kbproj0 & \ketbra|0><1|  & \ketbra|1><0| & \kbproj1 \\
+\kbproj0        &
+  \Omega_{n,00} & \Omega_{n,01} & \Omega_{n,02} & \Omega_{n,03}\\
+\ketbra|0><1|   &
+  \Omega_{n,10} & \Omega_{n,11} & \Omega_{n,12} & \Omega_{n,13}\\
+\ketbra|1><0|   &
+  \Omega_{n,20} & \Omega_{n,21} & \Omega_{n,22} & \Omega_{n,23}\\
+\kbproj1      &
+  \Omega_{n,30} & \Omega_{n,31} & \Omega_{n,32} & \Omega_{n,33}
   },
 \end{equation}
 whose $(i,j)$ element $\Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$
@@ -1126,8 +1127,10 @@ system and coupling are
 with the Ohmic density of Eq.~\eqref{eq:ohmic} and, in the rescaled units
 described below,
 \begin{equation}\label{eq:app:params}
-  \omega_s = \Omega = 0.3,\quad \beta = 2.0,\quad \lambda = 0.12,\quad
-  \omega_C = 1.2,\quad a' = 0.12\ (a = 0.1296).
+  \begin{alignedat}{3}
+  & \omega_s = 0.3, & \quad & \beta    = 2.0, & \quad & \lambda = 0.12,\\
+  & \Omega   = 0.3, & \quad & \omega_C = 1.2, & \quad & a' = 0.12\ (a = 0.1296).
+  \end{alignedat}
 \end{equation}
 
 The raw reference parameters are $\omega_s = \Omega = 1$,
@@ -1212,12 +1215,12 @@ labeling of Eq.~\eqref{eqn:Omegan_matrix}, and using $\omega_s = \Omega = 0.3$
 gives the purely imaginary matrix
 \begin{equation}\label{eq:app:O1}
   \bm\Omega_1 =
-  \begin{pmatrix*}[r]
+  \begin{psmallmatrix*}[r]
           0 & -0.3\iu &  0.3\iu & 0\\
     -0.3\iu &  0.6\iu &       0 & 0.3\iu\\
      0.3\iu &       0 & -0.6\iu & -0.3\iu\\
           0 &  0.3\iu & -0.3\iu & 0
-  \end{pmatrix*},
+  \end{psmallmatrix*},
 \end{equation}
 which is identical in all four cases: to this order the bath only enters
 through the (averaged-away) linear term.
@@ -1229,12 +1232,12 @@ while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
 lines add to $4\eta_0$. One finds
 \begin{equation}\label{eq:app:O2}
   \bm\Omega_2 =
-  \begin{pmatrix*}[r]
+  \begin{psmallmatrix*}[r]
     -0.18 &            0.18 &            0.18 & 0.18\\
      0.18 & -0.54 - 4\eta_0 &            0.18 & -0.18\\
      0.18 &            0.18 & -0.54 - 4\eta_0 & -0.18\\
      0.18 &           -0.18 &           -0.18 & -0.18
-  \end{pmatrix*},
+  \end{psmallmatrix*},
 \end{equation}
 where, using the quantum evaluation of Eq.~\eqref{eq:eta0_trigamma}
 and the classical definition of Eq.~\eqref{eq:eta_classical},
@@ -1259,22 +1262,22 @@ order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
 is purely imaginary and reads, for the quantum cases,
 \begin{equation}\label{eq:app:O3q}
   \bm\Omega_3 =
-  \begin{pmatrix*}[r]
+  \begin{psmallmatrix*}[r]
              0 &  0.4493\iu & -0.4493\iu & 0\\
      0.4493\iu & -1.8321\iu &          0 & -0.4493\iu\\
     -0.4493\iu &          0 &  1.8321\iu & 0.4493\iu\\
              0 & -0.4493\iu &  0.4493\iu & 0
-  \end{pmatrix*},
+  \end{psmallmatrix*},
 \end{equation}
 and, for the classical cases,
 \begin{equation}\label{eq:app:O3c}
   \bm\Omega_3 =
-  \begin{pmatrix*}[r]
+  \begin{psmallmatrix*}[r]
            0 &    0.36\iu &   -0.36\iu & 0\\
      0.36\iu & -2.6784\iu &          0 & -0.36\iu\\
     -0.36\iu &          0 & -0.0864\iu & 0.36\iu\\
            0 &   -0.36\iu &    0.36\iu & 0
-  \end{pmatrix*}.
+  \end{psmallmatrix*}.
 \end{equation}
 
 \paragraph{Fourth moment $\bm\Omega_4$.}
@@ -1283,24 +1286,24 @@ mode), so the four cases separate and Eqs.~\eqref{eq:app:O3q}
 and~\eqref{eq:app:O3c} split into the quantum harmonic result
 \begin{equation}\label{eq:app:O4q}
   \bm\Omega_4 =
-  \begin{pmatrix*}[r]
+  \begin{psmallmatrix*}[r]
      0.2696 & -1.3791 & -1.3791 & -0.2696\\
     -0.5496 &  9.3677 & -0.2696 & 0.5496\\
     -0.5496 & -0.2696 &  9.3677 & 0.5496\\
     -0.2696 & -0.2798 & -0.2798 & 0.2696
-  \end{pmatrix*},
+  \end{psmallmatrix*},
 \end{equation}
 and the quartic anharmonicity adds the same correction to the two
 coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of
 Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath,
 \begin{equation}\label{eq:app:O4c}
   \bm\Omega_4 =
-  \begin{pmatrix*}[r]
+  \begin{psmallmatrix*}[r]
       0.216 & -1.6330 & -0.8035 & -0.216\\
     -0.8035 &  7.0762 &  -0.216 & 0.8035\\
      0.0259 &  -0.216 &  0.4406 & -0.0259\\
      -0.216 & -0.0259 & -0.8554 & 0.216
-  \end{pmatrix*},
+  \end{psmallmatrix*},
 \end{equation}
 where the classical anharmonicity likewise corrects only $\Omega_{4,11}$ and
 $\Omega_{4,22}$ (CAH); the two elements are shifted equally in each case,

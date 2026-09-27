@@ -18,7 +18,10 @@ metadata:
   impersonal prose, label-strong cross-references, no `\,`/em dashes/code-like strings, and the
   house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`),
   `& =` alignment tabs, column-aligned matrices/tables in the source, and labelled matrices via
-  `kbordermatrix` (`nicematrix` is incompatible with RevTeX).
+  `kbordermatrix` (`nicematrix` is incompatible with RevTeX). Display environments: `multline`
+  for a single formula split at a binary operator, `align` for multi-relation/labelled-case
+  displays, `dcases` for identical-operator case distinctions, and `psmallmatrix` for
+  pure-numerical matrices.
 
 ## Background
 
