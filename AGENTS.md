@@ -188,6 +188,8 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
 - Alignment style: in `align`/`aligned`/`alignat` etc. write `& =` with a space (never `&=`);
   column-align the entries of matrices (`pmatrix`), `dcases`/`cases`, and tables in the source
   (pad each column to its maximum width, single ` & ` separators).
+- Labelled (first-row/first-col) matrices: use `kbordermatrix` (`\kbordermatrix(){...}`);
+  `nicematrix` cannot be used because it is incompatible with RevTeX (`revtex4-2`).
 
 **Figures.** Read from `context/figure/`, which holds copies of `source/output/figures/*.pdf`
 (and is gitignored). After changing the pipeline, regenerate and re-copy them.

@@ -1,7 +1,7 @@
 \documentclass[aip, jcp, amssymb, reprint, floatfix, showkeys]{revtex4-2}
 
 \usepackage{mathtools, bm, anyfontsize, fixdif, derivative, physics3,
-            siunitx, orcidlink, caption}
+            siunitx, orcidlink, caption, kbordermatrix}
 \captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
 \graphicspath{{./figure/}}
 \DeclareSIUnit \bohr {bohr}
@@ -545,6 +545,27 @@ with
 \qquad
   \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j).
 \end{equation}
+In the basis of Eq.~\eqref{eq:basis} the general moment is the matrix
+\begin{equation}\label{eqn:Omegan_matrix}
+  \bm\Omega_n =
+  \kbordermatrix(){
+                   & \kbproj0       & \ketbra|0><1| & \ketbra|1><0| & \kbproj1 \\
+    \kbproj0       & \Omega_{n,00}  & \Omega_{n,01} & \Omega_{n,02} & \Omega_{n,03}\\
+    \ketbra|0><1|  & \Omega_{n,10}  & \Omega_{n,11} & \Omega_{n,12} & \Omega_{n,13}\\
+    \ketbra|1><0|  & \Omega_{n,20}  & \Omega_{n,21} & \Omega_{n,22} & \Omega_{n,23}\\
+    \kbproj1       & \Omega_{n,30}  & \Omega_{n,31} & \Omega_{n,32} & \Omega_{n,33}
+  },
+\end{equation}
+whose $(i,j)$ element $\Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$
+of Eq.~\eqref{eqn:mkct_init} is the projection of the $n$-fold
+Liouvillian-evolved $\hat\phi_i$ onto $\hat\phi_j$: the row labels are the
+operators that are evolved and the column labels those onto which they are
+projected. The first moment $\bm\Omega \equiv \bm\Omega_1$ is the frequency
+matrix of Eq.~\eqref{eqn:freq_kernel}. Ordered as above, $\hat\phi_0$ and
+$\hat\phi_3$ span the population sector and $\hat\phi_1$, $\hat\phi_2$ the
+coherence sector, so the $\{0,3\}$ sub-block acts within the populations, the
+$\{1,2\}$ sub-block within the coherences, and the off-block elements couple
+the two.
 
 The higher-order time derivatives of the kernel at $t = 0$ follow from the
 recursion of Eq.~\eqref{eqn:dK},
@@ -1186,8 +1207,9 @@ $\expval*{\hat Q_0^2} = \eta_0$.
 \subsection{The moment matrices}
 
 \paragraph{First moment $\bm\Omega_1$.}
-Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
-using $\omega_s = \Omega = 0.3$ gives the purely imaginary matrix
+Reading off the coefficients of Eq.~\eqref{eq:app:Liouv}, in the basis and
+labeling of Eq.~\eqref{eqn:Omegan_matrix}, and using $\omega_s = \Omega = 0.3$
+gives the purely imaginary matrix
 \begin{equation}\label{eq:app:O1}
   \bm\Omega_1 =
   \begin{pmatrix*}[r]
