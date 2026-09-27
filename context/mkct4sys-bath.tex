@@ -565,15 +565,18 @@ operators that are evolved and the column labels those onto which they are
 projected. The first moment $\bm\Omega \equiv \bm\Omega_1$ is the frequency
 matrix of Eq.~\eqref{eqn:freq_kernel}. Since $\hat\phi_0$ and $\hat\phi_3$ span
 the population sector and $\hat\phi_1$, $\hat\phi_2$ the coherence sector, the
-matrix has the block form
-\begin{equation}\label{eqn:Omegan_blocks}
-  \bm\Omega_n =
-  \begin{pmatrix}
-    \bm\Omega_n^\text{P} & \bm\Omega_n^\text{X}\\[2pt]
-    \bm\Omega_n^\text{Y} & \bm\Omega_n^\text{C}
-  \end{pmatrix},
-\end{equation}
-whose blocks act within and between the two sectors:
+corresponding sub-matrices of Eq.~\eqref{eqn:Omegan_matrix} are
+\[
+  \bm\Omega_n^\text{P} = \bigl[\Omega_{n,ij}\bigr]_{i,j\in\{0,3\}},
+  \quad
+  \bm\Omega_n^\text{C} = \bigl[\Omega_{n,ij}\bigr]_{i,j\in\{1,2\}},
+\]
+\[
+  \bm\Omega_n^\text{X} = \bigl[\Omega_{n,ij}\bigr]_{i\in\{0,3\},j\in\{1,2\}},
+  \quad
+  \bm\Omega_n^\text{Y} = \bigl[\Omega_{n,ij}\bigr]_{i\in\{1,2\},j\in\{0,3\}},
+\]
+whose explicit elements are
 \begin{align*}
   \bm\Omega_n^\text{P} &=
   \kbordermatrix(){ & \kbproj0 & \kbproj1 \\
