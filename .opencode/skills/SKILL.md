@@ -17,7 +17,8 @@ metadata:
 - Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style):
   impersonal prose, label-strong cross-references, no `\,`/em dashes/code-like strings, and the
   house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`),
-  `& =` alignment tabs, and column-aligned matrices/tables in the source.
+  `& =` alignment tabs, column-aligned matrices/tables in the source, and labelled matrices via
+  `kbordermatrix` (`nicematrix` is incompatible with RevTeX).
 
 ## Background
 
