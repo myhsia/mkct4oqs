@@ -190,6 +190,16 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   (pad each column to its maximum width, single ` & ` separators).
 - Labelled (first-row/first-col) matrices: use `kbordermatrix` (`\kbordermatrix(){...}`);
   `nicematrix` cannot be used because it is incompatible with RevTeX (`revtex4-2`).
+- Multi-line displays: a single formula broken at a binary operator (`+`, `-`, `\times`) uses
+  `multline`/`multline*`; a display with two or more relations (several `=`) stays
+  `align`/`aligned`.
+- Case distinctions: use `dcases*` with `(QAH)`/`(CAH)` labels when the operator is identical
+  across cases; when each case already has its own symbol (e.g. `\eta_0^\text q` vs
+  `\eta_0^\text c`), keep `align`/`aligned` with the labels on the left-hand side.
+- Matrices: pure-numerical matrices are set in `psmallmatrix*` to fit the two-column width
+  (e.g. the 4x4 moment matrices); symbolic or structured matrices keep `pmatrix*`.
+- Long value enumerations: wrap a `\quad`-separated list that would overflow the column into an
+  `alignedat` grid; otherwise keep it on one line.
 
 **Figures.** Read from `context/figure/`, which holds copies of `source/output/figures/*.pdf`
 (and is gitignored). After changing the pipeline, regenerate and re-copy them.
