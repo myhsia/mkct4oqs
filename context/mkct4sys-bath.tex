@@ -71,7 +71,7 @@
   kernels, allowing non-Markovian dynamics to be obtained without evolving the
   composite system. In this work, building on the tensorial formulation of
   MKCT \cite{bi2026gqme}, a unified framework is developed for \emph{quantum}
-  and \emph{classical} baths (the system and its coupling remaining quantum)
+  and \emph{classical} baths, keeping the system and its coupling quantum,
   with \emph{harmonic} and \emph{quartic-anharmonic} potentials. The action of
   the Liouvillian is derived for the four resulting cases including quantum harmonic, quantum anharmonic, classical harmonic, and~classical
   anharmonic. It is shown that the anharmonic
@@ -146,8 +146,8 @@ projected variants \cite{liu2026pmkct}.
 The present work extends this tensorial MKCT in two directions. First, the bath is treated
 classically, while the system and its coupling remain quantum, with the
 classical system-bath coupling fixed by the canonical detailed-balance
-condition. Second, the harmonic bath is replaced by a quartic-anharmonic (Morse
-truncation) bath \cite{baird2025anharmonic}, both quantum and classical.
+condition. Second, the harmonic bath is replaced by a Morse-truncated
+quartic-anharmonic bath \cite{baird2025anharmonic}, both quantum and classical.
 Nonlinear system-bath coupling and anharmonic environments are increasingly
 relevant in molecular and condensed-phase settings
 \cite{Xu2018Nonlinear,Zhang2020nonlinear,Chen2023Quad,Han2024quad,Bi2024quad}.
@@ -157,7 +157,7 @@ harmonic, CHM; and classical anharmonic, CAH), all of which are
 obtained from the same moment machinery with only the Liouvillian action and
 the thermal bath averages changed. The four cases are benchmarked against
 hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
-where available (linear coupling) and against two independent classical-nuclei
+where available for linear coupling, and against two independent classical-nuclei
 references, fewest-switches surface hopping (FSSH) \cite{tully90fssh} and the
 mapping approach to surface hopping (MASH) \cite{Mannouch2023MASH}.
 
@@ -358,7 +358,7 @@ The quartic residual is not expressible in the generalized modes of
 Eq.~\eqref{eq:QmPn}. To close the
 hierarchy, the residual is linearised with the first moment of the bath
 coordinate, i.e.\ $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ is used in the
-spirit of a Gaussian (Wick) decoupling~\cite{bi2025universal}. \emph{The entire difference between the quantum and
+spirit of a Gaussian decoupling~\cite{bi2025universal}. \emph{The entire difference between the quantum and
 classical anharmonic cases resides in the thermal variance}:
 \begin{equation}\label{eq:anharm.linearised}
   \begin{aligned}
@@ -376,7 +376,7 @@ Since the
 $\hat R_m$ of Eq.~\eqref{eq:Rm} belong to a different weight family, they do not commute trivially
 with the momentum modes, and the ordering terms
 Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} reappear with
-mixed families (see below). For the classical case the correction
+mixed families. For the classical case the correction
 $-(3a^2/\beta)Q_n$ is purely real and carries the bare family only.
 
 Equation~\eqref{eq:anharm.linearised}, obtained from
@@ -394,8 +394,8 @@ renormalisation of each bath frequency,
   \end{dcases*}
 \end{equation}
 
-As $T \to 0$ the quantum correction saturates at $3a^2/2$ (zero-point motion),
-whereas the classical correction vanishes; as $T \to \infty$ both tend to
+As $T \to 0$ the quantum correction saturates at $3a^2/2$ through zero-point
+motion, whereas the classical correction vanishes; as $T \to \infty$ both tend to
 $3a^2/(\beta\omega_j)$ and coincide. This is why the QAH-QHM shift dominates
 at low temperature while the CAH-CHM shift collapses, and why both shrink as
 the temperature is raised.
@@ -415,7 +415,7 @@ so only the Gaussian bath moments are needed. For the quantum bath,
 = \frac1\pi \int_0^\infty \d\omega
   J(\omega)\omega^{m+n} \coth \frac{\beta\omega}2,
 \end{multline}
-while the classical bath (no zero-point motion) gives
+while the classical bath, which has no zero-point motion, gives
 \begin{multline}\label{eq:eta_classical}
   \eta_{m+n}^\text c
 \equiv \expval*{Q_m Q_n} = \expval*{P_m P_n}\\
@@ -457,7 +457,7 @@ Ref.~\cite{bi2025universal}). The desired average is
 \]
 Because $f$ is even, the average vanishes unless both
 the number of $Q$ factors and the number of $P$ factors are even, and when it
-is non-zero it reduces to a sum over pairings (Hafnian).
+is non-zero it reduces to a sum over pairings, i.e. a Hafnian.
 
 In the classical case
 the $Q$-$P$ cross term $\iu\theta/2$ is absent. For the anharmonic cases the
@@ -588,8 +588,7 @@ $\{\bm\Omega_n\}$.
 A naive closure of the hierarchy is unstable. Truncating at order $N$ turns it
 into the linear system $\dot{\bm K} = L_N\bm K + \bm K_{N+1}$, with
 $\bm K = (K_1,\dots,K_N)^T$, $\bm K_{N+1} = (0,\dots,0,K_{N+1})^T$, and the
-companion matrix (written here for the scalar hierarchy; the matrix hierarchy
-inherits the same structure componentwise)
+companion matrix
 \begin{equation}\label{eqn:instability}
   L_N =
   \begin{pmatrix*}[l]
@@ -600,7 +599,9 @@ inherits the same structure componentwise)
     -\Omega_N     & 0      & 0      & 0      & 0
   \end{pmatrix*}.
 \end{equation}
-Half of its eigenvalues have positive real part, so the naive truncation of
+Here the scalar hierarchy is written explicitly; the matrix hierarchy inherits
+the same structure componentwise. Half of its eigenvalues have positive real
+part, so the naive truncation of
 Eq.~\eqref{eqn:instability} diverges \cite{liu2025mkct,bi2025universal}. This is the reason the hierarchy is
 closed instead with a Pad\'e approximant: a Pad\'e approximant of the resulting
 Taylor series,
@@ -628,7 +629,7 @@ share the Hamiltonian of Eq.~\eqref{eq:tot.hamiltonian}. The system and the
 interaction remain quantum in all of them; the ``classical'' label refers
 exclusively to the bath, whose interaction Liouvillian is that of
 Eq.~\eqref{eq:classical.system-bath}. For each case the table lists the bath
-Liouvillian, the ordering (commutator) terms $\theta$, the
+Liouvillian, the ordering terms $\theta$, the
 action of the anharmonic bath Liouvillian on the momentum mode $\hat P_n$, and
 the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
@@ -684,8 +685,8 @@ and by the cutoff frequency $\omega_C$, which sets the bath memory time
 $\tau_c \sim \omega_C^{-1}$; the associated reorganization energy is
 $E_r = \pi\lambda$. The system is specified by its bias $\omega_s$, its
 tunnelling amplitude $\Omega$, and the inverse temperature $\beta = 1/T$, while
-the quartic bath anharmonicity is set by $a'$ (with
-$a = \sqrt{7/6} a'$).
+the quartic bath anharmonicity is set by $a'$, with
+$a = \sqrt{7/6} a'$.
 
 For this Ohmic density the general bath integrals of
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical}
@@ -701,7 +702,7 @@ evaluate in closed form to
 \end{equation}
 where the last line follows from the expansion
 \begin{equation}\label{eq:coth_series}
-  \coth(\beta\omega/2) = 1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega}.
+  \coth \frac{\beta\omega}2 = 1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega}.
 \end{equation}
 
 For the $n = 0$ kernel the integral can be evaluated elementarily. Setting
@@ -737,17 +738,18 @@ $\ket|\psi> = \frac12\ket|0> + \frac{\sqrt3}2\ket|1>$.
 
 The moments $\{\bm\Omega_n\}$ are evaluated symbolically by recursively
 applying the Liouvillian to the generator and projecting onto the operator
-basis, so that only Gaussian thermal averages of the bath (the $\theta_n$ and
-$\eta_n$ integrals, including the anharmonic weight families) are required.
+basis, so that only Gaussian thermal averages of the bath, namely the
+$\theta_n$ and $\eta_n$ integrals including the anharmonic weight families,
+are required.
 The kernel $\bm{\mathcal K}_1(t)$ is then obtained from a Pad\'e approximant of
 its Taylor series, and $\bm{\mathcal C}(t)$ follows by integrating the GQME in
 the time domain.
 
 The MKCT results are compared against HEOM
 \cite{tanimura1989heom,wang2022DEOM} and, for the quadratic coupling, its
-extended (nonlinear) variant \cite{Xu2018Nonlinear,Chen2023Quad}, which
-together serve as the numerical reference for the quantum harmonic case (black
-solid lines), and against MASH and FSSH surface hopping
+extended nonlinear variant \cite{Xu2018Nonlinear,Chen2023Quad}, which
+together serve as the numerical reference for the quantum harmonic case, shown
+as black solid lines, and against MASH and FSSH surface hopping
 \cite{Mannouch2023MASH,tully90fssh}, which use classical nuclei and therefore
 provide an independent semi-classical cross-check that is most reliable for
 slow baths and high temperatures.
@@ -851,8 +853,8 @@ the initial state is $\hat\sigma_0 = \kbproj0$.
 The quadratic coupling introduces no linear bias and opens a much weaker
 dissipation channel than the linear coupling, so the resulting dynamics is
 highly oscillatory and decays slowly. For the same reason the reference
-dynamics is no longer accessible to the standard HEOM (which assumes linear
-coupling) and is instead obtained from the extended (nonlinear) HEOM
+dynamics is no longer accessible to the standard HEOM, which assumes linear
+coupling, and is instead obtained from the extended nonlinear HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2 = 0$.
 
@@ -919,7 +921,7 @@ much smaller splitting than in the reference case.
 
 Figure~\zref{fig:DE} compares the two tunnelling scenarios. The
 weak-tunnelling scenario reduces the tunnelling amplitude and the
-strong-tunnelling scenario increases it. In the coherent (underdamped) regime
+strong-tunnelling scenario increases it. In the coherent, underdamped regime
 the population transfer follows $t_\text{cross} \sim \pi/\Omega_R$ with
 $\Omega_R = \sqrt{\omega_s^2 + \Omega^2}$, so a larger amplitude makes the two
 populations cross earlier; for weak tunnelling the transfer becomes incoherent
@@ -944,8 +946,8 @@ equilibrium.
 Figure~\zref{fig:FG} compares the two bath timescales. The fast-bath scenario
 raises the cutoff frequency and the slow-bath scenario lowers it, so the bath
 memory time $\tau_c \sim \omega_C^{-1}$ is correspondingly shortened or
-lengthened. The fast bath has little effect on the quantum group (whose
-stationary splitting is essentially the same as in the reference case), but it
+lengthened. The fast bath has little effect on the quantum group, whose
+stationary splitting is essentially the same as in the reference case, but it
 pushes the classical group strongly toward the unpolarised value, and the
 classical populations fluctuate more before converging. High-frequency modes
 carry the largest zero-point energy, so the classical variance
@@ -986,8 +988,8 @@ nearly coincident, smooth, and with a small splitting: at high temperature
 $\coth(\beta\omega/2) \to 2/(\beta\omega)$, so Eq.~\eqref{eq:eta_quantum}
 approaches Eq.~\eqref{eq:eta_classical} and quantum and classical baths agree;
 simultaneously the anharmonic shift \eqref{eq:dw2} becomes small, so QAH
-tracks QHM and CAH tracks CHM. The thermal broadening also grows with $T$ (and
-with the coupling), damping the coherent oscillations, which is why the
+tracks QHM and CAH tracks CHM. The thermal broadening also grows with $T$ and
+with the coupling, damping the coherent oscillations, which is why the
 high-temperature curves are smoother and decay faster.
 
 The low-temperature scenario (top row) is the opposite, and it is here that the
@@ -1058,8 +1060,8 @@ classical lines at high temperature and their divergence at low temperature;
 the survival of the quantum anharmonic shift and the suppression of the
 classical one at low temperature; the worsening of the classical approximation
 for fast baths; the coupling dependence of the anharmonic shift; and the
-characteristic insensitivity of the correlation functions (as opposed to the
-populations) to the anharmonic correction. Benchmarks against
+characteristic insensitivity of the correlation functions to the anharmonic
+correction, in contrast to the populations. Benchmarks against
 HEOM, MASH, and FSSH confirm the accuracy of the approach across the parameter
 regimes studied.
 
@@ -1139,15 +1141,15 @@ $\beta = 0.6$, $\lambda = 0.4$, $\omega_C = 4$, and $a' = 0.4$. Before evaluatin
 integrals, the moment code multiplies every frequency and
 $\lambda$ by $\text{scale} = s = 0.3$ and divides $\beta$ by the same factor, which
 keeps the hierarchy numerically well conditioned. The kernels and moments
-actually computed (and stored) therefore carry the factor
+actually computed and stored therefore carry the factor
 \begin{equation}\label{eq:app:rescale}
   \theta_n^s = s^{n+2}\theta_n,\qquad
   \eta_n^s = s^{n+2}\eta_n,\qquad
   \bm\Omega_n^s = s^n\bm\Omega_n,
 \end{equation}
 and the solver recovers physical quantities by dividing the frequency matrix by
-$s$ and the kernel by $s^2$. \emph{Every number in this appendix is the stored
-(rescaled) one}, which is identical to the outputted moment data calculated
+$s$ and the kernel by $s^2$. \emph{Every number in this appendix is the stored,
+rescaled one}, which is identical to the outputted moment data calculated
 from the supplement material; by Eq.~\eqref{eq:app:rescale} the physical
 moments follow as $\bm\Omega_n = \bm\Omega_n^s/s^n$.
 
@@ -1178,8 +1180,8 @@ $\hat P_1$. The bath averages needed below are
   \expval*{\hat Q_0}   = \expval*{\hat P_1} = 0,\quad
   \expval*{\hat Q_0^2} = \eta_0,
 \end{equation}
-with $\eta_0$ defined in Eq.~\eqref{eq:eta_quantum} (quantum) and
-Eq.~\eqref{eq:eta_classical} (classical), and the Gaussian (Wick) pairings
+with $\eta_0$ defined in Eq.~\eqref{eq:eta_quantum} for the quantum bath and
+Eq.~\eqref{eq:eta_classical} for the classical bath, and the Gaussian pairings
 giving all higher moments.
 
 Acting with
@@ -1224,7 +1226,7 @@ gives the purely imaginary matrix
   \end{psmallmatrix*},
 \end{equation}
 which is identical in all four cases: to this order the bath only enters
-through the (averaged-away) linear term.
+through the averaged-away linear term.
 
 \paragraph{Second moment $\bm\Omega_2$.}
 Applying $\iu\mathcal L$ once more to the four terms of
@@ -1334,7 +1336,7 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
 \begin{table}[htbp]
   \renewcommand*\arraystretch{1.2}
   \centering
-  \caption{Bath kernels for the reference parameters (rescaled units).}
+  \caption{Bath kernels for the reference parameters, in rescaled units.}
   \label{tab:app:kernels}
   \begin{ruledtabular}
   \begin{tabular}{lcccc}
