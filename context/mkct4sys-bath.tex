@@ -1282,14 +1282,15 @@ while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
 lines add to $4\eta_0$. In general the second moment is
 \[
   \bm\Omega_2 =
-  \begin{pmatrix}
+  \begin{psmallmatrix}
     - 2 \Omega^2 & 2 \Omega \omega_s & 2 \Omega \omega_s & 2 \Omega^2\\
-2 \Omega \omega_s & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & 2 \Omega^2 & - 2 \Omega \omega_s\\
-2 \Omega \omega_s & 2 \Omega^2 & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & - 2 \Omega \omega_s\\
+2 \Omega \omega_s & - 2 \Omega^2 - 4 \eta_0^{\text q/c} - 4 \omega_s^2 & 2 \Omega^2 & - 2 \Omega \omega_s\\
+2 \Omega \omega_s & 2 \Omega^2 & - 2 \Omega^2 - 4 \eta_0^{\text q/c} - 4 \omega_s^2 & - 2 \Omega \omega_s\\
 2 \Omega^2 & - 2 \Omega \omega_s & - 2 \Omega \omega_s & - 2 \Omega^2
-  \end{pmatrix},
+  \end{psmallmatrix},
 \]
-and for the reference parameters it is
+with $\eta_0^{\text q/c}$ the quantum or classical value of
+Eq.~\eqref{eq:app:eta0}, and for the reference parameters it is
 \begin{equation}\label{eq:app:O2}
   \bm\Omega_2 =
   \begin{psmallmatrix*}[r]
@@ -1322,12 +1323,12 @@ order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
 is purely imaginary. In general, for the quantum cases,
 \[
   \bm\Omega_3 =
-  \begin{pmatrix}
+  \begin{psmallmatrix}
     0 & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 0\\
 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & \iu \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2)\\
 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 0 & \iu \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2)\\
 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & 0
-  \end{pmatrix},
+  \end{psmallmatrix},
 \]
 and for the reference parameters they read
 \begin{equation}\label{eq:app:O3q}
@@ -1342,12 +1343,12 @@ and for the reference parameters they read
 and, for the classical cases, in general
 \[
   \bm\Omega_3 =
-  \begin{pmatrix}
+  \begin{psmallmatrix}
     0 & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 0\\
 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & \iu (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2)\\
 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 0 & \iu (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1) & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2)\\
 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & 0
-  \end{pmatrix},
+  \end{psmallmatrix},
 \]
 while for the reference parameters they read
 \begin{equation}\label{eq:app:O3c}
@@ -1367,12 +1368,12 @@ and~\eqref{eq:app:O3c} split into the quantum harmonic result, which in
 general is
 \[
   \bm\Omega_4 =
-  \begin{pmatrix}
+  \begin{psmallmatrix}
     8 \Omega^2 (\Omega^2 + \eta_0^\text q + \omega_s^2) & \Omega \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & \Omega \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2)\\
 \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text q \omega_s - 8 \omega_s^3 - 4 \theta_1) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text q + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text q})^2 + 96 \eta_0^\text q \omega_s^2 + 4 \eta_2^\text q + 16 \omega_s^4 & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text q \omega_s + 8 \omega_s^3 - 4 \theta_1)\\
 \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text q \omega_s - 8 \omega_s^3 - 4 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text q + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text q})^2 + 96 \eta_0^\text q \omega_s^2 + 4 \eta_2^\text q + 16 \omega_s^4 & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text q \omega_s + 8 \omega_s^3 - 4 \theta_1)\\
 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & \Omega \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & \Omega \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & 8 \Omega^2 (\Omega^2 + \eta_0^\text q + \omega_s^2)
-  \end{pmatrix},
+  \end{psmallmatrix},
 \]
 and for the reference parameters is
 \begin{equation}\label{eq:app:O4q}
@@ -1390,12 +1391,12 @@ coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of
 Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath the general result is
 \[
   \bm\Omega_4 =
-  \begin{pmatrix}
+  \begin{psmallmatrix}
     8 \Omega^2 (\Omega^2 + \eta_0^\text c + \omega_s^2) & \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 + 2 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2)\\
 \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 6 \theta_1) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text c + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text c})^2 + 96 \eta_0^\text c \omega_s^2 + 4 \eta_2^\text c + 16 \omega_s^4 + 16 \omega_s \theta_1 & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1)\\
 \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text c + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text c})^2 + 96 \eta_0^\text c \omega_s^2 + 4 \eta_2^\text c + 16 \omega_s^4 - 16 \omega_s \theta_1 & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 6 \theta_1)\\
 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 + 2 \theta_1) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1) & 8 \Omega^2 (\Omega^2 + \eta_0^\text c + \omega_s^2)
-  \end{pmatrix},
+  \end{psmallmatrix},
 \]
 and for the reference parameters it is
 \begin{equation}\label{eq:app:O4c}
