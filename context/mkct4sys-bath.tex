@@ -749,8 +749,8 @@ $x = \omega/\omega_C$, $a = \beta\omega_C$, and using Eq.~\eqref{eq:coth_series}
      + 2\lambda\omega_C \sum_{k\ge1} \int_0^\infty x \upe^{-(1+ka)x} \d x,
 \end{align*}
 where $\int_0^\infty x \upe^{-x} \d x = 1$ and each remaining integral equals
-$(1 + ka)^{-2}$. The resulting sum is the trigamma function
-$\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$~\cite{DLMF},
+$(1 + ka)^{-2}$. The resulting sum is the trigamma function\cite{DLMF}
+$\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$,
 \begin{equation}\label{eq:eta0_trigamma}
   \eta_0^\text q
 = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
@@ -1288,9 +1288,36 @@ where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$, and
 \paragraph{First moment $\bm\Omega_1$.}
 Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
 labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is the $n = 1$
-case above. It is purely imaginary and identical in all four cases: to this order the bath
-only enters through the averaged-away linear term. For the reference parameters
-it becomes
+case above; it is purely imaginary and identical in all four cases, since to
+this order the bath only enters through the averaged-away linear term.
+
+\paragraph{Second moment $\bm\Omega_2$.}
+Applying $\iu\mathcal L$ once more to the four terms of
+Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
+while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
+lines add to $4\eta_0$. Here $\eta_0$ is the quantum or classical value
+computed from the quantum evaluation of Eq.~\eqref{eq:eta0_trigamma} and the
+classical definition of Eq.~\eqref{eq:eta_classical},
+\begin{equation}\label{eq:app:eta0}
+  \begin{aligned}
+    \eta_0^{(\text q)} & = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
+      \psi_1 \ab(1 + \frac1{\beta\omega_C})],\\
+    \eta_0^{(\text c)} & = \frac{2\lambda}\beta,
+  \end{aligned}
+\end{equation}
+which evaluate to $\eta_0^\text q = 0.1945$ and $\eta_0^\text c = 0.1200$.
+
+\paragraph{Third moment $\bm\Omega_3$.}
+Continuing from Eq.~\eqref{eq:app:O2}, rather than expand every term it is
+convenient to collect the generators of
+$(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
+order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
+is purely imaginary, with $\eta_0$ the quantum or classical value of
+Eq.~\eqref{eq:app:eta0} and the classical matrix carrying in addition
+$-2\iu\theta_1$ on the two diagonal entries $\Omega_{3,11}$ and
+$\Omega_{3,22}$.
+
+For the reference parameters, the first moment is
 \begin{equation}\label{eq:app:O1}
   \bm\Omega_1 =
   \begin{psmallmatrix*}[r]
@@ -1300,13 +1327,7 @@ it becomes
           0 &  0.3\iu & -0.3\iu & 0
   \end{psmallmatrix*},
 \end{equation}
-
-\paragraph{Second moment $\bm\Omega_2$.}
-Applying $\iu\mathcal L$ once more to the four terms of
-Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
-while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
-lines add to $4\eta_0$. Here $\eta_0$ is the quantum or classical value of
-Eq.~\eqref{eq:app:eta0}; for the reference parameters the second moment is
+the second moment is
 \begin{equation}\label{eq:app:O2}
   \bm\Omega_2 =
   \begin{psmallmatrix*}[r]
@@ -1316,32 +1337,10 @@ Eq.~\eqref{eq:app:eta0}; for the reference parameters the second moment is
      0.18 &           -0.18 &           -0.18 & -0.18
   \end{psmallmatrix*},
 \end{equation}
-where, using the quantum evaluation of Eq.~\eqref{eq:eta0_trigamma}
-and the classical definition of Eq.~\eqref{eq:eta_classical},
-\begin{equation}\label{eq:app:eta0}
-  \begin{aligned}
-    \eta_0^{(\text q)} & = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
-      \psi_1 \ab(1 + \frac1{\beta\omega_C})],\\
-    \eta_0^{(\text c)} & = \frac{2\lambda}\beta,
-  \end{aligned}
-\end{equation}
-which evaluate to $\eta_0^\text q = 0.1945$ and $\eta_0^\text c = 0.1200$.
-Thus $\bm\Omega_2$ is real, and the quantum and classical baths differ only in
-the $\hat\phi_1$--$\hat\phi_1$ and $\hat\phi_2$--$\hat\phi_2$ entries:
-$-0.54 - 4\eta_0^\text q = -1.3178$ versus $-0.54 - 4\eta_0^\text c = -1.02$, using the
-two values of Eq.~\eqref{eq:app:eta0}.
-
-\paragraph{Third moment $\bm\Omega_3$.}
-Continuing from Eq.~\eqref{eq:app:O2}, rather than expand every term it is
-convenient to collect the generators of
-$(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
-order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
-is purely imaginary. Here $\eta_0$ takes the value $\eta_0^\text q$ quantum
-mechanically and
-$\eta_0^\text c$ classically, the classical matrix carrying in addition
-$-2\iu\theta_1$ on the two diagonal entries $\Omega_{3,11}$ and
-$\Omega_{3,22}$. For the reference parameters the quantum and classical
-matrices read
+which is real, so that the quantum and classical baths differ only in the
+$\hat\phi_1$--$\hat\phi_1$ and $\hat\phi_2$--$\hat\phi_2$ entries:
+$-0.54 - 4\eta_0^\text q = -1.3178$ versus $-0.54 - 4\eta_0^\text c = -1.02$,
+using the two values of Eq.~\eqref{eq:app:eta0}, and the third moments read
 \begin{equation}\label{eq:app:O3q}
   \bm\Omega_3 =
   \begin{psmallmatrix*}[r]
@@ -1351,7 +1350,7 @@ matrices read
              0 & -0.4493\iu &  0.4493\iu & 0
   \end{psmallmatrix*},
 \end{equation}
-and for the classical cases
+and
 \begin{equation}\label{eq:app:O3c}
   \bm\Omega_3 =
   \begin{psmallmatrix*}[r]
