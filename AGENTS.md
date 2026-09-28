@@ -185,11 +185,21 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   without braces (`\frac12`, `\frac2\pi`, `\frac\iu2`), and unbrace single-token sub/superscripts
   and `\text` arguments (`x^*`, `\omega_C^n`, `\text P`; keep braces for `^{-1}`, `^{\dagger}`).
   Do not use `\,` in math.
-- Delimiters: use `\ab` (auto-sizing and horizontally compact, since it wraps `\left...\right`
-  in `\mathopen{}\mathclose`); do not use bare `\left...\right`. When the auto size over-grows
-  (e.g. the content only carries a `\hat`), set the size explicitly with `\ab\big(...)` /
-  `\ab\Big[...]`. A delimiter that must span a `\\` uses manual sizes (`\big`/`\Big`/`\Biggl`),
-  since `\ab` cannot cross a line break.
+- Delimiters: wrap a math delimiter in `\ab` only when its content is tall enough --- it
+  contains a large operator (`\prod`, `\sum`, `\int`, `\frac`), a `\hat` on an ascender
+  (uppercase Latin; lowercase `b,d,f,h,i,j,k,l,t`; small Greek except non-ascenders such as
+  `\rho`, `\sigma`), `^\dagger`, or a `\hat` raised into an exponent (e.g.
+  `\upe^{-a'\hat q_j}`). Content whose tallest hat is on a baseline non-ascender (`\hat q`,
+  `\hat\sigma`), a lone baseline superscript (`^2`), or a `\upe^{...}` with no such hat stays
+  plain (`U(\hat q)`, `[\hat\sigma_x,\hat\sigma_y]`, `\coth(\beta\omega/2)`, `o(\hat q_j^5)`).
+  Use plain `\ab` (auto) when a large operator is present, `\ab\big` when the height is from a
+  `\hat`/`^\dagger`, and `\ab*` to keep a related set uniform at natural size (e.g. the
+  commutator table, where `\sigma` would not grow but `\phi` would). `\ab` already wraps
+  `\left...\right` in `\mathopen{}\mathclose` (so never use bare `\left...\right`); a delimiter
+  that must span a `\\` uses manual sizes (`\big`/`\Big`/`\Biggl`).
+- Derivatives: do not use inline `\d A/\d B` (the `/` over-grows); use `\odv`/the display form.
+- Alignment: `align`/`aligned` align the trivial `=`; use `alignat` when the left-of-`=` parts
+  have quite different lengths (then left-align them).
 - Alignment style: in `align`/`aligned`/`alignat` etc. write `& =` with a space (never `&=`);
   column-align the entries of matrices (`pmatrix`), `dcases`/`cases`, and tables in the source
   (pad each column to its maximum width, single ` & ` separators).
