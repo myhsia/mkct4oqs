@@ -1201,14 +1201,16 @@ The two-level system obeys the usual commutators,
   \ab*[\hat\sigma_z, \hat\sigma_x] = 2\iu\hat\sigma_y,
 \]
 which, for the basis of Eq.~\eqref{eq:basis}, give the useful products
-\begin{alignat}{2}\label{eq:app:phi_products}
-  \ab*[\hat\sigma_x, \hat\phi_0] & =   \hat\phi_2 - \hat\phi_1, & \quad
-  \ab*[\hat\sigma_x, \hat\phi_3] & =   \hat\phi_1 - \hat\phi_2,\\
-  \ab*[\hat\sigma_x, \hat\phi_1] & =   \hat\phi_3 - \hat\phi_0, & \quad
-  \ab*[\hat\sigma_x, \hat\phi_2] & =   \hat\phi_0 - \hat\phi_3,\\
-  \ab*[\hat\sigma_z, \hat\phi_1] & =  2\hat\phi_1,              & \quad
-  \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,
-\end{alignat}
+\begin{equation}\label{eq:app:phi_products}
+  \begin{alignedat}{2}
+    \ab*[\hat\sigma_x, \hat\phi_0] & =   \hat\phi_2 - \hat\phi_1, & \quad
+    \ab*[\hat\sigma_x, \hat\phi_3] & =   \hat\phi_1 - \hat\phi_2,\\
+    \ab*[\hat\sigma_x, \hat\phi_1] & =   \hat\phi_3 - \hat\phi_0, & \quad
+    \ab*[\hat\sigma_x, \hat\phi_2] & =   \hat\phi_0 - \hat\phi_3,\\
+    \ab*[\hat\sigma_z, \hat\phi_1] & =  2\hat\phi_1,              & \quad
+    \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,
+  \end{alignedat}
+\end{equation}
 while $[\hat\sigma_z,\hat\phi_0] = [\hat\sigma_z,\hat\phi_3] = 0$. The harmonic bath
 acts on the generalized modes as in
 Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, so that, starting
@@ -1232,18 +1234,20 @@ Acting with
 \]
 on the four basis operators and using the products of
 Eq.~\eqref{eq:app:phi_products}, one obtains the four compact results
-\begin{align}\label{eq:app:Liouv}
-  \iu\mathcal L\hat\phi_0
-  & = +\iu \Omega \ab\big(\hat\phi_2 - \hat\phi_1),\\
-  \iu\mathcal L\hat\phi_1
-  & = +\iu \Omega \ab\big(\hat\phi_3 - \hat\phi_0)
-      + 2\iu \ab\big(\omega_s\hat\phi_1 + \hat\phi_1\hat Q_0),\\
-  \iu\mathcal L\hat\phi_2
-  & = -\iu \Omega \ab\big(\hat\phi_3 - \hat\phi_0)
-      - 2\iu \ab\big(\omega_s\hat\phi_2 + \hat\phi_2\hat Q_0),\\
-  \iu\mathcal L\hat\phi_3
-  & = -\iu \Omega \ab\big(\hat\phi_2 - \hat\phi_1).
-\end{align}
+\begin{equation}\label{eq:app:Liouv}
+  \begin{aligned}
+    \iu\mathcal L\hat\phi_0
+    & = +\iu \Omega \ab\big(\hat\phi_2 - \hat\phi_1),\\
+    \iu\mathcal L\hat\phi_1
+    & = +\iu \Omega \ab\big(\hat\phi_3 - \hat\phi_0)
+        + 2\iu \ab\big(\omega_s\hat\phi_1 + \hat\phi_1\hat Q_0),\\
+    \iu\mathcal L\hat\phi_2
+    & = -\iu \Omega \ab\big(\hat\phi_3 - \hat\phi_0)
+        - 2\iu \ab\big(\omega_s\hat\phi_2 + \hat\phi_2\hat Q_0),\\
+    \iu\mathcal L\hat\phi_3
+    & = -\iu \Omega \ab\big(\hat\phi_2 - \hat\phi_1).
+  \end{aligned}
+\end{equation}
 The terms carrying a single $\hat Q_0$ will drop out on average due to
 Eq.~\eqref{eq:app:bathavg}; they only matter at the
 next order, where they produce the variance
@@ -1266,15 +1270,16 @@ where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$.
 Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
 labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is the $n = 1$
 case of Eq.~\eqref{eq:app:block}, with
-\begin{align}
-  \mathbf A_1 & =
-  \begin{pmatrix}
-    0 & -\iu\Omega\\
-    -\iu\Omega & 2\iu\omega_s
-  \end{pmatrix},\label{eq:app:omega1}\\
-  \mathbf B_1 & = \iu\Omega \identity_2.
-  \notag
-\end{align}
+\begin{equation}\label{eq:app:omega1}
+  \begin{aligned}
+    \mathbf A_1 & =
+    \begin{pmatrix}
+      0 & -\iu\Omega\\
+      -\iu\Omega & 2\iu\omega_s
+    \end{pmatrix},\\
+    \mathbf B_1 & = \iu\Omega \identity_2.
+  \end{aligned}
+\end{equation}
 It is purely imaginary and identical in all four cases, since to this order the
 bath only enters through the averaged-away linear term.
 
@@ -1283,19 +1288,20 @@ Applying $\iu\mathcal L$ once more to the four terms of
 Eq.~\eqref{eq:app:omega1} and averaging, the terms linear in $\hat Q_0$ vanish,
 while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
 lines add to $4\eta_0$, with
-\begin{align}
-  \mathbf A_2 & =
-  \begin{pmatrix}
-    -2\Omega^2 & 2\omega_s\Omega\\
-    2\omega_s\Omega & -2\Omega^2-4\eta_0-4\omega_s^2
-  \end{pmatrix},\label{eq:app:omega2}\\
-  \mathbf B_2 & =
-  \begin{pmatrix}
-    2\omega_s\Omega & 2\Omega^2\\
-    2\Omega^2 & -2\omega_s\Omega
-  \end{pmatrix}.
-  \notag
-\end{align}
+\begin{equation}\label{eq:app:omega2}
+  \begin{aligned}
+    \mathbf A_2 & =
+    \begin{pmatrix}
+      -2\Omega^2 & 2\omega_s\Omega\\
+      2\omega_s\Omega & -2\Omega^2-4\eta_0-4\omega_s^2
+    \end{pmatrix},\\
+    \mathbf B_2 & =
+    \begin{pmatrix}
+      2\omega_s\Omega & 2\Omega^2\\
+      2\Omega^2 & -2\omega_s\Omega
+    \end{pmatrix}.
+  \end{aligned}
+\end{equation}
 Here $\eta_0$ is the quantum or classical value computed from the quantum
 evaluation of Eq.~\eqref{eq:eta0_trigamma} and the classical definition of
 Eq.~\eqref{eq:eta_classical},
@@ -1317,16 +1323,17 @@ convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order the surviving averages are $\eta_0$ and the scalar bath moment $\theta_1$ of
 Eq.~\eqref{eq:theta}, with
-\begin{align}
-  \mathbf A_3 & =
-  \begin{pmatrix}
-    0 & 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)\\
-    4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)
-      & \iu\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
-  \end{pmatrix},\label{eq:app:omega3}\\
-  \mathbf B_3 & = -4\iu\Omega(\Omega^2+\eta_0+\omega_s^2) \identity_2.
-  \notag
-\end{align}
+\begin{equation}\label{eq:app:omega3}
+  \begin{aligned}
+    \mathbf A_3 & =
+    \begin{psmallmatrix}
+      0 & 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)\\
+      4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)
+        & \iu\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
+    \end{psmallmatrix},\\
+    \mathbf B_3 & = -4\iu\Omega(\Omega^2+\eta_0+\omega_s^2) \identity_2.
+  \end{aligned}
+\end{equation}
 The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
 value of
 Eq.~\eqref{eq:app:eta0} and the classical matrix carrying in addition
@@ -1348,21 +1355,22 @@ general is
 \end{equation}
 where $\mathbf A_4^\#$ denotes the adjugate of $\mathbf A_4$, with the
 $\theta$-free blocks of Eq.~\eqref{eq:app:omega4blocks}
-\begin{align}
-  \mathbf A_4 & =
-  \begin{psmallmatrix}
-    8\Omega^2(\Omega^2+\eta_0+\omega_s^2) & \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)\\
-    \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
-      & 8\Omega^4+24\Omega^2\eta_0+24\Omega^2\omega_s^2+48\eta_0^2+96\eta_0\omega_s^2+4\eta_2+16\omega_s^4
-  \end{psmallmatrix},\label{eq:app:omega4blocks}\\
-  \mathbf B_4 & =
-  \begin{psmallmatrix}
-    \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2) & 8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)\\
-    8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)
-      & \Omega(8\Omega^2\omega_s+24\eta_0\omega_s+8\omega_s^3)
-  \end{psmallmatrix}.
-  \notag
-\end{align}
+\begin{equation}\label{eq:app:omega4blocks}
+  \begin{aligned}
+    \mathbf A_4 & =
+    \begin{psmallmatrix}
+      8\Omega^2(\Omega^2+\eta_0+\omega_s^2) & \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)\\
+      \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
+        & 8\Omega^4+24\Omega^2\eta_0+24\Omega^2\omega_s^2+48\eta_0^2+96\eta_0\omega_s^2+4\eta_2+16\omega_s^4
+    \end{psmallmatrix},\\
+    \mathbf B_4 & =
+    \begin{psmallmatrix}
+      \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2) & 8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)\\
+      8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)
+        & \Omega(8\Omega^2\omega_s+24\eta_0\omega_s+8\omega_s^3)
+    \end{psmallmatrix}.
+  \end{aligned}
+\end{equation}
 With the scalar $\theta_1$ of Eq.~\eqref{eq:theta}
 (Table~\ref{tab:app:kernels}), the coefficient matrix $\bm\Theta$ is, in the
 quantum case,
