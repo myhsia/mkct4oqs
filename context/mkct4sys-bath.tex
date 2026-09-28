@@ -1258,14 +1258,29 @@ The first three moments share the block form
   \end{pmatrix},
   \qquad n = 1, 2, 3,
 \]
-where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$, and
+where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$.
+
+\paragraph{First moment $\bm\Omega_1$.}
+Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
+labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is the $n = 1$
+case above, with
 \begin{align*}
   \mathbf A_1 & =
   \begin{pmatrix}
     0 & -\iu\Omega\\
     -\iu\Omega & 2\iu\omega_s
   \end{pmatrix},\\
-  \mathbf B_1 & = \iu\Omega\,\identity_2,\\
+  \mathbf B_1 & = \iu\Omega \identity_2.
+\end{align*}
+It is purely imaginary and identical in all four cases, since to this order the
+bath only enters through the averaged-away linear term.
+
+\paragraph{Second moment $\bm\Omega_2$.}
+Applying $\iu\mathcal L$ once more to the four terms of
+Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
+while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
+lines add to $4\eta_0$, with
+\begin{align*}
   \mathbf A_2 & =
   \begin{pmatrix}
     -2\Omega^2 & 2\omega_s\Omega\\
@@ -1275,29 +1290,11 @@ where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$, and
   \begin{pmatrix}
     2\omega_s\Omega & 2\Omega^2\\
     2\Omega^2 & -2\omega_s\Omega
-  \end{pmatrix},\\
-  \mathbf A_3 & =
-  \begin{pmatrix}
-    0 & 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)\\
-    4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)
-      & \iu\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
-  \end{pmatrix},\\
-  \mathbf B_3 & = -4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)\,\identity_2.
+  \end{pmatrix}.
 \end{align*}
-
-\paragraph{First moment $\bm\Omega_1$.}
-Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
-labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is the $n = 1$
-case above; it is purely imaginary and identical in all four cases, since to
-this order the bath only enters through the averaged-away linear term.
-
-\paragraph{Second moment $\bm\Omega_2$.}
-Applying $\iu\mathcal L$ once more to the four terms of
-Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
-while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
-lines add to $4\eta_0$. Here $\eta_0$ is the quantum or classical value
-computed from the quantum evaluation of Eq.~\eqref{eq:eta0_trigamma} and the
-classical definition of Eq.~\eqref{eq:eta_classical},
+Here $\eta_0$ is the quantum or classical value computed from the quantum
+evaluation of Eq.~\eqref{eq:eta0_trigamma} and the classical definition of
+Eq.~\eqref{eq:eta_classical},
 \begin{equation}\label{eq:app:eta0}
   \begin{aligned}
     \eta_0^{(\text q)} & = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
@@ -1311,8 +1308,18 @@ which evaluate to $\eta_0^\text q = 0.1945$ and $\eta_0^\text c = 0.1200$.
 Continuing from Eq.~\eqref{eq:app:O2}, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
-order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
-is purely imaginary, with $\eta_0$ the quantum or classical value of
+order the surviving averages are $\eta_0$ and $\theta_0$, with
+\begin{align*}
+  \mathbf A_3 & =
+  \begin{pmatrix}
+    0 & 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)\\
+    4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)
+      & \iu\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
+  \end{pmatrix},\\
+  \mathbf B_3 & = -4\iu\Omega(\Omega^2+\eta_0+\omega_s^2) \identity_2.
+\end{align*}
+The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
+value of
 Eq.~\eqref{eq:app:eta0} and the classical matrix carrying in addition
 $-2\iu\theta_1$ on the two diagonal entries $\Omega_{3,11}$ and
 $\Omega_{3,22}$.
