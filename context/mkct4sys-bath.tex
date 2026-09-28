@@ -1282,8 +1282,8 @@ lines add to $4\eta_0$. The second moment is
   \bm\Omega_2 & =
   \begin{psmallmatrix}
     - 2 \Omega^2 & 2 \Omega \omega_s & 2 \Omega \omega_s & 2 \Omega^2\\
-2 \Omega \omega_s & - 2 \Omega^2 - 4 \eta_0^{\text q/c} - 4 \omega_s^2 & 2 \Omega^2 & - 2 \Omega \omega_s\\
-2 \Omega \omega_s & 2 \Omega^2 & - 2 \Omega^2 - 4 \eta_0^{\text q/c} - 4 \omega_s^2 & - 2 \Omega \omega_s\\
+2 \Omega \omega_s & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & 2 \Omega^2 & - 2 \Omega \omega_s\\
+2 \Omega \omega_s & 2 \Omega^2 & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & - 2 \Omega \omega_s\\
 2 \Omega^2 & - 2 \Omega \omega_s & - 2 \Omega \omega_s & - 2 \Omega^2
   \end{psmallmatrix},\notag\\
   & =
@@ -1295,15 +1295,15 @@ lines add to $4\eta_0$. The second moment is
   \end{psmallmatrix*},
   \label{eq:app:O2}
 \end{align}
-with $\eta_0^{\text q/c}$ the quantum or classical value of
+with $\eta_0$ the quantum or classical value of
 Eq.~\eqref{eq:app:eta0}, the second line taking the reference parameters,
 where, using the quantum evaluation of Eq.~\eqref{eq:eta0_trigamma}
 and the classical definition of Eq.~\eqref{eq:eta_classical},
 \begin{equation}\label{eq:app:eta0}
   \begin{aligned}
-    \eta_0^\text q & = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
+    \eta_0^{(\text q)} & = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
       \psi_1 \ab(1 + \frac1{\beta\omega_C})],\\
-    \eta_0^\text c & = \frac{2\lambda}\beta,
+    \eta_0^{(\text c)} & = \frac{2\lambda}\beta,
   \end{aligned}
 \end{equation}
 which evaluate to $\eta_0^\text q = 0.1945$ and $\eta_0^\text c = 0.1200$.
@@ -1317,17 +1317,21 @@ Continuing from Eq.~\eqref{eq:app:O2}, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
-is purely imaginary. In general, for the quantum cases,
+is purely imaginary,
 \[
   \bm\Omega_3 =
   \begin{psmallmatrix}
-    0 & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 0\\
-4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & \iu \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2)\\
-4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 0 & \iu \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2)\\
-0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & 0
+    0 & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2) & 0\\
+4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2) & \iu \omega_s (- 8 \Omega^2 - 24 \eta_0 - 8 \omega_s^2) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2)\\
+4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2) & 0 & \iu \omega_s (8 \Omega^2 + 24 \eta_0 + 8 \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)\\
+0 & 4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2) & 0
   \end{psmallmatrix},
 \]
-and for the reference parameters they read
+where $\eta_0$ takes the value $\eta_0^\text q$ quantum mechanically and
+$\eta_0^\text c$ classically, the classical matrix carrying in addition
+$-2\iu\theta_1$ on the two diagonal entries $\Omega_{3,11}$ and
+$\Omega_{3,22}$. For the reference parameters the quantum and classical
+matrices read
 \begin{equation}\label{eq:app:O3q}
   \bm\Omega_3 =
   \begin{psmallmatrix*}[r]
@@ -1337,17 +1341,7 @@ and for the reference parameters they read
              0 & -0.4493\iu &  0.4493\iu & 0
   \end{psmallmatrix*},
 \end{equation}
-and, for the classical cases, in general
-\[
-  \bm\Omega_3 =
-  \begin{psmallmatrix}
-    0 & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 0\\
-4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & \iu (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2)\\
-4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 0 & \iu (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1) & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2)\\
-0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & 0
-  \end{psmallmatrix},
-\]
-while for the reference parameters they read
+and for the classical cases
 \begin{equation}\label{eq:app:O3c}
   \bm\Omega_3 =
   \begin{psmallmatrix*}[r]
