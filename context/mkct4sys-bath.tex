@@ -1375,12 +1375,37 @@ and~\eqref{eq:app:O3c} split into the quantum harmonic result, which in
 general is
 \[
   \bm\Omega_4 =
-  \begin{psmallmatrix}
-    8 \Omega^2 (\Omega^2 + \eta_0^\text q + \omega_s^2) & \Omega \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & \Omega \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2)\\
-\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text q \omega_s - 8 \omega_s^3 - 4 \theta_1) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text q + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text q})^2 + 96 \eta_0^\text q \omega_s^2 + 4 \eta_2^\text q + 16 \omega_s^4 & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text q \omega_s + 8 \omega_s^3 - 4 \theta_1)\\
-\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text q \omega_s - 8 \omega_s^3 - 4 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text q + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text q})^2 + 96 \eta_0^\text q \omega_s^2 + 4 \eta_2^\text q + 16 \omega_s^4 & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text q \omega_s + 8 \omega_s^3 - 4 \theta_1)\\
-8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & \Omega \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & \Omega \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & 8 \Omega^2 (\Omega^2 + \eta_0^\text q + \omega_s^2)
-  \end{psmallmatrix},
+  \begin{pmatrix}
+    \mathbf A_4 & \mathbf B_4\\
+    \mathbf B_4 & \mathbf A_4^\#
+  \end{pmatrix}
+  + \theta_1 \bm\Theta,
+\]
+where $\mathbf A_4^\#$ denotes the adjugate of $\mathbf A_4$, with the
+$\theta$-free blocks
+\begin{align*}
+  \mathbf A_4 & =
+  \begin{pmatrix}
+    8\Omega^2(\Omega^2+\eta_0+\omega_s^2) & \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)\\
+    \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
+      & 8\Omega^4+24\Omega^2\eta_0+24\Omega^2\omega_s^2+48\eta_0^2+96\eta_0\omega_s^2+4\eta_2+16\omega_s^4
+  \end{pmatrix},\\
+  \mathbf B_4 & =
+  \begin{pmatrix}
+    \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2) & 8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)\\
+    8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)
+      & \Omega(8\Omega^2\omega_s+24\eta_0\omega_s+8\omega_s^3)
+  \end{pmatrix}.
+\end{align*}
+The $\theta_1$ matrix is, in the quantum case,
+\[
+  \bm\Theta =
+  \begin{pmatrix}
+     0       & 0          & 0          & 0\\
+    -4\Omega & 0          & 0          & -4\Omega\\
+    -4\Omega & 0          & 0          & -4\Omega\\
+     0       & 0          & 0          & 0
+  \end{pmatrix},
 \]
 and for the reference parameters is
 \begin{equation}\label{eq:app:O4q}
@@ -1395,15 +1420,15 @@ and for the reference parameters is
 and the quartic anharmonicity adds $24 a^2 \eta^\text q(2;0,1)$, with the
 family-resolved kernel of Eq.~\eqref{eq:eta_fam_q}, to each of the two
 coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of
-Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath the general result is
+Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath the $\theta_1$ matrix is
 \[
-  \bm\Omega_4 =
-  \begin{psmallmatrix}
-    8 \Omega^2 (\Omega^2 + \eta_0^\text c + \omega_s^2) & \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 + 2 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2)\\
-\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 6 \theta_1) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text c + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text c})^2 + 96 \eta_0^\text c \omega_s^2 + 4 \eta_2^\text c + 16 \omega_s^4 + 16 \omega_s \theta_1 & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1)\\
-\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text c + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text c})^2 + 96 \eta_0^\text c \omega_s^2 + 4 \eta_2^\text c + 16 \omega_s^4 - 16 \omega_s \theta_1 & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 6 \theta_1)\\
-8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 + 2 \theta_1) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1) & 8 \Omega^2 (\Omega^2 + \eta_0^\text c + \omega_s^2)
-  \end{psmallmatrix},
+  \bm\Theta =
+  \begin{pmatrix}
+     0       & -2\Omega   &  2\Omega    & 0\\
+    -6\Omega & 16\omega_s & 0           & -2\Omega\\
+    -2\Omega & 0          & -16\omega_s & -6\Omega\\
+     0       &  2\Omega   & -2\Omega    & 0
+  \end{pmatrix},
 \]
 and for the reference parameters it is
 \begin{equation}\label{eq:app:O4c}
