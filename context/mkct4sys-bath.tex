@@ -1251,55 +1251,52 @@ $\expval*{\hat Q_0^2} = \eta_0$.
 
 \paragraph{First moment $\bm\Omega_1$.}
 Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
-labeling of Eq.~\eqref{eqn:Omegan_matrix}, the general first moment is
-\[
-  \bm\Omega_1 =
+labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is
+\begin{align}
+  \bm\Omega_1 & =
   \begin{pmatrix}
     0 & - \iu \Omega & \iu \Omega & 0\\
-- \iu \Omega & 2 \iu \omega_s & 0 & \iu \Omega\\
-\iu \Omega & 0 & - 2 \iu \omega_s & - \iu \Omega\\
-0 & \iu \Omega & - \iu \Omega & 0
-  \end{pmatrix},
-\]
-which is purely imaginary and identical in all four cases. For the reference
-parameters $\omega_s = \Omega = 0.3$ it becomes
-\begin{equation}\label{eq:app:O1}
-  \bm\Omega_1 =
+    - \iu \Omega & 2 \iu \omega_s & 0 & \iu \Omega\\
+    \iu \Omega & 0 & - 2 \iu \omega_s & - \iu \Omega\\
+    0 & \iu \Omega & - \iu \Omega & 0
+  \end{pmatrix},\notag\\
+  & =
   \begin{psmallmatrix*}[r]
           0 & -0.3\iu &  0.3\iu & 0\\
     -0.3\iu &  0.6\iu &       0 & 0.3\iu\\
      0.3\iu &       0 & -0.6\iu & -0.3\iu\\
           0 &  0.3\iu & -0.3\iu & 0
   \end{psmallmatrix*},
-\end{equation}
-which is identical in all four cases: to this order the bath only enters
-through the averaged-away linear term.
+  \label{eq:app:O1}
+\end{align}
+where the second line takes the reference parameters $\omega_s = \Omega = 0.3$.
+It is purely imaginary and identical in all four cases: to this order the bath
+only enters through the averaged-away linear term.
 
 \paragraph{Second moment $\bm\Omega_2$.}
 Applying $\iu\mathcal L$ once more to the four terms of
 Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
 while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
-lines add to $4\eta_0$. In general the second moment is
-\[
-  \bm\Omega_2 =
+lines add to $4\eta_0$. The second moment is
+\begin{align}
+  \bm\Omega_2 & =
   \begin{psmallmatrix}
     - 2 \Omega^2 & 2 \Omega \omega_s & 2 \Omega \omega_s & 2 \Omega^2\\
 2 \Omega \omega_s & - 2 \Omega^2 - 4 \eta_0^{\text q/c} - 4 \omega_s^2 & 2 \Omega^2 & - 2 \Omega \omega_s\\
 2 \Omega \omega_s & 2 \Omega^2 & - 2 \Omega^2 - 4 \eta_0^{\text q/c} - 4 \omega_s^2 & - 2 \Omega \omega_s\\
 2 \Omega^2 & - 2 \Omega \omega_s & - 2 \Omega \omega_s & - 2 \Omega^2
-  \end{psmallmatrix},
-\]
-with $\eta_0^{\text q/c}$ the quantum or classical value of
-Eq.~\eqref{eq:app:eta0}, and for the reference parameters it is
-\begin{equation}\label{eq:app:O2}
-  \bm\Omega_2 =
+  \end{psmallmatrix},\notag\\
+  & =
   \begin{psmallmatrix*}[r]
     -0.18 &            0.18 &            0.18 & 0.18\\
      0.18 & -0.54 - 4\eta_0 &            0.18 & -0.18\\
      0.18 &            0.18 & -0.54 - 4\eta_0 & -0.18\\
      0.18 &           -0.18 &           -0.18 & -0.18
   \end{psmallmatrix*},
-\end{equation}
+  \label{eq:app:O2}
+\end{align}
+with $\eta_0^{\text q/c}$ the quantum or classical value of
+Eq.~\eqref{eq:app:eta0}, the second line taking the reference parameters,
 where, using the quantum evaluation of Eq.~\eqref{eq:eta0_trigamma}
 and the classical definition of Eq.~\eqref{eq:eta_classical},
 \begin{equation}\label{eq:app:eta0}
