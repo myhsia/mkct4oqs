@@ -1276,8 +1276,8 @@ It is purely imaginary and identical in all four cases, since to this order the
 bath only enters through the averaged-away linear term.
 
 \paragraph{Second moment $\bm\Omega_2$.}
-Applying $\iu\mathcal L$ once more to the four terms of
-Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
+Applying $\iu\mathcal L$ once more to the four terms of the first moment and
+averaging, the terms linear in $\hat Q_0$ vanish,
 while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
 lines add to $4\eta_0$, with
 \begin{align*}
@@ -1303,9 +1303,12 @@ Eq.~\eqref{eq:eta_classical},
   \end{aligned}
 \end{equation}
 which evaluate to $\eta_0^\text q = 0.1945$ and $\eta_0^\text c = 0.1200$.
+Since $\bm\Omega_2$ is real, the quantum and classical baths differ only in the
+$\hat\phi_1$--$\hat\phi_1$ and $\hat\phi_2$--$\hat\phi_2$ entries, through the
+two values of $\eta_0$ given in Eq.~\eqref{eq:app:eta0}.
 
 \paragraph{Third moment $\bm\Omega_3$.}
-Continuing from Eq.~\eqref{eq:app:O2}, rather than expand every term it is
+Continuing from the second moment, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order the surviving averages are $\eta_0$ and $\theta_0$, with
@@ -1324,44 +1327,10 @@ Eq.~\eqref{eq:app:eta0} and the classical matrix carrying in addition
 $-2\iu\theta_1$ on the two diagonal entries $\Omega_{3,11}$ and
 $\Omega_{3,22}$.
 
-For the reference parameters, the first moment is
-\begin{equation}\label{eq:app:O1}
-  \bm\Omega_1 =
-  \begin{psmallmatrix*}[r]
-          0 & -0.3\iu &  0.3\iu & 0\\
-    -0.3\iu &  0.6\iu &       0 & 0.3\iu\\
-     0.3\iu &       0 & -0.6\iu & -0.3\iu\\
-          0 &  0.3\iu & -0.3\iu & 0
-  \end{psmallmatrix*},
-\end{equation}
-the second moment is
-\begin{equation}\label{eq:app:O2}
-  \bm\Omega_2 =
-  \begin{psmallmatrix*}[r]
-    -0.18 &            0.18 &            0.18 & 0.18\\
-     0.18 & -0.54 - 4\eta_0 &            0.18 & -0.18\\
-     0.18 &            0.18 & -0.54 - 4\eta_0 & -0.18\\
-     0.18 &           -0.18 &           -0.18 & -0.18
-  \end{psmallmatrix*},
-\end{equation}
-which is real, so that the quantum and classical baths differ only in the
-$\hat\phi_1$--$\hat\phi_1$ and $\hat\phi_2$--$\hat\phi_2$ entries, through the
-two values of $\eta_0$ given in Eq.~\eqref{eq:app:eta0}, and the third moment
-is
-\begin{equation}\label{eq:app:O3}
-  \bm\Omega_3 =
-  \begin{psmallmatrix*}[r]
-             0 &  \iu(0.216+1.2\eta_0) & -\iu(0.216+1.2\eta_0) & 0\\
-     \iu(0.216+1.2\eta_0) & -\iu(0.432+7.2\eta_0) & 0 & -\iu(0.216+1.2\eta_0)\\
-    -\iu(0.216+1.2\eta_0) & 0 &  \iu(0.432+7.2\eta_0) &  \iu(0.216+1.2\eta_0)\\
-             0 & -\iu(0.216+1.2\eta_0) &  \iu(0.216+1.2\eta_0) & 0
-  \end{psmallmatrix*}.
-\end{equation}
-
 \paragraph{Fourth moment $\bm\Omega_4$.}
 At fourth order the anharmonic correction finally enters (through a $\hat P$
-mode), so the four cases separate and Eq.~\eqref{eq:app:O3}
-splits into the quantum harmonic result, which in
+mode), so the four cases separate and the fourth moment splits into the quantum
+harmonic result, which in
 general is
 \[
   \bm\Omega_4 =
@@ -1397,20 +1366,10 @@ The $\theta_1$ matrix is, in the quantum case,
      0       & 0          & 0          & 0
   \end{pmatrix},
 \]
-and for the reference parameters is
-\begin{equation}\label{eq:app:O4q}
-  \bm\Omega_4 =
-  \begin{psmallmatrix*}[r]
-     0.2696 & -0.5496 & -0.5496 & -0.2696\\
-    -1.3791 &  9.3677 & -0.2696 & -0.2798\\
-    -1.3791 & -0.2696 &  9.3677 & -0.2798\\
-    -0.2696 &  0.5496 &  0.5496 &  0.2696
-  \end{psmallmatrix*},
-\end{equation}
 and the quartic anharmonicity adds $24 a^2 \eta^\text q(2;0,1)$, with the
 family-resolved kernel of Eq.~\eqref{eq:eta_fam_q}, to each of the two
-coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of
-Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath the $\theta_1$ matrix is
+coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of the quantum
+harmonic result above (QAH). For the classical bath the $\theta_1$ matrix is
 \[
   \bm\Theta =
   \begin{pmatrix}
@@ -1420,16 +1379,6 @@ Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath the $\theta_1$ matrix is
      0       &  2\Omega   & -2\Omega    & 0
   \end{pmatrix},
 \]
-and for the reference parameters it is
-\begin{equation}\label{eq:app:O4c}
-  \bm\Omega_4 =
-  \begin{psmallmatrix*}[r]
-      0.2160 & -0.8035 &  0.0259 & -0.2160\\
-    -1.6330 &  7.0762 & -0.2160 & -0.0259\\
-    -0.8035 & -0.2160 &  0.4406 & -0.8554\\
-    -0.2160 &  0.8035 & -0.0259 &  0.2160
-  \end{psmallmatrix*},
-\end{equation}
 where the classical anharmonicity likewise adds $48 a^2 \eta_1^\text c/\beta$
 to each of $\Omega_{4,11}$ and $\Omega_{4,22}$ (CAH); the two elements are
 shifted equally in each case, though by different amounts for QAH and CAH.
@@ -1478,8 +1427,8 @@ $-(3a^2/2)\hat R_{n+1}$ to the action on $\hat P_n$; CHM sets
 $\theta_n \equiv 0$ and uses $\eta_n^\text c$; CAH additionally uses
 $-(3a^2/\beta)\hat Q_n$ on $\hat P_n$. These corrections are those of
 Eq.~\eqref{eq:anharm.linearised}. Substituting the corresponding kernels
-of Table~\ref{tab:app:kernels} into the moments derived above reproduces
-Eqs.~\eqref{eq:app:O1}--\eqref{eq:app:O4c}: $\bm\Omega_1$ is common to all;
+of Table~\ref{tab:app:kernels} into the moments derived above reproduces them:
+$\bm\Omega_1$ is common to all;
 $\bm\Omega_2$ and $\bm\Omega_3$ differ only between the quantum/classical
 pairs; and the anharmonicity first shows up at $\bm\Omega_4$, where the
 quartic correction shifts the $\hat\phi_1$--$\hat\phi_1$ (and
@@ -1502,8 +1451,6 @@ uses $\hat\sigma_y = \iu\ab\big(\hat\phi_2 - \hat\phi_1) + \text{h.c.}$.
 Repeating the procedure above for every basis operator therefore yields, from a
 single set of moments, the populations and the auto- and cross-correlation
 functions shown in Figs.~\zref{fig:A.pop}--\zref{fig:A.xorr}.
-
-\clearpage
 
 \bibliography{reference}
 
