@@ -1154,7 +1154,7 @@ Eq.~\eqref{eq:basis} with the initial state $\hat\sigma_0 = \kbproj0$
 absorbed into the basis. Because the basis is orthonormal, the projected moment
 is simply the coefficient matrix of the generator, and the only non-trivial
 input is the Gaussian bath average of the accompanying polynomial. At zeroth
-order no Liouvillian acts, so $\bm\Omega_0 = \bm 1_4$.
+order no Liouvillian acts, so $\bm\Omega_0 = \identity_4$.
 
 For the reference parameters of Sec.~\zref{subsec:methods} the two-level
 system and coupling are
@@ -1320,12 +1320,22 @@ order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
 is purely imaginary,
 \[
   \bm\Omega_3 =
-  \begin{psmallmatrix}
-    0 & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2) & 0\\
-4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2) & \iu \omega_s (- 8 \Omega^2 - 24 \eta_0 - 8 \omega_s^2) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2)\\
-4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2) & 0 & \iu \omega_s (8 \Omega^2 + 24 \eta_0 + 8 \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)\\
-0 & 4 \iu \Omega (- \Omega^2 - \eta_0 - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2) & 0
-  \end{psmallmatrix},
+  \begin{pmatrix}
+    \bm A & \bm B\\
+    \bm B & -\bm A^\#
+  \end{pmatrix},
+\]
+where $\bm A^\#$ denotes the adjugate of $\bm A$, and
+\[
+  \bm A =
+  \begin{pmatrix}
+    0 & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)\\
+    4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)
+      & \iu \omega_s (- 8 \Omega^2 - 24 \eta_0 - 8 \omega_s^2)
+  \end{pmatrix},
+\]
+\[
+  \bm B = -4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)\,\identity_2.
 \]
 where $\eta_0$ takes the value $\eta_0^\text q$ quantum mechanically and
 $\eta_0^\text c$ classically, the classical matrix carrying in addition
