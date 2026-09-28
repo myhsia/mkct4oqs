@@ -1252,51 +1252,74 @@ $\expval*{\hat Q_0^2} = \eta_0$.
 \paragraph{First moment $\bm\Omega_1$.}
 Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
 labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is
-\begin{align}
-  \bm\Omega_1 & =
+\[
+  \bm\Omega_1 =
   \begin{pmatrix}
-    0 & - \iu \Omega & \iu \Omega & 0\\
-    - \iu \Omega & 2 \iu \omega_s & 0 & \iu \Omega\\
-    \iu \Omega & 0 & - 2 \iu \omega_s & - \iu \Omega\\
-    0 & \iu \Omega & - \iu \Omega & 0
-  \end{pmatrix},\notag\\
-  & =
+    \bm A_1 & \bm B_1\\
+    \bm B_1 & -\bm A_1^\#
+  \end{pmatrix},
+\]
+where $\bm A_1^\#$ denotes the adjugate of $\bm A_1$, and
+\[
+  \bm A_1 =
+  \begin{pmatrix}
+    0 & -\iu\Omega\\
+    -\iu\Omega & 2\iu\omega_s
+  \end{pmatrix},
+  \qquad
+  \bm B_1 = \iu\Omega\,\identity_2.
+\]
+It is purely imaginary and identical in all four cases: to this order the bath
+only enters through the averaged-away linear term. For the reference parameters
+it becomes
+\begin{equation}\label{eq:app:O1}
+  \bm\Omega_1 =
   \begin{psmallmatrix*}[r]
           0 & -0.3\iu &  0.3\iu & 0\\
     -0.3\iu &  0.6\iu &       0 & 0.3\iu\\
      0.3\iu &       0 & -0.6\iu & -0.3\iu\\
           0 &  0.3\iu & -0.3\iu & 0
   \end{psmallmatrix*},
-  \label{eq:app:O1}
-\end{align}
-where the second line takes the reference parameters $\omega_s = \Omega = 0.3$.
-It is purely imaginary and identical in all four cases: to this order the bath
-only enters through the averaged-away linear term.
+\end{equation}
 
 \paragraph{Second moment $\bm\Omega_2$.}
 Applying $\iu\mathcal L$ once more to the four terms of
 Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
 while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
 lines add to $4\eta_0$. The second moment is
-\begin{align}
-  \bm\Omega_2 & =
-  \begin{psmallmatrix}
-    - 2 \Omega^2 & 2 \Omega \omega_s & 2 \Omega \omega_s & 2 \Omega^2\\
-2 \Omega \omega_s & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & 2 \Omega^2 & - 2 \Omega \omega_s\\
-2 \Omega \omega_s & 2 \Omega^2 & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & - 2 \Omega \omega_s\\
-2 \Omega^2 & - 2 \Omega \omega_s & - 2 \Omega \omega_s & - 2 \Omega^2
-  \end{psmallmatrix},\notag\\
-  & =
+\[
+  \bm\Omega_2 =
+  \begin{pmatrix}
+    \bm A_2 & \bm B_2\\
+    \bm B_2 & \bm A_2^\#
+  \end{pmatrix},
+\]
+where $\bm A_2^\#$ denotes the adjugate of $\bm A_2$, and
+\[
+  \bm A_2 =
+  \begin{pmatrix}
+    -2\Omega^2 & 2\omega_s\Omega\\
+    2\omega_s\Omega & -2\Omega^2-4\eta_0-4\omega_s^2
+  \end{pmatrix},
+\]
+\[
+  \bm B_2 =
+  \begin{pmatrix}
+    2\omega_s\Omega & 2\Omega^2\\
+    2\Omega^2 & -2\omega_s\Omega
+  \end{pmatrix}.
+\]
+Here $\eta_0$ is the quantum or classical value of Eq.~\eqref{eq:app:eta0};
+for the reference parameters it is
+\begin{equation}\label{eq:app:O2}
+  \bm\Omega_2 =
   \begin{psmallmatrix*}[r]
     -0.18 &            0.18 &            0.18 & 0.18\\
      0.18 & -0.54 - 4\eta_0 &            0.18 & -0.18\\
      0.18 &            0.18 & -0.54 - 4\eta_0 & -0.18\\
      0.18 &           -0.18 &           -0.18 & -0.18
   \end{psmallmatrix*},
-  \label{eq:app:O2}
-\end{align}
-with $\eta_0$ the quantum or classical value of
-Eq.~\eqref{eq:app:eta0}, the second line taking the reference parameters,
+\end{equation}
 where, using the quantum evaluation of Eq.~\eqref{eq:eta0_trigamma}
 and the classical definition of Eq.~\eqref{eq:eta_classical},
 \begin{equation}\label{eq:app:eta0}
@@ -1319,24 +1342,22 @@ $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
 is purely imaginary,
 \[
-  \bm\Omega_3 =
+  \bm \Omega_3 =
   \begin{pmatrix}
-    \bm A & \bm B\\
-    \bm B & -\bm A^\#
+    \mathbf A &  \mathbf B\\
+    \mathbf B & -\mathbf A^\#
   \end{pmatrix},
 \]
-where $\bm A^\#$ denotes the adjugate of $\bm A$, and
-\[
-  \bm A =
+where $\mathbf A^\#$ denotes the adjugate of $\mathbf A$, and
+\begin{align*}
+  \mathbf A & =
   \begin{pmatrix}
     0 & 4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)\\
     4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)
       & \iu \omega_s (- 8 \Omega^2 - 24 \eta_0 - 8 \omega_s^2)
-  \end{pmatrix},
-\]
-\[
-  \bm B = -4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2)\,\identity_2.
-\]
+  \end{pmatrix},\\
+  \mathbf B & = -4 \iu \Omega (\Omega^2 + \eta_0 + \omega_s^2) \identity_2.
+\end{align*}
 where $\eta_0$ takes the value $\eta_0^\text q$ quantum mechanically and
 $\eta_0^\text c$ classically, the classical matrix carrying in addition
 $-2\iu\theta_1$ on the two diagonal entries $\Omega_{3,11}$ and
