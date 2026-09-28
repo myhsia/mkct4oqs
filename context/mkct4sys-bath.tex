@@ -626,13 +626,13 @@ $\bm K = (K_1,\dots,K_N)^T$, $\bm K_{N+1} = (0,\dots,0,K_{N+1})^T$, and the
 companion matrix
 \begin{equation}\label{eqn:instability}
   L_N =
-  \begin{pmatrix*}[l]
+  \begin{pmatrix}
     -\Omega_1     & 1      & 0      & \cdots & 0      \\
     -\Omega_2     & 0      & 1      & \cdots & 0      \\
     \vdots        & \vdots & \vdots & \ddots & \vdots \\
     -\Omega_{N-1} & 0      & 0      & \cdots & 1      \\
     -\Omega_N     & 0      & 0      & 0      & 0
-  \end{pmatrix*}.
+  \end{pmatrix}.
 \end{equation}
 Here the scalar hierarchy is written explicitly; the matrix hierarchy inherits
 the same structure componentwise. Half of its eigenvalues have positive real
@@ -1250,9 +1250,19 @@ $\expval*{\hat Q_0^2} = \eta_0$.
 \subsection{The moment matrices}
 
 \paragraph{First moment $\bm\Omega_1$.}
-Reading off the coefficients of Eq.~\eqref{eq:app:Liouv}, in the basis and
-labeling of Eq.~\eqref{eqn:Omegan_matrix}, and using $\omega_s = \Omega = 0.3$
-gives the purely imaginary matrix
+Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
+labeling of Eq.~\eqref{eqn:Omegan_matrix}, the general first moment is
+\[
+  \bm\Omega_1 =
+  \begin{pmatrix}
+    0 & - \iu \Omega & \iu \Omega & 0\\
+- \iu \Omega & 2 \iu \omega_s & 0 & \iu \Omega\\
+\iu \Omega & 0 & - 2 \iu \omega_s & - \iu \Omega\\
+0 & \iu \Omega & - \iu \Omega & 0
+  \end{pmatrix},
+\]
+which is purely imaginary and identical in all four cases. For the reference
+parameters $\omega_s = \Omega = 0.3$ it becomes
 \begin{equation}\label{eq:app:O1}
   \bm\Omega_1 =
   \begin{psmallmatrix*}[r]
@@ -1269,7 +1279,17 @@ through the averaged-away linear term.
 Applying $\iu\mathcal L$ once more to the four terms of
 Eq.~\eqref{eq:app:O1} and averaging, the terms linear in $\hat Q_0$ vanish,
 while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
-lines add to $4\eta_0$. One finds
+lines add to $4\eta_0$. In general the second moment is
+\[
+  \bm\Omega_2 =
+  \begin{pmatrix}
+    - 2 \Omega^2 & 2 \Omega \omega_s & 2 \Omega \omega_s & 2 \Omega^2\\
+2 \Omega \omega_s & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & 2 \Omega^2 & - 2 \Omega \omega_s\\
+2 \Omega \omega_s & 2 \Omega^2 & - 2 \Omega^2 - 4 \eta_0 - 4 \omega_s^2 & - 2 \Omega \omega_s\\
+2 \Omega^2 & - 2 \Omega \omega_s & - 2 \Omega \omega_s & - 2 \Omega^2
+  \end{pmatrix},
+\]
+and for the reference parameters it is
 \begin{equation}\label{eq:app:O2}
   \bm\Omega_2 =
   \begin{psmallmatrix*}[r]
@@ -1299,7 +1319,17 @@ Continuing from Eq.~\eqref{eq:app:O2}, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order the surviving averages are $\eta_0$ and $\theta_0$; the resulting matrix
-is purely imaginary and reads, for the quantum cases,
+is purely imaginary. In general, for the quantum cases,
+\[
+  \bm\Omega_3 =
+  \begin{pmatrix}
+    0 & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 0\\
+4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & \iu \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2)\\
+4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 0 & \iu \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2)\\
+0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text q + \omega_s^2) & 0
+  \end{pmatrix},
+\]
+and for the reference parameters they read
 \begin{equation}\label{eq:app:O3q}
   \bm\Omega_3 =
   \begin{psmallmatrix*}[r]
@@ -1309,7 +1339,17 @@ is purely imaginary and reads, for the quantum cases,
              0 & -0.4493\iu &  0.4493\iu & 0
   \end{psmallmatrix*},
 \end{equation}
-and, for the classical cases,
+and, for the classical cases, in general
+\[
+  \bm\Omega_3 =
+  \begin{pmatrix}
+    0 & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 0\\
+4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & \iu (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & 0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2)\\
+4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 0 & \iu (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1) & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2)\\
+0 & 4 \iu \Omega (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 4 \iu \Omega (\Omega^2 + \eta_0^\text c + \omega_s^2) & 0
+  \end{pmatrix},
+\]
+while for the reference parameters they read
 \begin{equation}\label{eq:app:O3c}
   \bm\Omega_3 =
   \begin{psmallmatrix*}[r]
@@ -1323,7 +1363,18 @@ and, for the classical cases,
 \paragraph{Fourth moment $\bm\Omega_4$.}
 At fourth order the anharmonic correction finally enters (through a $\hat P$
 mode), so the four cases separate and Eqs.~\eqref{eq:app:O3q}
-and~\eqref{eq:app:O3c} split into the quantum harmonic result
+and~\eqref{eq:app:O3c} split into the quantum harmonic result, which in
+general is
+\[
+  \bm\Omega_4 =
+  \begin{pmatrix}
+    8 \Omega^2 (\Omega^2 + \eta_0^\text q + \omega_s^2) & \Omega \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & \Omega \omega_s (- 8 \Omega^2 - 24 \eta_0^\text q - 8 \omega_s^2) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2)\\
+\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text q \omega_s - 8 \omega_s^3 - 4 \theta_1) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text q + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text q})^2 + 96 \eta_0^\text q \omega_s^2 + 4 \eta_2^\text q + 16 \omega_s^4 & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text q \omega_s + 8 \omega_s^3 - 4 \theta_1)\\
+\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text q \omega_s - 8 \omega_s^3 - 4 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text q + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text q})^2 + 96 \eta_0^\text q \omega_s^2 + 4 \eta_2^\text q + 16 \omega_s^4 & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text q \omega_s + 8 \omega_s^3 - 4 \theta_1)\\
+8 \Omega^2 (- \Omega^2 - \eta_0^\text q - \omega_s^2) & \Omega \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & \Omega \omega_s (8 \Omega^2 + 24 \eta_0^\text q + 8 \omega_s^2) & 8 \Omega^2 (\Omega^2 + \eta_0^\text q + \omega_s^2)
+  \end{pmatrix},
+\]
+and for the reference parameters is
 \begin{equation}\label{eq:app:O4q}
   \bm\Omega_4 =
   \begin{psmallmatrix*}[r]
@@ -1333,9 +1384,20 @@ and~\eqref{eq:app:O3c} split into the quantum harmonic result
     -0.2696 & -0.2798 & -0.2798 & 0.2696
   \end{psmallmatrix*},
 \end{equation}
-and the quartic anharmonicity adds the same correction to the two
+and the quartic anharmonicity adds $24 a^2 \eta^\text q(2;0,1)$, with the
+family-resolved kernel of Eq.~\eqref{eq:eta_fam_q}, to each of the two
 coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of
-Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath,
+Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath the general result is
+\[
+  \bm\Omega_4 =
+  \begin{pmatrix}
+    8 \Omega^2 (\Omega^2 + \eta_0^\text c + \omega_s^2) & \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & \Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 + 2 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2)\\
+\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 6 \theta_1) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text c + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text c})^2 + 96 \eta_0^\text c \omega_s^2 + 4 \eta_2^\text c + 16 \omega_s^4 + 16 \omega_s \theta_1 & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1)\\
+\Omega (- 8 \Omega^2 \omega_s - 24 \eta_0^\text c \omega_s - 8 \omega_s^3 - 2 \theta_1) & 8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & 8 \Omega^4 + 24 \Omega^2 \eta_0^\text c + 24 \Omega^2 \omega_s^2 + 48 (\eta_0^{\text c})^2 + 96 \eta_0^\text c \omega_s^2 + 4 \eta_2^\text c + 16 \omega_s^4 - 16 \omega_s \theta_1 & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 6 \theta_1)\\
+8 \Omega^2 (- \Omega^2 - \eta_0^\text c - \omega_s^2) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 + 2 \theta_1) & \Omega (8 \Omega^2 \omega_s + 24 \eta_0^\text c \omega_s + 8 \omega_s^3 - 2 \theta_1) & 8 \Omega^2 (\Omega^2 + \eta_0^\text c + \omega_s^2)
+  \end{pmatrix},
+\]
+and for the reference parameters it is
 \begin{equation}\label{eq:app:O4c}
   \bm\Omega_4 =
   \begin{psmallmatrix*}[r]
@@ -1345,9 +1407,9 @@ Eq.~\eqref{eq:app:O4q} (QAH). For the classical bath,
      -0.216 & -0.0259 & -0.8554 & 0.216
   \end{psmallmatrix*},
 \end{equation}
-where the classical anharmonicity likewise corrects only $\Omega_{4,11}$ and
-$\Omega_{4,22}$ (CAH); the two elements are shifted equally in each case,
-though by different amounts for QAH and CAH.
+where the classical anharmonicity likewise adds $48 a^2 \eta_1^\text c/\beta$
+to each of $\Omega_{4,11}$ and $\Omega_{4,22}$ (CAH); the two elements are
+shifted equally in each case, though by different amounts for QAH and CAH.
 
 The anharmonicity enters only through the momentum modes,
 Eq.~\eqref{eq:anharm.linearised}. At third order this correction is linear in
@@ -1413,10 +1475,10 @@ Eq.~\eqref{eq:Cij}, obtained from the GQME \eqref{eqn:mori_gqme} with the
 kernel built from $\{\bm\Omega_n\}$. The auto-correlation is the $\hat\phi_1$,
 $\hat\phi_2$ block of the same matrix (since
 $\hat\sigma_x = \hat\phi_1 + \hat\phi_2 + \text{h.c.}$), and the cross-correlation
-uses $\hat\sigma_y = \iu(\hat\phi_2 - \hat\phi_1) + \text{h.c.}$. Repeating the
-procedure above for every basis operator therefore yields, from a single set
-of moments, the populations and the auto- and cross-correlation functions
-shown in Figs.~\zref{fig:A.pop}--\zref{fig:A.xorr}.
+uses $\hat\sigma_y = \iu\ab\big(\hat\phi_2 - \hat\phi_1) + \text{h.c.}$.
+Repeating the procedure above for every basis operator therefore yields, from a
+single set of moments, the populations and the auto- and cross-correlation
+functions shown in Figs.~\zref{fig:A.pop}--\zref{fig:A.xorr}.
 
 \clearpage
 
