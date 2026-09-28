@@ -1252,11 +1252,11 @@ $\expval*{\hat Q_0^2} = \eta_0$.
 The first three moments share the block form
 \[
   \bm\Omega_n =
-  \begin{pmatrix}
+  \begin{pmatrix*}[r]
     \mathbf A_n & \mathbf B_n\\
     \mathbf B_n & (-1)^n \mathbf A_n^\#
-  \end{pmatrix},
-  \qquad n = 1, 2, 3,
+  \end{pmatrix*},
+  \quad n = 1, 2, 3,
 \]
 where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$.
 
@@ -1345,9 +1345,9 @@ the second moment is
   \end{psmallmatrix*},
 \end{equation}
 which is real, so that the quantum and classical baths differ only in the
-$\hat\phi_1$--$\hat\phi_1$ and $\hat\phi_2$--$\hat\phi_2$ entries:
-$-0.54 - 4\eta_0^\text q = -1.3178$ versus $-0.54 - 4\eta_0^\text c = -1.02$,
-using the two values of Eq.~\eqref{eq:app:eta0}, and the third moments read
+$\hat\phi_1$--$\hat\phi_1$ and $\hat\phi_2$--$\hat\phi_2$ entries, through the
+two values of $\eta_0$ given in Eq.~\eqref{eq:app:eta0}, and the third moments
+read
 \begin{equation}\label{eq:app:O3q}
   \bm\Omega_3 =
   \begin{psmallmatrix*}[r]
@@ -1385,17 +1385,17 @@ where $\mathbf A_4^\#$ denotes the adjugate of $\mathbf A_4$, with the
 $\theta$-free blocks
 \begin{align*}
   \mathbf A_4 & =
-  \begin{pmatrix}
+  \begin{psmallmatrix}
     8\Omega^2(\Omega^2+\eta_0+\omega_s^2) & \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)\\
     \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
       & 8\Omega^4+24\Omega^2\eta_0+24\Omega^2\omega_s^2+48\eta_0^2+96\eta_0\omega_s^2+4\eta_2+16\omega_s^4
-  \end{pmatrix},\\
+  \end{psmallmatrix},\\
   \mathbf B_4 & =
-  \begin{pmatrix}
+  \begin{psmallmatrix}
     \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2) & 8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)\\
     8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)
       & \Omega(8\Omega^2\omega_s+24\eta_0\omega_s+8\omega_s^3)
-  \end{pmatrix}.
+  \end{psmallmatrix}.
 \end{align*}
 The $\theta_1$ matrix is, in the quantum case,
 \[
