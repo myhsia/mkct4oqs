@@ -1383,11 +1383,17 @@ quantum case,
      0       & 0          & 0          & 0
   \end{pmatrix},
 \end{equation}
-and the quartic anharmonicity adds $24 a^2 \eta^\text q(2;0,1)$, with the
-family-resolved kernel of Eq.~\eqref{eq:eta_fam_q}, to each of the two
-coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of the quantum
-harmonic result of Eqs.~\eqref{eq:app:omega4} and~\eqref{eq:app:omega4blocks}
-(QAH). For the classical bath the coefficient matrix is
+and the quartic anharmonicity adds $24 a^2 \eta^\text q(2;0,1)$ to each of the
+two coherence-diagonal elements $\Omega_{4,11}$ and $\Omega_{4,22}$ of the
+quantum harmonic result of Eqs.~\eqref{eq:app:omega4}
+and~\eqref{eq:app:omega4blocks} (QAH). Here $\eta^\text q(n;f_a,f_b)$ is the
+family-resolved kernel of Eq.~\eqref{eq:eta_fam_q}: $n$ is the power of
+$\omega$, and the pair $(f_a,f_b)$ counts the factors of the thermal weight
+$g(\omega) = \coth(\beta\omega/2)$ in the average. The correction carries a
+single such factor, $(f_a,f_b) = (0,1)$, inherited from the thermal weight of
+the linearised residual $\hat R_{n+1}$ in Eq.~\eqref{eq:anharm.linearised}, and
+its lowest surviving pairing has $n = 2$. For the classical bath the
+coefficient matrix is
 \begin{equation}\label{eq:app:Theta_c}
   \bm\Theta =
   \begin{pmatrix}
@@ -1398,7 +1404,8 @@ harmonic result of Eqs.~\eqref{eq:app:omega4} and~\eqref{eq:app:omega4blocks}
   \end{pmatrix},
 \end{equation}
 where the classical anharmonicity likewise adds $48 a^2 \eta_1^\text c/\beta$
-to each of $\Omega_{4,11}$ and $\Omega_{4,22}$ (CAH); the two elements are
+to each of $\Omega_{4,11}$ and $\Omega_{4,22}$ (CAH), with
+$\eta_1^\text c$ the family-zero kernel of Eq.~\eqref{eq:eta_classical}; the two elements are
 shifted equally in each case, though by different amounts for QAH and CAH.
 The two coefficient matrices are those of Eqs.~\eqref{eq:app:Theta_q} and
 \eqref{eq:app:Theta_c}, evaluated with the scalar $\theta_1$ of
