@@ -1275,21 +1275,15 @@ the off-diagonal block is fixed by the same scalars,
     -a_n & -c_n
   \end{pmatrix},
 \]
-so each moment is determined by the three scalars $a_n$, $c_n$, and $d_n$.
+so each moment is determined by the three scalars $a_n$, $c_n$, and $d_n$,
+which form the series given below.
 
 \paragraph{First moment $\bm\Omega_1$.}
 Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
 labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is the $n = 1$
-case of Eq.~\eqref{eq:app:block}, with
+case of Eq.~\eqref{eq:app:block}, with the scalar triple
 \begin{equation}\label{eq:app:omega1}
-  \begin{aligned}
-    \mathbf A_1 & =
-    \begin{pmatrix}
-      0 & -\iu\Omega\\
-      -\iu\Omega & 2\iu\omega_s
-    \end{pmatrix},\\
-    \mathbf B_1 & = \iu\Omega \identity_2.
-  \end{aligned}
+  (a_1, c_1, d_1) = (0, \; -\iu\Omega, \; 2\iu\omega_s).
 \end{equation}
 It is purely imaginary and identical in all four cases, since to this order the
 bath only enters through the averaged-away linear term.
@@ -1300,18 +1294,9 @@ Eq.~\eqref{eq:app:omega1} and averaging, the terms linear in $\hat Q_0$ vanish,
 while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
 lines add to $4\eta_0$, with
 \begin{equation}\label{eq:app:omega2}
-  \begin{aligned}
-    \mathbf A_2 & =
-    \begin{pmatrix}
-      -2\Omega^2 & 2\omega_s\Omega\\
-      2\omega_s\Omega & -2(\Omega^2+2\eta_0+2\omega_s^2)
-    \end{pmatrix},\\
-    \mathbf B_2 & =
-    \begin{pmatrix}
-      2\omega_s\Omega & 2\Omega^2\\
-      2\Omega^2 & -2\omega_s\Omega
-    \end{pmatrix}.
-  \end{aligned}
+  (a_2, c_2, d_2) =
+    \big(-2\Omega^2, \; 2\Omega\omega_s, \;
+    -2(\Omega^2+2\eta_0+2\omega_s^2)\big).
 \end{equation}
 Here $\eta_0$ is the quantum or classical value computed from the quantum
 evaluation of Eq.~\eqref{eq:eta0_trigamma} and the classical definition of
@@ -1333,17 +1318,12 @@ Continuing from Eq.~\eqref{eq:app:omega2}, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order the surviving averages are $\eta_0$ and the scalar bath moment $\theta_1$ of
-Eq.~\eqref{eq:theta}. With the shorthands
-$\mathsf U \equiv \Omega^2+\eta_0+\omega_s^2$ and
-$\mathsf V \equiv \Omega^2+3\eta_0+\omega_s^2$,
+Eq.~\eqref{eq:theta}, with the scalar triple
 \begin{equation}\label{eq:app:omega3}
   \begin{aligned}
-    \mathbf A_3 & =
-    \begin{psmallmatrix}
-      0 & 4\iu\Omega \mathsf U\\
-      4\iu\Omega \mathsf U & -8\iu\omega_s \mathsf V
-    \end{psmallmatrix},\\
-    \mathbf B_3 & = -4\iu\Omega \mathsf U \identity_2.
+    (a_3, c_3, d_3) = \big(
+      &0, \; 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2),\\
+      &-8\iu\omega_s(\Omega^2+3\eta_0+\omega_s^2)\big).
   \end{aligned}
 \end{equation}
 The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
@@ -1365,27 +1345,17 @@ general is
   \end{pmatrix}
   + \theta_1 \bm\Theta,
 \end{equation}
-where $\mathbf A_4^\#$ denotes the adjugate of $\mathbf A_4$, with the
-$\theta$-free blocks
+where $\mathbf A_4^\#$ denotes the adjugate of $\mathbf A_4$, whose
+$\theta$-free part is fixed by the scalar triple
 \begin{equation}\label{eq:app:omega4blocks}
   \begin{aligned}
-    \mathbf A_4 & =
-    \begin{psmallmatrix}
-      8\Omega^2 \mathsf U & -8\Omega\omega_s \mathsf V\\
-      -8\Omega\omega_s \mathsf V & \mathsf D
-    \end{psmallmatrix},\\
-    \mathbf B_4 & =
-    \begin{psmallmatrix}
-      -8\Omega\omega_s \mathsf V & -8\Omega^2 \mathsf U\\
-      -8\Omega^2 \mathsf U & 8\Omega\omega_s \mathsf V
-    \end{psmallmatrix},
+    (a_4, c_4, d_4) = \big(
+      &8\Omega^2(\Omega^2+\eta_0+\omega_s^2),\\
+      &-8\Omega\omega_s(\Omega^2+3\eta_0+\omega_s^2),\\
+      &8\Omega^4 + 24\Omega^2\eta_0 + 24\Omega^2\omega_s^2 + 48\eta_0^2\\
+      &\qquad + 96\eta_0\omega_s^2 + 4\eta_2 + 16\omega_s^4\big).
   \end{aligned}
 \end{equation}
-where
-\[
-  \mathsf D \equiv 8\Omega^4 + 24\Omega^2\eta_0 + 24\Omega^2\omega_s^2
-    + 48\eta_0^2 + 96\eta_0\omega_s^2 + 4\eta_2 + 16\omega_s^4.
-\]
 With the scalar $\theta_1$ of Eq.~\eqref{eq:theta}
 (Table~\ref{tab:app:kernels}), the coefficient matrix $\bm\Theta$ is, in the
 quantum case,
