@@ -132,7 +132,8 @@ def main(prefix: str, group: str = "matrix"):
             ax.semilogy(kn, K["eta_c"],    color = "C4", ls = "--", lw = 1.5,
                         label = r"$\eta_n^\text c$")
             ax.set_xlabel(r"$n$")
-            ax.set_xticks(kn)
+            ax.set_xticks(np.arange(0, int(kn[-1]) + 1, 2))
+            ax.set_xlim(0, kn[-1])
             ax.set_ylabel(r"Bath kernel", rotation = 270, labelpad = 15)
             ax.yaxis.set_label_position("right")
             plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
