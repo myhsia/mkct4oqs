@@ -134,6 +134,12 @@ def main(prefix: str, group: str = "matrix"):
             ax.semilogy(kn, K["eta_c"],    color = "C4", ls = "--", lw = 1.5,
                         marker = "D", ms = 3.5,
                         label = r"$\eta_n^\text c(0,0)$")
+            # Divergence of eta_n^q(0,1) at n = 0: infinite slope at n = 1
+            y1   = K["eta_q_01"][1]
+            ytop = ax.get_ylim()[1]
+            ax.annotate("", xy = (1, ytop), xytext = (1, y1),
+                        arrowprops = dict(arrowstyle = "->", color = "C0",
+                                          ls = ":", lw = 1.5))
             ax.set_xlabel(r"$n$")
             ax.set_xticks(np.arange(0, int(kn[-1]) + 1, 2))
             ax.set_xlim(0, kn[-1])
