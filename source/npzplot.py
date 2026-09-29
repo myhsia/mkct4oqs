@@ -146,7 +146,7 @@ def main(prefix: str, group: str = "matrix"):
             ax.set_xlim(0, kn[-1])
             ax.yaxis.set_major_formatter(
                 FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
-            ax.set_ylabel(r"Bath kernel ($\log_{10}$)",
+            ax.set_ylabel(r"Bath kernel ($\lg$)",
                           rotation = 270, labelpad = 15)
             ax.yaxis.set_label_position("right")
             plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),

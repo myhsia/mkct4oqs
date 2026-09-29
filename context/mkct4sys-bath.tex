@@ -1364,9 +1364,8 @@ $\theta$-free part is fixed by the scalar triple
              & + 48\eta_0^2 + 96\eta_0\omega_s^2 + 4\eta_2 + 16\omega_s^4
   \end{aligned}
 \end{equation}
-With the scalar $\theta_1$ of Eq.~\eqref{eq:theta}
-(Table~\ref{tab:app:kernels}), the coefficient matrix $\bm\Theta$ is, in the
-quantum case,
+With the scalar $\theta_1$ of Eq.~\eqref{eq:theta}, the coefficient matrix
+$\bm\Theta$ is, in the quantum case,
 \begin{equation}\label{eq:app:Theta_q}
   \bm\Theta =
   \begin{pmatrix}
@@ -1387,9 +1386,8 @@ single such factor, inherited from the thermal weight of the linearised
 residual $\hat R_{n+1}$ in Eq.~\eqref{eq:anharm.linearised}; the two family
 labels are interchangeable in Eq.~\eqref{eq:eta_fam_q}, so the pair is written
 in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
-$n = 2$, and the corresponding family-$(0,1)$ kernel is tabulated in
-Table~\ref{tab:app:kernels}. For the classical bath the
-coefficient matrix is
+$n = 2$, and the corresponding family-$(0,1)$ kernel is plotted in
+Fig.~\zref{fig:kernels}. For the classical bath the coefficient matrix is
 \begin{equation}\label{eq:app:Theta_c}
   \bm\Theta =
   \begin{pmatrix}
@@ -1408,7 +1406,7 @@ versus $n = 2$, because the classical thermal variance contributes an extra
 $1/\omega_j$.
 The two coefficient matrices are those of Eqs.~\eqref{eq:app:Theta_q} and
 \eqref{eq:app:Theta_c}, evaluated with the scalar $\theta_1$ of
-Table~\ref{tab:app:kernels}.
+Eq.~\eqref{eq:theta}.
 
 The anharmonicity enters only through the momentum modes,
 Eq.~\eqref{eq:anharm.linearised}. At third order this correction is linear in
@@ -1428,34 +1426,13 @@ The kernels entering the moments are the general bath integrals of
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical},
 whose Ohmic closed forms are
 collected in Eq.~\eqref{eq:ohmic_kernels}. Evaluating them with the rescaled
-reference parameters of Eq.~\eqref{eq:app:params} gives the values in
-Table~\ref{tab:app:kernels}, plotted in Fig.~\zref{fig:kernels}, which are used
-throughout this appendix.
-
-\begin{table}[htbp]
-  \renewcommand*\arraystretch{1.2}
-  \centering
-  \caption{Bath kernels for the reference parameters, in rescaled units. The
-    pair $(f_a,f_b)$ labels the weight family of Eq.~\eqref{eq:eta_fam_q}:
-    $(0,0)$ is the bare kernel and $(0,1)$ the one-thermal-weight quantum kernel
-    used by the anharmonic correction; the $n=0$ entry of $\eta_n^\text q(0,1)$
-    diverges, owing to the infrared $1/\omega$ behaviour of the integrand. Here
-    $n$ is the power of $\omega$ in the kernel, not the order of the moment.
-    Only the first few orders are listed: the moments $\bm\Omega_1$--$\bm\Omega_4$
-    derived in this appendix require $n \le 2$, while the full solution uses
-    higher orders.}
-  \label{tab:app:kernels}
-  \begin{ruledtabular}
-  \begin{tabular}{lcccc}
-    $n$                & 0      & 1      & 2      & 3\\
-    \hline
-    $\theta_n(0,0)$       & 0.2880  & 0.6912 & 2.4883 & 11.9439\\
-    $\eta_n^\text q(0,0)$ & 0.1945  & 0.3696 & 1.2659 & 6.0005\\
-    $\eta_n^\text q(0,1)$ & Diverge & 0.4265 & 1.2980 & 6.0352\\
-    $\eta_n^\text c(0,0)$ & 0.1200  & 0.1440 & 0.3456 & 1.2442
-  \end{tabular}
-  \end{ruledtabular}
-\end{table}
+reference parameters of Eq.~\eqref{eq:app:params} gives the kernels plotted in
+Fig.~\zref{fig:kernels}, which are used throughout this appendix; here $n$ is
+the power of $\omega$ in the kernel, not the order of the moment. The
+family-$(0,1)$ quantum kernel $\eta_n^\text q(0,1)$ diverges at $n = 0$, owing
+to the infrared $1/\omega$ behaviour of its integrand, so it is plotted only
+from $n = 1$. The moments $\bm\Omega_1$--$\bm\Omega_4$ derived here require
+$n \le 2$, while the full solution uses higher orders.
 
 \begin{figure}[htbp]
   \centering
@@ -1472,9 +1449,8 @@ quantum variance are present; QAH adds the quartic correction
 $-(3a^2/2)\hat R_{n+1}$ to the action on $\hat P_n$; CHM sets
 $\theta_n \equiv 0$ and uses $\eta_n^\text c$; CAH additionally uses
 $-(3a^2/\beta)\hat Q_n$ on $\hat P_n$. These corrections are those of
-Eq.~\eqref{eq:anharm.linearised}. Substituting the corresponding kernels
-of Table~\ref{tab:app:kernels} into the moment matrices derived above
-reproduces them: $\bm\Omega_1$ of Eq.~\eqref{eq:app:omega1} is common to all;
+Eq.~\eqref{eq:anharm.linearised}. Substituting the corresponding kernels into
+the moment matrices derived above reproduces them: $\bm\Omega_1$ of Eq.~\eqref{eq:app:omega1} is common to all;
 $\bm\Omega_2$ and $\bm\Omega_3$ of Eqs.~\eqref{eq:app:omega2} and
 \eqref{eq:app:omega3} differ only between the quantum/classical
 pairs; and the anharmonicity first shows up at $\bm\Omega_4$ of
