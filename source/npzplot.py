@@ -116,6 +116,31 @@ def main(prefix: str, group: str = "matrix"):
             pdf = pdf, close_fig = True
         )
 
+        # Figure 6. Bath kernels vs n (matrix group only)
+        kfile = "./output/data/" + prefix + "/bathker.npz"
+        if group == "matrix" and os.path.exists(kfile):
+            K = np.load(kfile)
+            kn = K["n"]
+            fig = plt.figure()
+            ax = fig.add_subplot(111)
+            ax.semilogy(kn, K["theta"],    color = "k",  ls = "-",  lw = 1.5,
+                        label = r"$\theta_n$")
+            ax.semilogy(kn, K["eta_q"],    color = "C3", ls = "-",  lw = 1.5,
+                        label = r"$\eta_n^\text q$")
+            ax.semilogy(kn, K["eta_q_01"], color = "C0", ls = ":",  lw = 1.5,
+                        label = r"$\eta_n^\text q(0,1)$")
+            ax.semilogy(kn, K["eta_c"],    color = "C4", ls = "--", lw = 1.5,
+                        label = r"$\eta_n^\text c$")
+            ax.set_xlabel(r"$n$")
+            ax.set_xticks(kn)
+            ax.set_ylabel(r"Bath kernel", rotation = 270, labelpad = 15)
+            ax.yaxis.set_label_position("right")
+            plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
+                       loc  = "lower left", borderaxespad  = 0,
+                       ncol = 4)
+            pdf.savefig(fig)
+            plt.close(fig)
+
 
 # Define the running demo list
 RUNLIST = [
