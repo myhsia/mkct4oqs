@@ -1429,7 +1429,8 @@ Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical},
 whose Ohmic closed forms are
 collected in Eq.~\eqref{eq:ohmic_kernels}. Evaluating them with the rescaled
 reference parameters of Eq.~\eqref{eq:app:params} gives the values in
-Table~\ref{tab:app:kernels}, which are used throughout this appendix.
+Table~\ref{tab:app:kernels}, plotted in Fig.~\zref{fig:kernels}, which are used
+throughout this appendix.
 
 \begin{table}[htbp]
   \renewcommand*\arraystretch{1.2}
@@ -1455,6 +1456,15 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
   \end{tabular}
   \end{ruledtabular}
 \end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth,page=6]{matrix@A-base_line.pdf}
+  \caption{\label{fig:kernels}Bath kernels of the reference case against the
+    order $n$: $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$,
+    and $\eta_n^\text c(0,0)$, in rescaled units on a logarithmic scale. The two
+    quantum kernels nearly coincide for $n \ge 1$.}
+\end{figure}
 
 Only two ingredients distinguish the four cases: the ordering terms
 $\theta_n$ and the thermal variance. In QHM both the commutators and the
