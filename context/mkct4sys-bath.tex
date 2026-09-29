@@ -1,4 +1,4 @@
-\documentclass[aip, jcp, amssymb, reprint, floatfix, showkeys]{revtex4-2}
+\documentclass[aip, jcp, fleqn, amssymb, reprint, floatfix, showkeys]{revtex4-2}
 
 \usepackage{mathtools, bm, anyfontsize, fixdif, derivative, physics3,
             siunitx, orcidlink, caption, kbordermatrix}
@@ -211,7 +211,7 @@ $\hat A$ is
 \end{equation}
 Throughout we use the factorized initial state
 \[
-  \hat\rho_0 = \hat\sigma_0 \otimes \hat\rho_\text{eq}^\text{bath}, \qquad
+  \hat\rho_0 = \hat\sigma_0 \otimes \hat\rho_\text{eq}^\text{bath}, \quad
   \hat\rho_\text{eq}^\text{bath}
 = \frac{\upe^{-\beta\hat H_\text{bath}}}
     {\Tr\ab(\upe^{-\beta\hat H_\text{bath}})}
@@ -241,7 +241,7 @@ A generator can be written as
 \]
 with the generalized bath modes
 \begin{equation}\label{eq:QmPn}
-  \hat Q_m \equiv \sum_j c_j\omega_j^m\hat q_j,\qquad
+  \hat Q_m \equiv \sum_j c_j\omega_j^m\hat q_j, \quad
   \hat P_n \equiv \sum_j c_j\omega_j^n\hat p_j,
 \end{equation}
 the moments needed by MKCT are obtained by repeatedly acting with the
@@ -255,7 +255,7 @@ The system part is common to all cases and stays quantum,
 
 For a harmonic bath the bath Liouvillian acts on the generalized modes as
 \begin{equation}\label{eq:quantum.Liouvillian.act.coordinate_momentum}
-  \iu\mathcal L_\text{bath} \hat Q_m = + \hat P_{m+1},\quad
+  \iu\mathcal L_\text{bath} \hat Q_m = + \hat P_{m+1}, \quad
   \iu\mathcal L_\text{bath} \hat P_n = -\hat Q_{n+1}.
 \end{equation}
 Because position and momentum do not commute, the commutator is governed by the
@@ -345,7 +345,7 @@ Retaining only the even quartic truncation---the odd cubic term, which would
 merely shift the equilibrium, is dropped---and writing it as
 $(\omega_j/4)a^2\hat q_j^4$ gives the quartic coefficient used in this work,
 \[
-  a^2 = \frac76 a'^2,\qquad a = \sqrt{\frac76} a' \approx 0.432,
+  a^2 = \frac76 a'^2, \quad a = \sqrt{\frac76} a' \approx 0.432,
 \]
 and hence
 \begin{equation}\label{eq:anharmonic.bath}
@@ -494,14 +494,14 @@ with the Mori product of Eq.~\eqref{eq:mori_product}.
 
 For the two-level spin-boson model we use the orthonormal basis
 \begin{equation}\label{eq:basis}
-  \hat\phi_0 = \kbproj0,\enspace
-  \hat\phi_1 = \ketbra|0><1|,\enspace
-  \hat\phi_2 = \ketbra|1><0|,\enspace
+  \hat\phi_0 = \kbproj0,      \enspace
+  \hat\phi_1 = \ketbra|0><1|, \enspace
+  \hat\phi_2 = \ketbra|1><0|, \enspace
   \hat\phi_3 = \kbproj1.
 \end{equation}
 An arbitrary operator is expanded as
 \[
-  \hat A = \sum_i A_i\hat\phi_i, \qquad
+  \hat A = \sum_i A_i\hat\phi_i, \quad
   A_i = \Tr\ab\big[\hat A\hat\phi_i^\dagger].
 \]
 The basis correlation matrix
@@ -518,13 +518,13 @@ obeys the GQME
 \end{equation}
 with the frequency matrix and memory kernel
 \begin{equation}\label{eqn:freq_kernel}
-  \Omega_{ij} \equiv \ab\big(\iu\mathcal L\hat\phi_i,\hat\phi_j),\qquad
+  \Omega_{ij} \equiv \ab\big(\iu\mathcal L\hat\phi_i,\hat\phi_j), \quad
   \mathcal K_{ij}(t) \equiv \ab\big(\iu\mathcal L\hat f_i(t),\hat\phi_j),
 \end{equation}
 and the fluctuation operator
 \begin{equation}\label{eqn:fluct}
   \hat f_i(t) = \upe^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i,
-  \qquad
+  \quad
   \mathcal Q = \bm 1 - \mathcal P.
 \end{equation}
 
@@ -553,7 +553,7 @@ Eq.~\eqref{eqn:freq_kernel},
 with
 \begin{equation}\label{eqn:mkct_init}
   \bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1,
-\qquad
+  \quad
   \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j).
 \end{equation}
 In the basis of Eq.~\eqref{eq:basis} the general moment is the matrix
@@ -747,8 +747,9 @@ $x = \omega/\omega_C$, $a = \beta\omega_C$, and using Eq.~\eqref{eq:coth_series}
 \begin{align*}
   \eta_0^\text q
 & = \lambda\omega_C \int_0^\infty x \upe^{-x} \coth \frac{ax}2 \d x\\
-& = \lambda\omega_C \int_0^\infty x \upe^{-x} \d x
-     + 2\lambda\omega_C \sum_{k\ge1} \int_0^\infty x \upe^{-(1+ka)x} \d x,
+& = \lambda\omega_C \int_0^\infty x \upe^{-x} \d x\\
+& \quad + 2\lambda\omega_C \sum_{k\ge1}
+     \int_0^\infty x \upe^{-(1+ka)x} \d x,
 \end{align*}
 where $\int_0^\infty x \upe^{-x} \d x = 1$ and each remaining integral equals
 $(1 + ka)^{-2}$. The resulting sum is the trigamma function\cite{DLMF}
@@ -880,7 +881,7 @@ quadratic model\cite{Xu2018Nonlinear} is adopted, whose system
 Hamiltonian and coupling operator are written in Dirac notation as
 \begin{equation}\label{eq:qsbm}
   \hat H_\text{sys} = 2\omega_s\kbproj1
-    + \Omega (\ketbra|0><1| + \ketbra|1><0|),\quad
+    + \Omega (\ketbra|0><1| + \ketbra|1><0|), \quad
   \hat V = \kbproj1,
 \end{equation}
 with the polynomial interaction $U(\hat q)$ of Eq.~\eqref{eq:poly}, whose
@@ -1162,7 +1163,7 @@ For the reference parameters of Sec.~\zref{subsec:methods} the two-level
 system and coupling are
 \[
   \hat H_\text{sys} = \omega_s\hat\sigma_z + \Omega\hat\sigma_x,
-\qquad
+  \quad
   \hat V U(\hat q) = \hat\sigma_z \hat q,
 \]
 with the Ohmic density of Eq.~\eqref{eq:ohmic} and, in the rescaled units
@@ -1182,8 +1183,8 @@ $\lambda$ by $\text{scale} = s = 0.3$ and divides $\beta$ by the same factor, wh
 keeps the hierarchy numerically well conditioned. The kernels and moments
 actually computed and stored therefore carry the factor
 \begin{equation}\label{eq:app:rescale}
-  \theta_n^s = s^{n+2}\theta_n,\qquad
-  \eta_n^s = s^{n+2}\eta_n,\qquad
+  \theta_n^s = s^{n+2}\theta_n, \quad
+  \eta_n^s = s^{n+2}\eta_n,     \quad
   \bm\Omega_n^s = s^n\bm\Omega_n,
 \end{equation}
 and the solver recovers physical quantities by dividing the frequency matrix by
@@ -1272,11 +1273,11 @@ blocks through their entries,
     a_n & c_n\\
     c_n & d_n
   \end{pmatrix},
-  \qquad
+  \quad
   \mathbf B_n =
   \begin{pmatrix}
     (-1)^n c_n & -a_n\\
-    -a_n & -c_n
+    -a_n       & -c_n
   \end{pmatrix},
 \]
 so each moment is determined by the three scalars $a_n$, $c_n$, and $d_n$,
@@ -1287,7 +1288,9 @@ Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
 labeling of Eq.~\eqref{eqn:Omegan_matrix}, the first moment is the $n = 1$
 case of Eq.~\eqref{eq:app:block}, with the scalar triple
 \begin{equation}\label{eq:app:omega1}
-  (a_1, c_1, d_1) = (0, \; -\iu\Omega, \; 2\iu\omega_s).
+  a_1 = 0, \quad
+  c_1 = -\iu \Omega, \quad
+  d_1 = 2\iu\omega_s.
 \end{equation}
 It is purely imaginary and identical in all four cases, since to this order the
 bath only enters through the averaged-away linear term.
@@ -1298,9 +1301,11 @@ Eq.~\eqref{eq:app:omega1} and averaging, the terms linear in $\hat Q_0$ vanish,
 while the two $\hat Q_0^2$ contributions of the $\hat\phi_1$ and $\hat\phi_2$
 lines add to $4\eta_0$, with
 \begin{equation}\label{eq:app:omega2}
-  (a_2, c_2, d_2) =
-    \big(-2\Omega^2, \; 2\Omega\omega_s, \;
-    -2(\Omega^2+2\eta_0+2\omega_s^2)\big).
+  \begin{aligned}
+    a_2 & = -2\Omega^2, \\
+    c_2 & = 2\Omega\omega_s, \\
+    d_2 & = -2(\Omega^2+2\eta_0+2\omega_s^2).
+  \end{aligned}
 \end{equation}
 Here $\eta_0$ is the quantum or classical value computed from the quantum
 evaluation of Eq.~\eqref{eq:eta0_trigamma} and the classical definition of
@@ -1325,9 +1330,9 @@ order the surviving averages are $\eta_0$ and the scalar bath moment $\theta_1$ 
 Eq.~\eqref{eq:theta}, with the scalar triple
 \begin{equation}\label{eq:app:omega3}
   \begin{aligned}
-    (a_3, c_3, d_3) = \big(
-      &0, \; 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2),\\
-      &-8\iu\omega_s(\Omega^2+3\eta_0+\omega_s^2)\big).
+    a_3 & = 0, \\
+    c_3 & = 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2), \\
+    d_3 & = -8\iu\omega_s(\Omega^2+3\eta_0+\omega_s^2).
   \end{aligned}
 \end{equation}
 The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
@@ -1353,11 +1358,10 @@ where $\mathbf A_4^\#$ denotes the adjugate of $\mathbf A_4$, whose
 $\theta$-free part is fixed by the scalar triple
 \begin{equation}\label{eq:app:omega4blocks}
   \begin{aligned}
-    (a_4, c_4, d_4) = \big(
-      &8\Omega^2(\Omega^2+\eta_0+\omega_s^2),\\
-      &-8\Omega\omega_s(\Omega^2+3\eta_0+\omega_s^2),\\
-      &8\Omega^4 + 24\Omega^2\eta_0 + 24\Omega^2\omega_s^2 + 48\eta_0^2\\
-      &\qquad + 96\eta_0\omega_s^2 + 4\eta_2 + 16\omega_s^4\big).
+    a_4 = {} & 8\Omega^2(\Omega^2 + \eta_0 + \omega_s^2),\\
+    c_4 = {} & -8\Omega\omega_s(\Omega^2 + 3\eta_0 + \omega_s^2),\\
+    d_4 = {} & 8\Omega^4 + 24\Omega^2\eta_0 + 24\Omega^2\omega_s^2\\
+             & + 48\eta_0^2 + 96\eta_0\omega_s^2 + 4\eta_2 + 16\omega_s^4
   \end{aligned}
 \end{equation}
 With the scalar $\theta_1$ of Eq.~\eqref{eq:theta}
@@ -1434,7 +1438,11 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
     pair $(f_a,f_b)$ labels the weight family of Eq.~\eqref{eq:eta_fam_q}:
     $(0,0)$ is the bare kernel and $(0,1)$ the one-thermal-weight quantum kernel
     used by the anharmonic correction; the $n=0$ entry of $\eta_n^\text q(0,1)$
-    diverges, owing to the infrared $1/\omega$ behaviour of the integrand.}
+    diverges, owing to the infrared $1/\omega$ behaviour of the integrand. Here
+    $n$ is the power of $\omega$ in the kernel, not the order of the moment.
+    Only the first few orders are listed: the moments $\bm\Omega_1$--$\bm\Omega_4$
+    derived in this appendix require $n \le 2$, while the full solution uses
+    higher orders.}
   \label{tab:app:kernels}
   \begin{ruledtabular}
   \begin{tabular}{lcccc}
