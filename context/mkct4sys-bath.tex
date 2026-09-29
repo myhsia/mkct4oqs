@@ -1264,7 +1264,18 @@ The first three moments share the block form
   \end{pmatrix*},
   \quad n = 1, 2, 3,
 \end{equation}
-where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$.
+where $\mathbf A_n^\#$ denotes the adjugate of $\mathbf A_n$. Writing the
+symmetric block through its entries,
+$\mathbf A_n = \left(\begin{smallmatrix}a_n & c_n\\ c_n & d_n\end{smallmatrix}\right)$,
+the off-diagonal block is fixed by the same scalars,
+\[
+  \mathbf B_n =
+  \begin{pmatrix}
+    (-1)^n c_n & -a_n\\
+    -a_n & -c_n
+  \end{pmatrix},
+\]
+so each moment is determined by the three scalars $a_n$, $c_n$, and $d_n$.
 
 \paragraph{First moment $\bm\Omega_1$.}
 Reading off the coefficients of Eq.~\eqref{eq:app:Liouv} in the basis and
@@ -1293,7 +1304,7 @@ lines add to $4\eta_0$, with
     \mathbf A_2 & =
     \begin{pmatrix}
       -2\Omega^2 & 2\omega_s\Omega\\
-      2\omega_s\Omega & -2\Omega^2-4\eta_0-4\omega_s^2
+      2\omega_s\Omega & -2(\Omega^2+2\eta_0+2\omega_s^2)
     \end{pmatrix},\\
     \mathbf B_2 & =
     \begin{pmatrix}
@@ -1322,16 +1333,17 @@ Continuing from Eq.~\eqref{eq:app:omega2}, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order the surviving averages are $\eta_0$ and the scalar bath moment $\theta_1$ of
-Eq.~\eqref{eq:theta}, with
+Eq.~\eqref{eq:theta}. With the shorthands
+$\mathsf U \equiv \Omega^2+\eta_0+\omega_s^2$ and
+$\mathsf V \equiv \Omega^2+3\eta_0+\omega_s^2$,
 \begin{equation}\label{eq:app:omega3}
   \begin{aligned}
     \mathbf A_3 & =
     \begin{psmallmatrix}
-      0 & 4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)\\
-      4\iu\Omega(\Omega^2+\eta_0+\omega_s^2)
-        & \iu\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
+      0 & 4\iu\Omega \mathsf U\\
+      4\iu\Omega \mathsf U & -8\iu\omega_s \mathsf V
     \end{psmallmatrix},\\
-    \mathbf B_3 & = -4\iu\Omega(\Omega^2+\eta_0+\omega_s^2) \identity_2.
+    \mathbf B_3 & = -4\iu\Omega \mathsf U \identity_2.
   \end{aligned}
 \end{equation}
 The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
@@ -1354,23 +1366,26 @@ general is
   + \theta_1 \bm\Theta,
 \end{equation}
 where $\mathbf A_4^\#$ denotes the adjugate of $\mathbf A_4$, with the
-$\theta$-free blocks of Eq.~\eqref{eq:app:omega4blocks}
+$\theta$-free blocks
 \begin{equation}\label{eq:app:omega4blocks}
   \begin{aligned}
     \mathbf A_4 & =
     \begin{psmallmatrix}
-      8\Omega^2(\Omega^2+\eta_0+\omega_s^2) & \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)\\
-      \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2)
-        & 8\Omega^4+24\Omega^2\eta_0+24\Omega^2\omega_s^2+48\eta_0^2+96\eta_0\omega_s^2+4\eta_2+16\omega_s^4
+      8\Omega^2 \mathsf U & -8\Omega\omega_s \mathsf V\\
+      -8\Omega\omega_s \mathsf V & \mathsf D
     \end{psmallmatrix},\\
     \mathbf B_4 & =
     \begin{psmallmatrix}
-      \Omega\omega_s(-8\Omega^2-24\eta_0-8\omega_s^2) & 8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)\\
-      8\Omega^2(-\Omega^2-\eta_0-\omega_s^2)
-        & \Omega(8\Omega^2\omega_s+24\eta_0\omega_s+8\omega_s^3)
-    \end{psmallmatrix}.
+      -8\Omega\omega_s \mathsf V & -8\Omega^2 \mathsf U\\
+      -8\Omega^2 \mathsf U & 8\Omega\omega_s \mathsf V
+    \end{psmallmatrix},
   \end{aligned}
 \end{equation}
+where
+\[
+  \mathsf D \equiv 8\Omega^4 + 24\Omega^2\eta_0 + 24\Omega^2\omega_s^2
+    + 48\eta_0^2 + 96\eta_0\omega_s^2 + 4\eta_2 + 16\omega_s^4.
+\]
 With the scalar $\theta_1$ of Eq.~\eqref{eq:theta}
 (Table~\ref{tab:app:kernels}), the coefficient matrix $\bm\Theta$ is, in the
 quantum case,
@@ -1451,10 +1466,10 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
   \begin{tabular}{lcccc}
     $n$                & 0      & 1      & 2      & 3\\
     \hline
-    $\theta_n(0,0)$       & 0.2880 & 0.6912 & 2.4883 & 11.9439\\
-    $\eta_n^\text q(0,0)$ & 0.1945 & 0.3696 & 1.2659 & 6.0005\\
-    $\eta_n^\text q(0,1)$ & Divergent & 0.4265 & 1.2980 & 6.0352\\
-    $\eta_n^\text c(0,0)$ & 0.1200 & 0.1440 & 0.3456 & 1.2442
+    $\theta_n(0,0)$       & 0.2880  & 0.6912 & 2.4883 & 11.9439\\
+    $\eta_n^\text q(0,0)$ & 0.1945  & 0.3696 & 1.2659 & 6.0005\\
+    $\eta_n^\text q(0,1)$ & Diverge & 0.4265 & 1.2980 & 6.0352\\
+    $\eta_n^\text c(0,0)$ & 0.1200  & 0.1440 & 0.3456 & 1.2442
   \end{tabular}
   \end{ruledtabular}
 \end{table}
