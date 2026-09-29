@@ -2,6 +2,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.ticker import FuncFormatter
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
@@ -143,7 +144,10 @@ def main(prefix: str, group: str = "matrix"):
             ax.set_xlabel(r"$n$")
             ax.set_xticks(np.arange(0, int(kn[-1]) + 1, 2))
             ax.set_xlim(0, kn[-1])
-            ax.set_ylabel(r"Bath kernel", rotation = 270, labelpad = 15)
+            ax.yaxis.set_major_formatter(
+                FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
+            ax.set_ylabel(r"Bath kernel ($\log_{10}$)",
+                          rotation = 270, labelpad = 15)
             ax.yaxis.set_label_position("right")
             plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
                        loc  = "lower left", borderaxespad  = 0,
