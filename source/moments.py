@@ -6,7 +6,7 @@ import numpy as np
 import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from fsutils import load_config
+from fsutils import load_config, ensure_dir
 from qutils import spin_boson, Pauli, basis
 from symb_moments.poly_moments import poly_moments, parse_coeffs
 from symb_moments.expval_bath_poly import expval_BathPoly
@@ -116,6 +116,20 @@ def main(prefix: str):
             quantum = _quantum, anharmon = _anharmon, beta = beta,
             projection = _projection,
             dir = "./output/moments/" + prefix)
+
+
+    # 6. Bath kernels (already evaluated incidentally above; kept for reference
+    #    and plotting). Only the range used by the moment hierarchy is stored.
+    ns       = np.arange(Nmax_Omega)
+    theta_k  = np.array([theta(n, 0, 0) for n in ns])
+    etaq_k   = np.array([eta(n, quantum = True,  fa = 0, fb = 0) for n in ns])
+    etaq01_k = np.array([eta(n, quantum = True,  fa = 0, fb = 1) if n >= 1 else np.nan
+                         for n in ns])
+    etac_k   = np.array([eta(n, quantum = False, fa = 0, fb = 0) for n in ns])
+    outdir = "./output/data/" + prefix
+    ensure_dir(outdir)
+    np.savez(outdir + "/bathker.npz", n = ns, theta = theta_k,
+             eta_q = etaq_k, eta_q_01 = etaq01_k, eta_c = etac_k)
 
 
 # Define the running demo list
