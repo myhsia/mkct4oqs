@@ -124,13 +124,13 @@ def main(prefix: str, group: str = "matrix"):
             fig = plt.figure()
             ax = fig.add_subplot(111)
             ax.semilogy(kn, K["theta"],    color = "k",  ls = "-",  lw = 1.5,
-                        label = r"$\theta_n$")
+                        label = r"$\theta_n(0,0)$")
             ax.semilogy(kn, K["eta_q"],    color = "C3", ls = "-",  lw = 1.5,
-                        label = r"$\eta_n^\text q$")
+                        label = r"$\eta_n^\text q(0,0)$")
             ax.semilogy(kn, K["eta_q_01"], color = "C0", ls = ":",  lw = 1.5,
                         label = r"$\eta_n^\text q(0,1)$")
             ax.semilogy(kn, K["eta_c"],    color = "C4", ls = "--", lw = 1.5,
-                        label = r"$\eta_n^\text c$")
+                        label = r"$\eta_n^\text c(0,0)$")
             ax.set_xlabel(r"$n$")
             ax.set_xticks(np.arange(0, int(kn[-1]) + 1, 2))
             ax.set_xlim(0, kn[-1])
