@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from typing import TypeAlias
 matplotlib.rcParams.update({
-    "font.size": 14, "text.usetex": True,
+    "font.size": 15, "text.usetex": True,
     "text.latex.preamble": r'''\usepackage{physics3}
                                \usephxmodu{ab.braket, operator}
                                \usepackage[mono = false]{libertine}
