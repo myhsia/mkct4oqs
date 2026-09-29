@@ -1394,7 +1394,8 @@ single such factor, inherited from the thermal weight of the linearised
 residual $\hat R_{n+1}$ in Eq.~\eqref{eq:anharm.linearised}; the two family
 labels are interchangeable in Eq.~\eqref{eq:eta_fam_q}, so the pair is written
 in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
-$n = 2$. For the classical bath the
+$n = 2$, and the corresponding family-$(0,1)$ kernel is tabulated in
+Table~\ref{tab:app:kernels}. For the classical bath the
 coefficient matrix is
 \begin{equation}\label{eq:app:Theta_c}
   \bm\Theta =
@@ -1440,7 +1441,11 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
 \begin{table}[htbp]
   \renewcommand*\arraystretch{1.2}
   \centering
-  \caption{Bath kernels for the reference parameters, in rescaled units.}
+  \caption{Bath kernels for the reference parameters, in rescaled units. The
+    row $\eta_n^\text q(0,1)$ is the family-$(0,1)$ quantum kernel (one bare and
+    one thermal-weight factor) used by the quantum anharmonic correction; its
+    $n=0$ entry diverges, owing to the infrared $1/\omega$ behaviour of the
+    integrand.}
   \label{tab:app:kernels}
   \begin{ruledtabular}
   \begin{tabular}{lcccc}
@@ -1448,6 +1453,7 @@ Table~\ref{tab:app:kernels}, which are used throughout this appendix.
     \hline
     $\theta_n$         & 0.2880 & 0.6912 & 2.4883 & 11.9439\\
     $\eta_n^\text q$   & 0.1945 & 0.3696 & 1.2659 & 6.0005\\
+    $\eta_n^\text q(0,1)$ & Divergent & 0.4265 & 1.2980 & 6.0352\\
     $\eta_n^\text c$   & 0.1200 & 0.1440 & 0.3456 & 1.2442
   \end{tabular}
   \end{ruledtabular}
