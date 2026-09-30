@@ -676,7 +676,7 @@ action of the anharmonic bath Liouvillian on the momentum mode $\hat P_n$, and
 the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
@@ -819,7 +819,7 @@ Fig.~\zref{fig:pade} for the reference parameters; the three orders
 $[5/13]$, $[8/12]$, and $[9/13]$ yield nearly identical populations, as
 anticipated in the reference scenario of Sec.~\ref{subsec:ref}.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width = \linewidth]{example-image.pdf}
   \caption{Reference-scenario populations computed with the Pad\'e orders
@@ -852,7 +852,7 @@ equilibrium polarisation.
 
 \onecolumngrid
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{matrix@A-base_line.pdf}
@@ -870,7 +870,7 @@ equilibrium polarisation.
   \label{fig:A.pop}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=2]{matrix@A-base_line.pdf}
@@ -887,7 +887,7 @@ equilibrium polarisation.
   \label{fig:A.corr}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=3]{matrix@A-base_line.pdf}
@@ -948,7 +948,7 @@ coupling, and is instead obtained from the extended nonlinear HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2 = 0$.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \benchfig{L-linear_quad}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
@@ -995,7 +995,7 @@ carries no zero-point fluctuations and does not enforce this symmetry. With a
 small but finite bias the two populations remain close to one another, giving a
 much smaller splitting than in the reference case.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \benchfig{B-slow_system}\\[4pt]
   \benchfig{C-no_bias}
@@ -1020,7 +1020,7 @@ stationary splittings are only mildly affected, consistent with the fact that
 tunnelling mainly sets the frequency of the coherent motion rather than the
 equilibrium.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \benchfig{D-weak_tunneling}\\[4pt]
   \benchfig{E-strong_tunneling}
@@ -1060,7 +1060,7 @@ the population splitting is larger than in the reference case. As noted above,
 the surface-hopping references should be most reliable precisely in this
 slow-bath regime.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \benchfig{F-fast_bath}\\[4pt]
   \benchfig{G-slow_bath}
@@ -1102,7 +1102,7 @@ equilibrium populations exponentially through the adiabatic bias, whereas the
 auto- and cross-correlation functions probe the fluctuation spectrum about that
 equilibrium and respond only linearly to the same correction.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \benchfig{H-lowT}\\[4pt]
   \benchfig{I-highT}
@@ -1124,7 +1124,7 @@ classical lines remain close. Since the anharmonic shift
 $\delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of Eq.~\eqref{eq:dw2} is not
 proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \benchfig{J-weak_coupling}\\[4pt]
   \benchfig{K-strong_coupling}
@@ -1509,7 +1509,7 @@ to the infrared $\omega^{-1}$ behaviour of its integrand, so it is plotted only
 from $n = 1$. The moments $\bm\Omega_1$--$\bm\Omega_4$ derived here require
 $n \le 2$, while the full solution uses higher orders.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width = \linewidth, page = 6]{matrix@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
@@ -1539,12 +1539,11 @@ $\hat\phi_2$--$\hat\phi_2$) entry.
 The same moments determine all the quantities plotted in Sec.~\ref{sec:num}.
 The populations follow from the diagonal basis operators,
 \begin{equation}\label{eq:app:pop}
-  \begin{aligned}
-    P_0(t) & = \sum_{ij}(\phi_0)_i\mathcal C_{ij}(t)\sigma_{0,j}^*,\\
-    P_1(t) & = \sum_{ij}(\phi_3)_i\mathcal C_{ij}(t)\sigma_{0,j}^*,
-  \end{aligned}
+  P_{0,1}(t) = \sum_{ij} (\phi_{0,3})_i \mathcal C_{ij}(t) \sigma_{0,j}^*,
 \end{equation}
-the populations of Eq.~\eqref{eq:app:pop} use $\mathcal C_{ij}(t)$ of
+where the subscript pair is read positionally: $P_0$ pairs with the population
+basis operator $\phi_0$ and $P_1$ with $\phi_3$. The populations of
+Eq.~\eqref{eq:app:pop} use $\mathcal C_{ij}(t)$ of
 Eq.~\eqref{eq:Cij}, obtained from the GQME \eqref{eqn:mori_gqme} with the
 kernel built from $\{\bm\Omega_n\}$. The auto-correlation is the $\hat\phi_1$,
 $\hat\phi_2$ block of the same matrix (since
