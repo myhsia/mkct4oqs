@@ -118,8 +118,7 @@ def main(prefix: str):
             dir = "./output/moments/" + prefix)
 
 
-    # 6. Bath kernels (already evaluated incidentally above; kept for reference
-    #    and plotting). Only the range used by the moment hierarchy is stored.
+    # 6. Bath kernels
     ns       = np.arange(Nmax_Omega)
     theta_k  = np.array([theta(n, 0, 0) for n in ns])
     etaq_k   = np.array([eta(n, quantum = True,  fa = 0, fb = 0) for n in ns])

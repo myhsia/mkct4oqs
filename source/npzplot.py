@@ -142,7 +142,7 @@ def main(prefix: str, group: str = "matrix"):
                         arrowprops = dict(arrowstyle = "->", color = "C0",
                                           ls = ":", lw = 1.5))
             ax.set_xlabel(r"$n$")
-            ax.set_xticks(np.arange(0, int(kn[-1]) + 1, 2))
+            ax.set_xticks(np.arange(0, int(kn[-1]) + 1, 3))
             ax.set_xlim(0, kn[-1])
             ax.yaxis.set_major_formatter(
                 FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
