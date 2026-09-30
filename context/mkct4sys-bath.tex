@@ -10,6 +10,7 @@
 \usepackage[user]{zref}
 \usepackage{hyperref}
 \hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
+\derivset{\odv}[style-frac-/ = \slashfrac[none]]
 \newcommand{\benchfig}[1]{%
   \begin{minipage}{.48\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{matrix@#1.pdf}
@@ -537,9 +538,9 @@ Eq.~\eqref{eq:dyson}~\cite{zwanzig1960projection},
 \end{equation}
 applying it to
 $\mathcal Q\iu\mathcal L\hat\phi_i$ and projecting gives an equation for
-$\d\hat\phi_i/\d t$ whose inhomogeneous term $\hat f_i(t)$ of
+$\odv{\hat\phi_i}/t$ whose inhomogeneous term $\hat f_i(t)$ of
 Eq.~\eqref{eqn:fluct} vanishes, since $\hat f_i(0) = 0$ and
-$\d\hat f_i/\d t = \mathcal Q\iu\mathcal L\hat f_i(t)$ has zero
+$\odv{\hat f_i}/t = \mathcal Q\iu\mathcal L\hat f_i(t)$ has zero
 projection, yielding Eq.~\eqref{eqn:mori_gqme}.
 
 The tensorial MKCT promotes the scalar
@@ -691,10 +692,10 @@ all four cases can be treated within one common framework.
           & $\frac12 \coth \frac{\beta\omega_j}2$\\
     CHM   & $\{\mathord\cdot,H_\text{bath}\}$              & no
           & $-Q_{n+1}$
-          & $1/\beta\omega_j$\\
+          & $(\beta\omega_j)^{-1}$\\
     CAH   & $\{\mathord\cdot,H_\text{bath}\}$              & no
           & $-Q_{n+1} - \frac{3a^2}\beta Q_n$
-          & $1/\beta\omega_j$\\
+          & $(\beta\omega_j)^{-1}$\\
     \end{tabular}
   \end{ruledtabular}
 \end{table}
@@ -721,9 +722,8 @@ strength $\lambda$, a dimensionless measure of the system-bath interaction,
 and by the cutoff frequency $\omega_C$, which sets the bath memory time
 $\tau_c \sim \omega_C^{-1}$; the associated reorganization energy is
 $E_r = \pi\lambda$. The system is specified by its bias $\omega_s$, its
-tunnelling amplitude $\Omega$, and the inverse temperature $\beta = 1/T$, while
-the quartic bath anharmonicity is set by $a'$, with
-$a = \sqrt{7/6} a'$.
+tunnelling amplitude $\Omega$, and the inverse temperature $\beta = T^{-1}$,
+while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
 
 For this Ohmic density the general bath integrals of
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical}
@@ -748,24 +748,25 @@ Eq.~\eqref{eq:eta_quantum}, the kernel for arbitrary $n$ becomes
 \begin{align*}
   \eta_n^\text q
 = {} & \lambda\omega_C^{n+1} \int_0^\infty x^{n+1}
-      \upe^{-x} \coth \frac{ax}2 \d x\\
+       \upe^{-x} \coth \frac{ax}2 \d x\\
 = {} & \lambda\omega_C^{n+1} \int_0^\infty x^{n+1}
-      \upe^{-x} \d x\\
-    & + 2\lambda\omega_C^{n+1} \sum_{k\ge1}
-      \int_0^\infty x^{n+1} \upe^{-(1+ka)x} \d x,
+       \upe^{-x} \d x\\
+     & + 2\lambda\omega_C^{n+1} \sum_{k\ge1}
+       \int_0^\infty x^{n+1} \upe^{-(1+ka)x} \d x,
 \end{align*}
 where the $\Gamma$-function integral~\cite{DLMF}
 \[
   \int_0^\infty x^{n+1} \upe^{-sx} \d x = \frac{(n+1)!}{s^{n+2}}
 \]
 gives $\int_0^\infty x^{n+1}\upe^{-x}\d x = (n+1)!$ and each remaining
-integral $(n+1)!/(1+ka)^{n+2}$; the resulting sum is a polygamma function,
+integral $(n+1)!/(1+ka)^{n+2}$;
+the resulting sum is a polygamma function\cite{DLMF},
 \begin{multline}\label{eq:etan_polygamma}
     \eta_n^\text q = \lambda(n + 1)!\omega_C^{n+1}\\
        + (-1)^n \frac{2\lambda}{\omega_C} \beta^{-(n+2)}
         \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),
 \end{multline}
-with $\psi^{(m)}(z) \equiv \d^m[\ln\Gamma(z)]/\d z^m$. Its $n = 0$ value,
+with $\psi^{(m)}(z) \equiv \odv[m]{\ln\Gamma(z)}/z$. Its $n = 0$ value,
 \begin{equation}\label{eq:eta0_trigamma}
   \eta_0^\text q
 = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
@@ -774,11 +775,11 @@ with $\psi^{(m)}(z) \equiv \d^m[\ln\Gamma(z)]/\d z^m$. Its $n = 0$ value,
 with the trigamma function $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$, is the
 first of these. The family-$(0,1)$ quantum kernel used by the anharmonic
 correction follows from the expansion
-$\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k\,\upe^{-k\beta\omega}$,
+$\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k \upe^{-k\beta\omega}$,
 \begin{multline}\label{eq:eta01_series}
-    \eta^\text q(n;0,1) = \lambda(n+1)!\Biggl[\omega_C^{\,n+1}\\
+    \eta^\text q(n;0,1) = \lambda(n+1)!\Biggl[\omega_C^{n+1}\\
        + \frac4{\omega_C}\sum_{k\ge1}
-        \frac k{(1/\omega_C+k\beta)^{n+2}}\Biggr],
+        \frac k{(\omega_C^{-1}+k\beta)^{n+2}}\Biggr],
 \end{multline}
 which is not a single polygamma and diverges at $n = 0$.
 
@@ -986,7 +987,7 @@ the population transfer follows $t_\text{cross} \sim \pi/\Omega_R$ with
 $\Omega_R = \sqrt{\omega_s^2 + \Omega^2}$, so a larger amplitude makes the two
 populations cross earlier; for weak tunnelling the transfer becomes incoherent
 and the golden-rule rate $k \propto \Omega^2$ gives
-$t_\text{cross} \propto 1/\Omega^2$, so they cross much later
+$t_\text{cross} \propto \Omega^{-2}$, so they cross much later
 \cite{Leggett1984}. Both trends are visible in Fig.~\zref{fig:DE}. The
 stationary splittings are only mildly affected, consistent with the fact that
 tunnelling mainly sets the frequency of the coherent motion rather than the
@@ -1011,8 +1012,8 @@ stationary splitting is essentially the same as in the reference case, but it
 pushes the classical group strongly toward the unpolarised value, and the
 classical populations fluctuate more before converging. High-frequency modes
 carry the largest zero-point energy, so the classical variance
-$1/(\beta\omega)$ underestimates their fluctuations most severely. The relative
-quantum-classical mismatch of the thermal variance,
+$(\beta\omega)^{-1}$ underestimates their fluctuations most severely.
+The relative quantum-classical mismatch of the thermal variance,
 \begin{equation}\label{eq:g_mismatch}
   g(\beta\omega)
 = \frac{\beta\omega}2 \coth \ab(\frac{\beta\omega}2) - 1,
@@ -1057,7 +1058,7 @@ anharmonic physics is most visible. The QAH line is strongly shifted from QHM,
 much more so than in the reference case, while CAH and CHM remain almost
 coincident. This follows immediately from Eq.~\eqref{eq:dw2}: the quantum
 variance saturates at $1/2$ as $T \to 0$, whereas the classical variance
-$1/(\beta\omega)$ vanishes, so the quantum anharmonic correction survives and
+$(\beta\omega)^{-1}$ vanishes, so the quantum anharmonic correction survives and
 the classical one does not.
 
 The population splitting of the quantum harmonic
@@ -1107,23 +1108,22 @@ proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
 
 Memory kernel coupling theory has been extended to quantum and classical baths
 with harmonic and quartic-anharmonic potentials.
-The
-four cases share the same operator algebra and differ only in the bath
-Liouvillian and in the thermal bath average: the quartic residual is
-linearised with the first moment of the bath coordinate, whose quantum
-zero-point weight $\coth(\beta\omega/2)$ and classical weight $1/(\beta\omega)$
-encode the entire quantum-classical distinction through the frequency
-renormalisation $\delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$.
+The four cases share the same operator algebra and differ only in the bath
+Liouvillian and in the thermal bath average: the quartic residual is linearised
+with the first moment of the bath coordinate, whose quantum zero-point weight
+$\coth(\beta\omega/2)$ and classical weight $(\beta\omega)^{-1}$ encode the
+entire quantum-classical distinction through the frequency renormalisation
+$\delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$.
 
-This single relation rationalises the numerical trends: the collapse of the quantum and
-classical lines at high temperature and their divergence at low temperature;
-the survival of the quantum anharmonic shift and the suppression of the
-classical one at low temperature; the worsening of the classical approximation
-for fast baths; the coupling dependence of the anharmonic shift; and the
-characteristic insensitivity of the correlation functions to the anharmonic
-correction, in contrast to the populations. Benchmarks against
-HEOM, MASH, and FSSH confirm the accuracy of the approach across the parameter
-regimes studied.
+This single relation rationalises the numerical trends: the collapse of the
+quantum and classical lines at high temperature and their divergence at low
+temperature; the survival of the quantum anharmonic shift and the suppression
+of the classical one at low temperature; the worsening of the classical
+approximation for fast baths; the coupling dependence of the anharmonic shift;
+and the characteristic insensitivity of the correlation functions to the
+anharmonic correction, in contrast to the populations.
+Benchmarks against HEOM, MASH, and FSSH confirm the accuracy of the approach
+across the parameter regimes studied.
 
 \appendix
 
@@ -1425,7 +1425,7 @@ the family-zero kernel of Eq.~\eqref{eq:eta_classical}, i.e.\ the bare
 $\eta_1^\text c$; the two elements are shifted equally in each case, though by
 different amounts for QAH and CAH. The classical power is one lower, $n = 1$
 versus $n = 2$, because the classical thermal variance contributes an extra
-$1/\omega_j$.
+$\omega_j^{-1}$.
 The two coefficient matrices are those of Eqs.~\eqref{eq:app:Theta_q} and
 \eqref{eq:app:Theta_c}, evaluated with the scalar $\theta_1$ of
 Eq.~\eqref{eq:theta}.
@@ -1453,7 +1453,7 @@ reference parameters of Eq.~\eqref{eq:app:params} gives the kernels plotted in
 Fig.~\zref{fig:kernels}, which are used throughout this appendix; here $n$ is
 the power of $\omega$ in the kernel, not the order of the moment. The
 family-$(0,1)$ quantum kernel $\eta_n^\text q(0,1)$ diverges at $n = 0$, owing
-to the infrared $1/\omega$ behaviour of its integrand, so it is plotted only
+to the infrared $\omega^{-1}$ behaviour of its integrand, so it is plotted only
 from $n = 1$. The moments $\bm\Omega_1$--$\bm\Omega_4$ derived here require
 $n \le 2$, while the full solution uses higher orders.
 
