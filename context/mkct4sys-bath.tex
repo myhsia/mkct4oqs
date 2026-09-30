@@ -1,32 +1,31 @@
-\documentclass[aip, jcp, fleqn, amssymb, reprint, floatfix, showkeys]{revtex4-2}
+\documentclass[aip, jcp, reprint, showkeys, fleqn, amssymb, floatfix]{revtex4-2}
 
-\usepackage{mathtools, bm, anyfontsize, fixdif, derivative, physics3,
-            siunitx, orcidlink, caption, kbordermatrix}
-\captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
-\graphicspath{{./figures/}}
-\DeclareSIUnit \bohr {bohr}
-\usephxmodu{ab, ab.braket, operator}
-\usepackage{lmodern, newtxtext, helvet, microtype}
 \usepackage[user]{zref}
-\usepackage{hyperref}
-\hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
+\usepackage{mathtools, bm, fixdif, derivative, physics3, siunitx,
+            kbordermatrix, caption, anyfontsize, microtype,
+            lmodern, newtxtext, helvet, orcidlink, hyperref}
+\graphicspath{{./figures/}}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
-\newcommand{\benchfig}[1]{%
+\usephxmodu{ab, ab.braket, operator}
+\DeclareSIUnit \bohr {bohr}
+\captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
+\hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
+\newcommand \benchfig [1]{%
   \begin{minipage}{.48\linewidth}\centering
-    \includegraphics[width=\linewidth,page=1]{matrix@#1.pdf}
+    \includegraphics[width = \linewidth, page = 1]{matrix@#1.pdf}
   \end{minipage}\hfill
   \begin{minipage}{.48\linewidth}\centering
-    \includegraphics[width=\linewidth,page=2]{matrix@#1.pdf}
+    \includegraphics[width = \linewidth, page = 2]{matrix@#1.pdf}
   \end{minipage}}
-\newcommand{\figrowthree}[2]{%
+\newcommand \figrowthree [2]{%
   \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=1]{#1@#2.pdf}
+    \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}
   \end{minipage}\hfill
   \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=2]{#1@#2.pdf}
+    \includegraphics[width = \linewidth, page = 2]{#1@#2.pdf}
   \end{minipage}\hfill
   \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=3]{#1@#2.pdf}
+    \includegraphics[width = \linewidth, page = 3]{#1@#2.pdf}
   \end{minipage}}
 \makeatletter
 \AddToHookWithArguments{label}{\zref@wrapper@babel\zref@label{#1}}
