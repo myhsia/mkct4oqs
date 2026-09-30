@@ -322,7 +322,10 @@ so that $\hat V$ multiplies on the left; this ordering is essential for
 consistency with detailed balance, Eq.~\eqref{eq:rho_eq}.
 
 For a general generator $\hat G$, using
-$\{P_{n_k},U(q)\} = -U'(q)\tilde\omega_{n_k}$, where the spectral moments are
+\[
+  \{P_{n_k},U(q)\} = -U'(q)\tilde\omega_{n_k},
+\]
+where the spectral moments are
 \begin{equation}\label{eq:omega_tilde}
   \tilde\omega_n \equiv \sum_j c_j^2 \omega_j^n,
 \end{equation}
@@ -958,8 +961,12 @@ vanishing bias the stationary state is the maximally
 mixed one, so all four variants converge to $P_0 = P_1 = 0.5$. This provides a
 clean view of the transient differences. For the unbiased system with
 $\hat V = \hat\sigma_z$, the Hamiltonian commutes with the spin-flip/parity
-operator $\hat P = \hat\sigma_x\otimes\hat\Pi$
-($\hat\Pi:\hat q_j \mapsto - \hat q_j$, $\hat p_j \mapsto - \hat p_j$), which leaves
+operator
+\[
+  \hat P = \hat\sigma_x\otimes\hat\Pi, \quad
+  \hat\Pi: \hat q_j \mapsto - \hat q_j, \enspace \hat p_j \mapsto - \hat p_j,
+\]
+which leaves
 the measured operator invariant and keeps the quantum reduced state real, so
 the commutator part of the auto-correlation vanishes \cite{Leggett1984},
 \begin{equation}\label{eq:no_bias_sym}
@@ -968,8 +975,10 @@ the commutator part of the auto-correlation vanishes \cite{Leggett1984},
 = 0,
 \end{equation}
 as Eq.~\eqref{eq:no_bias_sym} shows. The vanishing commutator is seen in the
-bottom panels of Fig.~\zref{fig:BC}. The classical cases instead
-retain a finite imaginary part that decays to zero, because the classical bath
+bottom panels of Fig.~\zref{fig:BC}.
+
+The classical cases instead retain a finite imaginary part that decays to
+zero, because the classical bath
 carries no zero-point fluctuations and does not enforce this symmetry. With a
 small but finite bias the two populations remain close to one another, giving a
 much smaller splitting than in the reference case.
@@ -1205,7 +1214,7 @@ described below,
 The raw reference parameters are $\omega_s = \Omega = 1$,
 $\beta = 0.6$, $\lambda = 0.4$, $\omega_C = 4$, and $a' = 0.4$. Before evaluating the
 integrals, the moment code multiplies every frequency and
-$\lambda$ by $\text{scale} = s = 0.3$ and divides $\beta$ by the same factor, which
+$\lambda$ by a scale $s = 0.3$ and divides $\beta$ by the same factor, which
 keeps the hierarchy numerically well conditioned. The kernels and moments
 actually computed and stored therefore carry the factor
 \begin{equation}\label{eq:app:rescale}
@@ -1218,9 +1227,11 @@ $s$ and the kernel by $s^2$. \emph{Every number in this appendix is the stored,
 rescaled one}, which is identical to the outputted moment data; the
 accompanying calculation lists the moments $\bm\Omega_1,\dots,\bm\Omega_{N}$,
 one $4\times4$ matrix per line in row-major order $[\Omega_{n,ij}]$, where
-$N = M_1 + M_2 + 2$ for the Pad\'e order $[M_1/M_2]$ ($N = 25$ for the
-reference case). By
-Eq.~\eqref{eq:app:rescale} the physical moments follow as
+\[
+  M_1 + M_2 + \text{\# kernel orders} < N
+\]
+for the Pad\'e order $[M_1/M_2]$ ($N = 25$ for the reference case).
+By Eq.~\eqref{eq:app:rescale} the physical moments follow as
 $\bm\Omega_n = \bm\Omega_n^s/s^n$.
 
 \subsection{Basis algebra and the Liouvillian}
@@ -1239,10 +1250,12 @@ which, for the basis of Eq.~\eqref{eq:basis}, give the useful products
     \ab*[\hat\sigma_x, \hat\phi_1] & =   \hat\phi_3 - \hat\phi_0, & \quad
     \ab*[\hat\sigma_x, \hat\phi_2] & =   \hat\phi_0 - \hat\phi_3,\\
     \ab*[\hat\sigma_z, \hat\phi_1] & =  2\hat\phi_1,              & \quad
-    \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,
+    \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,\\
+    \ab*[\hat\sigma_z, \hat\phi_0] & =  0,                        & \quad
+    \ab*[\hat\sigma_z, \hat\phi_3] & =  0,
   \end{alignedat}
 \end{equation}
-while $[\hat\sigma_z,\hat\phi_0] = [\hat\sigma_z,\hat\phi_3] = 0$. The harmonic bath
+while the remaining products vanish. The harmonic bath
 acts on the generalized modes as in
 Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, so that, starting
 from the collective position $\hat Q_0 = \hat q$, the first momentum mode is
@@ -1420,6 +1433,7 @@ labels are interchangeable in Eq.~\eqref{eq:eta_fam_q}, so the pair is written
 in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
 $n = 2$; the corresponding family-$(0,1)$ kernel is plotted in
 Fig.~\zref{fig:kernels} and given in closed form by Eq.~\eqref{eq:eta01_series}.
+
 For the classical bath, with the same coefficient $\tilde\omega_1$ in place of
 $\theta_1$, the matrix is
 \begin{equation}\label{eq:app:Theta_c}
@@ -1492,9 +1506,11 @@ $\theta_n$ and the thermal variance. In QHM both the commutators and the
 quantum variance are present; QAH adds the quartic correction
 $-(3a^2/2)\hat R_{n+1}$ to the action on $\hat P_n$; CHM sets
 $\theta_n \equiv 0$ and uses $\eta_n^\text c$; CAH additionally uses
-$-(3a^2/\beta)\hat Q_n$ on $\hat P_n$. These corrections are those of
-Eq.~\eqref{eq:anharm.linearised}. Substituting the corresponding kernels into
-the moment matrices derived above reproduces them: $\bm\Omega_1$ of Eq.~\eqref{eq:app:omega1} is common to all;
+$-(3a^2/\beta)Q_n$ on $P_n$. These corrections are those of
+Eq.~\eqref{eq:anharm.linearised}.
+
+Substituting the corresponding kernels into the moment matrices derived above
+reproduces them: $\bm\Omega_1$ of Eq.~\eqref{eq:app:omega1} is common to all;
 $\bm\Omega_2$ and $\bm\Omega_3$ of Eqs.~\eqref{eq:app:omega2} and
 \eqref{eq:app:omega3} differ only between the quantum/classical
 pairs; and the anharmonicity first shows up at $\bm\Omega_4$ of
