@@ -761,6 +761,30 @@ $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$,
 \end{equation}
 which is the $n = 0$ case of the series in Eq.~\eqref{eq:ohmic_kernels}.
 
+For arbitrary $n$ the same computation, with
+$\int_0^\infty x^{n+1}\upe^{-sx}\d x = (n+1)!/s^{n+2}$, gives the general
+closed form
+\begin{equation}\label{eq:etan_polygamma}
+  \begin{aligned}
+    \eta_n^\text q = {} & \lambda(n+1)!\,\omega_C^{\,n+1}\\
+      & + (-1)^n\,\frac{2\lambda}{\omega_C}\,\beta^{-(n+2)}\,
+        \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),
+  \end{aligned}
+\end{equation}
+where $\psi^{(m)}(z) \equiv \d^m[\ln\Gamma(z)]/\d z^m$ is the polygamma
+function~\cite{DLMF}, of which Eq.~\eqref{eq:eta0_trigamma} is the $n = 0$
+case. The family-$(0,1)$ quantum kernel used by the anharmonic correction
+follows from the expansion
+$\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k\,\upe^{-k\beta\omega}$,
+\begin{equation}\label{eq:eta01_series}
+  \begin{aligned}
+    \eta^\text q(n;0,1) = {} & \lambda(n+1)!\Biggl[\omega_C^{\,n+1}\\
+      & \quad + \frac4{\omega_C}\sum_{k\ge1}
+        \frac{k}{(1/\omega_C+k\beta)^{n+2}}\Biggr],
+  \end{aligned}
+\end{equation}
+which is not a single polygamma and diverges at $n = 0$.
+
 The reference parameters are $\omega_s = 1$, $\Omega = 1$,
 $\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$ and $a' = 0.4$; the
 Pad\'e order used for each scenario is given in the figure captions. The
@@ -1386,8 +1410,9 @@ single such factor, inherited from the thermal weight of the linearised
 residual $\hat R_{n+1}$ in Eq.~\eqref{eq:anharm.linearised}; the two family
 labels are interchangeable in Eq.~\eqref{eq:eta_fam_q}, so the pair is written
 in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
-$n = 2$, and the corresponding family-$(0,1)$ kernel is plotted in
-Fig.~\zref{fig:kernels}. For the classical bath the coefficient matrix is
+$n = 2$; the corresponding family-$(0,1)$ kernel is plotted in
+Fig.~\zref{fig:kernels} and given in closed form by Eq.~\eqref{eq:eta01_series}.
+For the classical bath the coefficient matrix is
 \begin{equation}\label{eq:app:Theta_c}
   \bm\Theta =
   \begin{pmatrix}
@@ -1424,8 +1449,9 @@ and~\eqref{eq:eta_fam_cl} (the bare family, CAH).
 
 The kernels entering the moments are the general bath integrals of
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical},
-whose Ohmic closed forms are
-collected in Eq.~\eqref{eq:ohmic_kernels}. Evaluating them with the rescaled
+whose Ohmic closed forms are collected in Eq.~\eqref{eq:ohmic_kernels}, with
+the general-$n$ quantum kernel also given in polygamma form in
+Eq.~\eqref{eq:etan_polygamma}. Evaluating them with the rescaled
 reference parameters of Eq.~\eqref{eq:app:params} gives the kernels plotted in
 Fig.~\zref{fig:kernels}, which are used throughout this appendix; here $n$ is
 the power of $\omega$ in the kernel, not the order of the moment. The
