@@ -152,11 +152,13 @@ quadratic coupling; Robustness across parameter regimes), Conclusion, and the ap
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
 
-**Figure layout.** `npzplot.py` writes 6-page `A`/`L` PDFs (pop; auto; cross; coherence±; bath
-kernels) and 4-page `B`–`K` PDFs (pop; auto+cross; coherence; bath kernels); the last page is the
-bath-kernel plot. The manuscript uses only the populations and the auto-/cross-correlations, plus
-(for `A`) the bath-kernel page: `A` with all three groups (`matrix@`/`mash@`/`fssh@`), `B`–`K` as
-paired `matrix@`-only figures, and `L` in its own subsection; all copies live in `context/figure/`.
+**Figure layout.** `npzplot.py` writes 6-page `A` PDFs (pop; auto; cross; coherence±; bath kernel)
+and 4-page `L` and `B`–`K` PDFs (pop; auto+cross; coherence; bath kernel); the last page is the
+bath-kernel plot. Two macros compose panels: `\benchfig{X}` (a row of pages 1–2: population | auto+cross)
+and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript uses `A` with all three groups
+(`matrix@`/`mash@`/`fssh@`) plus its bath-kernel page, and presents the quadratic coupling and each
+`B`–`K` robustness scenario as a single-column `\benchfig` pair (`matrix@` only); all copies live in
+`context/figures/`.
 
 **Writing style.**
 - Impersonal prose (no first-person "we"); prefer "detailed workflow" over "by hand".
@@ -176,6 +178,8 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   label and `\eqref` only if the equation is actually referenced.
 - After an equation environment the text continues *without* paragraph indent; insert a blank
   line when the following sentence begins a new paragraph.
+- Put a float's `\label` **after** its `\caption` (`\caption{...}` then `\label{...}`), not inside
+  the caption.
 - Use `\equiv` when defining a new symbol; use `=` for derived relations and physical
   assignments.
 - Keep cross-references label-strong: every symbol used should link, directly or via a chain,
@@ -230,8 +234,9 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
 - Standard identities: cite standard results (e.g. `DLMF` for the Gamma/polygamma integrals and
   kernels), not just the physics references.
 
-**Figures.** Read from `context/figure/`, which holds copies of `source/output/figures/*.pdf`
-(and is gitignored). After changing the pipeline, regenerate and re-copy them.
+**Figures.** Read from `context/figures/`, which holds copies of `source/output/figures/*.pdf`
+(and is gitignored). After changing the pipeline, regenerate and re-copy them. A figure may be
+stubbed with the TeX Live demo `example-image.pdf` while its real plot is pending.
 
 ## Validation
 
