@@ -321,10 +321,12 @@ The resulting Heisenberg action is
 so that $\hat V$ multiplies on the left; this ordering is essential for
 consistency with detailed balance, Eq.~\eqref{eq:rho_eq}.
 
-For a general generator
-$\hat G$, using $\{P_{n_k},U(q)\} = -U'(q)\tilde\omega_{n_k}$ with
-the spectral moments $\tilde\omega_n = \sum_jc_j^2\omega_j^n$, the Poisson part
-reads
+For a general generator $\hat G$, using
+$\{P_{n_k},U(q)\} = -U'(q)\tilde\omega_{n_k}$, where the spectral moments are
+\begin{equation}\label{eq:omega_tilde}
+  \tilde\omega_n \equiv \sum_j c_j^2 \omega_j^n,
+\end{equation}
+the Poisson part reads
 \begin{multline*}
     \iu\mathcal L_\text{sys-bath}\hat G
   = \iu\ab\big[\hat V,\hat O]U(q) \prod_j Q_{m_j} \prod_k P_{n_k}\\
@@ -1213,9 +1215,13 @@ actually computed and stored therefore carry the factor
 \end{equation}
 and the solver recovers physical quantities by dividing the frequency matrix by
 $s$ and the kernel by $s^2$. \emph{Every number in this appendix is the stored,
-rescaled one}, which is identical to the outputted moment data calculated
-from the supplement material; by Eq.~\eqref{eq:app:rescale} the physical
-moments follow as $\bm\Omega_n = \bm\Omega_n^s/s^n$.
+rescaled one}, which is identical to the outputted moment data; the
+accompanying calculation lists the moments $\bm\Omega_1,\dots,\bm\Omega_{N}$,
+one $4\times4$ matrix per line in row-major order $[\Omega_{n,ij}]$, where
+$N = M_1 + M_2 + 2$ for the Pad\'e order $[M_1/M_2]$ ($N = 25$ for the
+reference case). By
+Eq.~\eqref{eq:app:rescale} the physical moments follow as
+$\bm\Omega_n = \bm\Omega_n^s/s^n$.
 
 \subsection{Basis algebra and the Liouvillian}
 
@@ -1280,7 +1286,7 @@ $\expval*{\hat Q_0^2} = \eta_0$.
 
 \subsection{The moment matrices}
 
-The first three moments share the block form
+For $n = 1, 2, 3$ the moments share the block form
 \begin{equation}\label{eq:app:block}
   \bm\Omega_n =
   \begin{pmatrix*}[r]
@@ -1350,8 +1356,10 @@ two values of $\eta_0$ given in Eq.~\eqref{eq:app:eta0}.
 Continuing from Eq.~\eqref{eq:app:omega2}, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
-order the surviving averages are $\eta_0$ and the scalar bath moment $\theta_1$ of
-Eq.~\eqref{eq:theta}, with the scalar triple
+order, in the quantum case only the variance $\eta_0$ survives; in the
+classical case the spectral moment $\tilde\omega_1$ of Eq.~\eqref{eq:omega_tilde}
+also contributes, equal to the commutator moment $\theta_1$ of
+Eq.~\eqref{eq:theta}. The scalar triple is
 \begin{equation}\label{eq:app:omega3}
   \begin{aligned}
     a_3 & = 0, \\
@@ -1362,7 +1370,7 @@ Eq.~\eqref{eq:theta}, with the scalar triple
 The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
 value of
 Eq.~\eqref{eq:app:eta0} and the classical matrix carrying in addition
-$-2\iu\theta_1$ (Eq.~\eqref{eq:theta}) on the two diagonal entries
+$-2\iu\tilde\omega_1$ of Eq.~\eqref{eq:omega_tilde} on the two diagonal entries
 $\Omega_{3,11}$ and $\Omega_{3,22}$.
 
 \paragraph{Fourth moment $\bm\Omega_4$.}
@@ -1412,7 +1420,8 @@ labels are interchangeable in Eq.~\eqref{eq:eta_fam_q}, so the pair is written
 in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
 $n = 2$; the corresponding family-$(0,1)$ kernel is plotted in
 Fig.~\zref{fig:kernels} and given in closed form by Eq.~\eqref{eq:eta01_series}.
-For the classical bath the coefficient matrix is
+For the classical bath, with the same coefficient $\tilde\omega_1$ in place of
+$\theta_1$, the matrix is
 \begin{equation}\label{eq:app:Theta_c}
   \bm\Theta =
   \begin{pmatrix}
@@ -1430,8 +1439,8 @@ different amounts for QAH and CAH. The classical power is one lower, $n = 1$
 versus $n = 2$, because the classical thermal variance contributes an extra
 $\omega_j^{-1}$.
 The two coefficient matrices are those of Eqs.~\eqref{eq:app:Theta_q} and
-\eqref{eq:app:Theta_c}, evaluated with the scalar $\theta_1$ of
-Eq.~\eqref{eq:theta}.
+\eqref{eq:app:Theta_c}, evaluated with $\theta_1$ (quantum) or
+$\tilde\omega_1$ (classical), which coincide numerically.
 
 The anharmonicity enters only through the momentum modes,
 Eq.~\eqref{eq:anharm.linearised}. At third order this correction is linear in
@@ -1444,6 +1453,15 @@ the anharmonic term $\Delta_n$ from Eq.~\eqref{eq:anharm.linearised} gives a
 shift proportional to $a^2$ that is built from the family-weighted bath
 averages of Eqs.~\eqref{eq:eta_fam_q} (the $g = \coth(\beta\omega/2)$ family, QAH)
 and~\eqref{eq:eta_fam_cl} (the bare family, CAH).
+
+An arbitrary moment follows by repeating this step. Writing
+$(\iu\mathcal L)^n\hat\phi_i$ as a sum of terms
+$\hat O\prod_m\hat Q_m\prod_n\hat P_n$, one applies $\iu\mathcal L$ once more
+through Eq.~\eqref{eq:app:Liouv} together with the product rules of
+Eq.~\eqref{eq:app:phi_products}, and averages each resulting bath polynomial
+with the Gaussian moments of Eq.~\eqref{eq:app:bathavg} (and, where present,
+the ordering moments $\theta$). The coefficient of $\hat\phi_j$ is
+$\Omega_{n+1,ij}$, so the moments are generated order by order.
 
 \subsection{Bath averages and observables}
 
