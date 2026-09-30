@@ -679,9 +679,10 @@ all four cases can be treated within one common framework.
 \begin{table}[htbp]
   \renewcommand*\arraystretch{1.2}
   \centering
-  \caption{\label{tab:cases}The four bath cases and the distinguishing
+  \caption{The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
     operator on which the bath Liouvillian acts.}
+  \label{tab:cases}
     \begin{ruledtabular}
     \begin{tabular}{lllll}
     Cases & $\iu\mathcal L_\text{bath}$                    & $\theta$ terms
@@ -848,11 +849,11 @@ equilibrium polarisation.
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{fssh@A-base_line.pdf}
   \end{minipage}
-  \caption{\label{fig:A.pop}Populations
-    for the reference scenario, computed with MKCT
+  \caption{Populations for the reference scenario, computed with MKCT
     (left), MASH (centre), and FSSH (right). Each panel also shows the HEOM
     reference. The parameters are $\omega_s = 1$, $\Omega = 1$, $\lambda = 0.4$,
     $\omega_C = 4$, $\beta = 0.6$, and $a' = 0.4$; the MKCT Pad\'e order is $[9/14]$.}
+  \label{fig:A.pop}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -883,9 +884,10 @@ equilibrium polarisation.
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=3]{fssh@A-base_line.pdf}
   \end{minipage}
-  \caption{\label{fig:A.xorr}Cross-correlation function
+  \caption{Cross-correlation function
     for the reference scenario. Same layout
     as Fig.~\zref{fig:A.corr}; parameters as in Fig.~\zref{fig:A.pop}.}
+  \label{fig:A.xorr}
 \end{figure}
 
 \twocolumngrid
@@ -932,9 +934,10 @@ when $\alpha_2 = 0$.
 \begin{figure}[htbp]
   \centering
   \figrowthree{matrix}{L-linear_quad}
-  \caption{\label{fig:L}The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
+  \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     case. The two populations do not cross within the simulated window.}
+  \label{fig:L}
 \end{figure}
 
 \twocolumngrid
@@ -987,10 +990,11 @@ much smaller splitting than in the reference case.
   \centering
   \benchfig{B-slow_system}\\[4pt]
   \benchfig{C-no_bias}
-  \caption{\label{fig:BC}The slow, weakly biased system (top, $\omega_s = 0.1$)
+  \caption{The slow, weakly biased system (top, $\omega_s = 0.1$)
     and the completely unbiased system (bottom, $\omega_s = 0$); the Pad\'e
     orders are $[4/8]$ and $[4/8]$, respectively. All other parameters are
     those of the reference case.}
+  \label{fig:BC}
 \end{figure}
 
 
@@ -1011,10 +1015,11 @@ equilibrium.
   \centering
   \benchfig{D-weak_tunneling}\\[4pt]
   \benchfig{E-strong_tunneling}
-  \caption{\label{fig:DE}Weak tunnelling (top, $\Omega = 0.4$) and strong
+  \caption{Weak tunnelling (top, $\Omega = 0.4$) and strong
     tunnelling (bottom, $\Omega = 1.6$); the Pad\'e orders are $[6/10]$ and
     $[6/13]$, respectively. All other parameters are those of the reference
     case.}
+  \label{fig:DE}
 \end{figure}
 
 
@@ -1050,9 +1055,10 @@ slow-bath regime.
   \centering
   \benchfig{F-fast_bath}\\[4pt]
   \benchfig{G-slow_bath}
-  \caption{\label{fig:FG}The fast bath (top, $\omega_C = 12$) and the slow bath
+  \caption{The fast bath (top, $\omega_C = 12$) and the slow bath
     (bottom, $\omega_C = 2$); the Pad\'e orders are $[9/14]$ and $[6/11]$,
     respectively. All other parameters are those of the reference case.}
+  \label{fig:FG}
 \end{figure}
 
 
@@ -1091,10 +1097,11 @@ equilibrium and respond only linearly to the same correction.
   \centering
   \benchfig{H-lowT}\\[4pt]
   \benchfig{I-highT}
-  \caption{\label{fig:HI}Low temperature (top, $\beta = 1.2$) and high
+  \caption{Low temperature (top, $\beta = 1.2$) and high
     temperature (bottom, $\beta = 0.15$); the Pad\'e orders are $[4/9]$ and
     $[6/10]$, respectively. All other parameters are those of the reference
     case.}
+  \label{fig:HI}
 \end{figure}
 
 
@@ -1112,10 +1119,11 @@ proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
   \centering
   \benchfig{J-weak_coupling}\\[4pt]
   \benchfig{K-strong_coupling}
-  \caption{\label{fig:JK}Weak coupling (top, $\lambda = 0.25$) and strong
+  \caption{Weak coupling (top, $\lambda = 0.25$) and strong
     coupling (bottom, $\lambda = 1.0$); the Pad\'e orders are $[7/11]$ and
     $[6/11]$, respectively. All other parameters are those of the reference
     case.}
+  \label{fig:JK}
 \end{figure}
 
 \section{Conclusion}\label{sec:conclusion}
@@ -1495,10 +1503,11 @@ $n \le 2$, while the full solution uses higher orders.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width = \linewidth, page = 6]{matrix@A-base_line.pdf}
-  \caption{\label{fig:kernels}Bath kernels of the reference case against the
+  \caption{Bath kernels of the reference case against the
     order $n$: $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$,
     and $\eta_n^\text c(0,0)$, in rescaled units on a logarithmic scale. The two
     quantum kernels nearly coincide for $n \ge 1$.}
+  \label{fig:kernels}
 \end{figure}
 
 Only two ingredients distinguish the four cases: the ordering terms
