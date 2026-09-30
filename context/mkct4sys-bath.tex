@@ -742,47 +742,44 @@ where the last line follows from the expansion
   \coth \frac{\beta\omega}2 = 1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega}.
 \end{equation}
 
-For the $n = 0$ kernel the integral can be evaluated elementarily. Setting
-$x = \omega/\omega_C$, $a = \beta\omega_C$, and using Eq.~\eqref{eq:coth_series},
+Setting $x = \omega/\omega_C$ and $a = \beta\omega_C$, and inserting the
+expansion of Eq.~\eqref{eq:coth_series} into the quantum kernel of
+Eq.~\eqref{eq:eta_quantum}, the kernel for arbitrary $n$ becomes
 \begin{align*}
-  \eta_0^\text q
-& = \lambda\omega_C \int_0^\infty x \upe^{-x} \coth \frac{ax}2 \d x\\
-& = \lambda\omega_C \int_0^\infty x \upe^{-x} \d x\\
-& \quad + 2\lambda\omega_C \sum_{k\ge1}
-     \int_0^\infty x \upe^{-(1+ka)x} \d x,
+  \eta_n^\text q
+= {} & \lambda\omega_C^{n+1} \int_0^\infty x^{n+1}
+      \upe^{-x} \coth \frac{ax}2 \d x\\
+= {} & \lambda\omega_C^{n+1} \int_0^\infty x^{n+1}
+      \upe^{-x} \d x\\
+    & + 2\lambda\omega_C^{n+1} \sum_{k\ge1}
+      \int_0^\infty x^{n+1} \upe^{-(1+ka)x} \d x,
 \end{align*}
-where $\int_0^\infty x \upe^{-x} \d x = 1$ and each remaining integral equals
-$(1 + ka)^{-2}$. The resulting sum is the trigamma function\cite{DLMF}
-$\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$,
+where the $\Gamma$-function integral~\cite{DLMF}
+\[
+  \int_0^\infty x^{n+1} \upe^{-sx} \d x = \frac{(n+1)!}{s^{n+2}}
+\]
+gives $\int_0^\infty x^{n+1}\upe^{-x}\d x = (n+1)!$ and each remaining
+integral $(n+1)!/(1+ka)^{n+2}$; the resulting sum is a polygamma function,
+\begin{multline}\label{eq:etan_polygamma}
+    \eta_n^\text q = \lambda(n + 1)!\omega_C^{n+1}\\
+       + (-1)^n \frac{2\lambda}{\omega_C} \beta^{-(n+2)}
+        \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),
+\end{multline}
+with $\psi^{(m)}(z) \equiv \d^m[\ln\Gamma(z)]/\d z^m$. Its $n = 0$ value,
 \begin{equation}\label{eq:eta0_trigamma}
   \eta_0^\text q
 = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
   \psi_1 \ab(1 + \frac1{\beta\omega_C})],
 \end{equation}
-which is the $n = 0$ case of the series in Eq.~\eqref{eq:ohmic_kernels}.
-
-For arbitrary $n$ the same computation, with
-$\int_0^\infty x^{n+1}\upe^{-sx}\d x = (n+1)!/s^{n+2}$, gives the general
-closed form
-\begin{equation}\label{eq:etan_polygamma}
-  \begin{aligned}
-    \eta_n^\text q = {} & \lambda(n+1)!\,\omega_C^{\,n+1}\\
-      & + (-1)^n\,\frac{2\lambda}{\omega_C}\,\beta^{-(n+2)}\,
-        \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),
-  \end{aligned}
-\end{equation}
-where $\psi^{(m)}(z) \equiv \d^m[\ln\Gamma(z)]/\d z^m$ is the polygamma
-function~\cite{DLMF}, of which Eq.~\eqref{eq:eta0_trigamma} is the $n = 0$
-case. The family-$(0,1)$ quantum kernel used by the anharmonic correction
-follows from the expansion
+with the trigamma function $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$, is the
+first of these. The family-$(0,1)$ quantum kernel used by the anharmonic
+correction follows from the expansion
 $\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k\,\upe^{-k\beta\omega}$,
-\begin{equation}\label{eq:eta01_series}
-  \begin{aligned}
-    \eta^\text q(n;0,1) = {} & \lambda(n+1)!\Biggl[\omega_C^{\,n+1}\\
-      & \quad + \frac4{\omega_C}\sum_{k\ge1}
-        \frac{k}{(1/\omega_C+k\beta)^{n+2}}\Biggr],
-  \end{aligned}
-\end{equation}
+\begin{multline}\label{eq:eta01_series}
+    \eta^\text q(n;0,1) = \lambda(n+1)!\Biggl[\omega_C^{\,n+1}\\
+       + \frac4{\omega_C}\sum_{k\ge1}
+        \frac k{(1/\omega_C+k\beta)^{n+2}}\Biggr],
+\end{multline}
 which is not a single polygamma and diverges at $n = 0$.
 
 The reference parameters are $\omega_s = 1$, $\Omega = 1$,
