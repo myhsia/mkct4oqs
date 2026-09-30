@@ -677,7 +677,6 @@ the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
 
 \begin{table}[htbp]
-  \renewcommand*\arraystretch{1.2}
   \centering
   \caption{The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
@@ -711,7 +710,7 @@ families contribute.
 
 \subsection{Model, parameters, and methods}\label{subsec:methods}
 
-Unless otherwise stated, an Ohmic spectral density is used
+An Ohmic spectral density is used
 \cite{Leggett1984,Garg1985},
 \begin{equation}\label{eq:ohmic}
   J(\omega) = \pi \frac\lambda{\omega_C}\omega \upe^{-\omega/\omega_C},
@@ -786,9 +785,9 @@ first of these. The family-$(0,1)$ quantum kernel used by the anharmonic
 correction follows from the expansion
 $\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k \upe^{-k\beta\omega}$,
 \begin{multline}\label{eq:eta01_series}
-    \eta^\text q(n;0,1) = \lambda(n+1)!\Biggl[\omega_C^{n+1}\\
-       + \frac4{\omega_C}\sum_{k\ge1}
-        \frac k{(\omega_C^{-1}+k\beta)^{n+2}}\Biggr],
+    \eta^\text q(n;0,1) = \lambda(n+1)!\\
+       \times \ab[\omega_C^{n+1}+ \frac4{\omega_C}\sum_{k\ge1}
+        \frac k{(\omega_C^{-1}+k\beta)^{n+2}}],
 \end{multline}
 which is not a single polygamma and diverges at $n = 0$.
 
