@@ -51,12 +51,14 @@ curl -s --max-time 30 "https://api.crossref.org/works/<doi>"
 
 Running scripts in `./source`:
 
-- `moments.py` — compute the moments (symbolic hierarchy) for the four cases.
+- `moments.py` — compute the moments (symbolic hierarchy) for the four cases; also writes the four
+  bath-kernel families to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
 - `mkct_matrix.py` — matrix MKCT: populations, coherence, auto-/cross-correlation.
 - `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.
 - `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
 - `sh.py` — surface-hopping reference dynamics (MASH / FSSH).
-- `npzplot.py` — figures; writes three groups of PDFs per config: `matrix@` (MKCT + HEOM), `mash@`, `fssh@`.
+- `npzplot.py` — figures; writes three groups of PDFs per config: `matrix@` (MKCT + HEOM), `mash@`, `fssh@`;
+  appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `matrix@` from `bathker.npz`.
 
 Library in `./source/library`:
 
@@ -150,9 +152,10 @@ quadratic coupling; Robustness across parameter regimes), Conclusion, and the ap
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
 
-**Figure layout.** `npzplot.py` writes 5-page `A`/`L` PDFs (pop; auto; cross; coherence±) and
-3-page `B`–`K` PDFs (pop; auto+cross; coherence). The manuscript uses only the populations and
-the auto-/cross-correlations: `A` with all three groups (`matrix@`/`mash@`/`fssh@`), `B`–`K` as
+**Figure layout.** `npzplot.py` writes 6-page `A`/`L` PDFs (pop; auto; cross; coherence±; bath
+kernels) and 4-page `B`–`K` PDFs (pop; auto+cross; coherence; bath kernels); the last page is the
+bath-kernel plot. The manuscript uses only the populations and the auto-/cross-correlations, plus
+(for `A`) the bath-kernel page: `A` with all three groups (`matrix@`/`mash@`/`fssh@`), `B`–`K` as
 paired `matrix@`-only figures, and `L` in its own subsection; all copies live in `context/figure/`.
 
 **Writing style.**
@@ -185,6 +188,9 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   without braces (`\frac12`, `\frac2\pi`, `\frac\iu2`), and unbrace single-token sub/superscripts
   and `\text` arguments (`x^*`, `\omega_C^n`, `\text P`; keep braces for `^{-1}`, `^{\dagger}`).
   Do not use `\,` in math.
+- Fractions: write reciprocals as negative powers (`\omega^{-1}`, `\Omega^{-2}`) rather than the
+  `1/` slash; avoid a literally nested `\frac`-in-`\frac` (flatten the inner one); otherwise keep
+  flat `\frac` (`\frac12`, `\frac2\pi`).
 - Delimiters: wrap a math delimiter in `\ab` only when its content is tall enough --- it
   contains a large operator (`\prod`, `\sum`, `\int`, `\frac`), a `\hat` on an ascender
   (uppercase Latin; lowercase `b,d,f,h,i,j,k,l,t`; small Greek except non-ascenders such as
@@ -197,7 +203,8 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   commutator table, where `\sigma` would not grow but `\phi` would). `\ab` already wraps
   `\left...\right` in `\mathopen{}\mathclose` (so never use bare `\left...\right`); a delimiter
   that must span a `\\` uses manual sizes (`\big`/`\Big`/`\Biggl`).
-- Derivatives: do not use inline `\d A/\d B` (the `/` over-grows); use `\odv`/the display form.
+- Derivatives: do not use inline `\d A/\d B` (the `/` over-grows); use `\odv{A}{B}` (the `derivative`
+  package's `\derivset{\odv}[scale-frac-/ = none]` keeps its slash at natural size) or the display form.
 - Alignment: `align`/`aligned` align the trivial `=`; use `alignat` when the left-of-`=` parts
   have quite different lengths (then left-align them).
 - Alignment style: in `align`/`aligned`/`alignat` etc. write `& =` with a space (never `&=`);
@@ -217,6 +224,11 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   (e.g. the 4x4 moment matrices); symbolic or structured matrices keep `pmatrix*`.
 - Long value enumerations: wrap a `\quad`-separated list that would overflow the column into an
   `alignedat` grid; otherwise keep it on one line.
+- Appendix moments: the moment matrices are given as the scalar triple `(a_n, c_n, d_n)` together
+  with the block form `Omega_n = [[A_n, B_n], [B_n, (-1)^n A_n^#]]` and the rule
+  `B_n = [[(-1)^n c_n, -a_n], [-a_n, -c_n]]`, not as explicit 4x4 blocks.
+- Standard identities: cite standard results (e.g. `DLMF` for the Gamma/polygamma integrals and
+  kernels), not just the physics references.
 
 **Figures.** Read from `context/figure/`, which holds copies of `source/output/figures/*.pdf`
 (and is gitignored). After changing the pipeline, regenerate and re-copy them.
