@@ -1,4 +1,4 @@
-\documentclass[aip, jcp, reprint, showkeys, fleqn, amssymb, floatfix]{revtex4-2}
+\documentclass[aip, jcp, reprint, showkeys, amssymb, floatfix]{revtex4-2}
 
 \usepackage[user]{zref}
 \usepackage{mathtools, bm, fixdif, derivative, physics3, siunitx,
@@ -746,31 +746,35 @@ expansion of Eq.~\eqref{eq:coth_series} into the quantum kernel of
 Eq.~\eqref{eq:eta_quantum}, the kernel for arbitrary $n$ becomes
 \begin{align*}
   \eta_n^\text q
-= {} & \lambda\omega_C^{n+1} \int_0^\infty x^{n+1}
-       \upe^{-x} \coth \frac{ax}2 \d x\\
-= {} & \lambda\omega_C^{n+1} \int_0^\infty x^{n+1}
-       \upe^{-x} \d x\\
+= {} & \lambda\omega_C^{n+1} \int_0^\infty \d x x^{n+1}
+       \upe^{-x} \coth \frac{ax}2\\
+= {} & \lambda\omega_C^{n+1} \int_0^\infty \d x x^{n+1}
+       \upe^{-x}\\
      & + 2\lambda\omega_C^{n+1} \sum_{k\ge1}
-       \int_0^\infty x^{n+1} \upe^{-(1+ka)x} \d x,
+       \int_0^\infty \d x x^{n+1} \upe^{-(1+ka)x},
 \end{align*}
 where the $\Gamma$-function integral~\cite{DLMF}
 \[
-  \int_0^\infty x^{n+1} \upe^{-sx} \d x = \frac{(n+1)!}{s^{n+2}}
+  \int_0^\infty \d x x^{n+1} \upe^{-sx} = \frac{(n+1)!}{s^{n+2}}
 \]
-gives $\int_0^\infty x^{n+1}\upe^{-x}\d x = (n+1)!$ and each remaining
+gives $\int_0^\infty \d x x^{n+1}\upe^{-x} = (n+1)!$ and each remaining
 integral $(n+1)!/(1+ka)^{n+2}$;
 the resulting sum is a polygamma function\cite{DLMF},
-\begin{multline}\label{eq:etan_polygamma}
-    \eta_n^\text q = \lambda(n + 1)!\omega_C^{n+1}\\
-       + (-1)^n \frac{2\lambda}{\omega_C} \beta^{-(n+2)}
-        \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),
-\end{multline}
-with $\psi^{(m)}(z) \equiv \odv[m]{\ln\Gamma(z)}/z$. Its $n = 0$ value,
-\begin{equation}\label{eq:eta0_trigamma}
+\begin{align}
+  \begin{split}\label{eq:etan_polygamma}
+    \eta_n^\text q
+  = {} & \lambda(n + 1)!\omega_C^{n+1}\\
+       & + (-1)^n \frac{2\lambda}{\omega_C} \beta^{-(n+2)}
+         \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),
+  \end{split}\\
+\intertext{with $\psi^{(m)}(z) \equiv \odv[m]{\ln\Gamma(z)}/z$.
+  Its $n = 0$ value,}
+  \begin{split}\label{eq:eta0_trigamma}
   \eta_0^\text q
-= \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
-  \psi_1 \ab(1 + \frac1{\beta\omega_C})],
-\end{equation}
+= {} & \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
+       \psi_1 \ab(1 + \frac1{\beta\omega_C})],
+  \end{split}
+\end{align}
 with the trigamma function $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$, is the
 first of these. The family-$(0,1)$ quantum kernel used by the anharmonic
 correction follows from the expansion
