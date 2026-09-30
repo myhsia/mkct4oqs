@@ -204,7 +204,7 @@ paired `matrix@`-only figures, and `L` in its own subsection; all copies live in
   `\left...\right` in `\mathopen{}\mathclose` (so never use bare `\left...\right`); a delimiter
   that must span a `\\` uses manual sizes (`\big`/`\Big`/`\Biggl`).
 - Derivatives: do not use inline `\d A/\d B` (the `/` over-grows); use `\odv{A}{B}` (the `derivative`
-  package's `\derivset{\odv}[scale-frac-/ = none]` keeps its slash at natural size) or the display form.
+  package's `\derivset{\odv}[style-frac-/ = \slashfrac[none]]` keeps its slash at natural size) or the display form.
 - Alignment: `align`/`aligned` align the trivial `=`; use `alignat` when the left-of-`=` parts
   have quite different lengths (then left-align them).
 - Alignment style: in `align`/`aligned`/`alignat` etc. write `& =` with a space (never `&=`);
