@@ -25,7 +25,8 @@ metadata:
   layout is exempt from column-alignment and left as is). Display environments: `multline`
   for a single formula split at a binary operator, `align` for multi-relation/labelled-case
   displays, `dcases` for identical-operator case distinctions, and `psmallmatrix` for
-  pure-numerical matrices.
+  pure-numerical matrices. Reciprocals are written as negative powers (`\omega^{-1}`, not the
+  `1/` slash), a literal nested `\frac`-in-`\frac` is avoided, and inline derivatives use `\odv`.
 
 ## Background
 
@@ -207,6 +208,15 @@ MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + 
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/5)*100 %`), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`.
+
+### 6. Bath kernels
+
+`moments.py` evaluates the bath kernels incidentally; it also dumps the four families
+$\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$, $\eta_n^\text c(0,0)$ for
+$n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`,
+`eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). `npzplot.py` appends a bath-kernel
+page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last page of
+`matrix@<prefix>.pdf`. The manuscript includes only the `A-base_line` kernel page.
 
 ## Conventions
 
