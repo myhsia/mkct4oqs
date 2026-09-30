@@ -18,13 +18,7 @@ Run from anywhere::
     python source/library/mkct_pade_matrix/pade_scan.py --rescan   # force a fresh scan
 """
 
-import contextlib
-import io
-import json
-import os
-import sys
-import time
-
+import contextlib, io, json, os, sys, time
 import numpy as np
 
 SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -36,9 +30,20 @@ from pltools import parse_xlims                                    # noqa: E402
 from mkct_pade_matrix.mkct_solver import MKCT_solver               # noqa: E402
 
 
-RUNLIST = ["A-base_line", "B-slow_system", "C-no_bias", "D-weak_tunneling",
-           "E-strong_tunneling", "F-fast_bath", "G-slow_bath", "H-lowT",
-           "I-highT", "J-weak_coupling", "K-strong_coupling", "L-linear_quad"]
+RUNLIST = [
+    "A-base_line",
+    "B-slow_system",
+    "C-no_bias",
+    "D-weak_tunneling",
+    "E-strong_tunneling",
+    "F-fast_bath",
+    "G-slow_bath",
+    "H-lowT",
+    "I-highT",
+    "J-weak_coupling",
+    "K-strong_coupling",
+    "L-linear_quad",
+]
 
 N_OBS = 5            # population, cohe+, cohe-, C_mu, C_x
 K_TOP = 20           # how many smallest-error pairs to report
