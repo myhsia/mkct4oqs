@@ -821,7 +821,7 @@ anticipated in the reference scenario of Sec.~\ref{subsec:ref}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{example-image.pdf}
+  \includegraphics[width = \linewidth]{example-image.pdf}
   \caption{Reference-scenario populations computed with the Pad\'e orders
     $[5/13]$, $[8/12]$, and $[9/13]$; the curves are essentially
     indistinguishable. (Placeholder --- to be replaced with the real figure.)}
@@ -917,8 +917,13 @@ The surface-hopping references reproduce the overall timescale and the quantum
 group well, while the classical-nuclei approximation introduces visible
 deviations at longer times, as expected.
 
-\subsection{Spin-boson model with linear and quadratic coupling}
-\label{subsec:qsbm}
+\subsection{Robustness across parameter regimes}
+
+One parameter at a time is now varied relative to the reference case. To keep
+the discussion compact, the scenarios are paired by theme, and each figure
+shows the populations together with the auto- and cross-correlation functions.
+
+\paragraph{Linear and quadratic coupling}\label{subsec:qsbm}
 
 The linear spin-boson model considered above couples the bath to the system
 through the Pauli operator $\hat\sigma_z$. A qualitatively different dynamics
@@ -943,18 +948,14 @@ coupling, and is instead obtained from the extended nonlinear HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2 = 0$.
 
-\onecolumngrid
-
 \begin{figure}[htbp]
   \centering
-  \figrowthree{matrix}{L-linear_quad}
+  \benchfig{L-linear_quad}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     case. The two populations do not cross within the simulated window.}
   \label{fig:L}
 \end{figure}
-
-\twocolumngrid
 
 Figure~\zref{fig:L} shows the population, auto-correlation, and
 cross-correlation for this model. Compared with the linear coupling, all four
@@ -964,12 +965,6 @@ because its classical-nuclei fluctuations persist longest. The two populations
 $\ket|0>$-polarised, so the population splitting never changes sign. Finally,
 the separation between the quantum and classical groups is the largest of all
 cases considered.
-
-\subsection{Robustness across parameter regimes}
-
-One parameter at a time is now varied relative to the reference case. To keep
-the discussion compact, the scenarios are paired by theme, and each figure
-shows the populations together with the auto- and cross-correlation functions.
 
 
 Figure~\zref{fig:BC} shows the two bias scenarios. In the first the bias is
@@ -1000,7 +995,7 @@ carries no zero-point fluctuations and does not enforce this symmetry. With a
 small but finite bias the two populations remain close to one another, giving a
 much smaller splitting than in the reference case.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{B-slow_system}\\[4pt]
   \benchfig{C-no_bias}
@@ -1025,7 +1020,7 @@ stationary splittings are only mildly affected, consistent with the fact that
 tunnelling mainly sets the frequency of the coherent motion rather than the
 equilibrium.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{D-weak_tunneling}\\[4pt]
   \benchfig{E-strong_tunneling}
@@ -1065,7 +1060,7 @@ the population splitting is larger than in the reference case. As noted above,
 the surface-hopping references should be most reliable precisely in this
 slow-bath regime.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{F-fast_bath}\\[4pt]
   \benchfig{G-slow_bath}
@@ -1107,7 +1102,7 @@ equilibrium populations exponentially through the adiabatic bias, whereas the
 auto- and cross-correlation functions probe the fluctuation spectrum about that
 equilibrium and respond only linearly to the same correction.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{H-lowT}\\[4pt]
   \benchfig{I-highT}
@@ -1129,7 +1124,7 @@ classical lines remain close. Since the anharmonic shift
 $\delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of Eq.~\eqref{eq:dw2} is not
 proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{J-weak_coupling}\\[4pt]
   \benchfig{K-strong_coupling}
