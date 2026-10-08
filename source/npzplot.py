@@ -128,13 +128,13 @@ def main(prefix: str, group: str = "matrix"):
                         marker = "o", ms = 3.5, label = r"$\theta_n(0,0)$")
             ax.semilogy(kn, K["eta_q"],    color = "C3", ls = "-",  lw = 1.5,
                         marker = "s", ms = 3.5,
-                        label = r"$\eta_n^\text q(0,0)$")
+                        label = r"$\eta_n^{\text{(q)}}(0,0)$")
             ax.semilogy(kn, K["eta_q_01"], color = "C0", ls = ":",  lw = 1.5,
                         marker = "^", ms = 3.5,
-                        label = r"$\eta_n^\text q(0,1)$")
+                        label = r"$\eta_n^{\text{(q)}}(0,1)$")
             ax.semilogy(kn, K["eta_c"],    color = "C4", ls = "--", lw = 1.5,
                         marker = "D", ms = 3.5,
-                        label = r"$\eta_n^\text c(0,0)$")
+                        label = r"$\eta_n^{\text{(c)}}(0,0)$")
             # Divergence of eta_n^q(0,1) at n = 0: infinite slope at n = 1
             y1   = K["eta_q_01"][1]
             ytop = ax.get_ylim()[1]

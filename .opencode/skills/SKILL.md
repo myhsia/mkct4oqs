@@ -31,7 +31,9 @@ metadata:
   pure-numerical matrices. Reciprocals are written as negative powers (`\omega^{-1}`, not the
   `1/` slash), a literal nested `\frac`-in-`\frac` is avoided, and inline derivatives use `\odv`.
   Wick-contraction diagrams use the `simplewick` package (`\contraction`/`\bcontraction`, with
-  explicit rises and pre-args).
+  explicit rises and pre-args). Single-letter superscript labels that could read as powers are
+  parenthesized and upright (`\eta_n^{\text{(q)}}`, `\bm\Omega_n^{\text{(P)}}`); multi-letter
+  labels (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
   `\benchfig{X}` lays out pages 1–2 (population | auto+cross) and `\figrowthree{X}{tag}` pages 1–3;
   a float's `\label` goes after its `\caption`. A figure may be stubbed with `example-image.pdf`.
