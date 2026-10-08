@@ -6,7 +6,9 @@ linear: true
 quadratic: true
 # MKCT Plotting
 xlims:
-  - [0, 32]
-  - 4
+  - [0, 32.4]
+  - 5.4
+  - [114, 162]
+  - 2.4
 absradius: 3
 absbias: 0
