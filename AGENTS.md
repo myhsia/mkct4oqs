@@ -237,6 +237,9 @@ and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript uses `A` 
   `B_n = [[(-1)^n c_n, -a_n], [-a_n, -c_n]]`, not as explicit 4x4 blocks.
 - Standard identities: cite standard results (e.g. `DLMF` for the Gamma/polygamma integrals and
   kernels), not just the physics references.
+- Single-letter superscript labels that could be misread as powers are parenthesized and upright
+  (`\eta_n^{\text{(q)}}`, `\eta_n^{\text{(c)}}`, `\bm\Omega_n^{\text{(P)}}`); multi-letter labels
+  (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
 - Wick contraction diagrams: draw the contraction lines with the `simplewick` package
   (`\contraction` above, `\bcontraction` below), giving explicit rises and pre-args so that all
   pairings sit on one line. The bath thermal variance and the Bose-Einstein occupation are stated
