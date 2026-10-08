@@ -195,11 +195,6 @@ polynomial in the collective mode $\hat q = \sum_j c_j\hat q_j$,
 \begin{equation}\label{eq:poly}
   U(\hat q) = \alpha_0 + \alpha_1\hat q + \alpha_2\hat q^2 + \cdots .
 \end{equation}
-The coupling defines the spectral density
-\begin{equation}\label{eq:J}
-  J(\omega) \equiv \frac\pi2 \sum_j c_j^2 \delta(\omega - \omega_j).
-\end{equation}
-
 The system will be a two-level spin-boson model with either a linear coupling
 ($\hat V = \hat\sigma_z$) or a linear-quadratic coupling ($\hat V = \kbproj1$).
 Throughout, $\hbar = k_B = 1$ is set. The two-time correlation function of an operator
@@ -258,11 +253,23 @@ For a harmonic bath the bath Liouvillian acts on the generalized modes as
   \iu\mathcal L_\text{bath} \hat Q_m = + \hat P_{m+1}, \quad
   \iu\mathcal L_\text{bath} \hat P_n = -\hat Q_{n+1}.
 \end{equation}
-Because position and momentum do not commute, the commutator is governed by the
-spectral density $J(\omega)$ of Eq.~\eqref{eq:J},
+Because position and momentum do not commute, the generalized modes obey
+\[
+  \ab\big[\hat Q_m,\hat P_n] = \iu \sum_j c_j^2 \omega_j^{m+n}.
+\]
+The coupling is conveniently represented by the spectral density
+\begin{equation}\label{eq:J}
+  J(\omega) \equiv \frac\pi2 \sum_j c_j^2 \delta(\omega - \omega_j),
+\end{equation}
+which satisfies the sifting property
+\[
+  \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^{m+n}
+= \sum_j c_j^2 \omega_j^{m+n},
+\]
+so that the commutator is
 \begin{equation}\label{eq:comm_Q_P}
   \ab\big[\hat Q_m,\hat P_n]
-= \frac{2\iu}\pi \int_0^\infty \d\omega J(\omega) \omega^{m+n}
+= \frac{2\iu}\pi \int_0^\infty \d\omega J(\omega)\omega^{m+n}
 = \iu\theta_{m+n},
 \end{equation}
 with the bath moment
@@ -323,18 +330,14 @@ consistency with detailed balance, Eq.~\eqref{eq:rho_eq}.
 
 For a general generator $\hat G$, using
 \[
-  \{P_{n_k},U(q)\} = -U'(q)\tilde\omega_{n_k},
+  \{P_{n_k},U(q)\} = -U'(q)\theta_{n_k},
 \]
-where the spectral moments are
-\begin{equation}\label{eq:omega_tilde}
-  \tilde\omega_n \equiv \sum_j c_j^2 \omega_j^n,
-\end{equation}
-the Poisson part reads
+with the bath moment $\theta_n$ of Eq.~\eqref{eq:theta}, the Poisson part reads
 \begin{multline*}
     \iu\mathcal L_\text{sys-bath}\hat G
   = \iu\ab\big[\hat V,\hat O]U(q) \prod_j Q_{m_j} \prod_k P_{n_k}\\
     - \hat V\hat O U'(q) \prod_j Q_{m_j}
-    \sum_k\tilde\omega_{n_k} \prod_{\alpha\neq k} P_{n_\alpha}.
+    \sum_k\theta_{n_k} \prod_{\alpha\neq k} P_{n_\alpha}.
 \end{multline*}
 
 Replacing the harmonic potential of each mode by a Morse potential
@@ -710,7 +713,7 @@ families contribute.
 
 \subsection{Model, parameters, and methods}\label{subsec:methods}
 
-An Ohmic spectral density is used
+An Ohmic form of the spectral density of Eq.~\eqref{eq:J} is used
 \cite{Leggett1984,Garg1985},
 \begin{equation}\label{eq:ohmic}
   J(\omega) = \pi \frac\lambda{\omega_C}\omega \upe^{-\omega/\omega_C},
@@ -1387,9 +1390,8 @@ Continuing from Eq.~\eqref{eq:app:omega2}, rather than expand every term it is
 convenient to collect the generators of
 $(\iu\mathcal L)^3\hat\phi_i$ by the bath average that multiplies them. At this
 order, in the quantum case only the variance $\eta_0$ survives; in the
-classical case the spectral moment $\tilde\omega_1$ of Eq.~\eqref{eq:omega_tilde}
-also contributes, equal to the commutator moment $\theta_1$ of
-Eq.~\eqref{eq:theta}. The scalar triple is
+classical case the bath moment $\theta_1$ of Eq.~\eqref{eq:theta}
+also contributes. The scalar triple is
 \begin{equation}\label{eq:app:omega3}
   \begin{aligned}
     a_3 & = 0, \\
@@ -1400,7 +1402,7 @@ Eq.~\eqref{eq:theta}. The scalar triple is
 The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
 value of
 Eq.~\eqref{eq:app:eta0} and the classical matrix carrying in addition
-$-2\iu\tilde\omega_1$ of Eq.~\eqref{eq:omega_tilde} on the two diagonal entries
+$-2\iu\theta_1$ of Eq.~\eqref{eq:theta} on the two diagonal entries
 $\Omega_{3,11}$ and $\Omega_{3,22}$.
 
 \paragraph{Fourth moment $\bm\Omega_4$.}
@@ -1451,8 +1453,7 @@ in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
 $n = 2$; the corresponding family-$(0,1)$ kernel is plotted in
 Fig.~\zref{fig:kernels} and given in closed form by Eq.~\eqref{eq:eta01_series}.
 
-For the classical bath, with the same coefficient $\tilde\omega_1$ in place of
-$\theta_1$, the matrix is
+For the classical bath, with the same coefficient $\theta_1$, the matrix is
 \begin{equation}\label{eq:app:Theta_c}
   \bm\Theta =
   \begin{pmatrix}
@@ -1470,8 +1471,8 @@ different amounts for QAH and CAH. The classical power is one lower, $n = 1$
 versus $n = 2$, because the classical thermal variance contributes an extra
 $\omega_j^{-1}$.
 The two coefficient matrices are those of Eqs.~\eqref{eq:app:Theta_q} and
-\eqref{eq:app:Theta_c}, evaluated with $\theta_1$ (quantum) or
-$\tilde\omega_1$ (classical), which coincide numerically.
+\eqref{eq:app:Theta_c}, evaluated with the bath moment $\theta_1$ of
+Eq.~\eqref{eq:theta}.
 
 The anharmonicity enters only through the momentum modes,
 Eq.~\eqref{eq:anharm.linearised}. At third order this correction is linear in
