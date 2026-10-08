@@ -11,7 +11,7 @@ from pltools import parse_xlims
 
 
 # Run selection — comment out entries to skip.
-METHODS = ["mash", "fssh"]
+METHODS = ["fssh"] # "mash" is also available
 CASES   = ["qhm", "qah", "chm", "cah"]
 
 # Per-method trajectory budgets (used when ``-n_traj`` is not given).

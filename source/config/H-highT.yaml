@@ -6,7 +6,7 @@ beta: "/4"
 scale: "/4"
 # MKCT Plotting
 xlims:
-  - [0, 16]
+  - [0, 8]
   - 4
 absradius: 3
 absbias: 0

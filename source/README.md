@@ -49,7 +49,7 @@ library
 ├── pade_mkct             # scalar MKCT solver (core, solver)
 ├── mkct_pade_matrix      # matrix MKCT solver (core, mkct_solver, matrix_mori_gqme_solver, pade_scan)
 │   └── pade_scan.py      # Padé-order scan against HEOM (writes output/pade_scan.*)
-├── surface_hopping       # surface-hopping reference dynamics (bath, fssh, mash, validation)
+├── surface_hopping       # surface-hopping reference dynamics (bath, fssh, validation; mash retained unused)
 ├── contfrac_mkct_legacy  # legacy continued-fraction MKCT solver (reference only)
 ├── extended_heom.py      # extended (nonlinear) HEOM / extended DEOM for polynomial coupling
 ├── qutils.py             # quantum utilities: Pauli/basis/qubit, commutator, spin-boson model, expectation values, FFT
@@ -64,8 +64,8 @@ moments.py      # compute the moments
 mkct_matrix.py  # matrix MKCT: populations, coherence, auto- and cross-correlation
 mkct_scalar.py  # scalar MKCT: memory kernel, autocorrelation, absorption lineshape
 heom.py         # numerical reference dynamics (HEOM / extended HEOM)
-sh.py           # surface-hopping reference dynamics (MASH / FSSH)
-npzplot.py      # compare MKCT against the references (HEOM, MASH, FSSH)
+sh.py           # surface-hopping reference dynamics (FSSH)
+npzplot.py      # compare MKCT against the references (HEOM, FSSH)
 ```
 
 ### Workspaces for the figures in the paper
@@ -87,22 +87,22 @@ The numerical reference dynamics are computed with qutip's `HEOMSolver` for line
 ## Surface-hopping reference dynamics
 
 In addition to the HEOM references, the code provides an independent
-classical-nuclei reference computed by surface hopping: **MASH** (mapping
-approach to surface hopping) and **FSSH** (fewest-switches surface hopping),
-in [`library/surface_hopping`](./library/surface_hopping). Both cover the
+classical-nuclei reference computed by surface hopping: **FSSH**
+(fewest-switches surface hopping), in
+[`library/surface_hopping`](./library/surface_hopping). It covers the
 harmonic and anharmonic (quartic/Morse-truncated) bath, as well as the linear
-(`V = sigma_z`) and quadratic (`V = |1><1|`, `L-linear_quad`) couplings.
+(`V = sigma_z`) and quadratic (`V = |1><1|`, `K-linear_quad`) couplings.
 
-Run the four cases (`qhm`, `qah`, `chm`, `cah`) for both methods with
+Run the four cases (`qhm`, `qah`, `chm`, `cah`) with
 
 ```bash
 python sh.py                       # whole RUNLIST
 python sh.py A-base_line           # a single config
-python sh.py -method mash -anharm 1 -n_traj 40000 -N 200 -dt 0.005
+python sh.py -method fssh -anharm 1 -n_traj 20000 -N 200 -dt 0.005
 ```
 
 The data are written to `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`
-(with `<method>` = `mash` or `fssh`). Note that these are **cross-checks**: with
+(with `<method>` = `fssh`). Note that these are **cross-checks**: with
 classical nuclei they are reliable mainly for slow baths and high temperatures,
 and are expected to deviate for fast/quantum baths.
 

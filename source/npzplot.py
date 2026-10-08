@@ -23,8 +23,6 @@ VARIANTS = {
 GROUPS = {
     "matrix": {"qhm": "qhm",      "qah": "qah",
                "chm": "chm",      "cah": "cah",      "heom": "heom"},
-    "mash":   {"qhm": "mash_qhm", "qah": "mash_qah",
-               "chm": "mash_chm", "cah": "mash_cah", "heom": "heom"},
     "fssh":   {"qhm": "fssh_qhm", "qah": "fssh_qah",
                "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
 }
