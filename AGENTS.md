@@ -60,9 +60,10 @@ Running scripts in `./source`:
 - `mkct_matrix.py` — matrix MKCT: populations, coherence, auto-/cross-correlation.
 - `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.
 - `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
-- `sh.py` — surface-hopping reference dynamics (MASH / FSSH).
-- `npzplot.py` — figures; writes three groups of PDFs per config: `matrix@` (MKCT + HEOM), `mash@`, `fssh@`;
-  appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `matrix@` from `bathker.npz`.
+- `sh.py` — surface-hopping reference dynamics (FSSH).
+- `npzplot.py` — figures; writes two groups of PDFs per config: `matrix@` (MKCT + HEOM) and `fssh@`
+  (FSSH + HEOM); appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `matrix@`
+  from `bathker.npz`.
 
 Library in `./source/library`:
 
@@ -70,7 +71,7 @@ Library in `./source/library`:
 - `mkct_pade_matrix/` — matrix MKCT solver (`mkct_solver.py`, `matrix_mori_gqme_solver.py`) plus
   `pade_scan.py` (Padé-order scan vs HEOM).
 - `pade_mkct/`, `contfrac_mkct_legacy/` — legacy scalar solvers (reference only).
-- `surface_hopping/` — MASH/FSSH implementation (`bath.py`, `fssh.py`, `mash.py`) and `validation.py`.
+- `surface_hopping/` — FSSH implementation (`bath.py`, `fssh.py`; `mash.py` retained unused) and `validation.py`.
 - `extended_heom.py`, `qutils.py`, `fsutils.py`, `pltools.py` — extended HEOM and shared utilities.
 
 ## Conventions and pitfalls
@@ -95,7 +96,7 @@ Library in `./source/library`:
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Output schema**: results are written with `fsutils.save_time` as
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`); `<tag>` is `qhm/qah/chm/cah`,
-  `heom`, or `<method>_<case>` (`mash`/`fssh`).
+  `heom`, or `fssh_<case>`.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
@@ -116,7 +117,7 @@ python heom.py             # 2. reference dynamics
 python sh.py               # 3. surface-hopping reference (long-running)
 python mkct_matrix.py      # 4. matrix MKCT + solve
 python mkct_scalar.py      #    scalar MKCT (optional)
-python npzplot.py          # 5. figures (matrix@ / mash@ / fssh@)
+python npzplot.py          # 5. figures (matrix@ / fssh@)
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
@@ -140,7 +141,7 @@ latexmk -pdf -synctex=1 mkct4sys-bath.tex
 **Contribution.** Following the scalar MKCT of `10.1063/5.0273707` and the tensorial MKCT of
 `bi2026gqme`, the manuscript extends the framework to anharmonic (`QAH`/`CAH`) and classical
 (`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
-moments, and benchmarks them against HEOM and the MASH/FSSH surface-hopping references. It uses
+moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
 (`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K`
@@ -155,13 +156,15 @@ regimes), Conclusion, and the appendix "Detailed workflow of the moment calculat
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
 
-**Figure layout.** `npzplot.py` writes 6-page `A` PDFs (pop; auto; cross; coherence±; bath kernel)
-and 4-page `K` and `B`–`J` PDFs (pop; auto+cross; coherence; bath kernel); the last page is the
-bath-kernel plot. Two macros compose panels: `\benchfig{X}` (a row of pages 1–2: population | auto+cross)
-and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript uses `A` with all three groups
-(`matrix@`/`mash@`/`fssh@`) plus its bath-kernel page, and presents the quadratic coupling and each
-`B`–`J` robustness scenario as a single-column `\benchfig` pair (`matrix@` only); all copies live in
-`context/figures/`.
+**Figure layout.** `npzplot.py` writes a single-window PDF as 4 pages (population; auto+cross;
+coherence±; bath kernel) and a cut (two-window) PDF as 6 pages (population; auto; cross; coherence+;
+coherence−; bath kernel); the last page is the bath-kernel plot. Panels are composed by `\benchfig{X}`
+(matrix pages 1–2: population | auto+cross), `\benchrow{group}{X}` (pages 1–2 of `group@X`: population |
+auto+cross) and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript presents the reference
+scenario (`A`) as a two-row `\benchrow` benchmark (top `matrix@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM)
+plus its bath-kernel page, the quadratic coupling (`K`, cut) as a full-width `\figrowthree` inside
+`\onecolumngrid`, and each `B`–`J` robustness scenario as a single-column `\benchfig` (`matrix@` only);
+all copies live in `context/figures/`.
 
 **Writing style.**
 - Impersonal prose (no first-person "we"); prefer "detailed workflow" over "by hand".
