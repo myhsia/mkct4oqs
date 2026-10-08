@@ -722,7 +722,7 @@ action of the anharmonic bath Liouvillian on the momentum mode $\hat P_n$, and
 the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
 
-\begin{table}[!htbp]
+\begin{table}[htbp]
   \centering
   \caption{The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
@@ -760,7 +760,7 @@ Equation~\eqref{eq:J} describes a bath of discrete modes, each with a coupling
 $c_j$ and a frequency $\omega_j$. A macroscopic bath has an enormous number of
 such modes, so the discrete comb is replaced by a smooth spectral density,
 \[
-  \sum_j c_j^2\,\delta(\omega-\omega_j) \;\longrightarrow\; \frac2\pi J(\omega),
+  \sum_j c_j^2 \delta(\omega - \omega_j) \longrightarrow \frac2\pi J(\omega),
 \]
 and every kernel depends on the bath only through $\omega$-integrals over
 $J(\omega)$, as in Eqs.~\eqref{eq:theta} and~\eqref{eq:eta_quantum}; the
@@ -789,57 +789,54 @@ the interaction operator
 \]
 while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
 
-For this Ohmic density the general bath integrals of
-Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical}
-evaluate in closed form to
-\begin{equation}\label{eq:ohmic_kernels}
-  \begin{alignedat}{2}
-    & \theta_n        = {} && 2\lambda(n + 1)!\omega_C^{n+1},\\
-    & \eta_n^{\text{(q)}}  = {} && \lambda(n + 1)!\\
-    &&& \times \ab[\omega_C^{n+1} + \frac2{\omega_C} \sum_{k=1}^\infty
-          \ab(\frac1{\omega_C} + k\beta)^{-(n+2)}],\\
-    & \eta_n^{\text{(c)}}  = {} && 2\lambda n! \omega_C^{n}/\beta,
-  \end{alignedat}
-\end{equation}
-where the second line follows from the expansion
+To evaluate the Ohmic kernels it is convenient to set $x = \omega/\omega_C$
+and to use the $\Gamma$-function integral~\cite{DLMF}
+\[
+  \int_0^\infty \d x\,x^{m} \upe^{-sx} = \frac{m!}{s^{m+1}}.
+\]
+
+The commutator moments of Eq.~\eqref{eq:theta} are then elementary,
+\[
+  \begin{aligned}
+    \theta_n
+  & = \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n
+    = \frac{2\lambda}{\omega_C} \int_0^\infty \d x\,x^{n+1}\upe^{-x}\\
+  & = 2\lambda(n+1)!\omega_C^{n+1},
+  \end{aligned}
+\]
+and so is the classical kernel of Eq.~\eqref{eq:eta_classical},
+\[
+  \begin{aligned}
+    \eta_n^{\text{(c)}}
+  & = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{n-1}
+    = \frac{2\lambda}{\beta\omega_C} \int_0^\infty \d x\,x^{n}\upe^{-x}\\
+  & = \frac{2\lambda n!\omega_C^{n}}{\beta},
+  \end{aligned}
+\]
+which involves no infinite series.
+
+The quantum kernel of Eq.~\eqref{eq:eta_quantum} carries the thermal weight
+$\coth(\beta\omega/2)$, expanded as
 \begin{equation}\label{eq:coth_series}
   \coth \frac{\beta\omega}2 = 1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega}.
 \end{equation}
-
-Setting $x = \omega/\omega_C$ and $a = \beta\omega_C$, and inserting the
-expansion of Eq.~\eqref{eq:coth_series} into the quantum kernel of
-Eq.~\eqref{eq:eta_quantum}, the kernel for arbitrary $n$ becomes
+Inserting Eq.~\eqref{eq:coth_series} with the substitution $x = \omega/\omega_C$,
 \begin{align*}
   \eta_n^{\text{(q)}}
-= {} & \lambda\omega_C^{n+1} \int_0^\infty \d x x^{n+1}
-       \upe^{-x} \coth \frac{ax}2\\
-= {} & \lambda\omega_C^{n+1} \int_0^\infty \d x x^{n+1}
-       \upe^{-x}\\
+= {} & \frac1\pi \int_0^\infty \d\omega J(\omega)\omega^n
+       \coth\frac{\beta\omega}2\\
+= {} & \lambda\omega_C^{n+1} \int_0^\infty \d x\,x^{n+1}
+       \upe^{-x} \ab(1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega_C x})\\
+= {} & \lambda(n+1)!\omega_C^{n+1}\\
      & + 2\lambda\omega_C^{n+1} \sum_{k\ge1}
-       \int_0^\infty \d x x^{n+1} \upe^{-(1+ka)x},
+       \int_0^\infty \d x\,x^{n+1} \upe^{-(1+k\beta\omega_C)x},
 \end{align*}
-where the $\Gamma$-function integral~\cite{DLMF}
-\[
-  \int_0^\infty \d x x^{n+1} \upe^{-sx} = \frac{(n+1)!}{s^{n+2}}
-\]
-gives $\int_0^\infty \d x x^{n+1}\upe^{-x} = (n+1)!$ and each remaining
-integral $(n+1)!/(1+ka)^{n+2}$;
-the resulting sum is a polygamma function\cite{DLMF},
-\begin{align}
-  \begin{split}\label{eq:etan_polygamma}
-    \eta_n^{\text{(q)}}
-  = {} & \lambda(n + 1)!\omega_C^{n+1}\\
-       & + (-1)^n \frac{2\lambda}{\omega_C} \beta^{-(n+2)}
-         \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),
-  \end{split}\\
-\intertext{with $\psi^{(m)}(z) \equiv \odv[m]{\ln\Gamma(z)}/z$.
-  Its $n = 0$ value,}
-  \begin{split}\label{eq:eta0_trigamma}
+whose sum is a polygamma function~\cite{DLMF}. Its $n = 0$ value,
+\begin{equation}\label{eq:eta0_trigamma}
   \eta_0^{\text{(q)}}
-= {} & \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
+= \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
        \psi_1 \ab(1 + \frac1{\beta\omega_C})],
-  \end{split}
-\end{align}
+\end{equation}
 with the trigamma function $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$, is the
 first of these. The family-$(0,1)$ quantum kernel used by the anharmonic
 correction follows from the expansion
@@ -849,7 +846,21 @@ $\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k \upe^{-k\beta\omega}$,
        \times \ab[\omega_C^{n+1}+ \frac4{\omega_C}\sum_{k\ge1}
         \frac k{(\omega_C^{-1}+k\beta)^{n+2}}],
 \end{multline}
-which is not a single polygamma and diverges at $n = 0$.
+which is not a single polygamma and diverges at $n = 0$. Only the quantum side
+needs these additional formulas: the classical kernel is a single elementary
+integral, whereas the quantum one expands $\coth(\beta\omega/2)$ and its
+anharmonic family-$(0,1)$ kernel carries an extra $\coth^2(\beta\omega/2)$.
+Collecting the closed forms,
+\begin{equation}\label{eq:ohmic_kernels}
+  \begin{alignedat}{2}
+    & \theta_n           = {} && 2\lambda(n + 1)!\omega_C^{n+1},\\
+    & \eta_n^{\text{(q)}} = {} && \lambda(n + 1)!\omega_C^{n+1}\\
+    &&& + (-1)^n \frac{2\lambda}{\omega_C} \beta^{-(n+2)}
+        \psi^{(n+1)}\ab(1+\frac1{\beta\omega_C}),\\
+    & \eta_n^{\text{(c)}} = {} && 2\lambda n!\,\omega_C^{n}/\beta,
+  \end{alignedat}
+\end{equation}
+with $\psi^{(m)}(z) \equiv \odv[m]{\ln\Gamma(z)}/z$.
 
 The reference parameters are $\omega_s = 1$, $\Omega = 1$,
 $\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$ and $a' = 0.4$; the
@@ -879,7 +890,7 @@ Fig.~\zref{fig:pade} for the reference parameters; the three orders
 $[5/13]$, $[8/12]$, and $[9/13]$ yield nearly identical populations, as
 anticipated in the reference scenario of Sec.~\ref{subsec:ref}.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width = \linewidth]{example-image.pdf}
   \caption{Reference-scenario populations computed with the Pad\'e orders
@@ -911,7 +922,7 @@ equilibrium polarisation.
 
 \onecolumngrid
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=1]{matrix@A-base_line.pdf}
@@ -929,7 +940,7 @@ equilibrium polarisation.
   \label{fig:A.pop}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=2]{matrix@A-base_line.pdf}
@@ -946,7 +957,7 @@ equilibrium polarisation.
   \label{fig:A.corr}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width=\linewidth,page=3]{matrix@A-base_line.pdf}
@@ -1007,7 +1018,7 @@ coupling, and is instead obtained from the extended nonlinear HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2 = 0$.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{L-linear_quad}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
@@ -1054,7 +1065,7 @@ carries no zero-point fluctuations and does not enforce this symmetry. With a
 small but finite bias the two populations remain close to one another, giving a
 much smaller splitting than in the reference case.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{B-slow_system}\\[4pt]
   \benchfig{C-no_bias}
@@ -1079,7 +1090,7 @@ stationary splittings are only mildly affected, consistent with the fact that
 tunnelling mainly sets the frequency of the coherent motion rather than the
 equilibrium.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{D-weak_tunneling}\\[4pt]
   \benchfig{E-strong_tunneling}
@@ -1119,7 +1130,7 @@ the population splitting is larger than in the reference case. As noted above,
 the surface-hopping references should be most reliable precisely in this
 slow-bath regime.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{F-fast_bath}\\[4pt]
   \benchfig{G-slow_bath}
@@ -1161,7 +1172,7 @@ equilibrium populations exponentially through the adiabatic bias, whereas the
 auto- and cross-correlation functions probe the fluctuation spectrum about that
 equilibrium and respond only linearly to the same correction.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{H-lowT}\\[4pt]
   \benchfig{I-highT}
@@ -1183,7 +1194,7 @@ classical lines remain close. Since the relative anharmonic shift
 $\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of
 Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \benchfig{J-weak_coupling}\\[4pt]
   \benchfig{K-strong_coupling}
@@ -1555,9 +1566,8 @@ $\Omega_{n+1,ij}$, so the moments are generated order by order.
 
 The kernels entering the moments are the general bath integrals of
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical},
-whose Ohmic closed forms are collected in Eq.~\eqref{eq:ohmic_kernels}, with
-the general-$n$ quantum kernel also given in polygamma form in
-Eq.~\eqref{eq:etan_polygamma}. Evaluating them with the rescaled
+whose Ohmic closed forms are collected in Eq.~\eqref{eq:ohmic_kernels}.
+Evaluating them with the rescaled
 reference parameters of Eq.~\eqref{eq:app:params} gives the kernels plotted in
 Fig.~\zref{fig:kernels}, which are used throughout this appendix; here $n$ is
 the power of $\omega$ in the kernel, not the order of the moment. The
@@ -1566,7 +1576,7 @@ to the infrared $\omega^{-1}$ behaviour of its integrand, so it is plotted only
 from $n = 1$. The moments $\bm\Omega_1$--$\bm\Omega_4$ derived here require
 $n \le 2$, while the full solution uses higher orders.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width = \linewidth, page = 6]{matrix@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
