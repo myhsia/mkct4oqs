@@ -789,29 +789,23 @@ the interaction operator
 \]
 while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
 
-To evaluate the Ohmic kernels it is convenient to set $x = \omega/\omega_C$
-and to use the $\Gamma$-function integral~\cite{DLMF}
+To evaluate the Ohmic kernels it is convenient to substitute
+$x = \omega/\omega_C$ and to use the Euler $\Gamma$ function,
+$\Gamma(z) \equiv \int_0^\infty \d t\,t^{z-1}\upe^{-t}$~\cite{DLMF}, so that
 \[
-  \int_0^\infty \d x\,x^{m} \upe^{-sx} = \frac{m!}{s^{m+1}}.
+  \int_0^\infty \d x x^{m} \upe^{-sx}
+= \frac{\Gamma(m+1)}{s^{m+1}} = \frac{m!}{s^{m+1}}.
 \]
 
 The commutator moments of Eq.~\eqref{eq:theta} are then elementary,
 \[
-  \begin{aligned}
-    \theta_n
-  & = \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n
-    = \frac{2\lambda}{\omega_C} \int_0^\infty \d x\,x^{n+1}\upe^{-x}\\
-  & = 2\lambda(n+1)!\omega_C^{n+1},
-  \end{aligned}
+  \theta_n = \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n
+  = 2\lambda\omega_C^{n+1}\Gamma(n + 2).
 \]
 and so is the classical kernel of Eq.~\eqref{eq:eta_classical},
 \[
-  \begin{aligned}
-    \eta_n^{\text{(c)}}
-  & = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{n-1}
-    = \frac{2\lambda}{\beta\omega_C} \int_0^\infty \d x\,x^{n}\upe^{-x}\\
-  & = \frac{2\lambda n!\omega_C^{n}}{\beta},
-  \end{aligned}
+  \eta_n^{\text{(c)}} = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{n-1}
+  = \frac{2\lambda}{\beta}\omega_C^{n}\Gamma(n + 1).
 \]
 which involves no infinite series.
 
@@ -827,9 +821,8 @@ Inserting Eq.~\eqref{eq:coth_series} with the substitution $x = \omega/\omega_C$
        \coth\frac{\beta\omega}2\\
 = {} & \lambda\omega_C^{n+1} \int_0^\infty \d x\,x^{n+1}
        \upe^{-x} \ab(1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega_C x})\\
-= {} & \lambda(n+1)!\omega_C^{n+1}\\
-     & + 2\lambda\omega_C^{n+1} \sum_{k\ge1}
-       \int_0^\infty \d x\,x^{n+1} \upe^{-(1+k\beta\omega_C)x},
+= {} & \lambda\omega_C^{n+1}\Gamma(n+2)
+      \ab[1 + 2 \sum_{k\ge1} (1 + k\beta\omega_C)^{-(n+2)}],
 \end{align*}
 whose sum is a polygamma function~\cite{DLMF}. Its $n = 0$ value,
 \begin{equation}\label{eq:eta0_trigamma}
