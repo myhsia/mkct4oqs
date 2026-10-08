@@ -14,6 +14,9 @@ metadata:
   not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
   them back; build on top of them, and if they cause a problem (e.g., a compile overfull), flag it
   instead of silently undoing.
+- **Keep these guides in sync (routine).** At the end of every task, review whether `AGENTS.md`
+  and this `SKILL.md` need updating (new/changed files/scripts, commands, conventions,
+  figures/plotting, pitfalls) and update them as part of the same task.
 - Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style):
   impersonal prose, label-strong cross-references, no `\,`/em dashes/code-like strings, and the
   house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`
@@ -27,6 +30,8 @@ metadata:
   displays, `dcases` for identical-operator case distinctions, and `psmallmatrix` for
   pure-numerical matrices. Reciprocals are written as negative powers (`\omega^{-1}`, not the
   `1/` slash), a literal nested `\frac`-in-`\frac` is avoided, and inline derivatives use `\odv`.
+  Wick-contraction diagrams use `tikz`/`tikzmark` (`\tikzmarknode` + an `overlay` `tikzpicture`;
+  two LaTeX passes).
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
   `\benchfig{X}` lays out pages 1–2 (population | auto+cross) and `\figrowthree{X}{tag}` pages 1–3;
   a float's `\label` goes after its `\caption`. A figure may be stubbed with `example-image.pdf`.
