@@ -756,23 +756,37 @@ families contribute.
 
 \subsection{Model, parameters, and methods}\label{subsec:methods}
 
-An Ohmic form of the spectral density of Eq.~\eqref{eq:J} is used
-\cite{Leggett1984,Garg1985},
+Equation~\eqref{eq:J} describes a bath of discrete modes, each with a coupling
+$c_j$ and a frequency $\omega_j$. A macroscopic bath has an enormous number of
+such modes, so the discrete comb is replaced by a smooth spectral density,
+\[
+  \sum_j c_j^2\,\delta(\omega-\omega_j) \;\longrightarrow\; \frac2\pi J(\omega),
+\]
+and every kernel depends on the bath only through $\omega$-integrals over
+$J(\omega)$, as in Eqs.~\eqref{eq:theta} and~\eqref{eq:eta_quantum}; the
+individual $c_j$ are thereby eliminated. The map $\{c_j,\omega_j\}\mapsto
+J(\omega)$ is many-to-one, so $J(\omega)$ is a coarse-grained, effective
+description.
+
+As a specific continuous model for the general definition of Eq.~\eqref{eq:J}
+we use the Ohmic density \cite{Leggett1984,Garg1985},
 \begin{equation}\label{eq:ohmic}
   J(\omega) = \pi \frac\lambda{\omega_C}\omega \upe^{-\omega/\omega_C},
 \end{equation}
-and the linear spin-boson model with the interaction operator
+whose linear factor $\omega$ is the Ohmic low-frequency behaviour and whose
+exponential $\upe^{-\omega/\omega_C}$ is the high-frequency cutoff that makes
+the bath memory time finite, $\tau_c \sim \omega_C^{-1}$. It is parameterised by
+the coupling strength $\lambda$, a dimensionless measure of the system-bath
+interaction with reorganization energy $E_r = \pi\lambda$, and by the cutoff
+frequency $\omega_C$.
+
+The system is a two-level spin-boson model, specified by its bias $\omega_s$,
+tunnelling amplitude $\Omega$, and inverse temperature $\beta = T^{-1}$, with
+the interaction operator
 \[
   \hat H_\text{sys} = \omega_s\hat\sigma_z + \Omega\hat\sigma_x, \quad
-  \hat V = \hat\sigma_z
+  \hat V = \hat\sigma_z,
 \]
-
-The Ohmic density of Eq.~\eqref{eq:ohmic} is characterised by the coupling
-strength $\lambda$, a dimensionless measure of the system-bath interaction,
-and by the cutoff frequency $\omega_C$, which sets the bath memory time
-$\tau_c \sim \omega_C^{-1}$; the associated reorganization energy is
-$E_r = \pi\lambda$. The system is specified by its bias $\omega_s$, its
-tunnelling amplitude $\Omega$, and the inverse temperature $\beta = T^{-1}$,
 while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
 
 For this Ohmic density the general bath integrals of
