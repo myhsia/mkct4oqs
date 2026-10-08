@@ -1010,7 +1010,7 @@ when $\alpha_2 = 0$.
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{L-linear_quad}
+  \benchfig{K-linear_quad}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     case. The two populations do not cross within the simulated window.}
@@ -1027,7 +1027,7 @@ the separation between the quantum and classical groups is the largest of all
 cases considered.
 
 
-Figure~\zref{fig:BC} shows the two bias scenarios. In the first the bias is
+Figure~\zref{fig:BC} shows the bias scenarios (top and middle rows). In the first the bias is
 reduced substantially, and in the second it is removed entirely. With a
 vanishing bias the stationary state is the maximally
 mixed one, so all four variants converge to $P_0 = P_1 = 0.5$. This provides a
@@ -1047,7 +1047,7 @@ the commutator part of the auto-correlation vanishes \cite{Leggett1984},
 = 0,
 \end{equation}
 as Eq.~\eqref{eq:no_bias_sym} shows. The vanishing commutator is seen in the
-bottom panels of Fig.~\zref{fig:BC}.
+middle panels of Fig.~\zref{fig:BC}.
 
 The classical cases instead retain a finite imaginary part that decays to
 zero, because the classical bath
@@ -1058,38 +1058,25 @@ much smaller splitting than in the reference case.
 \begin{figure}[htbp]
   \centering
   \benchfig{B-slow_system}\\[4pt]
-  \benchfig{C-no_bias}
-  \caption{The slow, weakly biased system (top, $\omega_s = 0.1$)
-    and the completely unbiased system (bottom, $\omega_s = 0$); the Pad\'e
-    orders are $[4/8]$ and $[4/8]$, respectively. All other parameters are
-    those of the reference case.}
+  \benchfig{C-no_bias}\\[4pt]
+  \benchfig{D-strong_tunneling}
+  \caption{The slow, weakly biased system (top, $\omega_s = 0.1$), the
+    completely unbiased system (middle, $\omega_s = 0$), and strong tunnelling
+    (bottom, $\Omega = 1.6$); the Pad\'e orders are $[4/8]$, $[4/8]$, and
+    $[6/13]$, respectively. All other parameters are those of the reference
+    case.}
   \label{fig:BC}
 \end{figure}
 
 
-Figure~\zref{fig:DE} compares the two tunnelling scenarios. The
-weak-tunnelling scenario reduces the tunnelling amplitude and the
-strong-tunnelling scenario increases it. In the coherent, underdamped regime
-the population transfer follows $t_\text{cross} \sim \pi/\Omega_R$ with
-$\Omega_R = \sqrt{\omega_s^2 + \Omega^2}$, so a larger amplitude makes the two
-populations cross earlier; for weak tunnelling the transfer becomes incoherent
-and the golden-rule rate $k \propto \Omega^2$ gives
-$t_\text{cross} \propto \Omega^{-2}$, so they cross much later
-\cite{Leggett1984}. Both trends are visible in Fig.~\zref{fig:DE}. The
-stationary splittings are only mildly affected, consistent with the fact that
-tunnelling mainly sets the frequency of the coherent motion rather than the
-equilibrium.
-
-\begin{figure}[htbp]
-  \centering
-  \benchfig{D-weak_tunneling}\\[4pt]
-  \benchfig{E-strong_tunneling}
-  \caption{Weak tunnelling (top, $\Omega = 0.4$) and strong
-    tunnelling (bottom, $\Omega = 1.6$); the Pad\'e orders are $[6/10]$ and
-    $[6/13]$, respectively. All other parameters are those of the reference
-    case.}
-  \label{fig:DE}
-\end{figure}
+Strong tunnelling (bottom row of Fig.~\zref{fig:BC}) increases the tunnelling
+amplitude $\Omega$. In the coherent, underdamped regime the population transfer
+follows $t_\text{cross} \sim \pi/\Omega_R$ with
+$\Omega_R = \sqrt{\omega_s^2 + \Omega^2}$ \cite{Leggett1984}, so a larger
+amplitude makes the two populations cross earlier than in the reference case.
+The stationary splitting is only mildly affected, consistent with the fact
+that tunnelling mainly sets the frequency of the coherent motion rather than
+the equilibrium.
 
 
 Figure~\zref{fig:FG} compares the two bath timescales. The fast-bath scenario
@@ -1122,8 +1109,8 @@ slow-bath regime.
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{F-fast_bath}\\[4pt]
-  \benchfig{G-slow_bath}
+  \benchfig{E-fast_bath}\\[4pt]
+  \benchfig{F-slow_bath}
   \caption{The fast bath (top, $\omega_C = 12$) and the slow bath
     (bottom, $\omega_C = 2$); the Pad\'e orders are $[9/14]$ and $[6/11]$,
     respectively. All other parameters are those of the reference case.}
@@ -1164,8 +1151,8 @@ equilibrium and respond only linearly to the same correction.
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{H-lowT}\\[4pt]
-  \benchfig{I-highT}
+  \benchfig{G-lowT}\\[4pt]
+  \benchfig{H-highT}
   \caption{Low temperature (top, $\beta = 1.2$) and high
     temperature (bottom, $\beta = 0.15$); the Pad\'e orders are $[4/9]$ and
     $[6/10]$, respectively. All other parameters are those of the reference
@@ -1186,8 +1173,8 @@ Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as 
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{J-weak_coupling}\\[4pt]
-  \benchfig{K-strong_coupling}
+  \benchfig{I-weak_coupling}\\[4pt]
+  \benchfig{J-strong_coupling}
   \caption{Weak coupling (top, $\lambda = 0.25$) and strong
     coupling (bottom, $\lambda = 1.0$); the Pad\'e orders are $[7/11]$ and
     $[6/11]$, respectively. All other parameters are those of the reference

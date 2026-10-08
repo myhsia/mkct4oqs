@@ -87,10 +87,10 @@ Library in `./source/library`:
   physical coefficient `a = anharmon * sqrt(7/6)`.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
   factors of the papers are doubled — `LSBM` has `H_sys = ws*sigma_z + Omega*sigma_x`, `V = sigma_z`; `QSBM`
-  (config `L-linear_quad`) has `H_sys = 2*ws|1><1| + Omega*sigma_x`, `V = |1><1|`. Notation map: paper
+  (config `K-linear_quad`) has `H_sys = 2*ws|1><1| + Omega*sigma_x`, `V = |1><1|`. Notation map: paper
   `epsilon` (bias) ↔ config `ws`, paper `Delta` (tunnelling) ↔ config `Omega`.
-- **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `J-weak_coupling` uses
-  `lambd: "/1.6"` (λ=0.25) and `K-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
+- **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `I-weak_coupling` uses
+  `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
 - **Figure colours** (`npzplot.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Output schema**: results are written with `fsutils.save_time` as
@@ -143,25 +143,24 @@ latexmk -pdf -synctex=1 mkct4sys-bath.tex
 moments, and benchmarks them against HEOM and the MASH/FSSH surface-hopping references. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
 (`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `B`–`K` (bias, tunnelling, bath timescale, temperature, coupling) plus `L`
+scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K`
 (linear–quadratic).
 
 **Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath
 averages; Tensorial MKCT and the GQME; Summary of the four cases), Numerical Results
-(Model, parameters, and methods; Reference scenario; Spin-boson model with linear and
-quadratic coupling; Robustness across parameter regimes), Conclusion, and the appendix
-"Detailed workflow of the moment calculation".
+(Model, parameters, and methods; Reference scenario; Robustness across parameter
+regimes), Conclusion, and the appendix "Detailed workflow of the moment calculation".
 
 **Bibliography.** `context/reference.bib` uses a canonical field order, aligned `=`,
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
 
 **Figure layout.** `npzplot.py` writes 6-page `A` PDFs (pop; auto; cross; coherence±; bath kernel)
-and 4-page `L` and `B`–`K` PDFs (pop; auto+cross; coherence; bath kernel); the last page is the
+and 4-page `K` and `B`–`J` PDFs (pop; auto+cross; coherence; bath kernel); the last page is the
 bath-kernel plot. Two macros compose panels: `\benchfig{X}` (a row of pages 1–2: population | auto+cross)
 and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript uses `A` with all three groups
 (`matrix@`/`mash@`/`fssh@`) plus its bath-kernel page, and presents the quadratic coupling and each
-`B`–`K` robustness scenario as a single-column `\benchfig` pair (`matrix@` only); all copies live in
+`B`–`J` robustness scenario as a single-column `\benchfig` pair (`matrix@` only); all copies live in
 `context/figures/`.
 
 **Writing style.**

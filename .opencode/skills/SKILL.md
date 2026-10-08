@@ -118,9 +118,9 @@ from my labmates are stored [here](./bibliography) first, and some of them have 
 The running demos (for publication) are stored in [this workspace](./source), driven by the YAML
 configurations in [`./source/config`](./source/config):
 
-- `A-base_line` and `B–K`: the linear coupling case, both for the base parameters and for the extreme
+- `A-base_line` and `B–J`: the linear coupling case, both for the base parameters and for the extreme
   parameter regimes used to test the robustness of MKCT.
-- `L-linear_quad`: the combined linear and quadratic coupling case.
+- `K-linear_quad`: the combined linear and quadratic coupling case.
 
 The numerical reference dynamics are computed with qutip's `HEOMSolver` for linear coupling and with the
 extended HEOM (extended DEOM) solver in [`./source/library/extended_heom.py`](./source/library/extended_heom.py)
@@ -131,7 +131,7 @@ project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) 
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the MASH/FSSH
 surface-hopping references. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
 reference parameters (`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `B`–`K` (bias, tunnelling, bath timescale, temperature, coupling) plus `L` (linear–quadratic).
+scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
 
@@ -194,8 +194,8 @@ Building on the four cases above, the moment library now supports:
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
   `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
-- **Coupling strength**: a larger `lambd` is a stronger system–bath coupling; `J-weak_coupling` is
-  `lambd: "/1.6"` (λ=0.25) and `K-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
+- **Coupling strength**: a larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is
+  `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Regression check: `python library/surface_hopping/validation.py` (run from `./source`).
 
 ### 4. Surface-hopping reference dynamics
@@ -234,8 +234,8 @@ page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
   reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
-- A larger `lambd` is a stronger system–bath coupling; `J-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
-  `K-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
+- A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
+  `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
 - The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
 

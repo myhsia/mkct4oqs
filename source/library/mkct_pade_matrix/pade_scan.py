@@ -34,15 +34,14 @@ RUNLIST = [
     "A-base_line",
     "B-slow_system",
     "C-no_bias",
-    "D-weak_tunneling",
-    "E-strong_tunneling",
-    "F-fast_bath",
-    "G-slow_bath",
-    "H-lowT",
-    "I-highT",
-    "J-weak_coupling",
-    "K-strong_coupling",
-    "L-linear_quad",
+    "D-strong_tunneling",
+    "E-fast_bath",
+    "F-slow_bath",
+    "G-lowT",
+    "H-highT",
+    "I-weak_coupling",
+    "J-strong_coupling",
+    "K-linear_quad",
 ]
 
 N_OBS = 5            # population, cohe+, cohe-, C_mu, C_x
