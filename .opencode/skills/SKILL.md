@@ -30,8 +30,8 @@ metadata:
   displays, `dcases` for identical-operator case distinctions, and `psmallmatrix` for
   pure-numerical matrices. Reciprocals are written as negative powers (`\omega^{-1}`, not the
   `1/` slash), a literal nested `\frac`-in-`\frac` is avoided, and inline derivatives use `\odv`.
-  Wick-contraction diagrams use `tikz`/`tikzmark` (`\tikzmarknode` + an `overlay` `tikzpicture`;
-  two LaTeX passes).
+  Wick-contraction diagrams use the `simplewick` package (`\contraction`/`\bcontraction`, with
+  explicit rises and pre-args).
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
   `\benchfig{X}` lays out pages 1–2 (population | auto+cross) and `\figrowthree{X}{tag}` pages 1–3;
   a float's `\label` goes after its `\caption`. A figure may be stubbed with `example-image.pdf`.

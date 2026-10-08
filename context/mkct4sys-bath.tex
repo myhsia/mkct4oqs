@@ -2,10 +2,8 @@
 
 \usepackage[user]{zref}
 \usepackage{mathtools, bm, fixdif, derivative, physics3, siunitx,
-            kbordermatrix, caption, anyfontsize, microtype,
+            kbordermatrix, caption, anyfontsize, microtype, simplewick,
             lmodern, newtxtext, helvet, orcidlink, hyperref}
-\usepackage{tikz}
-\usetikzlibrary{tikzmark}
 \graphicspath{{./figures/}}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
 \usephxmodu{ab, ab.braket, operator}
@@ -376,22 +374,20 @@ Eq.~\eqref{eq:QmPn}. Because the bath is Gaussian, Wick's theorem applies
 \cite{Wick1950}: a thermal average with an odd number of coordinates contracts
 pairwise,
 \begin{equation}\label{eq:wick}
-  \langle
-  \tikzmarknode{q1}{\hat q_j}\,
-  \tikzmarknode{q2}{\hat q_j}\,
-  \tikzmarknode{q3}{\hat q_j}\,
-  \tikzmarknode{qA}{\hat A}
-  \rangle
-  = 3\, \expval*{\hat q_j^2} \expval*{\hat q_j\hat A},
+  \expval*{
+    \contraction [1.6ex]{}{\hat q_j}{\,\hat q_j\,}          {\hat q_j}
+    \contraction [2.4ex]{\hat q_j\,}{\hat q_j}{\,\hat q_j\,}{\hat A}
+    \bcontraction[.8ex] {\hat q_j\,}{\hat q_j}{\,}          {\hat q_j}
+    \bcontraction[1.6ex]{}{\hat q_j}{\,\hat q_j\,\hat q_j\,}{\hat A}
+    \contraction [.8ex] {}{\hat q_j}{\,}                    {\hat q_j}
+    \contraction [.8ex] {\hat q_j\,\hat q_j\,}{\hat q_j}{\,}{\hat q_j}
+    \hat q_j\,
+    \hat q_j\,
+    \hat q_j\,
+    \hat A
+  }
+  = 3 \expval*{\hat q_j^2} \expval*{\hat q_j\hat A},
 \end{equation}
-\begin{tikzpicture}[remember picture, overlay]
-  \draw[thick] ([yshift=3pt]q1.north) -- ([yshift=3pt]q2.north);
-  \draw[thick] ([yshift=9pt]q1.north) -- ([yshift=9pt]q3.north);
-  \draw[thick] ([yshift=15pt]q2.north) -- ([yshift=15pt]q3.north);
-  \draw[thick] ([yshift=-4pt]q1.base) -- ([yshift=-4pt]qA.base);
-  \draw[thick] ([yshift=-10pt]q2.base) -- ([yshift=-10pt]qA.base);
-  \draw[thick] ([yshift=-16pt]q3.base) -- ([yshift=-16pt]qA.base);
-\end{tikzpicture}
 where the factor $3$ counts the pairings of the three coordinates. By
 Eq.~\eqref{eq:wick}, the residual is therefore linearised as
 $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ in the spirit of the Gaussian
