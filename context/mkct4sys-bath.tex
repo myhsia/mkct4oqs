@@ -790,8 +790,7 @@ the interaction operator
 while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
 
 To evaluate the Ohmic kernels it is convenient to substitute
-$x = \omega/\omega_C$ and to use the Euler $\Gamma$ function,
-$\Gamma(z) \equiv \int_0^\infty \d t\,t^{z-1}\upe^{-t}$~\cite{DLMF}, so that
+$x = \omega/\omega_C$ and to use the Euler $\Gamma$ function\cite{DLMF}, so that
 \[
   \int_0^\infty \d x x^{m} \upe^{-sx}
 = \frac{\Gamma(m+1)}{s^{m+1}} = \frac{m!}{s^{m+1}}.
@@ -819,7 +818,7 @@ Inserting Eq.~\eqref{eq:coth_series} with the substitution $x = \omega/\omega_C$
   \eta_n^{\text{(q)}}
 = {} & \frac1\pi \int_0^\infty \d\omega J(\omega)\omega^n
        \coth\frac{\beta\omega}2\\
-= {} & \lambda\omega_C^{n+1} \int_0^\infty \d x\,x^{n+1}
+= {} & \lambda\omega_C^{n+1} \int_0^\infty \d x x^{n+1}
        \upe^{-x} \ab(1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega_C x})\\
 = {} & \lambda\omega_C^{n+1}\Gamma(n+2)
       \ab[1 + 2 \sum_{k\ge1} (1 + k\beta\omega_C)^{-(n+2)}],
@@ -831,8 +830,9 @@ whose sum is a polygamma function~\cite{DLMF}. Its $n = 0$ value,
        \psi_1 \ab(1 + \frac1{\beta\omega_C})],
 \end{equation}
 with the trigamma function $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$, is the
-first of these. The family-$(0,1)$ quantum kernel used by the anharmonic
-correction follows from the expansion
+first of these. The family-$(0,1)$ quantum kernel used by the anharmonic correction is
+Eq.~\eqref{eq:eta_fam_q} with $g^{f_a}g^{f_b} = g = \coth(\beta\omega/2)$, so
+that its integrand carries $\coth^2(\beta\omega/2)$; expanding this as
 $\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k \upe^{-k\beta\omega}$,
 \begin{multline}\label{eq:eta01_series}
     \eta^{\text{(q)}}(n;0,1) = \lambda(n+1)!\\
