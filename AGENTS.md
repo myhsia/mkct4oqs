@@ -237,9 +237,9 @@ and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript uses `A` 
   `B_n = [[(-1)^n c_n, -a_n], [-a_n, -c_n]]`, not as explicit 4x4 blocks.
 - Standard identities: cite standard results (e.g. `DLMF` for the Gamma/polygamma integrals and
   kernels), not just the physics references.
-- Wick contraction diagrams: draw the contraction lines with `tikz`/`tikzmark` (`\tikzmarknode`
-  on the operators plus an `overlay` `tikzpicture` after the equation; needs two LaTeX passes,
-  which `latexmk` handles). The bath thermal variance and the Bose-Einstein occupation are stated
+- Wick contraction diagrams: draw the contraction lines with the `simplewick` package
+  (`\contraction` above, `\bcontraction` below), giving explicit rises and pre-args so that all
+  pairings sit on one line. The bath thermal variance and the Bose-Einstein occupation are stated
   explicitly at their point of use.
 
 **Figures.** Read from `context/figures/`, which holds copies of `source/output/figures/*.pdf`
