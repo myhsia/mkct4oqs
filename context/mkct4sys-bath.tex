@@ -2,8 +2,10 @@
 
 \usepackage[user]{zref}
 \usepackage{mathtools, bm, fixdif, derivative, physics3, siunitx,
-            kbordermatrix, caption, anyfontsize, microtype, simplewick,
+            kbordermatrix, caption, anyfontsize, microtype,
             lmodern, newtxtext, helvet, orcidlink, hyperref}
+\usepackage{tikz}
+\usetikzlibrary{tikzmark}
 \graphicspath{{./figures/}}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
 \usephxmodu{ab, ab.braket, operator}
@@ -216,21 +218,6 @@ and the Mori product
   \ab\big(\hat X,\hat Y)
   \equiv \Tr \ab\big(\hat X\hat Y^\dagger\hat\rho_\text{eq}^\text{bath}).
 \end{equation}
-Because the bath modes are harmonic, the position operator of
-Eq.~\eqref{eq:bath_modes} has the thermal variance
-\begin{align*}
-  \expval*{\hat q_j^2}
-  & = \frac12 \expval*{\ab(\hat b_j^\dagger + \hat b_j)^2}\\
-  & = \frac12 \ab(\expval*{\hat b_j^\dagger\hat b_j}
-      + \expval*{\hat b_j\hat b_j^\dagger})
-    = \frac12 \ab(1 + 2 n_B(\omega_j))\\
-  & = \frac12 \coth\ab(\frac{\beta\omega_j}2),
-\end{align*}
-using $\expval*{\hat b_j^{\dagger2}} = \expval*{\hat b_j^2} = 0$,
-$\expval*{\hat b_j^\dagger\hat b_j} = n_B(\omega_j)$, and
-$\expval*{\hat b_j\hat b_j^\dagger} = n_B(\omega_j) + 1$; the momentum
-operator $\hat p_j$ has the same variance. Here
-$n_B(\omega) = (\upe^{\beta\omega} - 1)^{-1}$ is the Bose-Einstein occupation.
 The populations are the expectation values
 \[
   P_i(t) = \Tr[\hat\rho_S(t)\kbproj i],
@@ -389,11 +376,22 @@ Eq.~\eqref{eq:QmPn}. Because the bath is Gaussian, Wick's theorem applies
 \cite{Wick1950}: a thermal average with an odd number of coordinates contracts
 pairwise,
 \begin{equation}\label{eq:wick}
-  \contraction{\langle}{\hat q_j}{\,}{\hat q_j}
-  \contraction[2.5ex]{\langle\hat q_j\,\hat q_j\,}{\hat q_j}{\,}{\hat A}
-  \expval*{\hat q_j\,\hat q_j\,\hat q_j\,\hat A}
-  = 3\, \expval*{\hat q_j^2}\,\expval*{\hat q_j\hat A},
+  \langle
+  \tikzmarknode{q1}{\hat q_j}\,
+  \tikzmarknode{q2}{\hat q_j}\,
+  \tikzmarknode{q3}{\hat q_j}\,
+  \tikzmarknode{qA}{\hat A}
+  \rangle
+  = 3\, \expval*{\hat q_j^2} \expval*{\hat q_j\hat A},
 \end{equation}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick] ([yshift=3pt]q1.north) -- ([yshift=3pt]q2.north);
+  \draw[thick] ([yshift=9pt]q1.north) -- ([yshift=9pt]q3.north);
+  \draw[thick] ([yshift=15pt]q2.north) -- ([yshift=15pt]q3.north);
+  \draw[thick] ([yshift=-4pt]q1.base) -- ([yshift=-4pt]qA.base);
+  \draw[thick] ([yshift=-10pt]q2.base) -- ([yshift=-10pt]qA.base);
+  \draw[thick] ([yshift=-16pt]q3.base) -- ([yshift=-16pt]qA.base);
+\end{tikzpicture}
 where the factor $3$ counts the pairings of the three coordinates. By
 Eq.~\eqref{eq:wick}, the residual is therefore linearised as
 $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ in the spirit of the Gaussian
@@ -407,7 +405,20 @@ classical anharmonic cases resides in the thermal variance}:
       & = -Q_{n+1} - \frac{3a^2}\beta Q_n,
   \end{aligned}
 \end{equation}
-with the thermal-weight mode
+From the harmonic modes of Eq.~\eqref{eq:bath_modes},
+the thermal variance entering $\hat R_m$ is
+\[
+  \expval*{\hat q_j^2}
+= \expval*{\hat b^\dagger \hat b} + \frac12 = n_B(\omega_j) + \frac12.
+\]
+The momentum operator $\hat p_j$ has the same variance, so that
+\begin{equation}\label{eq:variance}
+  \expval*{\hat p_j^2} = \expval*{\hat q_j^2}
+  = \frac12 \coth\ab(\frac{\beta\omega_j}2),
+\end{equation}
+where $n_B(\omega) = (\upe^{\beta\omega} - 1)^{-1}$ is the Bose-Einstein
+occupation. With this thermal variance of Eq.~\eqref{eq:variance}, the
+thermal-weight mode is
 \begin{equation}\label{eq:Rm}
   \hat R_m \equiv \sum_j c_j\omega_j^m \coth\ab(\frac{\beta\omega_j}2) \hat q_j.
 \end{equation}
@@ -423,8 +434,8 @@ Eqs.~\eqref{eq:anharmonic.bath} and~\eqref{eq:anharm.P} together with the
 unchanged coordinate action of
 Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, is the central
 relation of this work. It shows that the anharmonic correction corresponds to a
-temperature-dependent
-renormalisation of each bath frequency,
+temperature-dependent renormalisation of each bath frequency with the thermal
+variance of Eq.~\eqref{eq:variance},
 \begin{equation}\label{eq:dw2}
   \delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}
 = \begin{dcases*}

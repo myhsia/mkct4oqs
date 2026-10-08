@@ -25,6 +25,10 @@ Scientific background, MKCT theory, and the former/current work are described in
   not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
   them back. Build on top of them; if they cause a problem (e.g., a compile overfull), flag it
   instead of silently undoing.
+- **Keep these guides in sync (routine).** At the end of every task, review whether `AGENTS.md`
+  and `.opencode/skills/SKILL.md` need updating --- new or changed files/scripts, commands,
+  conventions, figures/plotting, or pitfalls --- and, if so, update them as part of the same task.
+  Treat this as standard practice, not an afterthought.
 
 ## Environment
 
@@ -233,6 +237,10 @@ and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript uses `A` 
   `B_n = [[(-1)^n c_n, -a_n], [-a_n, -c_n]]`, not as explicit 4x4 blocks.
 - Standard identities: cite standard results (e.g. `DLMF` for the Gamma/polygamma integrals and
   kernels), not just the physics references.
+- Wick contraction diagrams: draw the contraction lines with `tikz`/`tikzmark` (`\tikzmarknode`
+  on the operators plus an `overlay` `tikzpicture` after the equation; needs two LaTeX passes,
+  which `latexmk` handles). The bath thermal variance and the Bose-Einstein occupation are stated
+  explicitly at their point of use.
 
 **Figures.** Read from `context/figures/`, which holds copies of `source/output/figures/*.pdf`
 (and is gitignored). After changing the pipeline, regenerate and re-copy them. A figure may be
