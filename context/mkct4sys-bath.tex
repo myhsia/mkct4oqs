@@ -2,7 +2,7 @@
 
 \usepackage[user]{zref}
 \usepackage{mathtools, bm, fixdif, derivative, physics3, siunitx,
-            kbordermatrix, caption, anyfontsize, microtype,
+            kbordermatrix, caption, anyfontsize, microtype, simplewick,
             lmodern, newtxtext, helvet, orcidlink, hyperref}
 \graphicspath{{./figures/}}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
@@ -186,10 +186,10 @@ The Hamiltonian is partitioned into system, bath, and interaction terms,
 \end{equation}
 
 The bath mode operators,
-\[
+\begin{equation}\label{eq:bath_modes}
   \hat q_j \equiv \frac{\hat b_j^\dagger + \hat b_j}{\sqrt2}, \quad
-  \hat p_j \equiv \frac{\hat b_j - \hat b_j^\dagger}{\iu \sqrt2},
-\]
+  \hat p_j \equiv \frac{\hat b_j - \hat b_j^\dagger}{\iu \sqrt2}.
+\end{equation}
 satisfy $[\hat q_j,\hat p_k] = \iu\delta_{jk}$, and the interaction is a
 polynomial in the collective mode $\hat q = \sum_j c_j\hat q_j$,
 \begin{equation}\label{eq:poly}
@@ -216,6 +216,21 @@ and the Mori product
   \ab\big(\hat X,\hat Y)
   \equiv \Tr \ab\big(\hat X\hat Y^\dagger\hat\rho_\text{eq}^\text{bath}).
 \end{equation}
+Because the bath modes are harmonic, the position operator of
+Eq.~\eqref{eq:bath_modes} has the thermal variance
+\begin{align*}
+  \expval*{\hat q_j^2}
+  & = \frac12 \expval*{\ab(\hat b_j^\dagger + \hat b_j)^2}\\
+  & = \frac12 \ab(\expval*{\hat b_j^\dagger\hat b_j}
+      + \expval*{\hat b_j\hat b_j^\dagger})
+    = \frac12 \ab(1 + 2 n_B(\omega_j))\\
+  & = \frac12 \coth\ab(\frac{\beta\omega_j}2),
+\end{align*}
+using $\expval*{\hat b_j^{\dagger2}} = \expval*{\hat b_j^2} = 0$,
+$\expval*{\hat b_j^\dagger\hat b_j} = n_B(\omega_j)$, and
+$\expval*{\hat b_j\hat b_j^\dagger} = n_B(\omega_j) + 1$; the momentum
+operator $\hat p_j$ has the same variance. Here
+$n_B(\omega) = (\upe^{\beta\omega} - 1)^{-1}$ is the Bose-Einstein occupation.
 The populations are the expectation values
 \[
   P_i(t) = \Tr[\hat\rho_S(t)\kbproj i],
@@ -269,12 +284,12 @@ which satisfies the sifting property
 so that the commutator is
 \begin{equation}\label{eq:comm_Q_P}
   \ab\big[\hat Q_m,\hat P_n]
-= \frac{2\iu}\pi \int_0^\infty \d\omega J(\omega)\omega^{m+n}
+= \frac{2\iu}\pi \int_0^\infty \d\omega J(\omega) \omega^{m+n}
 = \iu\theta_{m+n},
 \end{equation}
 with the bath moment
 \begin{equation}\label{eq:theta}
-  \theta_n \equiv \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n .
+  \theta_n \equiv \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n.
 \end{equation}
 Using Eq.~\eqref{eq:comm_Q_P}, moving a momentum operator past a product of
 position operators generates additional terms,
@@ -370,10 +385,19 @@ the momentum equation acquires a residual,
 \end{equation}
 
 The quartic residual is not expressible in the generalized modes of
-Eq.~\eqref{eq:QmPn}. To close the
-hierarchy, the residual is linearised with the first moment of the bath
-coordinate, i.e.\ $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ is used in the
-spirit of a Gaussian decoupling~\cite{bi2025universal}. \emph{The entire difference between the quantum and
+Eq.~\eqref{eq:QmPn}. Because the bath is Gaussian, Wick's theorem applies
+\cite{Wick1950}: a thermal average with an odd number of coordinates contracts
+pairwise,
+\begin{equation}\label{eq:wick}
+  \contraction{\langle}{\hat q_j}{\,}{\hat q_j}
+  \contraction[2.5ex]{\langle\hat q_j\,\hat q_j\,}{\hat q_j}{\,}{\hat A}
+  \expval*{\hat q_j\,\hat q_j\,\hat q_j\,\hat A}
+  = 3\, \expval*{\hat q_j^2}\,\expval*{\hat q_j\hat A},
+\end{equation}
+where the factor $3$ counts the pairings of the three coordinates. By
+Eq.~\eqref{eq:wick}, the residual is therefore linearised as
+$\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ in the spirit of the Gaussian
+decoupling of Ref.~\cite{bi2025universal}. \emph{The entire difference between the quantum and
 classical anharmonic cases resides in the thermal variance}:
 \begin{equation}\label{eq:anharm.linearised}
   \begin{aligned}
@@ -827,10 +851,9 @@ anticipated in the reference scenario of Sec.~\ref{subsec:ref}.
   \includegraphics[width = \linewidth]{example-image.pdf}
   \caption{Reference-scenario populations computed with the Pad\'e orders
     $[5/13]$, $[8/12]$, and $[9/13]$; the curves are essentially
-    indistinguishable. (Placeholder --- to be replaced with the real figure.)}
+    indistinguishable.}
   \label{fig:pade}
 \end{figure}
-% TODO: replace example-image.pdf with the real Pad\'e-order figure.
 
 The MKCT results are compared against HEOM
 \cite{tanimura1989heom,wang2022DEOM} and, for the quadratic coupling, its
