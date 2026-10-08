@@ -433,8 +433,7 @@ relation of this work. Its meaning is transparent on applying the bath
 Liouvillian twice to a coordinate,
 \[
   (\iu\mathcal L_\text{bath})^2\hat q_j
-  = -\omega_j^2\ab(\hat q_j + a^2\hat q_j^3)
-  \simeq -\omega_j^2\ab(1 + 3a^2\expval*{\hat q_j^2})\hat q_j,
+\simeq -\omega_j^2\ab(1 + 3a^2\expval*{\hat q_j^2})\hat q_j,
 \]
 so the anharmonic mode oscillates at the shifted squared frequency
 $\omega_j^2(1 + 3a^2\expval*{\hat q_j^2})$; the relative shift is the
@@ -462,22 +461,31 @@ and a bath average,
   \ab\big(\hat G,\hat A) = \Tr\ab\big(\hat O\hat A^\dagger)
   \Tr \ab(\prod_j\hat Q_{m_j} \prod_k\hat P_{n_k}\hat\rho_\text{eq}^\text{bath}),
 \end{equation}
-so only the Gaussian bath moments are needed. For the quantum bath,
+so only the Gaussian bath moments are needed. Since the modes are independent,
+$\expval*{\hat q_j\hat q_k} = \delta_{jk}\expval*{\hat q_j^2}$ (and likewise for
+$\hat p_j$), and using the thermal variance of Eq.~\eqref{eq:variance}, the
+quantum bath gives
 \begin{align}
   \begin{split}\label{eq:eta_quantum}
     \eta_{m+n}^\text q
   & \equiv \expval*{\hat Q_m\hat Q_n} = \expval*{\hat P_m\hat P_n}\\
-  & = \frac1\pi \int_0^\infty \d\omega
-      J(\omega)\omega^{m+n} \coth \frac{\beta\omega}2,
+  & = \sum_j c_j^2 \omega_j^{m+n} \expval*{\hat q_j^2}
+    = \frac12 \sum_j c_j^2 \omega_j^{m+n} \coth\ab(\frac{\beta\omega_j}2)\\
+  & = \frac1\pi \int_0^\infty \d\omega J(\omega) \omega^{m+n}
+      \coth \frac{\beta\omega}2 ,
   \end{split}\\
-\intertext{while the classical bath, which has no zero-point motion, gives}
+\intertext{while the classical bath, with the classical variance
+$(\beta\omega_j)^{-1}$, gives}
   \begin{split}\label{eq:eta_classical}
     \eta_{m+n}^\text c
   & \equiv \expval*{Q_m Q_n} = \expval*{P_m P_n}\\
+  & = \sum_j c_j^2 \omega_j^{m+n} \frac1{\beta\omega_j}
+    = \frac1\beta \sum_j c_j^2 \omega_j^{m+n-1}\\
   & = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{m+n-1},
   \end{split}
 \end{align}
-with $\expval*{Q_m P_n} = 0$ classically.
+with $\expval*{Q_m P_n} = 0$ classically. The discrete sums are converted to
+integrals over the spectral density by the sifting property of Eq.~\eqref{eq:J}.
 
 To handle the anharmonic weight family it is convenient to introduce a family
 label $f$ with weight $g(\omega) = \coth(\beta\omega/2)$, so that
