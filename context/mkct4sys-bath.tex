@@ -429,19 +429,27 @@ Equation~\eqref{eq:anharm.linearised}, obtained from
 Eqs.~\eqref{eq:anharmonic.bath} and~\eqref{eq:anharm.P} together with the
 unchanged coordinate action of
 Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, is the central
-relation of this work. It shows that the anharmonic correction corresponds to a
-temperature-dependent renormalisation of each bath frequency with the thermal
-variance of Eq.~\eqref{eq:variance},
+relation of this work. Its meaning is transparent on applying the bath
+Liouvillian twice to a coordinate,
+\[
+  (\iu\mathcal L_\text{bath})^2\hat q_j
+  = -\omega_j^2\ab(\hat q_j + a^2\hat q_j^3)
+  \simeq -\omega_j^2\ab(1 + 3a^2\expval*{\hat q_j^2})\hat q_j,
+\]
+so the anharmonic mode oscillates at the shifted squared frequency
+$\omega_j^2(1 + 3a^2\expval*{\hat q_j^2})$; the relative shift is the
+dimensionless, temperature-dependent quantity
 \begin{equation}\label{eq:dw2}
-  \delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}
+  \frac{\delta(\omega_j^2)}{\omega_j^2}
+  \simeq 3a^2\expval*{\hat q_j^2}
 = \begin{dcases*}
     \frac{3a^2}2 \coth \ab(\frac{\beta\omega_j}2), & (quantum),\\
     \frac{3a^2}{\beta\omega_j},               & (classical).
   \end{dcases*}
 \end{equation}
 
-As $T \to 0$ the quantum correction saturates at $3a^2/2$ through zero-point
-motion, whereas the classical correction vanishes; as $T \to \infty$ both tend to
+As $T \to 0$ the quantum relative shift saturates at $3a^2/2$ through zero-point
+motion, whereas the classical shift vanishes; as $T \to \infty$ both tend to
 $3a^2/(\beta\omega_j)$ and coincide. This is why the QAH-QHM shift dominates
 at low temperature while the CAH-CHM shift collapses, and why both shrink as
 the temperature is raised.
@@ -1153,9 +1161,9 @@ lines nearly coincide with the corresponding harmonic ones, so the quartic
 correction is barely visible. The strongly coupled scenario (bottom) produces
 smoother populations, because the dephasing/broadening grows with the coupling,
 $\Gamma \propto \lambda$; here the QAH-QHM separation is wider, while the two
-classical lines remain close. Since the anharmonic shift
-$\delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of Eq.~\eqref{eq:dw2} is not
-proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
+classical lines remain close. Since the relative anharmonic shift
+$\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of
+Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
 
 \begin{figure}[!htbp]
   \centering
@@ -1176,8 +1184,8 @@ The four cases share the same operator algebra and differ only in the bath
 Liouvillian and in the thermal bath average: the quartic residual is linearised
 with the first moment of the bath coordinate, whose quantum zero-point weight
 $\coth(\beta\omega/2)$ and classical weight $(\beta\omega)^{-1}$ encode the
-entire quantum-classical distinction through the frequency renormalisation
-$\delta\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$.
+entire quantum-classical distinction through the relative frequency shift
+$\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$.
 
 This single relation rationalises the numerical trends: the collapse of the
 quantum and classical lines at high temperature and their divergence at low
