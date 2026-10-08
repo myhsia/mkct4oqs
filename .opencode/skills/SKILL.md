@@ -35,8 +35,9 @@ metadata:
   parenthesized and upright (`\eta_n^{\text{(q)}}`, `\bm\Omega_n^{\text{(P)}}`); multi-letter
   labels (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
-  `\benchfig{X}` lays out pages 1–2 (population | auto+cross) and `\figrowthree{X}{tag}` pages 1–3;
-  a float's `\label` goes after its `\caption`. A figure may be stubbed with `example-image.pdf`.
+  `\benchfig{X}` and `\benchrow{group}{X}` lay out pages 1–2 (population | auto+cross) and
+  `\figrowthree{X}{tag}` pages 1–3; a float's `\label` goes after its `\caption`. A figure may be
+  stubbed with `example-image.pdf`.
 
 ## Background
 
@@ -128,8 +129,8 @@ for quadratic coupling; see [`./source/heom.py`](./source/heom.py).
 
 **Contribution.** Following the scalar MKCT of [2](#mkct_2) and the tensorial MKCT of [3](#tensor_mkct), the
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
-coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the MASH/FSSH
-surface-hopping references. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
+coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
+surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
 reference parameters (`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
 
@@ -204,11 +205,10 @@ An independent classical-nuclei reference, implemented in
 [`./source/library/surface_hopping`](./source/library/surface_hopping) and driven by
 [`./source/sh.py`](./source/sh.py):
 
-- Methods: **MASH** and **FSSH**.
+- Method: **FSSH**.
 - Covers the harmonic/anharmonic bath and the linear (`V = sigma_z`) and quadratic (`V = |1><1|`) couplings.
 - Generates the four cases and writes `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`.
-- `npzplot.py` overlays them as separate figure groups: `matrix@` (MKCT + HEOM), `mash@`, `fssh@`
-  (HEOM + MASH, HEOM + FSSH).
+- `npzplot.py` overlays them as separate figure groups: `matrix@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
 
 ### 5. Padé-order optimization

@@ -27,6 +27,13 @@
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width = \linewidth, page = 3]{#1@#2.pdf}
   \end{minipage}}
+\newcommand \benchrow [2]{%
+  \begin{minipage}{.48\linewidth}\centering
+    \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}{.48\linewidth}\centering
+    \includegraphics[width = \linewidth, page = 2]{#1@#2.pdf}
+  \end{minipage}}
 \makeatletter
 \AddToHookWithArguments{label}{\zref@wrapper@babel\zref@label{#1}}
 \def\@email#1#2{%
@@ -160,9 +167,8 @@ harmonic, CHM; and classical anharmonic, CAH), all of which are
 obtained from the same moment machinery with only the Liouvillian action and
 the thermal bath averages changed. The four cases are benchmarked against
 hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
-where available for linear coupling, and against two independent classical-nuclei
-references, fewest-switches surface hopping (FSSH) \cite{tully90fssh} and the
-mapping approach to surface hopping (MASH) \cite{Mannouch2023MASH}.
+where available for linear coupling, and against an independent classical-nuclei
+reference, fewest-switches surface hopping (FSSH) \cite{tully90fssh}.
 
 The article is organised as follows. Section~\ref{sec:theory} presents the
 Hamiltonian, the action of the Liouvillian for the four cases, the thermal
@@ -895,14 +901,14 @@ The MKCT results are compared against HEOM
 \cite{tanimura1989heom,wang2022DEOM} and, for the quadratic coupling, its
 extended nonlinear variant \cite{Xu2018Nonlinear,Chen2023Quad}, which
 together serve as the numerical reference for the quantum harmonic case, shown
-as black solid lines, and against MASH and FSSH surface hopping
-\cite{Mannouch2023MASH,tully90fssh}, which use classical nuclei and therefore
-provide an independent semi-classical cross-check that is most reliable for
-slow baths and high temperatures.
+as black solid lines, and against FSSH surface hopping \cite{tully90fssh},
+which uses classical nuclei and therefore provides an independent
+semi-classical cross-check that is most reliable for slow baths and high
+temperatures.
 
 \subsection{Reference scenario}\label{subsec:ref}
 
-Figures~\zref{fig:A.pop}--\zref{fig:A.xorr} show the reference scenario.
+Figure~\zref{fig:A} shows the reference scenario.
 The MKCT populations agree with HEOM quantitatively.
 The four variants split into two clearly separated groups:
 the quantum lines (QHM, QAH) and the classical lines (CHM, CAH).
@@ -912,61 +918,17 @@ classical group settles at a noticeably smaller splitting; equivalently,
 the classical bath relaxes closer to the unpolarised state, underestimating the
 equilibrium polarisation.
 
-\onecolumngrid
-
-\begin{figure}[htbp]
+\begin{figure}[tbp]
   \centering
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=1]{matrix@A-base_line.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=1]{mash@A-base_line.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=1]{fssh@A-base_line.pdf}
-  \end{minipage}
-  \caption{Populations for the reference scenario, computed with MKCT
-    (left), MASH (centre), and FSSH (right). Each panel also shows the HEOM
-    reference. The parameters are $\omega_s = 1$, $\Omega = 1$, $\lambda = 0.4$,
-    $\omega_C = 4$, $\beta = 0.6$, and $a' = 0.4$; the MKCT Pad\'e order is $[9/14]$.}
-  \label{fig:A.pop}
+  \benchrow{matrix}{A-base_line}\\[4pt]
+  \benchrow{fssh}{A-base_line}
+  \caption{Reference scenario, with the HEOM reference (black). Top row:
+    MKCT; bottom row: FSSH. Left: populations; right: auto- and
+    cross-correlation functions. The parameters are $\omega_s = 1$, $\Omega = 1$,
+    $\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$, and $a' = 0.4$; the MKCT
+    Pad\'e order is $[9/14]$.}
+  \label{fig:A}
 \end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=2]{matrix@A-base_line.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=2]{mash@A-base_line.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=2]{fssh@A-base_line.pdf}
-  \end{minipage}
-  \caption{Auto-correlation function for the reference scenario,
-    demonstrating that the MKCT has converged.
-    Parameters as in Fig.~\zref{fig:A.pop}.}
-  \label{fig:A.corr}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=3]{matrix@A-base_line.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=3]{mash@A-base_line.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width=\linewidth,page=3]{fssh@A-base_line.pdf}
-  \end{minipage}
-  \caption{Cross-correlation function
-    for the reference scenario. Same layout
-    as Fig.~\zref{fig:A.corr}; parameters as in Fig.~\zref{fig:A.pop}.}
-  \label{fig:A.xorr}
-\end{figure}
-
-\twocolumngrid
 
 The classical populations also show noticeably more oscillations during the
 approach to the stationary value.
@@ -1008,14 +970,18 @@ coupling, and is instead obtained from the extended nonlinear HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2 = 0$.
 
+\onecolumngrid
+
 \begin{figure}[htbp]
   \centering
-  \benchfig{K-linear_quad}
+  \figrowthree{matrix}{K-linear_quad}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     case. The two populations do not cross within the simulated window.}
   \label{fig:L}
 \end{figure}
+
+\twocolumngrid
 
 Figure~\zref{fig:L} shows the population, auto-correlation, and
 cross-correlation for this model. Compared with the linear coupling, all four
@@ -1200,7 +1166,7 @@ of the classical one at low temperature; the worsening of the classical
 approximation for fast baths; the coupling dependence of the anharmonic shift;
 and the characteristic insensitivity of the correlation functions to the
 anharmonic correction, in contrast to the populations.
-Benchmarks against HEOM, MASH, and FSSH confirm the accuracy of the approach
+Benchmarks against HEOM and FSSH confirm the accuracy of the approach
 across the parameter regimes studied.
 
 \appendix
@@ -1555,7 +1521,7 @@ $n \le 2$, while the full solution uses higher orders.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width = \linewidth, page = 6]{matrix@A-base_line.pdf}
+  \includegraphics[width = \linewidth, page = 4]{matrix@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
     order $n$: $\theta_n(0,0)$, $\eta_n^{\text{(q)}}(0,0)$, $\eta_n^{\text{(q)}}(0,1)$,
     and $\eta_n^{\text{(c)}}(0,0)$, in rescaled units on a logarithmic scale. The two
@@ -1595,7 +1561,7 @@ $\hat\sigma_x = \hat\phi_1 + \hat\phi_2 + \text{h.c.}$), and the cross-correlati
 uses $\hat\sigma_y = \iu\ab\big(\hat\phi_2 - \hat\phi_1) + \text{h.c.}$.
 Repeating the procedure above for every basis operator therefore yields, from a
 single set of moments, the populations and the auto- and cross-correlation
-functions shown in Figs.~\zref{fig:A.pop}--\zref{fig:A.xorr}.
+functions shown in Fig.~\zref{fig:A}.
 
 \bibliography{reference}
 
