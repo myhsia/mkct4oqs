@@ -37,11 +37,12 @@ metadata:
   parenthesized and upright (`\eta_n^{\text{(q)}}`, `\bm\Omega_n^{\text{(P)}}`); multi-letter
   labels (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
-  For a single-window (2-entry `xlims`) config the PDF's page 1 is a combined page — population on the
-  left plus the autocorrelation/cross-correlation 2×2 grid on the right, one shared legend
-  (`GridPlt.reim4gridplt(..., pop_lines=...)`) — then the coherence grid; so `\benchfig{X}` and
-  `\benchrow{group}{X}` include page 1 only, and
-  `\figrowthree{X}{tag}` pages 1–3; a float's `\zlabel` goes after its `\caption` (floats/sections use
+  For a single-window (2-entry `xlims`) config the PDF is: page 1 the 14:1 legend bar, page 2 the
+  combined body (population left + autocorrelation/cross-correlation 2×2 grid right, no legend; 14:9;
+  `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (14:9, no legend), and page 4
+  the bath kernels (14:10, own legend). So the manuscript includes the bar once per figure via
+  `\legendbar{X}` (page 1) and `\benchfig{X}`/`\benchrow{group}{X}` read page 2; `\figrowthree{X}{tag}`
+  reads pages 1–3 (cut, `K`). A float's `\zlabel` goes after its `\caption` (floats/sections use
   `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other sections). Floats always use
   `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside `\onecolumngrid`/`\twocolumngrid`,
   never `figure*`. A figure may be stubbed with `example-image.pdf`.
