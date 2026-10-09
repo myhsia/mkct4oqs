@@ -35,7 +35,6 @@
     \includegraphics[width = \linewidth, page = 2]{#1@#2.pdf}
   \end{minipage}}
 \makeatletter
-\AddToHookWithArguments{label}{\zref@wrapper@babel\zref@label{#1}}
 \def\@email#1#2{%
  \endgroup
  \patchcmd{\titleblock@produce}
@@ -170,14 +169,14 @@ hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
 where available for linear coupling, and against an independent classical-nuclei
 reference, fewest-switches surface hopping (FSSH) \cite{tully90fssh}.
 
-The article is organised as follows. Section~\ref{sec:theory} presents the
+The article is organised as follows. Section~\zref{sec:theory} presents the
 Hamiltonian, the action of the Liouvillian for the four cases, the thermal
 bath averages, and the tensorial MKCT/GQME workflow.
 Section~\ref{sec:num} presents numerical results, first the reference
 scenario and then a systematic parameter study, and the conclusions are drawn
 in Sec.~\ref{sec:conclusion}.
 
-\section{Theory}\label{sec:theory}
+\section{Theory}\zlabel{sec:theory}
 
 \subsection{Model and observables}
 
@@ -718,7 +717,7 @@ Eq.~\eqref{eqn:observables},
 In practice, Eq.~\eqref{eqn:mori_gqme} is integrated directly in the time
 domain once the kernel is available.
 
-Table~\ref{tab:cases} collects the differences between the four cases, which
+Table~\zref{tab:cases} collects the differences between the four cases, which
 share the Hamiltonian of Eq.~\eqref{eq:tot.hamiltonian}. The system and the
 interaction remain quantum in all of them; the ``classical'' label refers
 exclusively to the bath, whose interaction Liouvillian is that of
@@ -733,7 +732,7 @@ all four cases can be treated within one common framework.
   \caption{The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
     operator on which the bath Liouvillian acts.}
-  \label{tab:cases}
+  \zlabel{tab:cases}
     \begin{ruledtabular}
     \begin{tabular}{lllll}
     Cases & $\iu\mathcal L_\text{bath}$                    & $\theta$ terms
@@ -760,7 +759,7 @@ families contribute.
 
 \section{Numerical Results}\label{sec:num}
 
-\subsection{Model, parameters, and methods}\label{subsec:methods}
+\subsection{Model, parameters, and methods}\zlabel{subsec:methods}
 
 Equation~\eqref{eq:J} describes a bath of discrete modes, each with a coupling
 $c_j$ and a frequency $\omega_j$. A macroscopic bath has an enormous number of
@@ -894,7 +893,7 @@ anticipated in the reference scenario of Sec.~\ref{subsec:ref}.
   \caption{Reference-scenario populations computed with the Pad\'e orders
     $[5/13]$, $[8/12]$, and $[9/13]$; the curves are essentially
     indistinguishable.}
-  \label{fig:pade}
+  \zlabel{fig:pade}
 \end{figure}
 
 The MKCT results are compared against HEOM
@@ -918,7 +917,7 @@ classical group settles at a noticeably smaller splitting; equivalently,
 the classical bath relaxes closer to the unpolarised state, underestimating the
 equilibrium polarisation.
 
-\begin{figure}[tbp]
+\begin{figure}[htbp]
   \centering
   \benchrow{matrix}{A-base_line}\\[4pt]
   \benchrow{fssh}{A-base_line}
@@ -927,7 +926,7 @@ equilibrium polarisation.
     cross-correlation functions. The parameters are $\omega_s = 1$, $\Omega = 1$,
     $\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$, and $a' = 0.4$; the MKCT
     Pad\'e order is $[9/14]$.}
-  \label{fig:A}
+  \zlabel{fig:A}
 \end{figure}
 
 The classical populations also show noticeably more oscillations during the
@@ -978,7 +977,7 @@ when $\alpha_2 = 0$.
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     case. The two populations do not cross within the simulated window.}
-  \label{fig:L}
+  \zlabel{fig:L}
 \end{figure}
 
 \twocolumngrid
@@ -1031,7 +1030,7 @@ much smaller splitting than in the reference case.
     (bottom, $\Omega = 1.6$); the Pad\'e orders are $[4/8]$, $[4/8]$, and
     $[6/13]$, respectively. All other parameters are those of the reference
     case.}
-  \label{fig:BC}
+  \zlabel{fig:BC}
 \end{figure}
 
 
@@ -1080,7 +1079,7 @@ slow-bath regime.
   \caption{The fast bath (top, $\omega_C = 12$) and the slow bath
     (bottom, $\omega_C = 2$); the Pad\'e orders are $[9/14]$ and $[6/11]$,
     respectively. All other parameters are those of the reference case.}
-  \label{fig:FG}
+  \zlabel{fig:FG}
 \end{figure}
 
 
@@ -1123,7 +1122,7 @@ equilibrium and respond only linearly to the same correction.
     temperature (bottom, $\beta = 0.15$); the Pad\'e orders are $[4/9]$ and
     $[6/10]$, respectively. All other parameters are those of the reference
     case.}
-  \label{fig:HI}
+  \zlabel{fig:HI}
 \end{figure}
 
 
@@ -1145,7 +1144,7 @@ Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as 
     coupling (bottom, $\lambda = 1.0$); the Pad\'e orders are $[7/11]$ and
     $[6/11]$, respectively. All other parameters are those of the reference
     case.}
-  \label{fig:JK}
+  \zlabel{fig:JK}
 \end{figure}
 
 \section{Conclusion}\label{sec:conclusion}
@@ -1526,7 +1525,7 @@ $n \le 2$, while the full solution uses higher orders.
     order $n$: $\theta_n(0,0)$, $\eta_n^{\text{(q)}}(0,0)$, $\eta_n^{\text{(q)}}(0,1)$,
     and $\eta_n^{\text{(c)}}(0,0)$, in rescaled units on a logarithmic scale. The two
     quantum kernels nearly coincide for $n \ge 1$.}
-  \label{fig:kernels}
+  \zlabel{fig:kernels}
 \end{figure}
 
 Only two ingredients distinguish the four cases: the ordering terms
