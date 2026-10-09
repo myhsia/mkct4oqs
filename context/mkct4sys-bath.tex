@@ -380,12 +380,19 @@ Eq.~\eqref{eq:QmPn}. Because the bath is Gaussian, Wick's theorem applies
 pairwise,
 \begin{equation}\label{eq:wick}
   \expval*{
-    \contraction [1.6ex]{}{\hat q_j}{\,\hat q_j\,\kern-.5pt}{\hat q_j}
-    \contraction [2.4ex]{\hat q_j\,}{\hat q_j}{\,\hat q_j\,}{\hat A}
-    \bcontraction[.8ex] {\hat q_j\,}{\hat q_j}{\,}          {\hat q_j}
-    \bcontraction[1.6ex]{}{\hat q_j}{\,\hat q_j\,\hat q_j\,}{\hat A}
-    \contraction [.8ex] {}{\hat q_j}{\,\kern-.5pt}          {\hat q_j}
-    \contraction [.8ex] {\hat q_j\,\hat q_j\,}{\hat q_j}{\,\kern-.6pt}{\hat q_j}
+      \contraction[.8ex]{}{\hat q}{{}_j \,\kern-1pt}
+        {\hat q}
+      \contraction[.8ex]{\hat q_j\,\kern1pt}{\hat q}{{}_j\,\kern-2pt}
+        {\hat q}
+      \contraction[.8ex]{\hat q_j\,\hat q_j\,\kern1pt}{\hat q}{{}_j\,}
+        {\hat q}
+      \raise 1.2ex\hbox{$
+      \contraction[.8ex]{}{\hat q}{{}_j\,\hat q_j\,\hat q_j\,\kern-.3pt}
+        {\hat A}$}
+      \bcontraction[.8ex]{}{\hat q}{{}_j \,\hat q_j\,}
+        {\hat q}
+      \bcontraction[1.6ex]{\hat q_j\,}{\hat q}{{}_j\,\hat q_j\,\kern-.3pt}
+        {\hat A}
     \hat q_j\,
     \hat q_j\,
     \hat q_j\,
