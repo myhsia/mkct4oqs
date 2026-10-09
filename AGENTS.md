@@ -271,3 +271,9 @@ python source/library/surface_hopping/validation.py     # SH regression suite (b
 Commits follow the existing history: `type(scope): short summary` with `type` among
 `feat`, `fix`, `tune`, `refactor`, `docs`, `chore`; keep the subject imperative and concise.
 Only commit when explicitly requested; never commit secrets or `output/` artifacts (gitignored).
+
+`gh` (GitHub CLI) is installed and authenticated (account `myhsia`; scopes `gist, read:org`,
+`repo`, `workflow`). Prefer it for GitHub-side and remote interactions: `gh repo view` (instead of
+`git remote -v`), `gh pr`/`gh issue`/`gh release`/`gh run`, and `gh api` (instead of `curl` for
+GitHub endpoints). Local history operations (`git add`/`commit`/`push`) still use `git`; its remote
+auth is backed by `gh` (run `gh auth setup-git` if push auth ever fails).
