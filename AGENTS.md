@@ -78,6 +78,11 @@ Library in `./source/library`:
 
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
+- **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
+  `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
+  `xlims[0][1]` is the calculation/output time `tfout` used by `heom.py`, `sh.py`, and `mkct_matrix.py`, so
+  **enlarging** a window requires re-running those drivers, whereas **shrinking** it only requires
+  re-running `npzplot.py`.
 - **`scale` is a numerical device only.** Physical parameters are the raw YAML values and the reported
   time axis is physical; the solver internally rescales by `scale`. With `scale = s`, the stored moments and
   kernels carry `Omega_n^s = s^n Omega_n` and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers
@@ -148,9 +153,11 @@ scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling
 (linear–quadratic).
 
 **Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath
-averages; Tensorial MKCT and the GQME; Summary of the four cases), Numerical Results
+averages and weight families; Tensorial MKCT and the GQME), Numerical Results
 (Model, parameters, and methods; Reference scenario; Robustness across parameter
-regimes), Conclusion, and the appendix "Detailed workflow of the moment calculation".
+regimes, which includes the linear--quadratic coupling), and the Conclusion, followed
+by the appendix "Detailed workflow of the moment calculation" (Setup and conventions;
+Basis algebra and the Liouvillian; The moment matrices; Bath averages and observables).
 
 **Bibliography.** `context/reference.bib` uses a canonical field order, aligned `=`,
 lowercase field names, braced values, numeric months, and official journal abbreviations;
@@ -164,7 +171,8 @@ auto+cross) and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscri
 scenario (`A`) as a two-row `\benchrow` benchmark (top `matrix@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM)
 plus its bath-kernel page, the quadratic coupling (`K`, cut) as a full-width `\figrowthree` inside
 `\onecolumngrid`, and each `B`–`J` robustness scenario as a single-column `\benchfig` (`matrix@` only);
-all copies live in `context/figures/`.
+all copies live in `context/figures/`. Floats always use `[htbp]`, never `[tbp]`; full-width floats are
+a `figure` environment inside `\onecolumngrid` … `\twocolumngrid` (RevTeX), never `figure*`.
 
 **Writing style.**
 - Impersonal prose (no first-person "we"); prefer "detailed workflow" over "by hand".
@@ -263,10 +271,3 @@ python source/library/surface_hopping/validation.py     # SH regression suite (b
 Commits follow the existing history: `type(scope): short summary` with `type` among
 `feat`, `fix`, `tune`, `refactor`, `docs`, `chore`; keep the subject imperative and concise.
 Only commit when explicitly requested; never commit secrets or `output/` artifacts (gitignored).
-
-## Open items
-
-- Regenerate the `J`/`K` figures after the coupling-config swap (the manuscript's coupling text
-  anticipates the corrected figures; the current PDFs predate it).
-- The manuscript appendix is reserved for additional content the author will supply; the current
-  one is the moment-workflow calculation.
