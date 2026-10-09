@@ -163,11 +163,14 @@ Basis algebra and the Liouvillian; The moment matrices; Bath averages and observ
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
 
-**Figure layout.** `npzplot.py` writes a single-window PDF as 4 pages (population; auto+cross;
-coherence±; bath kernel) and a cut (two-window) PDF as 6 pages (population; auto; cross; coherence+;
-coherence−; bath kernel); the last page is the bath-kernel plot. Panels are composed by `\benchfig{X}`
-(matrix pages 1–2: population | auto+cross), `\benchrow{group}{X}` (pages 1–2 of `group@X`: population |
-auto+cross) and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript presents the reference
+**Figure layout.** For a single-window config (2-entry `xlims`), `npzplot.py` writes the PDF as:
+page 1 a combined page — population on the left and the autocorrelation/cross-correlation Re/Im 2×2
+grid on the right, sharing one figure-level legend (`GridPlt.reim4gridplt(..., pop_lines=...)`; when
+`pop_lines` is omitted the page is the plain 2×2 grid) — page 2 the coherence± grid, and, for `matrix@`,
+page 3 the bath kernels. A cut (two-window) PDF keeps 6 separate pages (population; auto; cross;
+coherence+; coherence−; bath kernel); the last page is the bath-kernel plot. Panels are composed by
+`\benchfig{X}` and `\benchrow{group}{X}` (each includes page 1 of `matrix@X`/`group@X`, i.e. the combined
+page) and `\figrowthree{X}{tag}` (three panels, pages 1–3). The manuscript presents the reference
 scenario (`A`) as a two-row `\benchrow` benchmark (top `matrix@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM)
 plus its bath-kernel page, the quadratic coupling (`K`, cut) as a full-width `\figrowthree` inside
 `\onecolumngrid`, and each `B`–`J` robustness scenario as a single-column `\benchfig` (`matrix@` only);
