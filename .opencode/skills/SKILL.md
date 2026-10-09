@@ -37,7 +37,10 @@ metadata:
   parenthesized and upright (`\eta_n^{\text{(q)}}`, `\bm\Omega_n^{\text{(P)}}`); multi-letter
   labels (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
-  `\benchfig{X}` and `\benchrow{group}{X}` lay out pages 1–2 (population | auto+cross) and
+  For a single-window (2-entry `xlims`) config the PDF's page 1 is a combined page — population on the
+  left plus the autocorrelation/cross-correlation 2×2 grid on the right, one shared legend
+  (`GridPlt.reim4gridplt(..., pop_lines=...)`) — then the coherence grid; so `\benchfig{X}` and
+  `\benchrow{group}{X}` include page 1 only, and
   `\figrowthree{X}{tag}` pages 1–3; a float's `\zlabel` goes after its `\caption` (floats/sections use
   `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other sections). Floats always use
   `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside `\onecolumngrid`/`\twocolumngrid`,

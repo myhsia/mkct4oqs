@@ -11,12 +11,7 @@
 \captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
 \hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
 \newcommand \benchfig [1]{%
-  \begin{minipage}{.48\linewidth}\centering
-    \includegraphics[width = \linewidth, page = 1]{matrix@#1.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.48\linewidth}\centering
-    \includegraphics[width = \linewidth, page = 2]{matrix@#1.pdf}
-  \end{minipage}}
+  \includegraphics[width = \linewidth, page = 1]{matrix@#1.pdf}}
 \newcommand \figrowthree [2]{%
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}
@@ -28,12 +23,7 @@
     \includegraphics[width = \linewidth, page = 3]{#1@#2.pdf}
   \end{minipage}}
 \newcommand \benchrow [2]{%
-  \begin{minipage}{.48\linewidth}\centering
-    \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.48\linewidth}\centering
-    \includegraphics[width = \linewidth, page = 2]{#1@#2.pdf}
-  \end{minipage}}
+  \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}}
 \makeatletter
 \def\@email#1#2{%
  \endgroup
@@ -1527,7 +1517,7 @@ $n \le 2$, while the full solution uses higher orders.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width = \linewidth, page = 4]{matrix@A-base_line.pdf}
+  \includegraphics[width = \linewidth, page = 3]{matrix@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
     order $n$: $\theta_n(0,0)$, $\eta_n^{\text{(q)}}(0,0)$, $\eta_n^{\text{(q)}}(0,1)$,
     and $\eta_n^{\text{(c)}}(0,0)$, in rescaled units on a logarithmic scale. The two
