@@ -25,7 +25,7 @@ SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__f
 sys.path.insert(0, os.path.join(SOURCE_DIR, "library"))
 
 from qutils import Pauli, basis, qubit, get_expval_ABrho0          # noqa: E402
-from fsutils import load_config, load_npz, load_moments_mat, ensure_dir  # noqa: E402
+from fsutils import load_config, load_npz, load_moments_mat, ensure_dir, moments_filename  # noqa: E402
 from pltools import parse_xlims                                    # noqa: E402
 from mkct_pade_matrix.mkct_solver import MKCT_solver               # noqa: E402
 
@@ -77,7 +77,7 @@ def scan_config(prefix):
     rescale = params["scale"]
     tf = parse_xlims(params["xlims"], reorder = True)[0][1]
     mom = load_moments_mat(os.path.join(SOURCE_DIR, "output", "moments",
-                                        prefix, "pop_moments_qhm.dat"))
+                                        prefix, moments_filename("qhm", "matrix")))
     N = mom.shape[0]
     Mmax = N - 2
     d = os.path.join(SOURCE_DIR, "output", "data", prefix) + os.sep

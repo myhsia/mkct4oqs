@@ -2,38 +2,28 @@ import numpy as np
 import os
 from typing import Literal
 from pathlib import Path
-from fsutils import ensure_dir
+from fsutils import ensure_dir, moments_filename
 
 
 class MomentsWriter:
     def __init__(
-        self, dir, flag,
-        projection: Literal["scalar", "matrix"] = "scalar"
+        self, dir, case,
+        projection: Literal["scalar", "matrix"] = "scalar",
+        aux: bool = False,
     ):
-        filename  = "corr_" if projection == "scalar" else "pop_"
-        filename += flag + ".dat"
+        filename  = moments_filename(case, projection, aux)
         filepath  = Path(os.path.join(dir, filename))
         ensure_dir(filepath.parent)
         self.filepath = filepath
         self.f = open(filepath, 'w')
 
         # write the header
-        if flag.startswith("moments_"):
-            RE_str = "Re[Omega_n]"
-            IM_str = "Im[Omega_n]"
-        elif flag.startswith("auxmoments_"):
+        if aux:
             RE_str = "Re[auxOmega_n]"
             IM_str = "Im[auxOmega_n]"
         else:
-            raise ValueError(f"Invalid flag {flag}. Available flags are \
-                               'moments_qhm',        \
-                               'moments_chm',        \
-                               'moments_qah',        \
-                               'moments_cah',        \
-                               'auxmoments_qhm',     \
-                               'auxmoments_chm',     \
-                               'auxmoments_qah', and \
-                               'auxmoments_cah'.")
+            RE_str = "Re[Omega_n]"
+            IM_str = "Im[Omega_n]"
 
         self.HEADER = f"# {RE_str:>18} {IM_str:>20}\n"
 
