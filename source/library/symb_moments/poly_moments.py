@@ -60,15 +60,19 @@ def poly_moments(
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
     This script will return nothing but will always write the files:
-        - moments_<case>.{mat,scl}.dat:
+        - moments_<case>.{mat,scl}.npz:
           Omega moments, matrix (mat) or scalar (scl) projection
-        - auxmoments_<case>.{mat,scl}.dat:
+        - auxmoments_<case>.{mat,scl}.npz:
           Psi (auxiliary) moments, matrix (mat) or scalar (scl) projection
+
     where <case> is qah, qhm, cah, or chm:
         - qah: Quantum   (Anharmonic)
         - qhm: Quantum   (Harmonic)
         - cah: Classical (Anharmonic)
         - chm: Classical (Harmonic)
+
+    Matrix moments are stored as a native ``(n_moments, d, d)`` complex array;
+    scalar moments as a ``(n_moments,)`` complex array (no flattening).
 
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
 
@@ -168,9 +172,7 @@ def poly_moments(
                     anharmon = anharmon, beta = beta,
                     projection = projection)
                 time_comm_and_project_Omega = time.perf_counter() - start
-                Omega_n_flat = Omega_n \
-                    if projection == "scalar" else Omega_n.flatten()
-                OmegaWriter.write_line(Omega_n_flat)
+                OmegaWriter.write_line(Omega_n)
                 # logging
                 s = "Ω"                                                     \
                     + f"[{order:02d}/{ceil(Nmax_Omega):02d}]:"              \
@@ -191,9 +193,7 @@ def poly_moments(
                     anharmon = anharmon, beta = beta,
                     projection = projection)
                 time_comm_and_proj_K1 = time.perf_counter() - start
-                auxOmega_n_flat = auxOmega_n \
-                    if projection == "scalar" else auxOmega_n.flatten()
-                auxOmegaWriter.write_line(auxOmega_n_flat)
+                auxOmegaWriter.write_line(auxOmega_n)
                 # logging
                 s = "℧"                                                      \
                     + f"[{order:02d}/{ceil(Nmax_auxOmega):02d}]:"            \

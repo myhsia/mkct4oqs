@@ -4,7 +4,7 @@ import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from mkct_pade_matrix.mkct_solver import MKCT_solver
-from fsutils import load_config, save_time, load_moments_mat, moments_filename
+from fsutils import load_config, save_time, load_moments, moments_filename
 from pltools import parse_xlims
 from qutils import Pauli, basis, qubit, get_expval_ABrho0
 
@@ -39,8 +39,8 @@ def main(prefix: str, variants: np.array):
     # Parepare the solver
     # solve the MKCT equations and save
     for name in names:
-        moments = load_moments_mat("./output/moments/" + prefix + "/" +
-                                   moments_filename(name, "matrix"))
+        moments = load_moments("./output/moments/" + prefix + "/" +
+                               moments_filename(name, "matrix"))
         solver = MKCT_solver.init(moments, rescale = rescale)
         t, Ct = solver.solve_pade(
             tf           = 20 * xlims[0][1],

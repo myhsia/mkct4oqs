@@ -82,22 +82,30 @@ def moments_filename(case: str, projection: str = "matrix",
                      aux: bool = False) -> str:
     """Canonical moments data filename.
 
-    ``moments_<case>.{mat,scl}.dat`` for the Omega moments and
-    ``auxmoments_<case>.{mat,scl}.dat`` for the Psi (auxiliary) moments,
+    ``moments_<case>.{mat,scl}.npz`` for the Omega moments and
+    ``auxmoments_<case>.{mat,scl}.npz`` for the Psi (auxiliary) moments,
     where ``projection`` is ``"matrix"`` (``mat``) or ``"scalar"`` (``scl``).
     """
     stem = ("auxmoments_" if aux else "moments_") + case
-    return f"{stem}.{'scl' if projection == 'scalar' else 'mat'}.dat"
+    return f"{stem}.{'scl' if projection == 'scalar' else 'mat'}.npz"
 
 
-def load_moments_mat(filename: str) -> np.ndarray:
+def save_moments(path, arr) -> None:
+    """Save a moments array under the ``moments`` key of an ``.npz`` archive.
+
+    ``arr`` may be a scalar ``(n_moments,)`` or matrix ``(n_moments, d, d)``
+    complex array; the native shape is preserved (no flattening).
     """
-    Load moments.dat into an array of shape (n_moments, dim2, dim2)
-    where dim2 = dim*dim.
+    filepath = Path(path)
+    ensure_dir(filepath.parent)
+    np.savez(filepath, moments = np.asarray(arr))
+
+
+def load_moments(path) -> np.ndarray:
+    """Load a moments array from an ``.npz`` archive (key ``moments``).
+
+    Returns the native shape: ``(n_moments, d, d)`` for the matrix projection
+    or ``(n_moments,)`` for the scalar projection.
     """
-    data = np.loadtxt(filename)
-    re = data[:, 0::2]
-    im = data[:, 1::2]
-    dim = int(re.shape[1]**0.5)
-    res = (re + 1j * im).reshape((-1, dim, dim))
-    return res
+    with np.load(path) as f:
+        return f["moments"]
