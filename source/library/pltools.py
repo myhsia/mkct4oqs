@@ -35,8 +35,9 @@ def parse_xlims(raw_xlims, reorder: bool = True):
 
 class GridPlt:
     @staticmethod
-    def _new_grid(gridspec_kw: dict):
+    def _new_grid(gridspec_kw: dict, figsize = None):
         return plt.subplots(2, 2, sharey = 'row', sharex = 'col',
+                            figsize  = figsize,
                             gridspec_kw  = gridspec_kw)
 
     @staticmethod
@@ -199,28 +200,54 @@ class GridPlt:
         fig.canvas.draw()
 
     @staticmethod
+    def _legend_xy(span_axs) -> tuple:
+        """Figure-fraction x-span of the axes the top legend should cover."""
+        xs0 = [a.get_position().x0 for a in span_axs]
+        xs1 = [a.get_position().x1 for a in span_axs]
+        return min(xs0), max(xs1)
+
+    @staticmethod
+    def _legend_bar(handles, labels, x0: float, x1: float,
+                    pdf: PdfPages | None = None, close_fig: bool = True) -> None:
+        """Save a 7x0.5 (14:1) legend-only page spanning ``x0..x1`` (figure
+        fraction), so it lines up with the 7-in-wide body when included."""
+        fig = plt.figure(figsize = (7, 0.5))
+        fig.legend(handles, labels, loc = 'center', mode = 'expand',
+                   borderaxespad = 0, ncol = len(labels),
+                   bbox_to_anchor = (x0, 0.0, x1 - x0, 1.0))
+        if pdf is not None:
+            pdf.savefig(fig)
+        if close_fig:
+            plt.close(fig)
+
+    @staticmethod
     def _legend(fig, span_axs, handle_ax, supxlabel: str,
-                align: bool = True) -> None:
-        """Add a full-width top legend spanning ``span_axs``."""
+                align: bool = True) -> tuple:
+        """Add a full-width top legend spanning ``span_axs``; returns the
+        legend's handles/labels and its x-span (for building the legend bar)."""
         fig.supxlabel(supxlabel, y = 0)
         if align:
             fig.align_ylabels()
         handles, labels = handle_ax.get_legend_handles_labels()
-        xs0 = [a.get_position().x0 for a in span_axs]
-        xs1 = [a.get_position().x1 for a in span_axs]
-        y1s = [a.get_position().y1 for a in span_axs]
-        x0, x1, y1 = min(xs0), max(xs1), max(y1s)
+        x0, x1 = GridPlt._legend_xy(span_axs)
+        y1 = max(a.get_position().y1 for a in span_axs)
         y_off = 0.02 * (plt.rcParams["figure.subplot.top"] -
                         plt.rcParams["figure.subplot.bottom"])
         fig.legend(handles, labels, loc = 'lower left',
                     mode = 'expand', borderaxespad = 0,
                     ncol = len(labels),
                     bbox_to_anchor = (x0, y1 + y_off, x1 - x0, 0.2))
+        return handles, labels, x0, x1
 
     @staticmethod
     def _finalize(fig, axs, supxlabel: str,
-                  pdf: PdfPages | None, close_fig: bool) -> None:
-        GridPlt._legend(fig, [axs[0, 0], axs[0, 1]], axs[0, 0], supxlabel)
+                  pdf: PdfPages | None, close_fig: bool,
+                  legend: bool = True) -> None:
+        if legend:
+            GridPlt._legend(fig, [axs[0, 0], axs[0, 1]], axs[0, 0], supxlabel)
+        else:
+            fig.supxlabel(supxlabel, y = 0)
+            fig.align_ylabels()
         if pdf is not None:
             pdf.savefig(fig)
         if close_fig:
@@ -262,17 +289,21 @@ class GridPlt:
                               (x_max - x_min) / x_step)
             if pop_lines is None:
                 fig, axs = GridPlt._new_grid(
-                    {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1]}
+                    {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1],
+                     'top': 0.96, 'bottom': 0.12},
+                    figsize = (7, 4.5)
                 )
                 badges = GridPlt._reimgrid_panels(
                     axs, biylabel, plot_data, x_min, x_max, xticks)
                 GridPlt._align_corner_badges(fig, badges)
-                GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
+                GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig,
+                                  legend = False)
                 return fig, axs
             # Combined page: population (left) | 2x2 Re/Im grid (right)
-            fig = plt.figure()
+            fig = plt.figure(figsize = (7, 4.5))
             gs = fig.add_gridspec(2, 3, width_ratios = [1, 1, 1],
-                                  wspace = 0.1, hspace = 0.1)
+                                  wspace = 0.1, hspace = 0.1,
+                                  top = 0.96, bottom = 0.12)
             ax_pop = fig.add_subplot(gs[:, 0])
             axs = np.empty((2, 2), dtype = object)
             for row in range(2):
@@ -325,8 +356,12 @@ class GridPlt:
                 axl.tick_params(left = False, labelleft = False,
                                 right = True, labelright = True)
             GridPlt._align_corner_badges(fig, badges)
-            GridPlt._legend(fig, [ax_pop, axs[0, 1]], axs[0, 0], supxlabel,
-                            align = False)
+            # Legend bar (page 1) copied from this combined figure, then the
+            # legend-free body (page 2).
+            fig.supxlabel(supxlabel, y = 0)
+            handles, labels = axs[0, 0].get_legend_handles_labels()
+            x0, x1 = GridPlt._legend_xy([ax_pop, axs[0, 1]])
+            GridPlt._legend_bar(handles, labels, x0, x1, pdf)
             if pdf is not None:
                 pdf.savefig(fig)
             if close_fig:

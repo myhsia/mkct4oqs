@@ -10,8 +10,10 @@
 \DeclareSIUnit \bohr {bohr}
 \captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
 \hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
-\newcommand \benchfig [1]{%
+\newcommand \legendbar [1]{%
   \includegraphics[width = \linewidth, page = 1]{matrix@#1.pdf}}
+\newcommand \benchfig [1]{%
+  \includegraphics[width = \linewidth, page = 2]{matrix@#1.pdf}}
 \newcommand \figrowthree [2]{%
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}
@@ -23,7 +25,7 @@
     \includegraphics[width = \linewidth, page = 3]{#1@#2.pdf}
   \end{minipage}}
 \newcommand \benchrow [2]{%
-  \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}}
+  \includegraphics[width = \linewidth, page = 2]{#1@#2.pdf}}
 \makeatletter
 \def\@email#1#2{%
  \endgroup
@@ -916,7 +918,8 @@ equilibrium polarisation.
 
 \begin{figure}[htbp]
   \centering
-  \benchrow{matrix}{A-base_line}\\[4pt]
+  \legendbar{A-base_line}\\
+  \benchrow{matrix}{A-base_line}\\
   \benchrow{fssh}{A-base_line}
   \caption{Reference scenario, with the HEOM reference (black). Top row:
     MKCT; bottom row: FSSH. Left: populations; right: auto- and
@@ -1019,8 +1022,9 @@ much smaller splitting than in the reference case.
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{B-slow_system}\\[4pt]
-  \benchfig{C-no_bias}\\[4pt]
+  \legendbar{B-slow_system}\\
+  \benchfig{B-slow_system}\\
+  \benchfig{C-no_bias}\\
   \benchfig{D-strong_tunneling}
   \caption{The slow, weakly biased system (top, $\omega_s = 0.1$), the
     completely unbiased system (middle, $\omega_s = 0$), and strong tunnelling
@@ -1071,7 +1075,8 @@ slow-bath regime.
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{E-fast_bath}\\[4pt]
+  \legendbar{E-fast_bath}\\
+  \benchfig{E-fast_bath}\\
   \benchfig{F-slow_bath}
   \caption{The fast bath (top, $\omega_C = 12$) and the slow bath
     (bottom, $\omega_C = 2$); the Pad\'e orders are $[9/14]$ and $[6/11]$,
@@ -1113,7 +1118,8 @@ equilibrium and respond only linearly to the same correction.
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{G-lowT}\\[4pt]
+  \legendbar{G-lowT}\\
+  \benchfig{G-lowT}\\
   \benchfig{H-highT}
   \caption{Low temperature (top, $\beta = 1.2$) and high
     temperature (bottom, $\beta = 0.15$); the Pad\'e orders are $[4/9]$ and
@@ -1135,7 +1141,8 @@ Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as 
 
 \begin{figure}[htbp]
   \centering
-  \benchfig{I-weak_coupling}\\[4pt]
+  \legendbar{I-weak_coupling}\\
+  \benchfig{I-weak_coupling}\\
   \benchfig{J-strong_coupling}
   \caption{Weak coupling (top, $\lambda = 0.25$) and strong
     coupling (bottom, $\lambda = 1.0$); the Pad\'e orders are $[7/11]$ and
@@ -1517,7 +1524,7 @@ $n \le 2$, while the full solution uses higher orders.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width = \linewidth, page = 3]{matrix@A-base_line.pdf}
+  \includegraphics[width = \linewidth, page = 4]{matrix@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
     order $n$: $\theta_n(0,0)$, $\eta_n^{\text{(q)}}(0,0)$, $\eta_n^{\text{(q)}}(0,1)$,
     and $\eta_n^{\text{(c)}}(0,0)$, in rescaled units on a logarithmic scale. The two
