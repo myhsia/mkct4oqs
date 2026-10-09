@@ -33,7 +33,7 @@ library/symb_moments
 ├── memory.py            # spectral-density integrals (theta_n, eta_n) and the joblib memory cache
 ├── poly_moments.py      # The main function for computing the moments
 ├── sb_general_term.py   # class for the general term (Eq. 20)
-└── writer.py            # class for writing the output files
+└── writer.py            # class for writing moments to .npz (native arrays)
 ```
 
 Two notes on `library/symb_moments`:
@@ -41,6 +41,10 @@ Two notes on `library/symb_moments`:
 - `bath_mode.py` carries an optional **weight-family** tag on `BathMode`, used by the quantum anharmonic correction.
 - `sb_general_term.py` implements the quantum Liouvillian, the derived classical (quantum-system + classical-bath)
   system–bath coupling, and the thermal-variance linearisation of the quartic bath term.
+
+The moments are stored under `output/moments/<prefix>/` as native `.npz` arrays
+(`moments_<case>.{mat,scl}.npz`): the matrix projection is a complex `(n_moments, d, d)` array and the
+scalar projection a complex `(n_moments,)` array, replacing the former flat-text `.dat` files.
 
 The remaining modules in `library` are:
 

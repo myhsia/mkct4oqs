@@ -247,6 +247,8 @@ page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last
 - A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
+- Moments are stored as native `.npz` under `output/moments/<prefix>/` (`moments_<case>.{mat,scl}.npz`): the
+  matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.
 - The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
 - **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
   `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims[0][1]` is the calculation/output time `tfout`
