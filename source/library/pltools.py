@@ -290,7 +290,7 @@ class GridPlt:
             if pop_lines is None:
                 fig, axs = GridPlt._new_grid(
                     {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1],
-                     'top': 0.96, 'bottom': 0.12},
+                     'left': 0.08, 'right': 0.92, 'top': 0.96, 'bottom': 0.12},
                     figsize = (7, 4.5)
                 )
                 badges = GridPlt._reimgrid_panels(
@@ -303,6 +303,7 @@ class GridPlt:
             fig = plt.figure(figsize = (7, 4.5))
             gs = fig.add_gridspec(2, 3, width_ratios = [1, 1, 1],
                                   wspace = 0.1, hspace = 0.1,
+                                  left = 0.08, right = 0.92,
                                   top = 0.96, bottom = 0.12)
             ax_pop = fig.add_subplot(gs[:, 0])
             axs = np.empty((2, 2), dtype = object)
