@@ -60,14 +60,15 @@ def poly_moments(
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
     This script will return nothing but will always write the files:
-        - (aux)moments_qah(_corr|_pop).dat:
-          Moments case: Quantum   (Anharmonic)
-        - (aux)moments_qhm(_corr|_pop).dat:
-          Moments case: Quantum   (Harmonic)
-        - (aux)moments_cah(_corr|_pop).dat:
-          Moments case: Classical (Anharmonic)
-        - (aux)moments_chm(_corr|_pop).dat
-          Moments case: Classical (Harmonic)
+        - moments_<case>.{mat,scl}.dat:
+          Omega moments, matrix (mat) or scalar (scl) projection
+        - auxmoments_<case>.{mat,scl}.dat:
+          Psi (auxiliary) moments, matrix (mat) or scalar (scl) projection
+    where <case> is qah, qhm, cah, or chm:
+        - qah: Quantum   (Anharmonic)
+        - qhm: Quantum   (Harmonic)
+        - cah: Classical (Anharmonic)
+        - chm: Classical (Harmonic)
 
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
 
@@ -112,7 +113,6 @@ def poly_moments(
         # iLv (QiLv)^n mu, n = 0 at this point
 
     # On-the-fly writers
-    # K1Writer = MomentsWriter("K1_n.dat", flag='K1n')
     do_Omega    = Nmax_Omega    > 1
     do_auxOmega = Nmax_auxOmega > 1
     if quantum and anharmon != 0:
@@ -124,11 +124,11 @@ def poly_moments(
     else:
         case_flag = 'chm'
     if do_auxOmega:
-        auxOmegaWriter = MomentsWriter(dir  = dir,
-            projection = projection,   flag = 'auxmoments_' + case_flag)
+        auxOmegaWriter = MomentsWriter(dir  = dir, case = case_flag,
+            projection = projection,   aux = True)
     if do_Omega:
-        OmegaWriter    = MomentsWriter(dir  = dir,
-            projection = projection,   flag = 'moments_' + case_flag)
+        OmegaWriter    = MomentsWriter(dir  = dir, case = case_flag,
+            projection = projection,   aux = False)
 
     if do_Omega and do_auxOmega:
         print("Start Computing moments Ω[n] and ℧[n]",

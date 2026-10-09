@@ -78,6 +78,18 @@ def load_npz(path):
     return data["t"], data["y"]
 
 
+def moments_filename(case: str, projection: str = "matrix",
+                     aux: bool = False) -> str:
+    """Canonical moments data filename.
+
+    ``moments_<case>.{mat,scl}.dat`` for the Omega moments and
+    ``auxmoments_<case>.{mat,scl}.dat`` for the Psi (auxiliary) moments,
+    where ``projection`` is ``"matrix"`` (``mat``) or ``"scalar"`` (``scl``).
+    """
+    stem = ("auxmoments_" if aux else "moments_") + case
+    return f"{stem}.{'scl' if projection == 'scalar' else 'mat'}.dat"
+
+
 def load_moments_mat(filename: str) -> np.ndarray:
     """
     Load moments.dat into an array of shape (n_moments, dim2, dim2)
