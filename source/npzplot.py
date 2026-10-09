@@ -46,53 +46,56 @@ def main(prefix: str, group: str = "matrix"):
         results[n] = (t, pop, cohe, C_mu, C_x)
     # Plotting
     ensure_dir("./output/figures")
+    (x_min, x_max), x_step = xlims[-2:]
+    two_windows = len(xlims) == 4
+    mkct = [n for n in names if n != "heom"]
+    # Population lines (P0 labelled, P1 unlabelled), shared by the standalone
+    # population page and the combined page.
+    pop_lines = []
+    for n in names:
+        t, P, _, _, _ = results[n]
+        if n == "heom":
+            color, ls, lw, alpha = VARIANTS[n]
+            pop_lines.append((t, P[:, 0], color, ls, lw, alpha,
+                              r"\ttfamily " + n.upper()))
+            pop_lines.append((t, P[:, 1], color, ls, lw, alpha / 2, ""))
+            continue
+        p, q = mkct[mkct.index(n) % 2], mkct[2 + mkct.index(n) % 2]
+        color, ls = VARIANTS[n][0], VARIANTS[n][1]
+        pop_lines.append((t, P[:, 0], color, ls,
+                          VARIANTS[p][2], VARIANTS[p][3],
+                          r"\ttfamily " + n.upper()))
+        pop_lines.append((t, P[:, 1], color, ls,
+                          VARIANTS[q][2], VARIANTS[q][3], ""))
     with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
-        (x_min, x_max), x_step = xlims[-2:]
-        fig = plt.figure()
-        ax = fig.add_subplot(111)
-        # Figure 1. Populations
-        mkct = [n for n in names if n != "heom"]
-        for n in names:
-            t, P, _, _, _ = results[n]
-            if n == "heom":
-                color, ls, lw, alpha = VARIANTS[n]
-                ax.plot(t, P[:, 0],
-                        color = color, ls = ls,
-                        alpha = alpha, lw = lw,
-                        label = r"\ttfamily " + n.upper())
-                ax.plot(t, P[:, 1],
-                        color = color, ls = ls,
-                        alpha =alpha/2,lw = lw)
-                continue
-            p, q = mkct[mkct.index(n) % 2], mkct[2 + mkct.index(n) % 2]
-            ax.plot(t, P[:, 0],
-                    color = VARIANTS[n][0], ls = VARIANTS[n][1],
-                    alpha = VARIANTS[p][3], lw = VARIANTS[p][2],
-                    label = r"\ttfamily " + n.upper())
-            ax.plot(t, P[:, 1],
-                    color = VARIANTS[n][0], ls = VARIANTS[n][1],
-                    alpha = VARIANTS[q][3], lw = VARIANTS[q][2])
-        ax.set_xlabel(r"Time")
-        ax.set_xlim(xlims[-2])
-        ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
-                                (x_max - x_min) / x_step))
-        ax.set_ylabel(r"$\expval*{\kbproj0(t)}$\qquad $\expval*{\kbproj1(t)}$",
-                      rotation = 270, labelpad = 15)
-        ax.yaxis.set_label_position("right")
-        ax.set_ylim(-.05, 1.05)
-        ax.set_yticks(np.arange(0.0, 1.5, .5))
-        plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
-                   loc  = "lower left", borderaxespad  = 0,
-                   ncol = len(VARIANTS))
-        pdf.savefig(fig)
-        plt.close(fig)
+        # Figure 1. Populations (standalone page only for the two-window case)
+        if two_windows:
+            fig = plt.figure()
+            ax = fig.add_subplot(111)
+            GridPlt._plot_lines(ax, pop_lines, take_real = True)
+            ax.set_xlabel(r"Time")
+            ax.set_xlim(xlims[-2])
+            ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
+                                    (x_max - x_min) / x_step))
+            ax.set_ylabel(
+                r"$\expval*{\kbproj0(t)}$\qquad $\expval*{\kbproj1(t)}$",
+                rotation = 270, labelpad = 15)
+            ax.yaxis.set_label_position("right")
+            ax.set_ylim(-.05, 1.05)
+            ax.set_yticks(np.arange(0.0, 1.5, .5))
+            plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
+                       loc  = "lower left", borderaxespad  = 0,
+                       ncol = len(VARIANTS))
+            pdf.savefig(fig)
+            plt.close(fig)
 
-        # Figure 2 & 3. Autocorrelation & Crossing Correlation Function
+        # Figure 2 & 3. Population + Autocorrelation & Crossing Correlation
         GridPlt.reim4gridplt(
             biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
                          r"$\expval*{\sigma_x(t) \sigma_y(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
+            pop_lines = None if two_windows else pop_lines,
             plot_data = [
                 [(results[n][0], results[n][3], *VARIANTS[n],
                   [-1, 1, 2], r"\ttfamily " + n.upper()) for n in VARIANTS],

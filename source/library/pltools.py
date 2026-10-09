@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.ticker import FuncFormatter
 from typing import TypeAlias
 matplotlib.rcParams.update({
     "font.size": 15, "text.usetex": True,
@@ -11,6 +12,7 @@ matplotlib.rcParams.update({
                                \usepackage{libertinust1math}''',
     "lines.solid_capstyle":  "round",
     "lines.dash_capstyle":   "round",
+    "axes.formatter.use_mathtext": True,
 })
 PlotLine: TypeAlias = (
     tuple[np.ndarray, np.ndarray, str, str, float, float, str]
@@ -93,22 +95,132 @@ class GridPlt:
                 txt.set_position((x + dx / a_ext.width, y + dy / a_ext.height))
 
     @staticmethod
-    def _finalize(fig, axs, supxlabel: str,
-                  pdf: PdfPages | None, close_fig: bool) -> None:
+    def _anchor_end_xticks(ax, x_min: float, x_max: float) -> None:
+        """Anchor the first x-label's west edge and the last x-label's east
+        edge to their tick markers (interior labels stay centred), so a
+        trailing '8' and the next column's leading '0' do not merge."""
+        for v, tl in zip(ax.get_xticks(), ax.get_xticklabels()):
+            if np.isclose(v, x_min):
+                tl.set_horizontalalignment("left")
+            elif np.isclose(v, x_max):
+                tl.set_horizontalalignment("right")
+
+    @staticmethod
+    def _reimgrid_panels(axs, biylabel: list[str],
+                         plot_data: list[list[PlotLine]],
+                         x_min: float, x_max: float,
+                         xticks: np.ndarray) -> list:
+        """Draw the 2x2 Re/Im grid onto ``axs`` and return the badge list."""
+        badges = []
+        for row in range(2):
+            for col in range(2):
+                ax = axs[row, col]
+                # Parametric Title Positioning
+                title_text = r'$\Re$'        if col == 0 else r'$\Im$'
+                x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
+                y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
+                corner = ('SE' if col == 0 else 'SW') if row == 0 \
+                    else ('NE' if col == 0 else 'NW')
+                ax.set_title(title_text, x = x_pos, ha = ha,
+                                         y = y_pos, va = va,
+                             bbox = dict(boxstyle   = "round, pad = .20",
+                                         facecolor  = "gray", alpha = .25))
+                badges.append((ax.title, ax, corner))
+                # Axis Limits & Formatting
+                ax.set_xlim(x_min, x_max)
+                ax.set_xticks(xticks)
+                ax.xaxis.set_tick_params(labelbottom = True)
+                GridPlt._anchor_end_xticks(ax, x_min, x_max)
+                GridPlt._style_axes(ax)
+                # Plot lines for the current row
+                GridPlt._plot_lines(ax, plot_data[row], col == 0)
+                # Left vs Right column formatting
+                if col != 0:
+                    ax.set_ylabel(biylabel[row],
+                                  rotation = 270, labelpad = 15)
+                    ax.yaxis.set_label_position("right")
+                    ax.tick_params(left = False, labelleft = False)
+            # Normalize
+            GridPlt._normalize(ax, GridPlt._group_ylim(plot_data[row]))
+        return badges
+
+    @staticmethod
+    def _symmetric_side_labels(fig, ax_pop, right_axs, D_pt = 13.5) -> None:
+        """Keep the left y-label at ``D_pt`` points from its spine, and place
+        the two right y-labels so their frame-to-``\\langle`` gap equals the
+        left label's (the right labels would otherwise sit further out because
+        of the different glyph content)."""
+        labels = [ax_pop.yaxis.get_label()] + [a.yaxis.get_label()
+                                               for a in right_axs]
+        for lbl in labels:
+            lbl.set_va("center")
+            lbl.set_ha("center")
+        fig.canvas.draw()
+        r = fig.canvas.get_renderer()
+
+        dpx = D_pt * fig.dpi / 72
+        lsp = ax_pop.get_window_extent(r).x0
+        xf = ax_pop.transAxes.inverted().transform((lsp - dpx, 0))[0]
+        ax_pop.yaxis.set_label_coords(xf, 0.5)
+
+        def place_right(dr):
+            for ax in right_axs:
+                rsp = ax.get_window_extent(r).x1
+                ax.yaxis.set_label_coords(
+                    ax.transAxes.inverted().transform((rsp + dr, 0))[0], 0.5)
+            fig.canvas.draw()
+
+        def langle_gap(ax, label, beside, at_top):
+            """Frame-to-``\\langle`` gap: nearest ink column in the label's
+            frame-side 25% y-band (``\\langle`` is the first character)."""
+            fig.canvas.draw()
+            arr = np.asarray(fig.canvas.buffer_rgba())[:, :, :3]
+            H = arr.shape[0]
+            dark = arr.mean(axis=2) < 128
+            bb = label.get_window_extent(r)
+            y0, y1 = ((bb.y1 - 0.25 * bb.height, bb.y1) if at_top
+                      else (bb.y0, bb.y0 + 0.25 * bb.height))
+            r0, r1 = int(H - y1), int(H - y0)
+            x0, x1 = int(bb.x0), int(bb.x1)
+            cols = [x for x in range(x0, x1 + 1) if dark[r0:r1, x].any()]
+            if not cols:
+                return None
+            near = max(cols) if beside == "left" else min(cols)
+            spine = (ax.get_window_extent(r).x0 if beside == "left"
+                     else ax.get_window_extent(r).x1)
+            return abs(spine - near)
+
+        place_right(dpx)
+        gl = langle_gap(ax_pop, labels[0], "left", at_top=False)
+        gr = langle_gap(right_axs[0], labels[1], "right", at_top=True)
+        if gl is not None and gr is not None:
+            # match the langle gaps, then pull the right in by 12% of the left
+            place_right(dpx - (gr - gl) - 0.12 * gl)
+        fig.canvas.draw()
+
+    @staticmethod
+    def _legend(fig, span_axs, handle_ax, supxlabel: str,
+                align: bool = True) -> None:
+        """Add a full-width top legend spanning ``span_axs``."""
         fig.supxlabel(supxlabel, y = 0)
-        fig.align_ylabels()
-        handles, labels = axs[0, 0].get_legend_handles_labels()
-        pos0 = axs[0, 0].get_position()
-        pos1 = axs[0, 1].get_position()
-        x0 = min(pos0.x0, pos1.x0)
-        x1 = max(pos0.x1, pos1.x1)
-        y1 = max(pos0.y1, pos1.y1)
+        if align:
+            fig.align_ylabels()
+        handles, labels = handle_ax.get_legend_handles_labels()
+        xs0 = [a.get_position().x0 for a in span_axs]
+        xs1 = [a.get_position().x1 for a in span_axs]
+        y1s = [a.get_position().y1 for a in span_axs]
+        x0, x1, y1 = min(xs0), max(xs1), max(y1s)
         y_off = 0.02 * (plt.rcParams["figure.subplot.top"] -
                         plt.rcParams["figure.subplot.bottom"])
         fig.legend(handles, labels, loc = 'lower left',
                     mode = 'expand', borderaxespad = 0,
                     ncol = len(labels),
                     bbox_to_anchor = (x0, y1 + y_off, x1 - x0, 0.2))
+
+    @staticmethod
+    def _finalize(fig, axs, supxlabel: str,
+                  pdf: PdfPages | None, close_fig: bool) -> None:
+        GridPlt._legend(fig, [axs[0, 0], axs[0, 1]], axs[0, 0], supxlabel)
         if pdf is not None:
             pdf.savefig(fig)
         if close_fig:
@@ -120,6 +232,7 @@ class GridPlt:
         supxlabel: str,
         xlims: list[tuple[float, float] | float],
         plot_data: list[list[PlotLine]],
+        pop_lines: list[PlotLine] | None = None,
         pdf: PdfPages | None = None,
         close_fig: bool = True,
     ) -> tuple:
@@ -128,7 +241,9 @@ class GridPlt:
         The figure layout is selected by the shape of ``xlims``:
           - 2 entries ``[[x_min, x_max], x_step]``: one single-window figure
             with a 2x2 grid (rows = Re/Im) for all quantities; returns
-            ``(fig, axs)``.
+            ``(fig, axs)``. When ``pop_lines`` is given, the page instead holds
+            a population panel on the left and the 2x2 grid on the right,
+            sharing one figure-level legend.
           - 4 entries ``[[x_lo, x_hi], step_lo, [x_lo2, x_hi2], step_hi2]``,
             given in calculation order (larger window first): one two-window
             figure per quantity in ``plot_data`` (rows = Re/Im, cols = the two
@@ -145,44 +260,77 @@ class GridPlt:
             (x_min, x_max), x_step = xlims
             xticks = np.arange(x_min, x_max + (x_max - x_min) / x_step,
                               (x_max - x_min) / x_step)
-            fig, axs = GridPlt._new_grid(
-                {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1]}
-            )
-            # 2. Iterate directly over rows and columns
-            badges = []
+            if pop_lines is None:
+                fig, axs = GridPlt._new_grid(
+                    {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1]}
+                )
+                badges = GridPlt._reimgrid_panels(
+                    axs, biylabel, plot_data, x_min, x_max, xticks)
+                GridPlt._align_corner_badges(fig, badges)
+                GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
+                return fig, axs
+            # Combined page: population (left) | 2x2 Re/Im grid (right)
+            fig = plt.figure()
+            gs = fig.add_gridspec(2, 3, width_ratios = [1, 1, 1],
+                                  wspace = 0.1, hspace = 0.1)
+            ax_pop = fig.add_subplot(gs[:, 0])
+            axs = np.empty((2, 2), dtype = object)
             for row in range(2):
                 for col in range(2):
-                    ax = axs[row, col]
-                    # Parametric Title Positioning
-                    title_text = r'$\Re$'        if col == 0 else r'$\Im$'
-                    x_pos, ha = (0.96, 'right')  if col == 0 else (0.04, 'left')
-                    y_pos, va = (0.00, 'bottom') if row == 0 else (0.88, 'top')
-                    corner = ('SE' if col == 0 else 'SW') if row == 0 \
-                        else ('NE' if col == 0 else 'NW')
-                    ax.set_title(title_text, x = x_pos, ha = ha,
-                                             y = y_pos, va = va,
-                                 bbox = dict(boxstyle   = "round, pad = .20",
-                                             facecolor  = "gray", alpha = .25))
-                    badges.append((ax.title, ax, corner))
-                    # Axis Limits & Formatting
-                    ax.set_xlim(x_min, x_max)
-                    ax.set_xticks(xticks)
-                    ax.xaxis.set_tick_params(labelbottom = True)
-                    GridPlt._style_axes(ax)
-                    # Plot lines for the current row
-                    GridPlt._plot_lines(ax, plot_data[row], col == 0)
-                    # Left vs Right column formatting
-                    if col != 0:
-                    # else:
-                        ax.set_ylabel(biylabel[row],
-                                      rotation = 270, labelpad = 15)
-                        ax.yaxis.set_label_position("right")
-                        ax.tick_params(left = False)
-                # Normalize
-                GridPlt._normalize(ax, GridPlt._group_ylim(plot_data[row]))
+                    kw = {}
+                    if col > 0:
+                        kw['sharey'] = axs[row, 0]
+                    if row > 0:
+                        kw['sharex'] = axs[0, col]
+                    axs[row, col] = fig.add_subplot(gs[row, 1 + col], **kw)
+            badges = GridPlt._reimgrid_panels(
+                axs, biylabel, plot_data, x_min, x_max, xticks)
+            for col in range(2):
+                axs[0, col].xaxis.set_tick_params(labelbottom = False,
+                                                  bottom = False)
+            # Population panel (left)
+            GridPlt._plot_lines(ax_pop, pop_lines, take_real = True)
+            ax_pop.set_xlim(x_min, x_max)
+            ax_pop.set_xticks(xticks)
+            GridPlt._anchor_end_xticks(ax_pop, x_min, x_max)
+            ax_pop.set_ylim(-.05, 1.05)
+            ax_pop.set_yticks(np.arange(0.0, 1.5, .5))
+            ax_pop.set_ylabel(
+                r"$\expval*{\kbproj0(t)}$\qquad $\expval*{\kbproj1(t)}$",
+                rotation = 90, labelpad = 2)
+            ax_pop.yaxis.set_label_position("left")
             # 3. Figure-level adjustments, legend, save, and close
+            GridPlt._symmetric_side_labels(fig, ax_pop, [axs[0, 1], axs[1, 1]])
+            # Split the population label into two texts, each centred between
+            # the ticks (proj1 between 1.0-0.5, proj0 between 0.5-0.0).
+            xlbl = ax_pop.yaxis.get_label().get_position()[0]
+            ax_pop.set_ylabel("")
+            lo, hi = ax_pop.get_ylim()
+            yf = lambda v: (v - lo) / (hi - lo)
+            ax_pop.text(xlbl, yf(0.75), r"$\expval*{\kbproj1(t)}$",
+                        transform = ax_pop.transAxes, rotation = 90,
+                        va = "center", ha = "center")
+            ax_pop.text(xlbl, yf(0.25), r"$\expval*{\kbproj0(t)}$",
+                        transform = ax_pop.transAxes, rotation = 90,
+                        va = "center", ha = "center")
+            # Move the grid y-ticks from the 2nd column's left to the 3rd
+            # column's right (-1 and 1 only), at the default pad so the numbers
+            # hug the y-label as on the 1st column.
+            for row in range(2):
+                axs[row, 0].tick_params(left = False, labelleft = False)
+                axl = axs[row, 1]
+                axl.set_yticks([-1, 1])
+                axl.yaxis.set_major_formatter(
+                    FuncFormatter(lambda v, _: f"${v:+g}$"))
+                axl.tick_params(left = False, labelleft = False,
+                                right = True, labelright = True)
             GridPlt._align_corner_badges(fig, badges)
-            GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
+            GridPlt._legend(fig, [ax_pop, axs[0, 1]], axs[0, 0], supxlabel,
+                            align = False)
+            if pdf is not None:
+                pdf.savefig(fig)
+            if close_fig:
+                plt.close(fig)
             return fig, axs
         # ``xlims`` arrives in calculation order (larger window first); swap
         # the two windows back so the earlier one is displayed on the left.
