@@ -195,7 +195,9 @@ Building on the four cases above, the moment library now supports:
 - **Classical bath** (system + interaction stay quantum): the classical system–bath coupling is derived from the
   canonical detailed-balance condition `L rho_eq = 0`, giving the Poisson term `-V {U, A}` (V on the left) in
   [`sb_general_term.py`](./source/library/symb_moments/sb_general_term.py). The classical branch drops the quantum
-  commutator cross-terms (`theta`) and uses `eta^{class} = (2/pi beta) int J(w) w^{n-1}`.
+  commutator cross-terms (`theta`) from the **bath action** and uses `eta^{class} = (2/pi beta) int J(w) w^{n-1}`;
+  the interaction still produces `theta_n` through the Poisson bracket `-V {U, A}` (note: the classical moments
+  therefore do retain `theta_n`, e.g. the `-2 i theta_1` term in `Omega_3`).
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
   [`bath_mode.py`](./source/library/symb_moments/bath_mode.py), [`memory.py`](./source/library/symb_moments/memory.py),
   [`expval_bath_poly.py`](./source/library/symb_moments/expval_bath_poly.py)) linearises the quartic residual
