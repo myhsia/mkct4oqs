@@ -9,7 +9,7 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pade_mkct.solver import MKCT_solver
 from qutils import do_fft
 from pltools import GridPlt, parse_xlims
-from fsutils import load_config, ensure_dir, save_time
+from fsutils import load_config, ensure_dir, save_time, moments_filename
 
 
 def main(prefix: str, variants: np.array):
@@ -27,7 +27,7 @@ def main(prefix: str, variants: np.array):
     moments = {}
     for name in names:
         re, im = np.loadtxt("./output/moments/" + prefix + "/" +
-                            "corr_moments_" + name + ".dat", unpack = True)
+                            moments_filename(name, "scalar"), unpack = True)
         moments[name] = re + 1j * im
 
 
