@@ -37,8 +37,9 @@ metadata:
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
   `\benchfig{X}` and `\benchrow{group}{X}` lay out pages 1–2 (population | auto+cross) and
   `\figrowthree{X}{tag}` pages 1–3; a float's `\zlabel` goes after its `\caption` (floats/sections use
-  `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other sections). A figure may be
-  stubbed with `example-image.pdf`.
+  `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other sections). Floats always use
+  `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside `\onecolumngrid`/`\twocolumngrid`,
+  never `figure*`. A figure may be stubbed with `example-image.pdf`.
 
 ## Background
 
@@ -73,8 +74,8 @@ where $\hat q = \sum_j c_j \hat q_j$, and also sometimes people omit the constan
 Alternatively, the system part and the interaction operator can be expressed in the following braket form, especially for the
 quadratic coupling case, the system part and the coupling operators are modified as
 $$
-  \mathcal H_\text{sys-bath} = \frac\epsilon2 \hat\sigma_z \to
-  \mathcal H_\text{sys-bath} = \epsilon |1\rangle\langle 1|;\quad
+  \mathcal H_\text{sys} = \frac\epsilon2 \hat\sigma_z \to
+  \mathcal H_\text{sys} = \epsilon |1\rangle\langle 1|;\quad
   \mathcal V = \hat\sigma_z \to
   \mathcal V = |1\rangle\langle 1|
 $$
@@ -239,6 +240,10 @@ page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
 - The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
+- **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
+  `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims[0][1]` is the calculation/output time `tfout`
+  (`heom.py`/`sh.py`/`mkct_matrix.py`), so enlarging a window needs re-running those drivers, shrinking
+  only needs `npzplot.py`.
 
 ## Workflows and validation
 
@@ -247,10 +252,3 @@ python moments.py && python heom.py && python sh.py && python mkct_matrix.py && 
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
 ```
-
-## Open items
-
-- Regenerate the `J`/`K` figures after the coupling-config swap (the manuscript's coupling text anticipates the
-  corrected figures; the current PDFs predate it).
-- The manuscript appendix is reserved for additional content the author will supply; the current one is the
-  moment-workflow calculation.
