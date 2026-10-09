@@ -125,6 +125,7 @@ def main(prefix: str, group: str = "matrix"):
             kn = K["n"]
             fig = plt.figure(figsize = (7, 5.0))
             ax = fig.add_subplot(111)
+            fig.subplots_adjust(left = 0.08, right = 0.92)
             ax.semilogy(kn, K["theta"],    color = "k",  ls = "-",  lw = 1.5,
                         marker = "o", ms = 3.5, label = r"$\theta_n(0,0)$")
             ax.semilogy(kn, K["eta_q"],    color = "C3", ls = "-",  lw = 1.5,
