@@ -36,6 +36,21 @@ Scientific background, MKCT theory, and the former/current work are described in
 2. All project commands assume the working directory is `./source` and the `mkct` env is active
    (the drivers use paths relative to `./source`, e.g. `./config`, `./output`).
 
+## opencode (v2)
+
+`opencode.json` is kept in strict v2 form. `permissions` is an ordered array of
+`{action, resource, effect}` rules (the `edit` guard on restricted paths plus the matching `shell`
+guard on `rm`); v2 names the shell action `shell`, not `bash`. `compaction` tunes context handling
+(`auto: true`, `keep.tokens: 60000` kept verbatim beside the summary, `buffer: 25000` tokens kept
+free below the model limit), so automatic compaction starts only near the 1M window rather than at
+the default 10% buffer.
+
+The provider lives in the machine-global `~/.config/opencode/opencode.json`, using the v2
+`provider` block (`npm: "@ai-sdk/openai-compatible"`, `options.baseURL`; the Westlake HPC endpoint
+stays on its `/v1` API path). The CLI moved under `session`
+(`opencode session export|import|list|delete`). Tool names follow v2: `shell` (not `bash`),
+`subagent` (not `task`), and `read`/`edit`/`write` take `path` (not `filePath`).
+
 ## Network access
 
 An HTTP/HTTPS proxy for international access is available at `10.11.50.100:1082`.
