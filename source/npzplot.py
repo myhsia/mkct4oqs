@@ -123,7 +123,7 @@ def main(prefix: str, group: str = "matrix"):
         if group == "matrix" and os.path.exists(kfile):
             K = np.load(kfile)
             kn = K["n"]
-            fig = plt.figure()
+            fig = plt.figure(figsize = (7, 5.0))
             ax = fig.add_subplot(111)
             ax.semilogy(kn, K["theta"],    color = "k",  ls = "-",  lw = 1.5,
                         marker = "o", ms = 3.5, label = r"$\theta_n(0,0)$")
