@@ -184,8 +184,9 @@ all copies live in `context/figures/`.
   label and `\eqref` only if the equation is actually referenced.
 - After an equation environment the text continues *without* paragraph indent; insert a blank
   line when the following sentence begins a new paragraph.
-- Put a float's `\label` **after** its `\caption` (`\caption{...}` then `\label{...}`), not inside
-  the caption.
+- Put a float's label **after** its `\caption`, not inside the caption. Floats and cross-referenced
+  sections use `\zlabel` (their references are `\zref`); `\label` is reserved for `\ref`/`\eqref`
+  targets (equations and the remaining sections). There is no auto-label hook.
 - Use `\equiv` when defining a new symbol; use `=` for derived relations and physical
   assignments.
 - Keep cross-references label-strong: every symbol used should link, directly or via a chain,

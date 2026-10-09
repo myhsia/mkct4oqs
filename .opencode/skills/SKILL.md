@@ -36,7 +36,8 @@ metadata:
   labels (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
   `\benchfig{X}` and `\benchrow{group}{X}` lay out pages 1–2 (population | auto+cross) and
-  `\figrowthree{X}{tag}` pages 1–3; a float's `\label` goes after its `\caption`. A figure may be
+  `\figrowthree{X}{tag}` pages 1–3; a float's `\zlabel` goes after its `\caption` (floats/sections use
+  `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other sections). A figure may be
   stubbed with `example-image.pdf`.
 
 ## Background
