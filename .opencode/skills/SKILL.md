@@ -17,6 +17,8 @@ metadata:
 - **Keep these guides in sync (routine).** At the end of every task, review whether `AGENTS.md`
   and this `SKILL.md` need updating (new/changed files/scripts, commands, conventions,
   figures/plotting, pitfalls) and update them as part of the same task.
+- Prefer `gh` (authenticated GitHub CLI) for remote/GitHub operations (`gh repo view`, `gh pr`,
+  `gh issue`, `gh release`, `gh run`, `gh api`); use `git` for local add/commit/push.
 - Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style):
   impersonal prose, label-strong cross-references, no `\,`/em dashes/code-like strings, and the
   house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`
