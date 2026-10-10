@@ -191,8 +191,8 @@ def log_range(rows):
     return vmin, vmin + DECADES
 
 
-def matrix_panel(ax, rows, vmin, vmax, marks=(), fontsize=11):
-    """Draw the ``E(m, n)`` matrix on ``ax``.
+def matrix_panel(ax, rows, vmin, vmax, marks=()):
+    """Draw the ``E(m, n)`` matrix on ``ax`` (the axes are the two orders).
 
     The best pair is starred and each pair in ``marks`` (other than the best)
     is ringed; returns the mappable for a shared colour bar.
@@ -201,14 +201,18 @@ def matrix_panel(ax, rows, vmin, vmax, marks=(), fontsize=11):
     Z = np.clip(np.log10(Er), vmin, vmax)
     pcm = ax.pcolormesh(np.arange(mmax + 2) - 0.5, np.arange(nmax + 2) - 0.5,
                         Z, cmap="viridis", vmin=vmin, vmax=vmax, shading="flat")
+    # Admissible orders have m, n >= 2; crop the empty 0/1 columns and tick
+    # every sixth order (2, 8, 14, 20, ...).
+    ax.set_xlim(1.5, mmax + 0.5)
+    ax.set_ylim(1.5, nmax + 0.5)
+    ax.set_xticks(np.arange(2, mmax + 0.5, 6))
+    ax.set_yticks(np.arange(2, nmax + 0.5, 6))
     best = min((r for r in rows if np.isfinite(r["E"])), key=lambda r: r["E"])
     ax.plot(best["m"], best["n"], marker="*", ms=13, mfc="none", mec="red",
             mew=1.6)
     for (m, n) in marks:
         if (m, n) != (best["m"], best["n"]):
             ax.plot(m, n, marker="o", ms=9, mfc="none", mec="white", mew=1.6)
-    ax.set_xlabel("$m$", fontsize=fontsize)
-    ax.set_ylabel("$n$", fontsize=fontsize)
     return pcm
 
 
@@ -231,7 +235,7 @@ def draw_heatmaps(raw, path=HEATMAP_PATH):
                         hspace=0.60, wspace=0.30)
     cax = fig.add_axes([0.915, 0.15, 0.015, 0.7])
     fig.colorbar(pcm, cax=cax,
-                 label=r"$\log_{10}$ mean relative error (\%)")
+                 label=r"$\lg$ mean relative error (\%)")
     ensure_dir(FIG_DIR)
     with PdfPages(path) as pdf:
         pdf.savefig(fig)
