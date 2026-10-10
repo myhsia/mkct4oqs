@@ -30,6 +30,12 @@ Timing is Asia/Shanghai (GMT+0800), at most once per calendar day: due from 17:0
 yet checked, or immediately on the next day's first message if a whole day passed with no session.
 The last check date is kept in `.opencode/.update-check` (gitignored).
 
+## Session upkeep (`session-hygiene`)
+
+Keep each session whole and continue in a new branch session rather than compacting; load the
+`session-hygiene` skill for the title convention and the export -> prune -> import rebuild procedure
+(and its pitfalls). Never edit the session store by hand.
+
 ## Working with this repository
 
 - **Preserve the user's uncommitted changes.** If `git status` shows uncommitted changes you did
