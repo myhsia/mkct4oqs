@@ -229,11 +229,12 @@ MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + 
 [`./source/library/mkct_pade_matrix/pade_scan.py`](./source/library/mkct_pade_matrix/pade_scan.py) scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/5)*100 %`), writing
-`output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`.
-The markdown ranks the 20 smallest-error pairs per config (worst to best); the JSON keeps every pair,
-recording infeasible (singular) ones as `null`. The five observables are the population, the two
-coherences, the autocorrelation, and the cross-correlation, compared as complex series over the full
-`[0, tf]`.
+`output/pade_scan.md`, `output/pade_scan_results.json`, and `output/figures/pade_scan.pdf`. Run with the
+cached JSON or `--rescan`. The markdown gives the full worst-to-best ranking per config; the JSON keeps
+every pair, recording infeasible (singular) ones as `null`; the heatmap shows the error matrix over the
+admissible `(m, n)` grid (one panel per config, best pair starred). The five observables are the
+population, the two coherences, the autocorrelation, and the cross-correlation, compared as complex
+series over the full `[0, tf]`.
 
 ### 6. Bath kernels
 
@@ -247,11 +248,15 @@ page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last
 ### 7. Padé-convergence figure
 
 [`./source/pade_conv.py`](./source/pade_conv.py) solves the QHM GQME for the reference scenario at
-the three Padé orders `[4/9]`, `[5/13]`, `[9/13]`, saves
-`output/data/<prefix>/{pop,corr,xorr}_pade<m>-<n>.npz` through `save_time`, and writes
-`output/figures/pade@<prefix>.pdf` (page 1 the 14:1 legend bar, page 2 the 14:9 combined body,
-population left and auto-/cross-correlation right) overlaying the existing HEOM reference. The
-manuscript's convergence figure includes pages 1–2 of `pade@A-base_line.pdf`.
+orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None, the best-ranked
+pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
+and not ordered by moment count), saves
+`output/data/<prefix>/{corr,xorr}_pade<m>-<n>.npz` through `save_time`, and writes
+`output/figures/pade@<prefix>.pdf` (page 1 the 14:1 legend bar, page 2 the 14:9 body: the
+auto-/cross-correlation Re/Im grid on the left, the square reference-scenario error matrix with its
+colour bar on the right, HEOM first, best pair starred and selected orders circled) overlaying the
+existing HEOM reference. The manuscript's convergence figure includes pages 1–2 of
+`pade@A-base_line.pdf`.
 
 ## Conventions
 
