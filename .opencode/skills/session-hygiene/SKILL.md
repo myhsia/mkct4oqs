@@ -69,3 +69,37 @@ Rename with the OpenCode session-rename tool (or the TUI); keep the session id s
   `{ before: <msg_id> }` and returns **one** new session (a branch, not a partition);
   `opencode session export` / `import` can move a subset manually. Fork does not carve one session
   into several.
+
+## Rebuilding a session (export -> prune -> import)
+
+To get an un-compacted, pruned copy without touching the store, round-trip the session through the
+export/import API:
+
+```sh
+opencode api get /api/experimental/session/<id>/export > export.json
+# edit export.json: drop the compaction message, trim bulky parts (remove attachment entries whole), then
+opencode api post /api/experimental/session/import --data @payload.json
+```
+
+Pitfalls, each learned the hard way:
+
+- **New session id.** Reusing the source `info.id` fails with `ConflictError` (HTTP 409).
+- **New message ids.** Reusing `msg_…` ids fails (HTTP 500, no body): local ids are globally unique.
+  Regenerate every top-level message `id`; part ids (e.g. `chatcmpl-tool-…`) are fine unchanged.
+- **Delete attachment entries, never blank their data.** Emptying `files[].data` while keeping the
+  entry (`source: {type: "inline"}`) makes the session unopenable: on send it decodes an empty inline
+  file and errors `Failed to load image: cannot identify image file`. Remove the whole file entry.
+- **Inline files load as images**, so inline PDFs are unreliable; keep only small inline images, or
+  drop attachments entirely.
+- **`location` goes at the top level** of the import body (`{info, messages, location: {directory}}`);
+  a location only inside `info` is ignored and the copy lands in the service's default directory.
+  The CLI form is `opencode session import <file> --directory <dir>`.
+- **Compaction is irreversible in place.** `compaction.auto: false` only stops new automatic runs
+  (installed checkpoints remain; there is no un-compact). Drop the `compaction` message in the
+  payload to un-compact the copy.
+- **Export only works for an existing session**: a deleted one returns `SessionNotFoundError`
+  (HTTP 404).
+- **Verify before deleting the original**: `GET /api/session/<id>/context` returns HTTP 200, and a
+  scan shows no empty inline files. Keep the source until then, then delete it.
+- The import round-trip silently drops invalid or empty inline attachments, which is how the broken
+  copy got cleaned up after the fact.
