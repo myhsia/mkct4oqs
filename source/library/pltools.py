@@ -39,6 +39,12 @@ class GridPlt:
     # subscript ``y``) cannot shift the label the way extent-based alignment
     # does; matplotlib's automatic label placement is bypassed entirely.
     LABEL_BASE_PT = 10.3
+    # Figure width/heights (in): 16:1 legend bar, 16:9 legend-free bodies,
+    # 16:10 (8:5) kernel page (which carries its own legend).
+    W        = 7.2
+    H_BAR    = W / 16
+    H_BODY   = 9  * W / 16
+    H_LEGEND = 10 * W / 16
 
     @staticmethod
     def _new_grid(gridspec_kw: dict, figsize = None):
@@ -224,7 +230,7 @@ class GridPlt:
                     pdf: PdfPages | None = None, close_fig: bool = True) -> None:
         """Save a 7x0.5 (14:1) legend-only page spanning ``x0..x1`` (figure
         fraction), so it lines up with the 7-in-wide body when included."""
-        fig = plt.figure(figsize = (7, 0.5))
+        fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BAR))
         fig.legend(handles, labels, loc = 'center', mode = 'expand',
                    borderaxespad = 0, ncol = len(labels),
                    bbox_to_anchor = (x0, 0.0, x1 - x0, 1.0))
@@ -303,7 +309,7 @@ class GridPlt:
                 fig, axs = GridPlt._new_grid(
                     {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1],
                      'left': 0.08, 'right': 0.92, 'top': 0.96, 'bottom': 0.12},
-                    figsize = (7, 4.5)
+                    figsize = (GridPlt.W, GridPlt.H_BODY)
                 )
                 badges = GridPlt._reimgrid_panels(
                     axs, biylabel, plot_data, x_min, x_max, xticks)
@@ -313,7 +319,7 @@ class GridPlt:
                                   pin_axes = [axs[0, 1], axs[1, 1]])
                 return fig, axs
             # Combined page: population (left) | 2x2 Re/Im grid (right)
-            fig = plt.figure(figsize = (7, 4.5))
+            fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
             gs = fig.add_gridspec(2, 3, width_ratios = [1, 1, 1],
                                   wspace = 0.1, hspace = 0.1,
                                   left = 0.08, right = 0.92,
@@ -394,7 +400,7 @@ class GridPlt:
             fig, axs = GridPlt._new_grid(
                 {'wspace': .05, 'hspace': 0, 'width_ratios': [3, 2],
                  'left': 0.08, 'right': 0.92, 'top': 0.96, 'bottom': 0.12},
-                figsize = (7, 4.5)
+                figsize = (GridPlt.W, GridPlt.H_BODY)
             )
             # Strip the outer "$...$" wrapper to rebuild Re/Im labels
             body = biylabel[q][1:-1] \
