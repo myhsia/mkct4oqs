@@ -17,7 +17,7 @@
     { "action": "shell", "resource": "rm **/*_legacy/**", "effect": "deny" }
   ],
   "compaction": {
-    "auto": true,
+    "auto": false,
     "keep": { "tokens": 60000 },
     "buffer": 25000
   }
