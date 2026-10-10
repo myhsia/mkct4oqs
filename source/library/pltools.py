@@ -219,6 +219,44 @@ class GridPlt:
             GridPlt._pin_ylabel(ax, "right", offset_pt)
 
     @staticmethod
+    def _pop_panel(ax, lines: list[PlotLine], xlim, xticks,
+                   anchor: bool = True) -> None:
+        """Draw a population panel: 0..1 y-range with the given x-range/ticks."""
+        GridPlt._plot_lines(ax, lines, take_real = True)
+        ax.set_xticks(xticks)
+        ax.set_xlim(*xlim)
+        if anchor:
+            GridPlt._anchor_end_xticks(ax, *xlim)
+        ax.set_ylim(-.05, 1.05)
+        ax.set_yticks(np.arange(0.0, 1.5, .5))
+
+    @staticmethod
+    def _pop_split_labels(ax, side: str = "left", rotation: int = 90) -> None:
+        """Two population part-labels, each centred between ticks (proj1 in the
+        1.0-0.5 gap, proj0 in the 0.5-0.0 gap), baseline-pinned on ``side``."""
+        lo, hi = ax.get_ylim()
+        yf = lambda v: (v - lo) / (hi - lo)
+        for v, lbl in ((0.75, r"$\expval*{\kbproj1(t)}$"),
+                       (0.25, r"$\expval*{\kbproj0(t)}$")):
+            txt = ax.text(0.0, yf(v), lbl, transform = ax.transAxes,
+                          rotation = rotation, va = "baseline", ha = "center")
+            GridPlt._pin_text(ax, txt, side)
+
+    @staticmethod
+    def _save_bar_and_body(fig, span_axs, handle_ax, pdf,
+                           supxlabel: str, close_fig: bool = True) -> None:
+        """Save the legend bar (from ``handle_ax``'s handles and the ``span_axs``
+        x-span) as the first page, then the legend-free body."""
+        fig.supxlabel(supxlabel, y = 0)
+        handles, labels = handle_ax.get_legend_handles_labels()
+        x0, x1 = GridPlt._legend_xy(span_axs)
+        GridPlt._legend_bar(handles, labels, x0, x1, pdf)
+        if pdf is not None:
+            pdf.savefig(fig)
+        if close_fig:
+            plt.close(fig)
+
+    @staticmethod
     def _legend_xy(span_axs) -> tuple:
         """Figure-fraction x-span of the axes the top legend should cover."""
         xs0 = [a.get_position().x0 for a in span_axs]
@@ -340,32 +378,10 @@ class GridPlt:
                 axs[0, col].xaxis.set_tick_params(labelbottom = False,
                                                   bottom = False)
             # Population panel (left)
-            GridPlt._plot_lines(ax_pop, pop_lines, take_real = True)
-            ax_pop.set_xlim(x_min, x_max)
-            ax_pop.set_xticks(xticks)
-            GridPlt._anchor_end_xticks(ax_pop, x_min, x_max)
-            ax_pop.set_ylim(-.05, 1.05)
-            ax_pop.set_yticks(np.arange(0.0, 1.5, .5))
-            ax_pop.set_ylabel(
-                r"$\expval*{\kbproj0(t)}$\qquad $\expval*{\kbproj1(t)}$",
-                rotation = 90, labelpad = 2)
-            ax_pop.yaxis.set_label_position("left")
-            # 3. Figure-level adjustments, legend, save, and close
-            GridPlt._symmetric_side_labels(fig, ax_pop, [axs[0, 1], axs[1, 1]])
-            # Split the population label into two texts, each centred between
-            # the ticks (proj1 between 1.0-0.5, proj0 between 0.5-0.0).
-            xlbl = ax_pop.yaxis.get_label().get_position()[0]
-            ax_pop.set_ylabel("")
-            lo, hi = ax_pop.get_ylim()
-            yf = lambda v: (v - lo) / (hi - lo)
-            ax_pop.text(xlbl, yf(0.75), r"$\expval*{\kbproj1(t)}$",
-                        transform = ax_pop.transAxes, rotation = 90,
-                        rotation_mode = "anchor", va = "baseline",
-                        ha = "center")
-            ax_pop.text(xlbl, yf(0.25), r"$\expval*{\kbproj0(t)}$",
-                        transform = ax_pop.transAxes, rotation = 90,
-                        rotation_mode = "anchor", va = "baseline",
-                        ha = "center")
+            GridPlt._pop_panel(ax_pop, pop_lines, (x_min, x_max), xticks)
+            GridPlt._pop_split_labels(ax_pop, "left", 90)
+            for ax in (axs[0, 1], axs[1, 1]):
+                GridPlt._pin_ylabel(ax, "right")
             # Move the grid y-ticks from the 2nd column's left to the 3rd
             # column's right (-1 and 1 only), at the default pad so the numbers
             # hug the y-label as on the 1st column.
@@ -378,20 +394,26 @@ class GridPlt:
                 axl.tick_params(left = False, labelleft = False,
                                 right = True, labelright = True)
             GridPlt._align_corner_badges(fig, badges)
-            # Legend bar (page 1) copied from this combined figure, then the
-            # legend-free body (page 2).
-            fig.supxlabel(supxlabel, y = 0)
-            handles, labels = axs[0, 0].get_legend_handles_labels()
-            x0, x1 = GridPlt._legend_xy([ax_pop, axs[0, 1]])
-            GridPlt._legend_bar(handles, labels, x0, x1, pdf)
-            if pdf is not None:
-                pdf.savefig(fig)
-            if close_fig:
-                plt.close(fig)
+            GridPlt._save_bar_and_body(fig, [ax_pop, axs[0, 1]], axs[0, 0],
+                                       pdf, supxlabel, close_fig)
             return fig, axs
         # ``xlims`` arrives in calculation order (larger window first); swap
         # the two windows back so the earlier one is displayed on the left.
         windows, xticks = GridPlt._cut_windows(xlims)
+        # Optional population page (1x2, one panel per window), saved with its
+        # legend bar before the correlation figures.
+        if pop_lines is not None:
+            figp, axsp = plt.subplots(
+                1, 2, sharey = True, figsize = (GridPlt.W, GridPlt.H_BODY),
+                gridspec_kw = {'left': 0.08, 'right': 0.92, 'top': 0.96,
+                               'bottom': 0.12, 'wspace': 0.05,
+                               'width_ratios': [3, 2]})
+            for col in range(2):
+                GridPlt._pop_panel(axsp[col], pop_lines, windows[col], xticks,
+                                   anchor = False)
+            axsp[1].tick_params(left = False)
+            GridPlt._pop_split_labels(axsp[1], "right", 270)
+            GridPlt._save_bar_and_body(figp, list(axsp), axsp[0], pdf, supxlabel)
         figs = []
         axss = []
         # Create one two-window 2x2 figure per quantity (one pdf page each)

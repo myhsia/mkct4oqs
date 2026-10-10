@@ -46,7 +46,6 @@ def main(prefix: str, group: str = "mkct"):
         results[n] = (t, pop, cohe, C_mu, C_x)
     # Plotting
     ensure_dir("./output/figures")
-    two_windows = len(xlims) == 4
     mkct = [n for n in names if n != "heom"]
     # Population lines (P0 labelled, P1 unlabelled), shared by the standalone
     # population page and the combined page.
@@ -67,48 +66,14 @@ def main(prefix: str, group: str = "mkct"):
         pop_lines.append((t, P[:, 1], color, ls,
                           VARIANTS[q][2], VARIANTS[q][3], ""))
     with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
-        # Figure 1. Populations (standalone page only for the two-window case)
-        if two_windows:
-            windows, wticks = GridPlt._cut_windows(xlims)
-            fig, axs = plt.subplots(
-                1, 2, sharey = True, figsize = (GridPlt.W, GridPlt.H_BODY),
-                gridspec_kw = {'left': 0.08, 'right': 0.92, 'top': 0.96,
-                               'bottom': 0.12, 'wspace': 0.05,
-                               'width_ratios': [3, 2]})
-            for col in range(2):
-                GridPlt._plot_lines(axs[col], pop_lines, take_real = True)
-                axs[col].set_xticks(wticks)
-                axs[col].set_xlim(windows[col])
-            axs[0].set_ylim(-.05, 1.05)
-            axs[0].set_yticks(np.arange(0.0, 1.5, .5))
-            axs[1].tick_params(left = False)
-            fig.supxlabel("Time", y = 0)
-            # Split population label, pinned by baseline on the right
-            lo, hi = axs[1].get_ylim()
-            yf = lambda v: (v - lo) / (hi - lo)
-            t1 = axs[1].text(0.0, yf(0.75), r"$\expval*{\kbproj1(t)}$",
-                             transform = axs[1].transAxes, rotation = 270,
-                             va = "baseline", ha = "center")
-            t0 = axs[1].text(0.0, yf(0.25), r"$\expval*{\kbproj0(t)}$",
-                             transform = axs[1].transAxes, rotation = 270,
-                             va = "baseline", ha = "center")
-            GridPlt._pin_text(axs[1], t1, "right")
-            GridPlt._pin_text(axs[1], t0, "right")
-            # Legend bar (page 1) copied from this population figure, then the
-            # legend-free population body (page 2).
-            handles, labels = axs[0].get_legend_handles_labels()
-            x0, x1 = GridPlt._legend_xy(list(axs))
-            GridPlt._legend_bar(handles, labels, x0, x1, pdf)
-            pdf.savefig(fig)
-            plt.close(fig)
-
-        # Figure 2 & 3. Population + Autocorrelation & Crossing Correlation
+        # Figures 1-3. Autocorrelation & crossing correlation (for a two-window
+        # config the population page is also emitted, by ``reim4gridplt``).
         GridPlt.reim4gridplt(
             biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
                          r"$\expval*{\sigma_x(t) \sigma_y(0)}$"],
             supxlabel = "Time",
             xlims     = xlims,
-            pop_lines = None if two_windows else pop_lines,
+            pop_lines = pop_lines,
             plot_data = [
                 [(results[n][0], results[n][3], *VARIANTS[n],
                   [-1, 1, 2], r"\ttfamily " + n.upper()) for n in VARIANTS],
