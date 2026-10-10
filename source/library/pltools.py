@@ -351,6 +351,9 @@ class GridPlt:
                 )
                 badges = GridPlt._reimgrid_panels(
                     axs, biylabel, plot_data, x_min, x_max, xticks)
+                for col in range(2):
+                    axs[0, col].xaxis.set_tick_params(labelbottom = False,
+                                                      bottom = False)
                 GridPlt._align_corner_badges(fig, badges)
                 GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig,
                                   legend = False,
@@ -450,6 +453,10 @@ class GridPlt:
             # Normalize
             if ylim is None:
                 GridPlt._normalize(ax)
+            # Hide the top row's x-ticks (shared with the lower row)
+            for col in range(2):
+                axs[0, col].xaxis.set_tick_params(labelbottom = False,
+                                                  bottom = False)
             # 3. Figure-level adjustments, legend, save, and close
             GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig,
                               legend = False,
