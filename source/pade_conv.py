@@ -10,6 +10,7 @@ from qutils import Pauli, basis, qubit, get_expval_ABrho0
 from fsutils import (load_config, save_time, load_moments, moments_filename,
                      load_npz, ensure_dir)
 from pltools import GridPlt, parse_xlims
+from matplotlib.ticker import FuncFormatter
 from mkct_pade_matrix.mkct_solver import MKCT_solver
 from mkct_pade_matrix.pade_scan import matrix_panel, log_range
 
@@ -135,8 +136,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     with PdfPages(pdf_path) as pdf:
         fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
         outer = fig.add_gridspec(1, 2, width_ratios = [3, 2], wspace = 0.30,
-                                 left = 0.08, right = 0.94, top = 0.92,
-                                 bottom = 0.14)
+                                 left = 0.08, right = 0.92, top = 0.96,
+                                 bottom = 0.12)
         # Left: the auto-/cross-correlation Re/Im 2x2 grid
         gs_l = outer[0].subgridspec(2, 2, wspace = 0.12, hspace = 0.15)
         axs = np.empty((2, 2), dtype = object)
@@ -148,17 +149,25 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
                 if r > 0:
                     kw['sharex'] = axs[0, c]
                 axs[r, c] = fig.add_subplot(gs_l[r, c], **kw)
+        biylabel = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
+                    r"$\expval*{\sigma_x(t) \sigma_y(0)}$"]
         badges = GridPlt._reimgrid_panels(
-            axs,
-            [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
-             r"$\expval*{\sigma_x(t) \sigma_y(0)}$"],
-            [lines(1), lines(2)], x_min, x_max, xticks)
+            axs, biylabel, [lines(1), lines(2)], x_min, x_max, xticks)
         for col in range(2):
             axs[0, col].xaxis.set_tick_params(labelbottom = False,
                                               bottom = False)
+        # Mirror the combined-page convention: the y-ticks (only +-1) and the
+        # y-label hug the outer (left) edge, leaving the inner column bare.
+        for row in range(2):
+            axl = axs[row, 0]
+            axl.set_yticks([-1, 1])
+            axl.yaxis.set_major_formatter(
+                FuncFormatter(lambda v, _: f"${v:+g}$"))
+            axl.set_ylabel(biylabel[row], rotation = 90, labelpad = 15)
+            axl.yaxis.set_label_position("left")
+            axs[row, 1].set_ylabel("")
+            GridPlt._pin_ylabel(axl, "left")
         GridPlt._align_corner_badges(fig, badges)
-        for a in (axs[0, 1], axs[1, 1]):
-            GridPlt._pin_ylabel(a, "right")
         # Right: the square error matrix on top, its colour bar beneath it
         gs_r = outer[1].subgridspec(2, 1, height_ratios = [6, 1], hspace = 0.35)
         ax_h = fig.add_subplot(gs_r[0])
