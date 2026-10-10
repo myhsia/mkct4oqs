@@ -70,22 +70,33 @@ def main(prefix: str, group: str = "mkct"):
     with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
         # Figure 1. Populations (standalone page only for the two-window case)
         if two_windows:
-            fig = plt.figure()
+            fig = plt.figure(figsize = (7, 4.5))
             ax = fig.add_subplot(111)
+            fig.subplots_adjust(left = 0.08, right = 0.92,
+                                top = 0.96, bottom = 0.12)
             GridPlt._plot_lines(ax, pop_lines, take_real = True)
             ax.set_xlabel(r"Time")
             ax.set_xlim(xlims[-2])
             ax.set_xticks(np.arange(x_min, x_max + (x_max - x_min) / x_step,
                                     (x_max - x_min) / x_step))
-            ax.set_ylabel(
-                r"$\expval*{\kbproj0(t)}$\qquad $\expval*{\kbproj1(t)}$",
-                rotation = 270, labelpad = 15)
-            ax.yaxis.set_label_position("right")
             ax.set_ylim(-.05, 1.05)
             ax.set_yticks(np.arange(0.0, 1.5, .5))
-            plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
-                       loc  = "lower left", borderaxespad  = 0,
-                       ncol = len(VARIANTS))
+            # Split population label, pinned by baseline on the right
+            lo, hi = ax.get_ylim()
+            yf = lambda v: (v - lo) / (hi - lo)
+            t1 = ax.text(0.0, yf(0.75), r"$\expval*{\kbproj1(t)}$",
+                         transform = ax.transAxes, rotation = 270,
+                         va = "baseline", ha = "center")
+            t0 = ax.text(0.0, yf(0.25), r"$\expval*{\kbproj0(t)}$",
+                         transform = ax.transAxes, rotation = 270,
+                         va = "baseline", ha = "center")
+            GridPlt._pin_text(ax, t1, "right")
+            GridPlt._pin_text(ax, t0, "right")
+            # Legend bar (page 1) copied from this population figure, then the
+            # legend-free population body (page 2).
+            handles, labels = ax.get_legend_handles_labels()
+            x0, x1 = GridPlt._legend_xy([ax])
+            GridPlt._legend_bar(handles, labels, x0, x1, pdf)
             pdf.savefig(fig)
             plt.close(fig)
 
@@ -154,6 +165,7 @@ def main(prefix: str, group: str = "mkct"):
             plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
                        loc  = "lower left", borderaxespad  = 0,
                        ncol = 4)
+            GridPlt._pin_ylabel(ax, "right")
             pdf.savefig(fig)
             plt.close(fig)
 

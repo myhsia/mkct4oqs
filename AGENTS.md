@@ -125,6 +125,10 @@ Library in `./source/library`:
   `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
 - **Figure colours** (`npzplot.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
+- **Figure side labels** (`library/pltools.py`): the left/right y-labels and the K-population split texts
+  are pinned by their **baseline** at `GridPlt.LABEL_BASE_PT` (10.3 pt) from the spine, via
+  `_pin_ylabel`/`_pin_text` + `set_label_coords` (never measured by ink); matplotlib's
+  `fig.align_ylabels` is not used, so a descender (e.g. a subscript `y`) cannot shift the label.
 - **Output schema**: results are written with `fsutils.save_time` as
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`); `<tag>` is `qhm/qah/chm/cah`,
   `heom`, or `fssh_<case>`.
@@ -195,13 +199,13 @@ the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body*
 and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend (7×4.5 in, 14:9;
 `GridPlt.reim4gridplt(..., pop_lines=...)`); page 3 the **coherence± body** (14:9, no legend; plain
 `reim4gridplt` without `pop_lines`); and, for `mkct@`, page 4 the **bath kernels** (7×5 in, 14:10, with
-its own legend). A cut (two-window) PDF keeps the original 6 separate pages (population; auto; cross;
-coherence+; coherence−; bath kernel) at the default size; the last page is the bath-kernel plot. In the
-manuscript the legend bar is included once per LaTeX figure via `\legendbar{X}` (page 1), and
-`\benchfig{X}` / `\benchrow{group}{X}` include the legend-free body (page 2); `\figrowthree{X}{tag}` shows
-the cut pages 1–3. The manuscript presents the reference scenario (`A`) as a two-row `\benchrow` benchmark
+its own legend). A cut (two-window) PDF is analogous: page 1 the legend bar (14:1), pages 2–6 the
+legend-free 14:9 bodies (population; auto; cross; coherence+; coherence−), and, for `mkct@`, page 7 the
+bath kernel (14:10). In the manuscript the legend bar is included once per LaTeX figure via `\legendbar{X}`
+(page 1), and `\benchfig{X}` / `\benchrow{group}{X}` include the legend-free body (page 2). The manuscript
+presents the reference scenario (`A`) as a two-row `\benchrow` benchmark
 (top `mkct@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM) plus its bath-kernel page (page 4), the quadratic
-coupling (`K`, cut) as a full-width `\figrowthree` inside `\onecolumngrid`, and each `B`–`J` robustness
+coupling (`K`, cut) as a single-column float (`\legendbar` + pages 2–4), and each `B`–`J` robustness
 scenario as a single-column `\benchfig` (`mkct@` only); all copies live in `context/figures/`. Floats
 always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` environment inside
 `\onecolumngrid` … `\twocolumngrid` (RevTeX), never `figure*`.
