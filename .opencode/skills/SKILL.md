@@ -230,6 +230,10 @@ MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + 
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/5)*100 %`), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`.
+The markdown ranks the 20 smallest-error pairs per config (worst to best); the JSON keeps every pair,
+recording infeasible (singular) ones as `null`. The five observables are the population, the two
+coherences, the autocorrelation, and the cross-correlation, compared as complex series over the full
+`[0, tf]`.
 
 ### 6. Bath kernels
 
@@ -239,6 +243,15 @@ $n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`,
 `eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). `npzplot.py` appends a bath-kernel
 page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last page of
 `mkct@<prefix>.pdf`. The manuscript includes only the `A-base_line` kernel page.
+
+### 7. Padé-convergence figure
+
+[`./source/pade_conv.py`](./source/pade_conv.py) solves the QHM GQME for the reference scenario at
+the three Padé orders `[4/9]`, `[5/13]`, `[9/13]`, saves
+`output/data/<prefix>/{pop,corr,xorr}_pade<m>-<n>.npz` through `save_time`, and writes
+`output/figures/pade@<prefix>.pdf` (page 1 the 14:1 legend bar, page 2 the 14:9 combined body,
+population left and auto-/cross-correlation right) overlaying the existing HEOM reference. The
+manuscript's convergence figure includes pages 1–2 of `pade@A-base_line.pdf`.
 
 ## Conventions
 
@@ -261,6 +274,7 @@ page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last
 
 ```bash
 python moments.py && python heom.py && python sh.py && python mkct_matrix.py && python npzplot.py
+python pade_conv.py                                       # Padé-convergence figure (QHM)
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
 ```
