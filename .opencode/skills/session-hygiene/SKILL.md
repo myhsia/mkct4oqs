@@ -1,6 +1,6 @@
 ---
 name: session-hygiene
-description: Keep OpenCode sessions small and well-scoped to avoid context limits — inventory sessions, prune only redundant bulk (no information lost), split multi-topic sessions, and enforce the session-title convention.
+description: Keep OpenCode sessions under the context limit by keeping each session whole and opening a new branch session to continue (a little overlap is fine); compact or split only on explicit request; never edit the session store by hand.
 license: MIT
 compatibility: opencode
 metadata:
@@ -10,7 +10,7 @@ metadata:
 
 # Session hygiene (avoid context limits)
 
-Use when sessions grow long, when the context window bites, or when asked to prune, tidy, rename,
+Use when sessions grow long, when the context window bites, or when asked to tidy, rename, continue,
 or split sessions in the current project.
 
 ## Hard rule
@@ -34,13 +34,12 @@ recovering it required re-adding `model` from `session_v2.model` and `VACUUM`.
 
 ## Decide per session
 
-- **Multi-topic -> split.** A title listing several unrelated things, or a session that drifted
-  between subjects, marks a "meaning gap": the natural place to start a new session so each stays
-  under the context window.
-- **Long -> spill.** High message count or token total: carry the next topic in a new session
-  rather than growing one huge session.
-- **Rubbish -> prune.** Only redundant bulk (repeated large tool output); never content, never by
-  hand.
+- **Long -> branch.** When a topic gets long, open a **new** session (a branch, like a bus 支线) for the
+  continuation and write a short handoff line. A little duplication of context between the main
+  session and its branch is fine — prefer that over shrinking the original.
+- **Multi-topic -> split only if obvious.** Split into parts only when the themes are clearly
+  different; otherwise keep the session whole and branch for the next topic.
+- **Do not compact by default.** See below.
 
 ## Session titles
 
@@ -54,16 +53,19 @@ Convention: `type(things): short sentence covering all items (several words)` wi
 
 Rename with the OpenCode session-rename tool (or the TUI); keep the session id stable.
 
-## Pruning
+## Compaction (opt-in only)
 
-- Rely on `compaction` in the project `opencode.json` (`keep.tokens`, `buffer`). V2 is
-  checkpoint-based and ignores the V1 `prune` / `tail_turns` fields.
-- "No information lost" means dropping only duplicated tool-output bulk, never decisions or
-  findings.
+- Default is **no compaction**: keep the session whole and branch instead. Compaction is the only
+  native context-reducer (`POST /api/session/{id}/compact`); it keeps the recent `keep.tokens`
+  (60000) verbatim and summarizes the rest, so it is lossy in-context. Raw messages are never
+  deleted, but there is no native un-compact.
+- V2 is checkpoint-based and ignores the V1 `prune` / `tail_turns` fields.
 
-## Splitting
+## Branching and splitting
 
-- `opencode session export <id>` then `opencode session import` to carry a topically-scoped subset
-  into a new session; title each part by the convention above.
-- Prefer starting a fresh session for a new topic over extending a large one, so no single session
-  drifts toward the context limit.
+- **Branch (preferred):** continue in a new session titled by the convention above, carrying a short
+  handoff note. Overlap with the parent is acceptable.
+- **Split (rare):** only when themes are obviously different. `POST /api/session/{id}/fork` takes
+  `{ before: <msg_id> }` and returns **one** new session (a branch, not a partition);
+  `opencode session export` / `import` can move a subset manually. Fork does not carve one session
+  into several.
