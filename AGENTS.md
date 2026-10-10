@@ -19,6 +19,17 @@ Any tool that reads files (`read`, `glob`, `grep`, `bash` with file-reading comm
 Scientific background, MKCT theory, and the former/current work are described in
 [`.opencode/skills/SKILL.md`](./.opencode/skills/SKILL.md); load the `mkct` skill for the physics.
 
+## Daily upkeep (`opencode-hpc-update`)
+
+Not a scheduled job and never runs on its own --- it rides along with a message. When a user message
+arrives, quietly consult `.opencode/scripts/update-due.sh` (from the repository root). If it prints
+`DUE`, load the `opencode-hpc-update` skill, refresh the config, and stamp the day with
+`.opencode/scripts/update-due.sh --mark`; otherwise carry on normally, without mentioning it.
+
+Timing is Asia/Shanghai (GMT+0800), at most once per calendar day: due from 17:00 onward on a day not
+yet checked, or immediately on the next day's first message if a whole day passed with no session.
+The last check date is kept in `.opencode/.update-check` (gitignored).
+
 ## Working with this repository
 
 - **Preserve the user's uncommitted changes.** If `git status` shows uncommitted changes you did
