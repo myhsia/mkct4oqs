@@ -69,6 +69,19 @@ class GridPlt:
         return None
 
     @staticmethod
+    def _cut_windows(xlims) -> tuple:
+        """The two display windows (earlier left, later right) and their
+        combined xticks, from a 4-entry calculation-order ``xlims``."""
+        x_lo, s_lo, x_hi, s_hi = xlims[2], xlims[3], xlims[0], xlims[1]
+        windows = [x_lo, x_hi]
+        xticks = np.concatenate((
+            np.arange( x_lo[0],  int(x_lo[1] + 1),
+                      (x_lo[1] - x_lo[0]) / s_lo),
+           -np.arange(-x_hi[1], -int(x_hi[0] - 1),
+                      (x_hi[1] - x_hi[0]) / s_hi)))
+        return windows, xticks
+
+    @staticmethod
     def _normalize(ax, ylim: list[float] | None = None) -> None:
         if ylim is None:
             return
@@ -372,13 +385,7 @@ class GridPlt:
             return fig, axs
         # ``xlims`` arrives in calculation order (larger window first); swap
         # the two windows back so the earlier one is displayed on the left.
-        x_lo, s_lo, x_hi, s_hi = xlims[2], xlims[3], xlims[0], xlims[1]
-        windows = [x_lo, x_hi]
-        xticks = np.concatenate((
-            np.arange( x_lo[0],  int(x_lo[1] + 1),
-                      (x_lo[1] - x_lo[0])/s_lo),
-           -np.arange(-x_hi[1], -int(x_hi[0] - 1),
-                      (x_hi[1] - x_hi[0])/s_hi)))
+        windows, xticks = GridPlt._cut_windows(xlims)
         figs = []
         axss = []
         # Create one two-window 2x2 figure per quantity (one pdf page each)
