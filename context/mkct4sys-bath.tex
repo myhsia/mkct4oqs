@@ -11,9 +11,9 @@
 \captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
 \hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
 \newcommand \legendbar [1]{%
-  \includegraphics[width = \linewidth, page = 1]{matrix@#1.pdf}}
+  \includegraphics[width = \linewidth, page = 1]{mkct@#1.pdf}}
 \newcommand \benchfig [1]{%
-  \includegraphics[width = \linewidth, page = 2]{matrix@#1.pdf}}
+  \includegraphics[width = \linewidth, page = 2]{mkct@#1.pdf}}
 \newcommand \figrowthree [2]{%
   \begin{minipage}{.32\linewidth}\centering
     \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}
@@ -918,7 +918,7 @@ equilibrium polarisation.
 \begin{figure}[htbp]
   \centering
   \legendbar{A-base_line}\\
-  \benchrow{matrix}{A-base_line}\\
+  \benchrow{mkct}{A-base_line}\\
   \benchrow{fssh}{A-base_line}
   \caption{Reference scenario, with the HEOM reference (black). Top row:
     MKCT; bottom row: FSSH. Left: populations; right: auto- and
@@ -972,7 +972,7 @@ when $\alpha_2 = 0$.
 
 \begin{figure}[htbp]
   \centering
-  \figrowthree{matrix}{K-linear_quad}
+  \figrowthree{mkct}{K-linear_quad}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     case. The two populations do not cross within the simulated window.}
@@ -1523,7 +1523,7 @@ $n \le 2$, while the full solution uses higher orders.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width = \linewidth, page = 4]{matrix@A-base_line.pdf}
+  \includegraphics[width = \linewidth, page = 4]{mkct@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
     order $n$: $\theta_n(0,0)$, $\eta_n^{\text{(q)}}(0,0)$, $\eta_n^{\text{(q)}}(0,1)$,
     and $\eta_n^{\text{(c)}}(0,0)$, in rescaled units on a logarithmic scale. The two

@@ -76,8 +76,8 @@ Running scripts in `./source`:
 - `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.
 - `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
 - `sh.py` — surface-hopping reference dynamics (FSSH).
-- `npzplot.py` — figures; writes two groups of PDFs per config: `matrix@` (MKCT + HEOM) and `fssh@`
-  (FSSH + HEOM); appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `matrix@`
+- `npzplot.py` — figures; writes two groups of PDFs per config: `mkct@` (MKCT + HEOM) and `fssh@`
+  (FSSH + HEOM); appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `mkct@`
   from `bathker.npz`.
 
 Library in `./source/library`:
@@ -137,7 +137,7 @@ python heom.py             # 2. reference dynamics
 python sh.py               # 3. surface-hopping reference (long-running)
 python mkct_matrix.py      # 4. matrix MKCT + solve
 python mkct_scalar.py      #    scalar MKCT (optional)
-python npzplot.py          # 5. figures (matrix@ / fssh@)
+python npzplot.py          # 5. figures (mkct@ / fssh@)
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
@@ -183,15 +183,15 @@ page 1 the **legend bar** — a 7×0.5 in (14:1) legend-only strip copied from t
 the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body** — population on the left
 and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend (7×4.5 in, 14:9;
 `GridPlt.reim4gridplt(..., pop_lines=...)`); page 3 the **coherence± body** (14:9, no legend; plain
-`reim4gridplt` without `pop_lines`); and, for `matrix@`, page 4 the **bath kernels** (7×5 in, 14:10, with
+`reim4gridplt` without `pop_lines`); and, for `mkct@`, page 4 the **bath kernels** (7×5 in, 14:10, with
 its own legend). A cut (two-window) PDF keeps the original 6 separate pages (population; auto; cross;
 coherence+; coherence−; bath kernel) at the default size; the last page is the bath-kernel plot. In the
 manuscript the legend bar is included once per LaTeX figure via `\legendbar{X}` (page 1), and
 `\benchfig{X}` / `\benchrow{group}{X}` include the legend-free body (page 2); `\figrowthree{X}{tag}` shows
 the cut pages 1–3. The manuscript presents the reference scenario (`A`) as a two-row `\benchrow` benchmark
-(top `matrix@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM) plus its bath-kernel page (page 4), the quadratic
+(top `mkct@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM) plus its bath-kernel page (page 4), the quadratic
 coupling (`K`, cut) as a full-width `\figrowthree` inside `\onecolumngrid`, and each `B`–`J` robustness
-scenario as a single-column `\benchfig` (`matrix@` only); all copies live in `context/figures/`. Floats
+scenario as a single-column `\benchfig` (`mkct@` only); all copies live in `context/figures/`. Floats
 always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` environment inside
 `\onecolumngrid` … `\twocolumngrid` (RevTeX), never `figure*`.
 
