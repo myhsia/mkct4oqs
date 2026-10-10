@@ -8,9 +8,13 @@ relative L2 error
     E(m, n) = sum_obs || y_obs - y'_obs ||_2 / || y_obs ||_2
 
 over ``obs = {population, cohe+, cohe-, C_mu, C_x}`` on the full ``[0, tf]``
-grid.  The script ranks the pairs and writes a markdown table (under
-``./output``) of the ``K_TOP`` smallest-error pairs per config, reporting the
-mean relative error ``(E / N_OBS) * 100 %``.
+grid.  Every pair is ranked, and the script writes
+
+    output/pade_scan_results.json   all pairs (infeasible pairs as ``null``)
+    output/pade_scan.md             the full worst-to-best ranking per config
+    output/figures/pade_scan.pdf    the error matrix over the admissible grid
+
+reporting the mean relative error ``(E / N_OBS) * 100 %``.
 
 Run from anywhere::
 
@@ -18,8 +22,10 @@ Run from anywhere::
     python source/library/mkct_pade_matrix/pade_scan.py --rescan   # force a fresh scan
 """
 
-import contextlib, io, json, os, sys, time
+import contextlib, io, json, math, os, sys, time
 import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
 
 SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(SOURCE_DIR, "library"))
@@ -45,10 +51,12 @@ RUNLIST = [
 ]
 
 N_OBS = 5            # population, cohe+, cohe-, C_mu, C_x
-K_TOP = 20           # how many smallest-error pairs to report
+DECADES = 3.0        # colour-bar span (decades of the mean relative error)
 OUT_DIR = os.path.join(SOURCE_DIR, "output")
+FIG_DIR = os.path.join(OUT_DIR, "figures")
 MD_PATH = os.path.join(OUT_DIR, "pade_scan.md")
 JSON_PATH = os.path.join(OUT_DIR, "pade_scan_results.json")
+HEATMAP_PATH = os.path.join(FIG_DIR, "pade_scan.pdf")
 
 X, Y = Pauli("x"), Pauli("y")
 P_list = [basis(2, 0, kind="ketbra"), basis(2, 1, kind="ketbra")]
@@ -66,9 +74,8 @@ def _rnorm(y):
 
 
 def _interp(yh, th, t):
-    x = np.linspace(0, 1, len(t))
-    xh = np.linspace(0, 1, len(th))
-    return np.interp(x, xh, yh.real) + 1j * np.interp(x, xh, yh.imag)
+    """Resample the HEOM reference ``yh(th)`` onto the MKCT times ``t``."""
+    return np.interp(t, th, yh.real) + 1j * np.interp(t, th, yh.imag)
 
 
 def scan_config(prefix):
@@ -126,32 +133,109 @@ def scan_config(prefix):
     return res
 
 
-def _fmt(r):
-    return f"N{r['Nmax']} = ({r['m']}, {r['n']}) + 2: {r['E'] / N_OBS * 100:.4g}%"
-
-
-def write_markdown(raw, k=K_TOP, path=MD_PATH):
-    header = ["config"] + [f"#{i + 1}" for i in range(k)]
+def write_markdown(raw, path=MD_PATH):
+    """Full worst-to-best ranking of every feasible pair, per config."""
     lines = [
         "# Pade-order scan (QHM vs HEOM)", "",
         "Error metric: `E = sum_obs ||y_obs - y'_obs||_2 / ||y_obs||_2` over the "
-        "full `[0, tf]` (complex), QHM vs HEOM; tabulated as the **mean relative "
-        "error** `(E/5)*100%` (obs: population, cohe+, cohe-, C_mu, C_x).",
-        f"Each row lists the **{k} smallest-error** valid pairs, ordered by error "
-        "from **largest (#1) to smallest (#k)**.",
-        "`Nmax = m + n + 2`; pairs `m, n >= 2`; infeasible (singular) pairs "
-        "excluded.", "",
-        "| " + " | ".join(header) + " |",
-        "|" + "---|" * len(header),
+        "full `[0, tf]` (complex), QHM vs HEOM; the tables report the **mean "
+        "relative error** `(E/5)*100%` (obs: population, cohe+, cohe-, C_mu, "
+        "C_x).",
+        "`Nmax = m + n + 2`; pairs satisfy `m, n >= 2` and singular/infeasible "
+        "pairs are excluded. Each config lists **every feasible pair**, ordered "
+        "from **largest (#1)** to **smallest** error.", "",
+        "| config | best (m, n) | Nmax | mean error (%) | feasible pairs |",
+        "|---|---|---:|---:|---:|",
     ]
     for prefix in RUNLIST:
         feas = sorted([r for r in raw[prefix] if np.isfinite(r["E"])],
-                      key=lambda r: r["E"])[:k]
-        cells = [_fmt(r) for r in reversed(feas)]
-        lines.append("| " + prefix + " | " + " | ".join(cells) + " |")
+                      key=lambda r: r["E"])
+        b = feas[0]
+        lines.append(f"| {prefix} | ({b['m']}, {b['n']}) | {b['Nmax']} | "
+                     f"{b['E'] / N_OBS * 100:.4g} | {len(feas)} |")
+    for prefix in RUNLIST:
+        feas = sorted([r for r in raw[prefix] if np.isfinite(r["E"])],
+                      key=lambda r: r["E"])
+        lines += ["", f"## {prefix}", "",
+                  "| # | m | n | Nmax | mean error (%) |",
+                  "|---:|---:|---:|---:|---:|"]
+        for i, r in enumerate(reversed(feas), start=1):
+            lines.append(f"| {i} | {r['m']} | {r['n']} | {r['Nmax']} | "
+                         f"{r['E'] / N_OBS * 100:.4g} |")
     ensure_dir(os.path.dirname(path))
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
+    print("WROTE", path, flush=True)
+
+
+def _matrix_values(rows):
+    """Dense ``[n, m]`` mean-error array (%) and its ``m``/``n`` maxima."""
+    mmax = max(r["m"] for r in rows)
+    nmax = max(r["n"] for r in rows)
+    Er = np.full((nmax + 1, mmax + 1), np.nan)
+    for r in rows:
+        if np.isfinite(r["E"]):
+            Er[r["n"], r["m"]] = r["E"] / N_OBS * 100.0
+    return Er, mmax, nmax
+
+
+def log_range(rows):
+    """Colour limits ``(vmin, vmax)`` for the ``log10`` mean error (%).
+
+    The window starts at the smallest finite error and spans ``DECADES``
+    decades; larger (divergent) errors saturate at the top of the scale.
+    """
+    vals = [np.log10(r["E"] / N_OBS * 100.0) for r in rows
+            if np.isfinite(r["E"]) and r["E"] > 0]
+    vmin = float(min(vals))
+    return vmin, vmin + DECADES
+
+
+def matrix_panel(ax, rows, vmin, vmax, marks=(), fontsize=11):
+    """Draw the ``E(m, n)`` matrix on ``ax``.
+
+    The best pair is starred and each pair in ``marks`` (other than the best)
+    is ringed; returns the mappable for a shared colour bar.
+    """
+    Er, mmax, nmax = _matrix_values(rows)
+    Z = np.clip(np.log10(Er), vmin, vmax)
+    pcm = ax.pcolormesh(np.arange(mmax + 2) - 0.5, np.arange(nmax + 2) - 0.5,
+                        Z, cmap="viridis", vmin=vmin, vmax=vmax, shading="flat")
+    best = min((r for r in rows if np.isfinite(r["E"])), key=lambda r: r["E"])
+    ax.plot(best["m"], best["n"], marker="*", ms=13, mfc="none", mec="red",
+            mew=1.6)
+    for (m, n) in marks:
+        if (m, n) != (best["m"], best["n"]):
+            ax.plot(m, n, marker="o", ms=9, mfc="none", mec="white", mew=1.6)
+    ax.set_xlabel("$m$", fontsize=fontsize)
+    ax.set_ylabel("$n$", fontsize=fontsize)
+    return pcm
+
+
+def draw_heatmaps(raw, path=HEATMAP_PATH):
+    """Error matrix ``E(m, n)`` over the admissible grid, one panel per config."""
+    vmin, vmax = log_range([r for rows in raw.values() for r in rows])
+    ncol = 3
+    nrow = math.ceil(len(RUNLIST) / ncol)
+    fig, axs = plt.subplots(nrow, ncol, figsize=(11.0, 8.5), squeeze=False)
+    pcm = None
+    for ax, prefix in zip(axs.flat, RUNLIST):
+        pcm = matrix_panel(ax, raw[prefix], vmin, vmax)
+        b = min((r for r in raw[prefix] if np.isfinite(r["E"])),
+                key=lambda r: r["E"])
+        ax.set_title(f"{prefix}\nbest ({b['m']}, {b['n']}) "
+                     f"{b['E'] / N_OBS * 100:.2f}%", fontsize=11)
+    for ax in axs.flat[len(RUNLIST):]:
+        ax.axis("off")
+    fig.subplots_adjust(left=0.06, right=0.90, top=0.94, bottom=0.07,
+                        hspace=0.60, wspace=0.30)
+    cax = fig.add_axes([0.915, 0.15, 0.015, 0.7])
+    fig.colorbar(pcm, cax=cax,
+                 label=r"$\log_{10}$ mean relative error (\%)")
+    ensure_dir(FIG_DIR)
+    with PdfPages(path) as pdf:
+        pdf.savefig(fig)
+    plt.close(fig)
     print("WROTE", path, flush=True)
 
 
@@ -190,6 +274,7 @@ def main(rescan: bool = False):
         json.dump(_to_jsonable(raw), f, indent=2)
     print("WROTE", JSON_PATH, flush=True)
     write_markdown(raw)
+    draw_heatmaps(raw)
 
 
 if __name__ == "__main__":

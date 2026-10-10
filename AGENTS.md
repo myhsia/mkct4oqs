@@ -8,11 +8,12 @@ The following directories, files, and patterns MUST NOT be read or accessed unde
 - `**/__pycache__/`
 - `**/*_legacy/`
 
-Additionally, `./output/` and all its subdirectories except for `./output/data/` and `./output/moments/` must NOT be read or accessed:
+Additionally, `./output/` and all its subdirectories except for `./output/data/`, `./output/moments/`, and the Padé-scan report must NOT be read or accessed:
 
 - `output/` (deny all)
 - `output/data/` (allow — this is one exception)
 - `output/moments/` (allow — this is another exception)
+- `output/pade_scan.md`, `output/pade_scan_results.json` (allow — the Padé-scan report)
 
 Any tool that reads files (`read`, `glob`, `grep`, `bash` with file-reading commands) must respect these restrictions.
 
@@ -96,16 +97,21 @@ Running scripts in `./source`:
 - `npzplot.py` — figures; writes two groups of PDFs per config: `mkct@` (MKCT + HEOM) and `fssh@`
   (FSSH + HEOM); appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `mkct@`
   from `bathker.npz`.
-- `pade_conv.py` — Padé-convergence figure for the reference scenario: solves the QHM GQME at the
-  orders `[4/9]`, `[5/13]`, `[9/13]`, saves `output/data/<prefix>/{pop,corr,xorr}_pade<m>-<n>.npz`
-  (via `save_time`), and writes `output/figures/pade@<prefix>.pdf` (legend bar + combined body)
-  overlaying the HEOM reference.
+- `pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
+  from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
+  back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
+  range), solves the QHM GQME at those orders, saves
+  `output/data/<prefix>/{corr,xorr}_pade<m>-<n>.npz` (via `save_time`), and writes
+  `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
+  auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
+  its colour bar (right; best pair starred, selected orders circled), all overlaying the HEOM
+  reference.
 
 Library in `./source/library`:
 
 - `symb_moments/` — symbolic moment hierarchy (Liouvillian, bath modes, generating function).
 - `mkct_pade_matrix/` — matrix MKCT solver (`mkct_solver.py`, `matrix_mori_gqme_solver.py`) plus
-  `pade_scan.py` (Padé-order scan vs HEOM).
+  `pade_scan.py` (Padé-order scan vs HEOM: full ranking + error-matrix heatmap).
 - `pade_mkct/`, `contfrac_mkct_legacy/` — legacy scalar solvers (reference only).
 - `surface_hopping/` — FSSH implementation (`bath.py`, `fssh.py`; `mash.py` retained unused) and `validation.py`.
 - `extended_heom.py`, `qutils.py`, `fsutils.py`, `pltools.py` — extended HEOM and shared utilities.
@@ -167,16 +173,17 @@ python npzplot.py          # 5. figures (mkct@ / fssh@)
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
 
-Padé-order scan (QHM vs HEOM): the markdown lists the 20 smallest-error pairs per config
-(worst to best), and the JSON records infeasible pairs as `null`; both are written under `output/`.
+Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`), the
+markdown lists the full worst-to-best ranking per config, and `output/figures/pade_scan.pdf` shows
+the error matrix over the admissible `(m, n)` grid.
 
 ```bash
 python library/mkct_pade_matrix/pade_scan.py            # reuse cached JSON
 python library/mkct_pade_matrix/pade_scan.py --rescan   # fresh scan
 ```
 
-Padé-convergence figure for the reference scenario (QHM at three orders + HEOM), writes
-`output/figures/pade@A-base_line.pdf`:
+Padé-convergence figure for the reference scenario (QHM at three scan-selected orders + HEOM),
+writes `output/figures/pade@A-base_line.pdf`:
 
 ```bash
 python pade_conv.py
@@ -226,8 +233,9 @@ presents the reference scenario (`A`) as a two-row `\benchrow` benchmark
 coupling (`K`, cut) as a single-column float (`\legendbar` + pages 2–4), and each `B`–`J` robustness
 scenario as a single-column `\benchfig` (`mkct@` only); all copies live in `context/figures/`. The
 Padé-convergence figure (`pade_conv.py`) reuses the same bar + body layout for the reference
-scenario, overlaying the three Padé orders with HEOM, as `pade@A-base_line.pdf` (page 1 the bar,
-page 2 the combined body). Floats
+scenario, overlaying the Padé orders with HEOM, as `pade@A-base_line.pdf` (page 1 the bar, page 2
+the correlations beside the square reference-scenario error matrix, best pair starred and selected
+orders circled). Floats
 always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` environment inside
 `\onecolumngrid` … `\twocolumngrid` (RevTeX), never `figure*`.
 

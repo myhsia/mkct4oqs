@@ -1,0 +1,196 @@
+# %%
+import json
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+import os, sys
+sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
+sys.pycache_prefix = os.path.abspath("./output/pycache")
+from qutils import Pauli, basis, qubit, get_expval_ABrho0
+from fsutils import (load_config, save_time, load_moments, moments_filename,
+                     load_npz, ensure_dir)
+from pltools import GridPlt, parse_xlims
+from mkct_pade_matrix.mkct_solver import MKCT_solver
+from mkct_pade_matrix.pade_scan import matrix_panel, log_range
+
+
+# Padé-convergence figure for the reference scenario (quantum harmonic case).
+# The displayed orders come from the Padé-order scan (``pade_scan.py``): the
+# explicit ``PICKS`` below or, when ``PICKS`` is None, the best-ranked pair plus
+# two others spanning the bounded error range.  ``pade@<prefix>.pdf`` has page 1
+# the 14:1 legend bar, page 2 the 14:9 combined body, and page 3 the
+# reference-scenario error matrix with the selected orders marked.  Results are
+# stored as ``{corr,xorr}_pade<m>-<n>.npz`` following ``npzplot.py``.
+PREFIX    = "A-base_line"
+CASE      = "qhm"
+SCAN_JSON = "./output/pade_scan_results.json"
+# Explicit Padé orders to display (set to None to use the scan rule below).
+PICKS     = [(6, 8), (2, 8), (3, 5), (2, 3)]
+N_OBS     = 5                       # observables in the scan metric
+CAP       = 100.0                   # keep pairs within 100x the best error
+# Colours assigned by accuracy, from most to least accurate.
+COLORS    = ["C2", "C3", "C0", "C4"]
+
+# Operators and time-zero states (shared with mkct_matrix.py).
+X, Y       = Pauli("x"), Pauli("y")
+basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                       basis(2, (1, 0)), basis(2, (1, 1))])
+rho0  = {"0": basis(2, 0, kind = "ketbra"),
+         "x": qubit(theta = 2 * np.pi/3, kind = "ketbra")}
+A     = {"corr": X, "xorr": X}
+Brho0 = {"corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
+
+
+def tag(m, n):
+    return f"pade{m}-{n}"
+
+
+def label(m, n):
+    return rf"$[{m}/{n}]$"
+
+
+def load_scan(prefix = PREFIX, path = SCAN_JSON):
+    """The feasible scan pairs for ``prefix`` (infeasible ones dropped)."""
+    with open(path) as f:
+        raw = json.load(f)
+    return [r for r in raw[prefix] if r["E"] is not None]
+
+
+def select_orders(rows):
+    """Best-ranked pair plus two others spanning the bounded error range.
+
+    Returns ``[(m, n, mean_error_percent), ...]`` from most to least accurate:
+    the smallest-error pair, and the median and worst pairs among those within
+    ``CAP`` times the best error (the divergent tail is excluded).
+    """
+    rows = sorted(rows, key = lambda r: r["E"])
+    bounded = [r for r in rows if r["E"] <= CAP * rows[0]["E"]]
+    idx = sorted({0, len(bounded) // 2, len(bounded) - 1})
+    return [(bounded[i]["m"], bounded[i]["n"],
+             bounded[i]["E"] / N_OBS * 100.0) for i in idx]
+
+
+def compute(prefix = PREFIX, case = CASE, picks = None):
+    """Solve the GQME at each selected Padé order and save pop/corr/xorr."""
+    picks        = picks or select_orders(load_scan(prefix))
+    params       = load_config(prefix)
+    rescale      = params["scale"]
+    xlims        = parse_xlims(params["xlims"], reorder = True)
+    moments      = load_moments("./output/moments/" + prefix + "/" +
+                                moments_filename(case, "matrix"))
+    solver       = MKCT_solver.init(moments, rescale = rescale)
+    d            = "./output/data/" + prefix + "/"
+    series       = []
+    for m, n, err in picks:
+        t, Ct = solver.solve_pade(
+            tf           = 20 * xlims[0][1],
+            tfout        = xlims[0][1],
+            dt           = 0.01,
+            kernel_order = 1,
+            pade_order   = (m, n),
+            conv_domain  = 'time',
+            pade_backend = 'scipy',
+            rtol         = 1e-8
+        )
+        # Auto correlation (normalised at t = 0) and cross correlation
+        C_mu  = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
+        C_mu /= C_mu[0]
+        C_x   = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
+        # Save to npz
+        save_time(t, C_mu, d, "corr_" + tag(m, n) + ".npz",
+                  identifier = "⟨μ(t)μ(0)⟩", compress = True)
+        save_time(t, C_x,  d, "xorr_" + tag(m, n) + ".npz",
+                  identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
+        series.append((label(m, n), t, C_mu, C_x))
+        print(f"selected ([{m}/{n}]): mean relative error {err:.4f}%",
+              flush = True)
+    return xlims, series
+
+
+def plot(prefix, xlims, series, picks, rows, pdf_path):
+    """Two-page figure: the legend bar, then the auto-/cross-correlation Re/Im
+    grid (left) beside the reference-scenario error matrix and its colour bar
+    (right, square on top with the colour map beneath)."""
+    d = "./output/data/" + prefix + "/"
+    th, Cmuh = load_npz(d + "corr_heom.npz")
+    _, Cxh   = load_npz(d + "xorr_heom.npz")
+    # HEOM first so it is drawn underneath, then the coloured Padé orders.
+    results = {"HEOM": (th, Cmuh, Cxh)}
+    styles  = {"HEOM": ("k", "-", 1.2, 1.0)}
+    for (lbl, t, cm, cx), color in zip(series, COLORS):
+        results[lbl] = (t, cm, cx)
+        styles[lbl]  = (color, "-", 1.5, 1.0)
+    labels = list(results)
+
+    def lines(q):
+        return [(results[lbl][0], results[lbl][q], *styles[lbl],
+                 [-1, 1, 2], lbl) for lbl in labels]
+
+    (x_min, x_max), x_step = xlims
+    xticks = np.arange(x_min, x_max + (x_max - x_min) / x_step,
+                       (x_max - x_min) / x_step)
+
+    ensure_dir("./output/figures")
+    with PdfPages(pdf_path) as pdf:
+        fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
+        outer = fig.add_gridspec(1, 2, width_ratios = [3, 2], wspace = 0.30,
+                                 left = 0.08, right = 0.94, top = 0.92,
+                                 bottom = 0.14)
+        # Left: the auto-/cross-correlation Re/Im 2x2 grid
+        gs_l = outer[0].subgridspec(2, 2, wspace = 0.12, hspace = 0.15)
+        axs = np.empty((2, 2), dtype = object)
+        for r in range(2):
+            for c in range(2):
+                kw = {}
+                if c > 0:
+                    kw['sharey'] = axs[r, 0]
+                if r > 0:
+                    kw['sharex'] = axs[0, c]
+                axs[r, c] = fig.add_subplot(gs_l[r, c], **kw)
+        badges = GridPlt._reimgrid_panels(
+            axs,
+            [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
+             r"$\expval*{\sigma_x(t) \sigma_y(0)}$"],
+            [lines(1), lines(2)], x_min, x_max, xticks)
+        GridPlt._align_corner_badges(fig, badges)
+        for a in (axs[0, 1], axs[1, 1]):
+            GridPlt._pin_ylabel(a, "right")
+        # Right: the square error matrix on top, its colour bar beneath it
+        gs_r = outer[1].subgridspec(2, 1, height_ratios = [6, 1], hspace = 0.35)
+        ax_h = fig.add_subplot(gs_r[0])
+        cax  = fig.add_subplot(gs_r[1])
+        vmin, vmax = log_range(rows)
+        pcm = matrix_panel(ax_h, rows, vmin, vmax,
+                           marks = [(m, n) for m, n, _ in picks], fontsize = 14)
+        ax_h.set_aspect("equal")
+        ax_h.tick_params(labelsize = 12)
+        cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
+        cb.set_label(r"$\log_{10}$ mean relative error (\%)", fontsize = 12)
+        cax.tick_params(labelsize = 12)
+        # Legend bar page, then the body ("Time" under the correlation grid)
+        handles, hlabels = axs[0, 0].get_legend_handles_labels()
+        GridPlt._legend_bar(handles, hlabels, axs[0, 0].get_position().x0,
+                            ax_h.get_position().x1, pdf)
+        xc = 0.5 * (axs[0, 0].get_position().x0
+                    + axs[0, 1].get_position().x1)
+        fig.supxlabel("Time", x = xc, y = 0.01)
+        pdf.savefig(fig)
+        plt.close(fig)
+
+
+def main(prefix = PREFIX, case = CASE):
+    rows = load_scan(prefix)
+    if PICKS is None:
+        picks = select_orders(rows)
+    else:
+        err = {(r["m"], r["n"]): r["E"] / N_OBS * 100.0 for r in rows}
+        picks = [(m, n, err[(m, n)]) for m, n in PICKS]
+    xlims, series = compute(prefix, case, picks)
+    plot(prefix, xlims, series, picks, rows,
+         "./output/figures/pade@" + prefix + ".pdf")
+
+
+if __name__ == "__main__":
+    main()
+
+# %%
