@@ -71,7 +71,7 @@ def main(prefix: str, group: str = "mkct"):
         if two_windows:
             windows, wticks = GridPlt._cut_windows(xlims)
             fig, axs = plt.subplots(
-                1, 2, sharey = True, figsize = (7, 4.5),
+                1, 2, sharey = True, figsize = (GridPlt.W, GridPlt.H_BODY),
                 gridspec_kw = {'left': 0.08, 'right': 0.92, 'top': 0.96,
                                'bottom': 0.12, 'wspace': 0.05,
                                'width_ratios': [3, 2]})
@@ -136,7 +136,7 @@ def main(prefix: str, group: str = "mkct"):
         if group == "mkct" and os.path.exists(kfile):
             K = np.load(kfile)
             kn = K["n"]
-            fig = plt.figure(figsize = (7, 5.0))
+            fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_LEGEND))
             ax = fig.add_subplot(111)
             fig.subplots_adjust(left = 0.08, right = 0.92)
             ax.semilogy(kn, K["theta"],    color = "k",  ls = "-",  lw = 1.5,
