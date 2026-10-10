@@ -96,6 +96,10 @@ Running scripts in `./source`:
 - `npzplot.py` — figures; writes two groups of PDFs per config: `mkct@` (MKCT + HEOM) and `fssh@`
   (FSSH + HEOM); appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `mkct@`
   from `bathker.npz`.
+- `pade_conv.py` — Padé-convergence figure for the reference scenario: solves the QHM GQME at the
+  orders `[4/9]`, `[5/13]`, `[9/13]`, saves `output/data/<prefix>/{pop,corr,xorr}_pade<m>-<n>.npz`
+  (via `save_time`), and writes `output/figures/pade@<prefix>.pdf` (legend bar + combined body)
+  overlaying the HEOM reference.
 
 Library in `./source/library`:
 
@@ -163,11 +167,19 @@ python npzplot.py          # 5. figures (mkct@ / fssh@)
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
 
-Padé-order scan (QHM vs HEOM), writes `output/pade_scan.md` and `output/pade_scan_results.json`:
+Padé-order scan (QHM vs HEOM): the markdown lists the 20 smallest-error pairs per config
+(worst to best), and the JSON records infeasible pairs as `null`; both are written under `output/`.
 
 ```bash
 python library/mkct_pade_matrix/pade_scan.py            # reuse cached JSON
 python library/mkct_pade_matrix/pade_scan.py --rescan   # fresh scan
+```
+
+Padé-convergence figure for the reference scenario (QHM at three orders + HEOM), writes
+`output/figures/pade@A-base_line.pdf`:
+
+```bash
+python pade_conv.py
 ```
 
 ## Manuscript (`./context`)
@@ -212,7 +224,10 @@ bath kernel (14:10). In the manuscript the legend bar is included once per LaTeX
 presents the reference scenario (`A`) as a two-row `\benchrow` benchmark
 (top `mkct@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM) plus its bath-kernel page (page 4), the quadratic
 coupling (`K`, cut) as a single-column float (`\legendbar` + pages 2–4), and each `B`–`J` robustness
-scenario as a single-column `\benchfig` (`mkct@` only); all copies live in `context/figures/`. Floats
+scenario as a single-column `\benchfig` (`mkct@` only); all copies live in `context/figures/`. The
+Padé-convergence figure (`pade_conv.py`) reuses the same bar + body layout for the reference
+scenario, overlaying the three Padé orders with HEOM, as `pade@A-base_line.pdf` (page 1 the bar,
+page 2 the combined body). Floats
 always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` environment inside
 `\onecolumngrid` … `\twocolumngrid` (RevTeX), never `figure*`.
 
