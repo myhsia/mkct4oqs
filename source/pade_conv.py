@@ -30,6 +30,7 @@ N_OBS     = 5                       # observables in the scan metric
 CAP       = 100.0                   # keep pairs within 100x the best error
 # Colours assigned by accuracy, from most to least accurate.
 COLORS    = ["C2", "C3", "C0", "C4"]
+HEOM_LABEL = r"\ttfamily HEOM"      # legend label for the reference
 
 # Operators and time-zero states (shared with mkct_matrix.py).
 X, Y       = Pauli("x"), Pauli("y")
@@ -46,7 +47,7 @@ def tag(m, n):
 
 
 def label(m, n):
-    return rf"$[{m}/{n}]$"
+    return rf"\ttfamily [{m}/{n}]"
 
 
 def load_scan(prefix = PREFIX, path = SCAN_JSON):
@@ -115,8 +116,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     th, Cmuh = load_npz(d + "corr_heom.npz")
     _, Cxh   = load_npz(d + "xorr_heom.npz")
     # HEOM first so it is drawn underneath, then the coloured Padé orders.
-    results = {"HEOM": (th, Cmuh, Cxh)}
-    styles  = {"HEOM": ("k", "-", 1.2, 1.0)}
+    results = {HEOM_LABEL: (th, Cmuh, Cxh)}
+    styles  = {HEOM_LABEL: ("k", "-", 1.2, 1.0)}
     for (lbl, t, cm, cx), color in zip(series, COLORS):
         results[lbl] = (t, cm, cx)
         styles[lbl]  = (color, "-", 1.5, 1.0)
@@ -152,6 +153,9 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
             [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
              r"$\expval*{\sigma_x(t) \sigma_y(0)}$"],
             [lines(1), lines(2)], x_min, x_max, xticks)
+        for col in range(2):
+            axs[0, col].xaxis.set_tick_params(labelbottom = False,
+                                              bottom = False)
         GridPlt._align_corner_badges(fig, badges)
         for a in (axs[0, 1], axs[1, 1]):
             GridPlt._pin_ylabel(a, "right")
@@ -161,12 +165,12 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         cax  = fig.add_subplot(gs_r[1])
         vmin, vmax = log_range(rows)
         pcm = matrix_panel(ax_h, rows, vmin, vmax,
-                           marks = [(m, n) for m, n, _ in picks], fontsize = 14)
+                           marks = [(m, n) for m, n, _ in picks])
         ax_h.set_aspect("equal")
-        ax_h.tick_params(labelsize = 12)
+        ax_h.tick_params(labelsize = 13)
         cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
-        cb.set_label(r"$\log_{10}$ mean relative error (\%)", fontsize = 12)
-        cax.tick_params(labelsize = 12)
+        cb.set_label(r"$\lg$ mean relative error (\%)", fontsize = 15)
+        cax.tick_params(labelsize = 13)
         # Legend bar page, then the body ("Time" under the correlation grid)
         handles, hlabels = axs[0, 0].get_legend_handles_labels()
         GridPlt._legend_bar(handles, hlabels, axs[0, 0].get_position().x0,
