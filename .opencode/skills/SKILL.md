@@ -40,9 +40,11 @@ metadata:
   For a single-window (2-entry `xlims`) config the PDF is: page 1 the 14:1 legend bar, page 2 the
   combined body (population left + autocorrelation/cross-correlation 2×2 grid right, no legend; 14:9;
   `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (14:9, no legend), and page 4
-  the bath kernels (14:10, own legend). So the manuscript includes the bar once per figure via
-  `\legendbar{X}` (page 1) and `\benchfig{X}`/`\benchrow{group}{X}` read page 2; `\figrowthree{X}{tag}`
-  reads pages 1–3 (cut, `K`). A float's `\zlabel` goes after its `\caption` (floats/sections use
+  the bath kernels (14:10, own legend). A cut (two-window) config is analogous: page 1 the bar (14:1),
+  pages 2–6 the legend-free 14:9 bodies (population; auto; cross; coherence+; coherence−), page 7 the
+  kernel (14:10). So the manuscript includes the bar once per figure via `\legendbar{X}` (page 1) and
+  `\benchfig{X}`/`\benchrow{group}{X}` read page 2 (the quadratic `K` as a single-column float: `\legendbar`
+  + pages 2–4). A float's `\zlabel` goes after its `\caption` (floats/sections use
   `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other sections). Floats always use
   `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside `\onecolumngrid`/`\twocolumngrid`,
   never `figure*`. A figure may be stubbed with `example-image.pdf`.

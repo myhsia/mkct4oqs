@@ -34,6 +34,12 @@ def parse_xlims(raw_xlims, reorder: bool = True):
 
 
 class GridPlt:
+    # Side labels are pinned by their baseline this many points from the spine.
+    # Baseline pinning is glyph-independent, so a descender (e.g. the tail of a
+    # subscript ``y``) cannot shift the label the way extent-based alignment
+    # does; matplotlib's automatic label placement is bypassed entirely.
+    LABEL_BASE_PT = 10.3
+
     @staticmethod
     def _new_grid(gridspec_kw: dict, figsize = None):
         return plt.subplots(2, 2, sharey = 'row', sharex = 'col',
@@ -146,58 +152,52 @@ class GridPlt:
         return badges
 
     @staticmethod
-    def _symmetric_side_labels(fig, ax_pop, right_axs, D_pt = 13.5) -> None:
-        """Keep the left y-label at ``D_pt`` points from its spine, and place
-        the two right y-labels so their frame-to-``\\langle`` gap equals the
-        left label's (the right labels would otherwise sit further out because
-        of the different glyph content)."""
-        labels = [ax_pop.yaxis.get_label()] + [a.yaxis.get_label()
-                                               for a in right_axs]
-        for lbl in labels:
-            lbl.set_va("center")
-            lbl.set_ha("center")
+    def _baseline_frac(ax, side: str, offset_pt: float) -> float:
+        """Axes-fraction x for a baseline pinned ``offset_pt`` points from the
+        ``side`` spine of ``ax``."""
+        fig = ax.figure
         fig.canvas.draw()
         r = fig.canvas.get_renderer()
+        ext = ax.get_window_extent(r)
+        sp = ext.x0 if side == "left" else ext.x1
+        dx = offset_pt * fig.dpi / 72
+        x_disp = sp - dx if side == "left" else sp + dx
+        return ax.transAxes.inverted().transform((x_disp, 0))[0]
 
-        dpx = D_pt * fig.dpi / 72
-        lsp = ax_pop.get_window_extent(r).x0
-        xf = ax_pop.transAxes.inverted().transform((lsp - dpx, 0))[0]
-        ax_pop.yaxis.set_label_coords(xf, 0.5)
+    @staticmethod
+    def _pin_ylabel(ax, side: str | None = None,
+                    offset_pt: float | None = None) -> None:
+        """Pin ``ax``'s y-label baseline ``offset_pt`` points from its spine."""
+        lbl = ax.yaxis.get_label()
+        lbl.set_rotation_mode("anchor")
+        lbl.set_va("baseline")
+        lbl.set_ha("center")
+        side = side or ax.yaxis.get_label_position()
+        ax.yaxis.set_label_coords(
+            GridPlt._baseline_frac(ax, side,
+                                   offset_pt or GridPlt.LABEL_BASE_PT), 0.5)
+        ax.figure.canvas.draw()
 
-        def place_right(dr):
-            for ax in right_axs:
-                rsp = ax.get_window_extent(r).x1
-                ax.yaxis.set_label_coords(
-                    ax.transAxes.inverted().transform((rsp + dr, 0))[0], 0.5)
-            fig.canvas.draw()
+    @staticmethod
+    def _pin_text(ax, txt, side: str = "right",
+                  offset_pt: float | None = None) -> None:
+        """Pin a side ``ax.text`` baseline ``offset_pt`` points from the spine."""
+        txt.set_rotation_mode("anchor")
+        txt.set_va("baseline")
+        txt.set_ha("center")
+        x = GridPlt._baseline_frac(ax, side,
+                                   offset_pt or GridPlt.LABEL_BASE_PT)
+        txt.set_position((x, txt.get_position()[1]))
+        ax.figure.canvas.draw()
 
-        def langle_gap(ax, label, beside, at_top):
-            """Frame-to-``\\langle`` gap: nearest ink column in the label's
-            frame-side 25% y-band (``\\langle`` is the first character)."""
-            fig.canvas.draw()
-            arr = np.asarray(fig.canvas.buffer_rgba())[:, :, :3]
-            H = arr.shape[0]
-            dark = arr.mean(axis = 2) < 128
-            bb = label.get_window_extent(r)
-            y0, y1 = ((bb.y1 - 0.25 * bb.height, bb.y1) if at_top
-                      else (bb.y0, bb.y0 + 0.25 * bb.height))
-            r0, r1 = int(H - y1), int(H - y0)
-            x0, x1 = int(bb.x0), int(bb.x1)
-            cols = [x for x in range(x0, x1 + 1) if dark[r0:r1, x].any()]
-            if not cols:
-                return None
-            near = max(cols) if beside == "left" else min(cols)
-            spine = (ax.get_window_extent(r).x0 if beside == "left"
-                     else ax.get_window_extent(r).x1)
-            return abs(spine - near)
-
-        place_right(dpx)
-        gl = langle_gap(ax_pop, labels[0], "left", at_top = False)
-        gr = langle_gap(right_axs[0], labels[1], "right", at_top = True)
-        if gl is not None and gr is not None:
-            # match the langle gaps, then pull the right in by 12% of the left
-            place_right(dpx - (gr - gl) - 0.12 * gl)
-        fig.canvas.draw()
+    @staticmethod
+    def _symmetric_side_labels(fig, ax_pop, right_axs,
+                               offset_pt: float | None = None) -> None:
+        """Pin the population label (left) and the right y-labels by their
+        baselines at ``GridPlt.LABEL_BASE_PT`` points from their spines."""
+        GridPlt._pin_ylabel(ax_pop, "left", offset_pt)
+        for ax in right_axs:
+            GridPlt._pin_ylabel(ax, "right", offset_pt)
 
     @staticmethod
     def _legend_xy(span_axs) -> tuple:
@@ -221,13 +221,10 @@ class GridPlt:
             plt.close(fig)
 
     @staticmethod
-    def _legend(fig, span_axs, handle_ax, supxlabel: str,
-                align: bool = True) -> tuple:
+    def _legend(fig, span_axs, handle_ax, supxlabel: str) -> tuple:
         """Add a full-width top legend spanning ``span_axs``; returns the
         legend's handles/labels and its x-span (for building the legend bar)."""
         fig.supxlabel(supxlabel, y = 0)
-        if align:
-            fig.align_ylabels()
         handles, labels = handle_ax.get_legend_handles_labels()
         x0, x1 = GridPlt._legend_xy(span_axs)
         y1 = max(a.get_position().y1 for a in span_axs)
@@ -242,12 +239,14 @@ class GridPlt:
     @staticmethod
     def _finalize(fig, axs, supxlabel: str,
                   pdf: PdfPages | None, close_fig: bool,
-                  legend: bool = True) -> None:
+                  legend: bool = True, pin_axes = None) -> None:
         if legend:
             GridPlt._legend(fig, [axs[0, 0], axs[0, 1]], axs[0, 0], supxlabel)
         else:
             fig.supxlabel(supxlabel, y = 0)
-            fig.align_ylabels()
+        # Pin the right labels by their baseline (no extent-based auto-adjust)
+        for ax in (pin_axes or []):
+            GridPlt._pin_ylabel(ax, "right")
         if pdf is not None:
             pdf.savefig(fig)
         if close_fig:
@@ -297,7 +296,8 @@ class GridPlt:
                     axs, biylabel, plot_data, x_min, x_max, xticks)
                 GridPlt._align_corner_badges(fig, badges)
                 GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig,
-                                  legend = False)
+                                  legend = False,
+                                  pin_axes = [axs[0, 1], axs[1, 1]])
                 return fig, axs
             # Combined page: population (left) | 2x2 Re/Im grid (right)
             fig = plt.figure(figsize = (7, 4.5))
@@ -341,10 +341,12 @@ class GridPlt:
             yf = lambda v: (v - lo) / (hi - lo)
             ax_pop.text(xlbl, yf(0.75), r"$\expval*{\kbproj1(t)}$",
                         transform = ax_pop.transAxes, rotation = 90,
-                        va = "center", ha = "center")
+                        rotation_mode = "anchor", va = "baseline",
+                        ha = "center")
             ax_pop.text(xlbl, yf(0.25), r"$\expval*{\kbproj0(t)}$",
                         transform = ax_pop.transAxes, rotation = 90,
-                        va = "center", ha = "center")
+                        rotation_mode = "anchor", va = "baseline",
+                        ha = "center")
             # Move the grid y-ticks from the 2nd column's left to the 3rd
             # column's right (-1 and 1 only), at the default pad so the numbers
             # hug the y-label as on the 1st column.
@@ -383,7 +385,9 @@ class GridPlt:
         for q, lines in enumerate(plot_data):
             ylim = GridPlt._group_ylim(lines)
             fig, axs = GridPlt._new_grid(
-                {'wspace': .05, 'hspace': 0, 'width_ratios': [3, 2]}
+                {'wspace': .05, 'hspace': 0, 'width_ratios': [3, 2],
+                 'left': 0.08, 'right': 0.92, 'top': 0.96, 'bottom': 0.12},
+                figsize = (7, 4.5)
             )
             # Strip the outer "$...$" wrapper to rebuild Re/Im labels
             body = biylabel[q][1:-1] \
@@ -412,7 +416,9 @@ class GridPlt:
             if ylim is None:
                 GridPlt._normalize(ax)
             # 3. Figure-level adjustments, legend, save, and close
-            GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig)
+            GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig,
+                              legend = False,
+                              pin_axes = [axs[0, 1], axs[1, 1]])
             figs.append(fig)
             axss.append(axs)
         return figs, axss
