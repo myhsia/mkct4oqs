@@ -21,14 +21,14 @@ VARIANTS = {
 
 # Group name -> {display name: npz file suffix}
 GROUPS = {
-    "matrix": {"qhm": "qhm",      "qah": "qah",
-               "chm": "chm",      "cah": "cah",      "heom": "heom"},
-    "fssh":   {"qhm": "fssh_qhm", "qah": "fssh_qah",
-               "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
+    "mkct": {"qhm": "qhm",      "qah": "qah",
+             "chm": "chm",      "cah": "cah",      "heom": "heom"},
+    "fssh": {"qhm": "fssh_qhm", "qah": "fssh_qah",
+             "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
 }
 
 
-def main(prefix: str, group: str = "matrix"):
+def main(prefix: str, group: str = "mkct"):
     names = list(VARIANTS)
     suffix = GROUPS[group]
     # 2. Loading parameters and data
@@ -118,9 +118,9 @@ def main(prefix: str, group: str = "matrix"):
             pdf = pdf, close_fig = True
         )
 
-        # Figure 6. Bath kernels vs n (matrix group only)
+        # Figure 6. Bath kernels vs n (mkct group only)
         kfile = "./output/data/" + prefix + "/bathker.npz"
-        if group == "matrix" and os.path.exists(kfile):
+        if group == "mkct" and os.path.exists(kfile):
             K = np.load(kfile)
             kn = K["n"]
             fig = plt.figure(figsize = (7, 5.0))

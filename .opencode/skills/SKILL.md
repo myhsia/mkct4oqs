@@ -218,7 +218,7 @@ An independent classical-nuclei reference, implemented in
 - Method: **FSSH**.
 - Covers the harmonic/anharmonic bath and the linear (`V = sigma_z`) and quadratic (`V = |1><1|`) couplings.
 - Generates the four cases and writes `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`.
-- `npzplot.py` overlays them as separate figure groups: `matrix@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).
+- `npzplot.py` overlays them as separate figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
 
 ### 5. Padé-order optimization
@@ -236,7 +236,7 @@ $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$, $\eta_n^\text c(0
 $n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`,
 `eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). `npzplot.py` appends a bath-kernel
 page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last page of
-`matrix@<prefix>.pdf`. The manuscript includes only the `A-base_line` kernel page.
+`mkct@<prefix>.pdf`. The manuscript includes only the `A-base_line` kernel page.
 
 ## Conventions
 
