@@ -102,7 +102,7 @@ Run the four cases (`qhm`, `qah`, `chm`, `cah`) with
 ```bash
 python sh.py                       # whole RUNLIST
 python sh.py A-base_line           # a single config
-python sh.py -method fssh -anharm 1 -n_traj 20000 -N 200 -dt 0.005
+python sh.py -method fssh -n_traj 20000 -N 200 -dt 0.005
 ```
 
 The data are written to `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`
