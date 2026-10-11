@@ -217,10 +217,12 @@ An independent classical-nuclei reference, implemented in
 [`./source/library/surface_hopping`](./source/library/surface_hopping) and driven by
 [`./source/sh.py`](./source/sh.py):
 
-- Method: **FSSH**.
+- Method: **FSSH** (a MASH implementation is retained in `mash.py` but disabled via `METHODS`).
 - Covers the harmonic/anharmonic bath and the linear (`V = sigma_z`) and quadratic (`V = |1><1|`) couplings.
 - Generates the four cases and writes `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`.
-- `npzplot.py` overlays them as separate figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).
+- Selection is by the `METHODS`/`CASES` lists; flags `-method -n_traj -N -wmax_factor -dt -seed`.
+- `npzplot.py` overlays them as separate figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM)
+  (a `dmrg@` group is also written when its data exist).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
 
 ### 4b. tDMRG reference dynamics (temporary)

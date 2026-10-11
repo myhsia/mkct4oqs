@@ -93,15 +93,21 @@ Running scripts in `./source`:
 - `mkct_matrix.py` — matrix MKCT: populations, coherence, auto-/cross-correlation.
 - `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.
 - `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
-- `sh.py` — surface-hopping reference dynamics (FSSH).
+- `sh.py` — surface-hopping reference dynamics (FSSH; a MASH implementation is retained but disabled by
+  default).  Runs the four cases for each config in its `RUNLIST` and writes
+  `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz` (`<method>` = `fssh`, `<case>` =
+  `qhm/qah/chm/cah`); supports the linear (`V = sigma_z`) and quadratic (`V = |1><1|`, `K-linear_quad`)
+  couplings.  Selection is by the `METHODS`/`CASES` lists (comment out entries); flags
+  `-method -n_traj -N -wmax_factor -dt -seed`, with `-n_traj` defaulting to the per-method `N_TRAJ`
+  budget.  Long-running; runs all configs when no prefix is given.
 - `dmrg.py` — **temporary** MPS/tDMRG reference dynamics (TeNPy): the spin-boson wavefunction is
   time-evolved as a matrix product state (two-site TDVP) with a purified finite-temperature bath,
   writing `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_dmrg_<case>.npz`.  Not part of the
   manuscript; produces `dmrg@<prefix>.pdf` only.  Run `python dmrg.py A-base_line` (flags
   `-N -nmax -chi -dt`); only `A-base_line` is in its `RUNLIST`.
-- `npzplot.py` — figures; writes two groups of PDFs per config: `mkct@` (MKCT + HEOM) and `fssh@`
-  (FSSH + HEOM); appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `mkct@`
-  from `bathker.npz`.
+- `npzplot.py` — figures; writes three groups of PDFs per config: `mkct@` (MKCT + HEOM), `fssh@`
+  (FSSH + HEOM), and `dmrg@` (tDMRG + HEOM, skipped for prefixes without DMRG data); appends a
+  bath-kernel page (semilog vs `n`, with markers) as the last page of `mkct@` from `bathker.npz`.
 - `pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
@@ -158,7 +164,7 @@ Library in `./source/library`:
   `fig.align_ylabels` is not used, so a descender (e.g. a subscript `y`) cannot shift the label.
 - **Output schema**: results are written with `fsutils.save_time` as
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`); `<tag>` is `qhm/qah/chm/cah`,
-  `heom`, or `fssh_<case>`.
+  `heom`, `fssh_<case>`, `mash_<case>`, or `dmrg_<case>`.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
