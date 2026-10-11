@@ -33,7 +33,8 @@ The last check date is kept in `.opencode/.update-check` (gitignored).
 
 ## Session upkeep (`session-hygiene`)
 
-Keep each session whole and continue in a new branch session rather than compacting; load the
+Keep each session whole and continue in a new branch session rather than compacting; give every
+session a `type(things): …` title (rename any agent auto-title that does not conform). Load the
 `session-hygiene` skill for the title convention and the export -> prune -> import rebuild procedure
 (and its pitfalls). Never edit the session store by hand.
 
