@@ -208,8 +208,8 @@ def matrix_panel(ax, rows, vmin, vmax, marks = ()):
     ax.set_xticks(np.arange(2, mmax + 0.5, 6))
     ax.set_yticks(np.arange(2, nmax + 0.5, 6))
     best = min((r for r in rows if np.isfinite(r["E"])), key = lambda r: r["E"])
-    ax.plot(best["m"], best["n"], marker = "*", ms = 13, mfc = "none", mec = "red",
-            mew = 1.6)
+    ax.plot(best["m"], best["n"], marker = "*", ms = 7,
+            mfc = plt.cm.viridis(1.0), mec = "none")
     for (m, n) in marks:
         if (m, n) != (best["m"], best["n"]):
             ax.plot(m, n, marker = "o", ms = 9, mfc = "none", mec = "white", mew = 1.6)
