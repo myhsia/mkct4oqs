@@ -51,6 +51,11 @@ Convention: `type(things): short sentence covering all items (several words)` wi
 - `feat(sf): surface hopping (FSSH/MASH) and sh.py rename`
 - `docs(repo): README, AGENTS, commits, and open items`
 
+**Every session title must follow this convention.** OpenCode auto-titles some new sessions with a
+plain description (e.g. `DMRG implementation for dynamics and correlations`, `Plot Pade orders ...`)
+that does not conform. When a session you start gets such a title, rename it to `type(things): …`
+without waiting to be asked, and check titles whenever you open or list the project's sessions.
+
 Rename with the OpenCode session-rename tool (or the TUI); keep the session id stable.
 
 ## Compaction (opt-in only)
