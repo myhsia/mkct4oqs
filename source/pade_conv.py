@@ -180,6 +180,15 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         cax  = fig.add_subplot(gs_r[1])
         vmin, vmax = log_range(rows)
         pcm = matrix_panel(ax_h, rows, vmin, vmax)
+        ax_h.set_aspect("equal")
+        ax_h.set_anchor("W")
+        # The scan saturates (pure colormap-top) beyond m ~ 12; crop those
+        # columns so the colour scale resolves the informative region.
+        sat = 10.0 ** vmax
+        keep_m = max(r["m"] for r in rows
+                     if np.isfinite(r["E"])
+                     and r["E"] / N_OBS * 100.0 <= sat)
+        ax_h.set_xlim(1.5, keep_m + 0.5)
         # Mark each selected order with a cell-sized rectangle in the matching
         # legend colour (circles would distort in the stretched grid), framed by
         # a white halo on both sides (inside and outside) for emphasis.  Insets
@@ -201,6 +210,10 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
             ax_h.add_patch(rect)
         ax_h.yaxis.tick_right()
         ax_h.tick_params(labelsize = 13)
+        # Resize the colour bar to the heat's (now square) width.
+        fig.canvas.draw()
+        ph, pc = ax_h.get_position(), cax.get_position()
+        cax.set_position([ph.x0, pc.y0, ph.width, pc.height])
         cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
         cb.set_label(r"$\lg$ mean relative error (\%)", fontsize = 15)
         cax.tick_params(labelsize = 13)
