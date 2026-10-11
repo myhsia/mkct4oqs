@@ -3,6 +3,8 @@ import json
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.patches import Rectangle
+from matplotlib import patheffects
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
@@ -135,11 +137,12 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     ensure_dir("./output/figures")
     with PdfPages(pdf_path) as pdf:
         fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
-        outer = fig.add_gridspec(1, 2, width_ratios = [3, 2], wspace = 0.30,
-                                 left = 0.08, right = 0.92, top = 0.96,
-                                 bottom = 0.12)
-        # Left: the auto-/cross-correlation Re/Im 2x2 grid
-        gs_l = outer[0].subgridspec(2, 2, wspace = 0.12, hspace = 0.15)
+        # The same gridspec as the combined (population + 2x2) body, so every
+        # grid column and gap matches the other PDFs; the error matrix takes
+        # the third column (square above, colour bar beneath).
+        gs = fig.add_gridspec(2, 3, width_ratios = [1, 1, 1], wspace = 0.1,
+                              hspace = 0.1, left = 0.08, right = 0.92,
+                              top = 0.96, bottom = 0.12)
         axs = np.empty((2, 2), dtype = object)
         for r in range(2):
             for c in range(2):
@@ -148,7 +151,7 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
                     kw['sharey'] = axs[r, 0]
                 if r > 0:
                     kw['sharex'] = axs[0, c]
-                axs[r, c] = fig.add_subplot(gs_l[r, c], **kw)
+                axs[r, c] = fig.add_subplot(gs[r, c], **kw)
         biylabel = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
                     r"$\expval*{\sigma_x(t) \sigma_y(0)}$"]
         badges = GridPlt._reimgrid_panels(
@@ -168,14 +171,35 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
             axs[row, 1].set_ylabel("")
             GridPlt._pin_ylabel(axl, "left")
         GridPlt._align_corner_badges(fig, badges)
-        # Right: the square error matrix on top, its colour bar beneath it
-        gs_r = outer[1].subgridspec(2, 1, height_ratios = [6, 1], hspace = 0.35)
+        # Right: the error matrix fills the third column (rectangular, not
+        # forced square), with a thin colour bar across the bottom.
+        gs_r = gs[:, 2].subgridspec(2, 1, height_ratios = [7, 1], hspace = 0.35)
         ax_h = fig.add_subplot(gs_r[0])
+        for sp in ax_h.spines.values():
+            sp.set_zorder(10)
         cax  = fig.add_subplot(gs_r[1])
         vmin, vmax = log_range(rows)
-        pcm = matrix_panel(ax_h, rows, vmin, vmax,
-                           marks = [(m, n) for m, n, _ in picks])
-        ax_h.set_aspect("equal")
+        pcm = matrix_panel(ax_h, rows, vmin, vmax)
+        # Mark each selected order with a cell-sized rectangle in the matching
+        # legend colour (circles would distort in the stretched grid), framed by
+        # a white halo on both sides (inside and outside) for emphasis.  Insets
+        # by half the white halo width so the outer edge stays inside the cell.
+        lw, gap = 1.0, 0.5
+        ww = lw + 2.0 * gap
+        fig.canvas.draw()
+        p0  = ax_h.transData.transform((0.0, 0.0))
+        sxp = ax_h.transData.transform((1.0, 0.0))[0] - p0[0]
+        syp = ax_h.transData.transform((0.0, 1.0))[1] - p0[1]
+        hp  = 0.5 * ww * fig.dpi / 72.0
+        dx, dy = hp / abs(sxp), hp / abs(syp)
+        for (m, n, _), color in zip(picks, COLORS):
+            rect = Rectangle((m - 0.5 + dx, n - 0.5 + dy),
+                             1.0 - 2 * dx, 1.0 - 2 * dy, fill = False,
+                             edgecolor = color, lw = lw, zorder = 2)
+            rect.set_path_effects([patheffects.withStroke(linewidth = ww,
+                                                          foreground = "white")])
+            ax_h.add_patch(rect)
+        ax_h.yaxis.tick_right()
         ax_h.tick_params(labelsize = 13)
         cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
         cb.set_label(r"$\lg$ mean relative error (\%)", fontsize = 15)
@@ -183,10 +207,10 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         # Legend bar page, then the body ("Time" under the correlation grid)
         handles, hlabels = axs[0, 0].get_legend_handles_labels()
         GridPlt._legend_bar(handles, hlabels, axs[0, 0].get_position().x0,
-                            ax_h.get_position().x1, pdf)
+                            cax.get_position().x1, pdf)
         xc = 0.5 * (axs[0, 0].get_position().x0
                     + axs[0, 1].get_position().x1)
-        fig.supxlabel("Time", x = xc, y = 0.01)
+        fig.supxlabel("Time", x = xc, y = 0)
         pdf.savefig(fig)
         plt.close(fig)
 
