@@ -10,5 +10,8 @@ sympy
 # HEOM (conda-forge)
 qutip
 
+# tDMRG reference (MPS time evolution)
+physics-tenpy
+
 # Population
 numba

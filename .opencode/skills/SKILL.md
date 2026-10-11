@@ -223,6 +223,31 @@ An independent classical-nuclei reference, implemented in
 - `npzplot.py` overlays them as separate figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
 
+### 4b. tDMRG reference dynamics (temporary)
+
+A **temporary** (not in the manuscript) wavefunction reference, implemented in
+[`./source/library/dmrg`](./source/library/dmrg) and driven by [`./source/dmrg.py`](./source/dmrg.py),
+using the TeNPy MPS backend (`physics-tenpy`):
+
+- Method: **MPS / tDMRG** (two-site TDVP).  The star-shaped Ohmic bath (shared discretization with
+  `surface_hopping.bath`) is rotated to a **one-dimensional chain** by a Lanczos tridiagonalisation
+  (coupling vector as seed), so the system couples only to the first chain site and the state stays
+  low-entanglement; the finite-temperature bath is a **thermofield-double purification**, prepared by
+  imaginary-time TDVP of the physical chain from ``sum_n |n>|n>``.
+- One shared lattice `[system, (phys_k, aux_k), ...]` with both a real-time and a preparation model;
+  harmonic `Om_k n_k`, quartic `(a^2 Om_k/4) q_k^4` (local chain approximation), coupling
+  `sigmaz sum_j c_j q_j`.
+- The five observables come from just **two** propagations `|phi_b(t)> = U|b>|TFD>` (b = 0, 1), because
+  every time-zero system operator is rank one (`sigma_x|0><0| = |1><0|`, `Y|chi><chi| = |Ychi><chi|`,
+  with `|chi>`, `|Ychi>` linear in `|0>`, `|1>`); cross terms are `M_ab = <phi_a|sigma_x|phi_b>`.
+- Writes `output/data/A-base_line/{pop,cohe,cohem,corr,xorr}_dmrg_<case>.npz` for the four cases and
+  `npzplot.py` renders `dmrg@A-base_line.pdf` (its `dmrg` group, which also overlays HEOM).
+- Caveat: MPS can only represent the **quantum** bath; the classical-bath cases have a coupling
+  variance below the quantum zero-point and so are **not** a quantum Gibbs state.  `chm`/`cah` use the
+  star geometry with a per-mode **squeezed** thermal state matching the classical variance
+  (`<q^2> = 1/(beta w)`) and are approximate.
+
+
 ### 5. Padé-order optimization
 
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
@@ -282,4 +307,6 @@ python moments.py && python heom.py && python sh.py && python mkct_matrix.py && 
 python pade_conv.py                                       # Padé-convergence figure (QHM)
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
+python dmrg.py A-base_line && python npzplot.py           # temporary tDMRG reference -> dmrg@A-base_line.pdf
+python library/dmrg/validation.py                         # tDMRG regression suite
 ```
