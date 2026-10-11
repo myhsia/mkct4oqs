@@ -94,6 +94,11 @@ Running scripts in `./source`:
 - `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.
 - `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
 - `sh.py` — surface-hopping reference dynamics (FSSH).
+- `dmrg.py` — **temporary** MPS/tDMRG reference dynamics (TeNPy): the spin-boson wavefunction is
+  time-evolved as a matrix product state (two-site TDVP) with a purified finite-temperature bath,
+  writing `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_dmrg_<case>.npz`.  Not part of the
+  manuscript; produces `dmrg@<prefix>.pdf` only.  Run `python dmrg.py A-base_line` (flags
+  `-N -nmax -chi -dt`); only `A-base_line` is in its `RUNLIST`.
 - `npzplot.py` — figures; writes two groups of PDFs per config: `mkct@` (MKCT + HEOM) and `fssh@`
   (FSSH + HEOM); appends a bath-kernel page (semilog vs `n`, with markers) as the last page of `mkct@`
   from `bathker.npz`.
@@ -114,6 +119,12 @@ Library in `./source/library`:
   `pade_scan.py` (Padé-order scan vs HEOM: full ranking + error-matrix heatmap).
 - `pade_mkct/`, `contfrac_mkct_legacy/` — legacy scalar solvers (reference only).
 - `surface_hopping/` — FSSH implementation (`bath.py`, `fssh.py`; `mash.py` retained unused) and `validation.py`.
+- `dmrg/` — **temporary** tDMRG reference (`chain.py` maps the star bath to a Lanczos chain and runs
+  two-site TDVP with an imaginary-time-prepared thermofield-double bath; `model.py` builds the star
+  MPS and the per-mode squeezed classical surrogate; `tdmrg.py` has the shared observable extraction;
+  `validation.py` is the regression suite).  Backend `physics-tenpy`.  Quantum cases (`qhm`/`qah`) use
+  the chain; the classical bath lies below the quantum zero-point, so `chm`/`cah` use the star
+  geometry with a per-mode squeezed thermal state (approximate).
 - `extended_heom.py`, `qutils.py`, `fsutils.py`, `pltools.py` — extended HEOM and shared utilities.
 
 ## Conventions and pitfalls
@@ -168,10 +179,20 @@ python heom.py             # 2. reference dynamics
 python sh.py               # 3. surface-hopping reference (long-running)
 python mkct_matrix.py      # 4. matrix MKCT + solve
 python mkct_scalar.py      #    scalar MKCT (optional)
-python npzplot.py          # 5. figures (mkct@ / fssh@)
+python npzplot.py          # 5. figures (mkct@ / fssh@; dmrg@ if its data exist)
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
+
+Temporary tDMRG reference (not in `build.lua`; not part of the article): runs MPS/TDVP dynamics for
+`A-base_line` and writes `dmrg@A-base_line.pdf` through `npzplot.py`'s `dmrg` group (which is skipped
+for any prefix without DMRG data).
+
+```bash
+python dmrg.py A-base_line                 # all four cases -> output/data/A-base_line/*_dmrg_*.npz
+python npzplot.py                          # -> output/figures/dmrg@A-base_line.pdf
+python library/dmrg/validation.py          # tDMRG regression suite
+```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`), the
 markdown lists the full worst-to-best ranking per config, and `output/figures/pade_scan.pdf` shows

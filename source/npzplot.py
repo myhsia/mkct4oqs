@@ -25,18 +25,25 @@ GROUPS = {
              "chm": "chm",      "cah": "cah",      "heom": "heom"},
     "fssh": {"qhm": "fssh_qhm", "qah": "fssh_qah",
              "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
+    "dmrg": {"qhm": "dmrg_qhm", "qah": "dmrg_qah",
+             "chm": "dmrg_chm", "cah": "dmrg_cah", "heom": "heom"},
 }
 
 
 def main(prefix: str, group: str = "mkct"):
     names = list(VARIANTS)
     suffix = GROUPS[group]
+    d = "./output/data/" + prefix + "/"
+    # Skip a group/prefix whose data have not been produced yet.
+    needed = [d + stem + "_" + suffix[n] + ".npz"
+              for n in names for stem in ("pop", "cohe", "cohem", "corr", "xorr")]
+    if not all(os.path.exists(f) for f in needed):
+        return
     # 2. Loading parameters and data
     params    = load_config(prefix)
     xlims     = parse_xlims(params["xlims"], reorder = True)
     results = {}
     for n in names:
-        d = "./output/data/" + prefix + "/"
         t, pop    = load_npz(d + "pop_"   + suffix[n] + ".npz")
         _, cohe_p = load_npz(d + "cohe_"  + suffix[n] + ".npz")
         _, cohe_m = load_npz(d + "cohem_" + suffix[n] + ".npz")
