@@ -293,6 +293,20 @@ colour bar on the right, HEOM first, best pair starred and selected orders circl
 existing HEOM reference. The manuscript's convergence figure includes pages 1–2 of
 `pade@A-base_line.pdf`.
 
+### 8. One MKCT solver, pluggable convolution engines
+
+The former `pade_mkct` package is **removed**; `mkct_matrix.py` and `mkct_scalar.py` now share one class,
+[`mkct_pade_matrix.mkct_solver.MKCT_solver`](./source/library/mkct_pade_matrix/mkct_solver.py). It holds the
+shared moment algebra (`get_Kn_initial`, `tilde_Omega_from_Omega_recursive`) and delegates the convolution
+to an engine chosen from the moment rank: `GQMEConvolution` (matrix `(N, d, d)`, wrapping `MoriGQMESolver`)
+or `ScalarConvolution` (scalar `(N,)`, the legacy `autocorr_convolution` plus the symbolic `get_K1s`), both
+in `convolution.py`; the raw scalar functions live in `scalar_gqme.py` and the Taylor/Pade algebra in
+`core.py`. An explicit `engine=` overrides the automatic choice. The scalar path is a faithful port of the
+legacy algorithm, so results are bit-identical (preserving, e.g., the legacy `C(0) ≈ 0.5` of the FFT
+inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order > 1` (via the symbolic
+`get_K1s`), which the GQME engine does not support. The matrix path and `mkct_matrix.py` are unchanged.
+`moments.py` writes both projections (`moments_<case>.{mat,scl}.npz`).
+
 ## Conventions
 
 - Run everything from `./source` with the `mkct` conda env active.
@@ -302,7 +316,8 @@ existing HEOM reference. The manuscript's convergence figure includes pages 1–
 - A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
-- Moments are stored as native `.npz` under `output/moments/<prefix>/` (`moments_<case>.{mat,scl}.npz`): the
+- Moments are stored as native `.npz` under `output/moments/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
+  written by `moments.py` in both projections): the
   matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.
 - The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
 - **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries

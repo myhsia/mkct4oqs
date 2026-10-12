@@ -94,10 +94,10 @@ def main(prefix: str):
 
     # 5. Calculation Cases
     cases = [
-        # (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
-        # (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
-        # (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
-        # (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
+        (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
+        (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
+        (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
+        (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
         (True,  0.0,      basis_list, sigma_0_list, "matrix"),
         (True,  anharmon, basis_list, sigma_0_list, "matrix"),
         (False, 0.0,      basis_list, sigma_0_list, "matrix"),
