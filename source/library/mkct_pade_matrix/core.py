@@ -126,4 +126,73 @@ def pade_approx_Knt(
 
     return Knt
 
+
+# scalar Pade approximant of the n-th memory kernel
+# (the ``d = 1`` counterpart of ``pade_approx_Knt``; keeps the legacy scalar
+# convention for the approximant order)
+def pade_approx_Knt_func(
+    Omega_n: NDArray[np.complex128],
+    auxOmega_n: NDArray[np.complex128],
+    n: int,
+    m: Union[int, Tuple[int, int]],
+    return_pq: bool = False,
+    backend: str = 'scipy',
+):
+    """Use Pade approximation to compute the n-th order memory kernel.
+        - n: order of the memory kernel
+        - m: maximum derivatives of Kn(t) to use in the approximation
+    If m is provided as an integer, the Pade approximant will be of order
+    (m - m//2-1,  m//2+1).  If m is provided as a tuple, the Pade approximant
+    will be of order (m[0], m[1]).
+
+    The moment Taylor coefficients come from ``deriv_Kn_recursive`` at ``d = 1``.
+    """
+    # First assert that auxOmega_0 == Omega_1
+    if auxOmega_n[0] != Omega_n[0]:
+        raise ValueError("auxOmega_n[0] should be equal to Omega_n[1]")
+
+    if isinstance(m, int):
+        m1 = m2 = None
+    elif isinstance(m, tuple):
+        m1, m2 = m
+        m = m1 + m2
+    else:
+        raise ValueError("m should be an integer or a tuple of integers")
+
+    # assert that the length of Omega_n and auxOmega_n
+    # suffice to compute Knt with order m and n
+    if len(Omega_n) < m + n + 1:
+        raise ValueError("Omega_n should have at least m + n + 1 elements")
+
+    # The Taylor coefficients of Kn(t), evaluated at d = 1
+    Omega_mat = np.asarray(Omega_n).reshape(-1, 1, 1)
+    auxOmega_mat = np.asarray(auxOmega_n).reshape(-1, 1, 1)
+    Kn_0 = get_Kn_initial(Omega_mat)
+    Kn_poly = deriv_Kn_recursive(Omega_mat, auxOmega_mat, Kn_0, n, m)[:, 0, 0]
+
+    if backend == 'scipy':
+        # compute the Pade approximant (scipy)
+        if m2 is None:
+            p, q = pade(Kn_poly, m//2+1)
+        else:
+            p, q = pade(Kn_poly, m2, m1)
+
+        if return_pq:
+            return lambda t: p(t) / q(t), p, q
+        else:
+            return lambda t: p(t) / q(t)
+    elif backend == 'mpmath':
+        if m2 is None:
+            p, q = mp.pade(Kn_poly, m//2+1)
+        else:
+            p, q = mp.pade(Kn_poly, m1, m2)
+
+        if return_pq:
+            return lambda t: np.array([mp.polyval(p[::-1], tt) / mp.polyval(q[::-1], tt) for tt in t], dtype=np.complex128), p, q
+        else:
+            return lambda t: np.array([mp.polyval(p[::-1], tt) / mp.polyval(q[::-1], tt) for tt in t], dtype=np.complex128)
+
+    else:
+        raise ValueError("backend should be either 'scipy' or 'mpmath'")
+
 # continued fraction approximation of the K1(t)

@@ -6,7 +6,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from pade_mkct.solver import MKCT_solver
+from mkct_pade_matrix.mkct_solver import MKCT_solver
 from qutils import do_fft
 from pltools import GridPlt, parse_xlims
 from fsutils import load_config, ensure_dir, save_time, load_moments, moments_filename
@@ -56,9 +56,9 @@ def main(prefix: str, variants: np.array):
             supxlabel = "Time",
             xlims     = xlims,
             plot_data = [
-                [(results[n][0], results[n][2], variants[n][0], variants[n][1],
+                [(results[n][0], results[n][2], *variants[n],
                   r"\ttfamily " + n.upper()) for n in variants],
-                [(results[n][0], results[n][1], variants[n][0], variants[n][1],
+                [(results[n][0], results[n][1], *variants[n],
                   r"\ttfamily " + n.upper()) for n in variants]],
             pdf = pdf, close_fig = True
         )

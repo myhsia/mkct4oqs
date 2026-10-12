@@ -82,10 +82,13 @@ curl -s --max-time 30 "https://api.crossref.org/works/<doi>"
 
 Running scripts in `./source`:
 
-- `moments.py` — compute the moments (symbolic hierarchy) for the four cases; also writes the four
-  bath-kernel families to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
+- `moments.py` — compute the moments (symbolic hierarchy) for the four cases in both projections
+  (`moments_<case>.{mat,scl}.npz`); also writes the four bath-kernel families to
+  `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
 - `mkct_matrix.py` — matrix MKCT: populations, coherence, auto-/cross-correlation.
-- `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.
+- `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.  Uses the unified
+  `mkct_pade_matrix/mkct_solver.py` (auto-selects the scalar engine by moment rank); it reads the scalar
+  moments (`moments_<case>.scl.npz`).
 - `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
 - `sh.py` — surface-hopping reference dynamics (FSSH; a MASH implementation is retained but disabled by
   default).  Runs the four cases for each config in its `RUNLIST` and writes
@@ -121,9 +124,13 @@ Running scripts in `./source`:
 Library in `./source/library`:
 
 - `symb_moments/` — symbolic moment hierarchy (Liouvillian, bath modes, generating function).
-- `mkct_pade_matrix/` — matrix MKCT solver (`mkct_solver.py`, `matrix_mori_gqme_solver.py`) plus
-  `pade_scan.py` (Padé-order scan vs HEOM: full ranking).
-- `pade_mkct/`, `contfrac_mkct_legacy/` — legacy scalar solvers (reference only).
+- `mkct_pade_matrix/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
+  (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
+  algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
+  (`scalar_gqme.py`), and `pade_scan.py` (Padé-order scan vs HEOM: full ranking).
+- `pade_mkct/` — **removed**; the scalar solver is merged into the unified `mkct_pade_matrix/mkct_solver.py`
+  (scalar engine functions in `mkct_pade_matrix/scalar_gqme.py`), sharing the matrix-core moment algebra.
+- `contfrac_mkct_legacy/` — legacy scalar continued-fraction solver (reference only).
 - `surface_hopping/` — FSSH implementation (`bath.py`, `fssh.py`; `mash.py` retained unused) and `validation.py`.
 - `dmrg/` — **temporary** tDMRG reference (`chain.py` maps the star bath to a Lanczos chain and runs
   two-site TDVP with an imaginary-time-prepared thermofield-double bath; `model.py` builds the star
@@ -147,6 +154,12 @@ Library in `./source/library`:
   kernels carry `Omega_n^s = s^n Omega_n` and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers
   physical values via `Omega/s` and `Kt/s^2` (i.e. `Omega_n = Omega_n^s / s^n`). Do not treat `scale` as a
   physical parameter.
+- **Unified MKCT solver with pluggable engines.** `mkct_pade_matrix/mkct_solver.py` is one `MKCT_solver` for
+  both drivers; it selects its convolution engine from the moment rank (`GQMEConvolution` for `(N, d, d)`,
+  `ScalarConvolution` for `(N,)`, both in `convolution.py`) and shares the moment algebra (`get_Kn_initial`,
+  `tilde_Omega_from_Omega_recursive`, `deriv_Kn_recursive`). The scalar engine is a faithful port of the
+  former `pade_mkct` code: same algorithm, bit-identical results (the legacy FFT inverse keeps `C(0) ≈ 0.5`,
+  unlike the matrix GQME's `C(0) = 1`). The matrix path and `mkct_matrix.py` are unchanged.
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.

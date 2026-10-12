@@ -1,11 +1,16 @@
+"""Scalar convolution engine for the legacy MKCT scalar solver.
+
+Moved verbatim out of the former ``pade_mkct`` package so that the scalar
+solver lives alongside the matrix solver in ``mkct_pade_matrix``.  The moment
+algebra (initial kernel moments, the auxiliary-moment recursion, the Taylor
+coefficients and the Pade evaluation) is now shared with the matrix core; only
+the convolution/GQME engine and the symbolic higher-order kernel remain here.
+"""
 import numpy as np
 from numpy.typing import NDArray
-from scipy.interpolate import pade
 from scipy.integrate import simpson
 import sympy as sp
-import mpmath as mp
 
-import math
 import warnings
 from typing import Tuple, Union, Callable, Optional
 
@@ -55,7 +60,6 @@ def autocorr_from_K1_time1(
     # Number of time steps
     n_steps = len(t)
     dt = t[1] - t[0]
-    dt_half = 0.5 * dt
 
     # allocate the results
     C_t = np.zeros(n_steps, dtype=np.complex128)
@@ -136,33 +140,6 @@ def autocorr_convolution(
         raise ValueError("domain should be either 'time' or 'frequency'")
 
 
-# MKCT related functions
-def get_Kn_initial(Omega_n: NDArray[np.complex128]) -> NDArray[np.complex128]:
-    """Compute the initial condition terms for the memory kernel."""
-    return Omega_n[1:] - Omega_n[0] * Omega_n[:-1]
-
-
-def get_K_propagator(
-    Omega_n: NDArray[np.complex128],
-    trunc_order: int = None
-) -> NDArray[np.complex128]:
-    """Compute the propagator for the memory kernel."""
-    if trunc_order is None:
-        trunc_order = len(Omega_n) - 1
-    elif isinstance(trunc_order, int):
-        if trunc_order > len(Omega_n) - 1:
-            raise ValueError("trunc_order should be less than the number of frequencies")
-    else:
-        raise ValueError(f"trunc_order should be an integer or None. Got {trunc_order=}")
-
-    L_K = np.zeros((trunc_order, trunc_order), dtype=np.complex128)
-
-    for irow in range(trunc_order):
-        L_K[irow, 0] += (-Omega_n[irow])
-        if irow < trunc_order - 1:
-            L_K[irow, irow+1] += 1.0 + 0.j
-    return L_K
-
 def get_K1s(
     Omega_n: NDArray[np.complex128],
     Kn_0: NDArray[np.complex128],
@@ -178,33 +155,20 @@ def get_K1s(
         # if not matching, we need to truncate Omega_n or Kn_0
         if n_plus1 > n + 1:
             Omega_n = Omega_n[:n+1]
-            n_plus1 = n + 1
         else:
             Kn_0 = Kn_0[:n_plus1-1]
             n = n_plus1 - 1
     m = n + 1
 
-
+    # The numerator
     num = 0
-    den = 0
-
-    num_expr = ""
     for i in range(1, m):
         num += Kn_0[i-1] * s**(m-1-i)
-        nn = '{' + str(i) + '}'
-        od = '{' + str(m-1-i) + '}'
-        num_expr += f"K_{nn}(0) * s**{od} + "
-    num_expr = num_expr[:-2]
 
     # The denominator
     den = s**(m-1)
-    den_expr = "s**" + '{' + str(m-1) + '}'
     for i in range(1, m):
         den += Omega_n[i-1] * s**(m-1-i)
-        den_expr += f" + Omega_{i} * s**" + '{' + str(m-1-i) + '}'
-
-    # print(f"num = {num_expr}")
-    # print(f"den = {den_expr}")
 
     # The final K1(s)
     K1_s = num / den
@@ -219,120 +183,3 @@ def get_K1s(
         return lambda s: (Kn_plus1(s) + num_func(s)) / den_func(s)
     else:
         raise ValueError("Kn_plus1 should be a function or None")
-
-def auxOmega_from_Omega_recursive(
-    Omega_n: NDArray[np.complex128],
-) -> NDArray[np.complex128]:
-    auxOmega_n = np.zeros_like(Omega_n)
-    auxOmega_n[0] = Omega_n[0]
-    for m in range(1, Omega_n.size):
-        auxOmega_n[m] = Omega_n[m+1-1]
-        for k in range(1, m+1):
-            auxOmega_n[m] -= auxOmega_n[m-k] * Omega_n[k-1]
-    return auxOmega_n
-
-def pade_dispatcher(Kn_poly, m1, m2):
-    if isinstance(Kn_poly[0], np.complex128):
-        pade_func = pade
-    elif isinstance(Kn_poly[0], mp.mpc):
-        pade_func = mp.pade
-    else:
-        raise ValueError(f"Kn_poly should be either np.complex128 or mpmath.mpc. Got {Kn_poly.dtype=}")
-
-    if m2 is None:
-        p, q = pade_func(Kn_poly, m1)
-    else:
-        p, q = pade_func(Kn_poly, m1, m2)
-
-    return p, q
-
-
-
-def pade_approx_Knt_func(
-    Omega_n: NDArray[np.complex128],
-    auxOmega_n: NDArray[np.complex128],
-    n: int,
-    m: Union[int, Tuple[int, int]],
-    return_pq: bool = False,
-    backend: str = 'scipy',
-) -> CvalFunc:
-    """Use Pade approximation to compute the n-th order memory kernel.
-        - n: order of the memory kernel
-        - m: maximum derivatives of Kn(t) to use in the approximation
-    If m is provided as an integer, the Pade approximant will be of order (m - m//2-1,  m//2+1).
-    If m is provided as a tuple, the Pade approximant will be of order (m[0], m[1]).
-
-    Args:
-        Omega_n (NDArray[np.complex128]): higher order moments of the correlation function
-        auxOmega_n (NDArray[np.complex128]): higher order of auxiliary moments
-        n (int): order of the memory kernel
-        m (Union[int, Tuple[int, int]]): maximum derivatives of Kn(t) to use in the approximation
-
-    Returns:
-        CvalFunc: Pade approximant of the n-th order memory kernel
-    """
-    # First assert that auxOmega_0 == Omega_1
-    if auxOmega_n[0] != Omega_n[0]:
-        raise ValueError("auxOmega_n[0] should be equal to Omega_n[1]")
-
-    if isinstance(m, int):
-        m1 = m2 = None
-    elif isinstance(m, tuple):
-        m1, m2 = m
-        m = m1 + m2
-    else:
-        raise ValueError("m should be an integer or a tuple of integers")
-
-    # assert that the length of Omega_n and auxOmega_n
-    # suffice to compute Knt with order m and n
-    if len(Omega_n) < m + n + 1:
-        raise ValueError("Omega_n should have at least m + n + 1 elements")
-
-
-    # Then compute the initial value of Kn(t)
-    # Kn_0 = Omega_{n+1} - Omega_1 * Omega_n
-    Kn_0 = Omega_n[n+1-1] - Omega_n[0] * Omega_n[n-1]
-
-    # allocate the memory for the polynomial
-    # Kn_poly = np.zeros(m, dtype=np.complex128)
-    Kn_poly = np.zeros(m+1, dtype=Omega_n.dtype)
-
-    # evaluate the taylor series polynomial
-    for i in range(m+1):
-        if i == 0:
-            Kn_poly[i] = Kn_0
-        else:
-            Kn_poly[i] = Omega_n[n+i+1-1]
-            for j in range(i+1):
-                Kn_poly[i] -= auxOmega_n[i-j] * Omega_n[n+j-1]
-
-    # Scale the polynomial by the factorial
-    for i in range(m):
-        Kn_poly[i] /= math.factorial(i)
-
-    if backend == 'scipy':
-        # compute the Pade approximant (scipy)
-        if m2 is None:
-            p, q = pade(Kn_poly, m//2+1)
-        else:
-            p, q = pade(Kn_poly, m2, m1)
-        # p, q = pade_dispatcher(Kn_poly, m1, m2)
-
-
-        if return_pq:
-            return lambda t: p(t) / q(t), p, q
-        else:
-            return lambda t: p(t) / q(t)
-    elif backend == 'mpmath':
-        if m2 is None:
-            p, q = mp.pade(Kn_poly, m//2+1)
-        else:
-            p, q = mp.pade(Kn_poly, m1, m2)
-
-        if return_pq:
-            return lambda t: np.array([mp.polyval(p[::-1], tt) / mp.polyval(q[::-1], tt) for tt in t], dtype=np.complex128), p, q
-        else:
-            return lambda t: np.array([mp.polyval(p[::-1], tt) / mp.polyval(q[::-1], tt) for tt in t], dtype=np.complex128)
-
-    else:
-        raise ValueError("backend should be either 'scipy' or 'mpmath'")
