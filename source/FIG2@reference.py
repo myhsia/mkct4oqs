@@ -1,7 +1,7 @@
 # %%
 """Consolidated reference-scenario comparison figure.
 
-Unlike the per-method PDFs of ``npzplot.py``, the reference scenario is drawn
+Unlike the per-method PDFs of ``FIG3@robustness.py``, the reference scenario is drawn
 as one figure comparing the methods within each bath family:
 
   page 1  the quantum-bath legend bar  (QHM/QAH for MKCT and FSSH, plus HEOM);
@@ -27,7 +27,7 @@ from fsutils import load_config, ensure_dir, load_npz
 
 
 # Case style (colour, linewidth, alpha) and method style (linestyle).  The
-# four case colours mirror ``npzplot.VARIANTS``; the linestyle is the method.
+# four case colours mirror ``FIG3@robustness.py``'s VARIANTS; the linestyle is the method.
 CASE_STYLE = {
     "qhm":  ("C3", 1.5, 1.0),
     "qah":  ("C0", 1.5, 1.0),

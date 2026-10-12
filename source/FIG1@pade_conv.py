@@ -23,7 +23,7 @@ from mkct_pade_matrix.pade_scan import matrix_panel, log_range
 # two others spanning the bounded error range.  ``pade@<prefix>.pdf`` has page 1
 # the 16:1 legend bar and page 2 the 16:9 body: the auto-/cross-correlation Re/Im
 # grid beside the reference-scenario error matrix with the selected orders
-# marked.  Results are stored as ``{corr,xorr}_pade<m>-<n>.npz`` following ``npzplot.py``.
+# marked.  Results are stored as ``{corr,xorr}_pade<m>-<n>.npz`` following ``FIG3@robustness.py``.
 PREFIX    = "A-base_line"
 CASE      = "qhm"
 SCAN_JSON = "./output/pade_scan_results.json"
