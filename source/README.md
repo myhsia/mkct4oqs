@@ -14,9 +14,9 @@ The directory structure is as follows:
 ├── moments.py
 ├── mkct_matrix.py
 ├── mkct_scalar.py
-├── npzplot.py
-├── compare_plot.py
-├── pade_conv.py
+├── FIG1@pade_conv.py
+├── FIG2@reference.py
+├── FIG3@robustness.py
 ├── dmrg.py
 ├── sh.py
 ├── README.md
@@ -72,9 +72,9 @@ mkct_matrix.py  # matrix MKCT: populations, coherence, auto- and cross-correlati
 mkct_scalar.py  # scalar MKCT: memory kernel, autocorrelation, absorption lineshape
 heom.py         # numerical reference dynamics (HEOM / extended HEOM)
 sh.py           # surface-hopping reference dynamics (FSSH)
-npzplot.py      # per-method figures: MKCT against the references (HEOM, FSSH)
-compare_plot.py # consolidated reference-scenario comparison figure
-pade_conv.py    # Padé-convergence figure for the reference scenario
+FIG3@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
+FIG2@reference.py  # consolidated reference-scenario comparison figure
+FIG1@pade_conv.py  # Padé-convergence figure for the reference scenario
 dmrg.py         # temporary MPS/tDMRG reference dynamics (not part of the paper)
 ```
 
@@ -175,7 +175,7 @@ lua build.lua --all
 - `--moments`: compute the moments (`python moments.py`).
 - `--heom`:    compute the numerical reference dynamics (`python heom.py`).
 - `--sh`:      compute the surface-hopping reference dynamics (`python sh.py`; long-running).
-- `--mkct`:    compute populations, coherence, correlations, and plots (`mkct_matrix.py`, `mkct_scalar.py`, `npzplot.py`).
+- `--mkct`:    compute populations, coherence, correlations, and plots (`mkct_matrix.py`, `mkct_scalar.py`, `FIG3@robustness.py`, `FIG2@reference.py`).
 - `--push`:    copy the generated figures into `../context/figures/`.
 - `--all`:     run everything (also the default when no flag is given).
 

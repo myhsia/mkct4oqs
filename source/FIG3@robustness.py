@@ -117,7 +117,7 @@ RUNLIST = [
 ]
 if __name__ == "__main__":
     # The reference scenario (A-base_line) is consolidated into the single
-    # compare@ PDF produced by compare_plot.py, so it is skipped here.
+    # compare@ PDF produced by FIG2@reference.py, so it is skipped here.
     for group in GROUPS:
         for prefix in [p for p in RUNLIST if p != "A-base_line"]:
             main(prefix = prefix, group = group)
