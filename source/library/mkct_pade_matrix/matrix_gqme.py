@@ -1,18 +1,15 @@
 import numpy as np
 from scipy.linalg import expm
-from numba import njit, prange
+from numba import njit
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 @njit
 def Cw(s, Omega, Ks, C0):
     # the fourier laplace transform of the GQME correlation function
     # tilde_C(s) = (s * I - Omega - Ks)^(-1) * C0
-    # deno = s * np.identity(Omega.shape[0], dtype=np.complex128) - Omega - Ks
-    # return np.dot(np.linalg.pinv(deno), C0)
-
-    # use more robust method to compute the inverse
+    # use a small epsilon for a robust inverse
     epsilon = 1e-12
     deno = (s + epsilon) * np.identity(Omega.shape[0], dtype = np.complex128) - Omega - Ks
     # use np.linalg.solve to solve the linear system
@@ -20,7 +17,6 @@ def Cw(s, Omega, Ks, C0):
     return Cw_val
 
 
-# @njit(parallel=True)
 @njit
 def eval_Cw(Omega, s_arr, Ks_arr, C0):
     # evaluate the fourier-lapace transform at the sampled s grids
@@ -29,18 +25,9 @@ def eval_Cw(Omega, s_arr, Ks_arr, C0):
     Cw_vals = np.zeros((s_arr.shape[0], Omega.shape[0], Omega.shape[0]), dtype = np.complex128)
 
     # evaluate Cw for each frequency
-    # for i in prange(s_arr.shape[0]):
     for i in range(s_arr.shape[0]):
         Cw_vals[i] = Cw(s_arr[i], Omega, Ks_arr[i], C0)
     return Cw_vals
-
-
-@njit
-def rectangular_convolution(C_history, K, dt):
-    conv = np.zeros_like(C_history[0], dtype = np.complex128)
-    for j in range(len(C_history)):
-        conv += np.dot(K[j], C_history[-j-1])
-    return conv * dt
 
 
 def get_transfer_tensors(Omega_1, K1t, dt, mem_len: int = 100):
@@ -85,11 +72,6 @@ def get_TTM_1(Omega_1, K1t, dt, mem_len: int = 100):
 
     # allocate the TTs
     T = np.zeros((mem_len, dim, dim), dtype = np.complex128)
-
-    # initialize the values
-    # T[:, :, :] = dt**2 * K1t[:mem_len, :, :]
-    # T[0, :, :] += 0.5 * dt**2 * np.dot(Omega_1, Omega_1) + (np.identity(dim) + Omega_1 * dt)
-
 
     # the first tensor is
     T[0] = np.identity(dim, dtype = np.complex128) + dt * Omega_1
@@ -162,8 +144,7 @@ def get_ttm_mpi(Omega_1, K1t, dt, mem_len: int = 100):
 
 
 
-# jit parallelized function to evolve the TTM
-# @njit(parallel=True)
+# jit function to evolve the TTM
 @njit
 def ttm_evolve_step(C, T, m, n, dim):
     # allocate the partial result
@@ -171,38 +152,11 @@ def ttm_evolve_step(C, T, m, n, dim):
     partial_results = np.zeros((kmax, dim, dim), dtype = np.complex128)
 
     # transfer tensor propagation
-    # for k in prange(kmax):
     for k in range(kmax):
         partial_results[k] = np.dot(T[k], C[n - k])
 
     # reduce the partial results to get the next state
     return np.sum(partial_results, axis = 0)
-
-@njit(fastmath = True, parallel = False)
-def ttm_evolve_step_fast(C, T, n, dim):
-    """
-    Optimized step function.
-    1. Removes 'partial_results' allocation (Huge Speedup).
-    2. Accumulates matrix products directly into result.
-    3. Uses fastmath for vectorization hints.
-    """
-    # Allocate only the result matrix (dim x dim), not (kmax x dim x dim)
-    res = np.zeros((dim, dim), dtype = np.complex128)
-
-    kmax = min(len(T), n + 1)
-
-    # We iterate backwards through C history corresponding to forward T
-    # Convolution: Sum( T[k] @ C[n-k] )
-
-    # Note: parallel=True can be used here using prange if 'dim' is very large (>100),
-    # but for typical open quantum systems (dim < 50), serial execution
-    # avoids thread overhead inside the inner loop.
-    for k in range(kmax):
-        # In-place accumulation of matrix product
-        # Numba handles `+= dot()` efficiently without large temp arrays
-        res += np.dot(T[k], C[n - k])
-
-    return res
 
 def ttm_evolve(C0, T, dt, tf):
     m = T.shape[0]
@@ -212,9 +166,6 @@ def ttm_evolve(C0, T, dt, tf):
     t = np.zeros(n_steps + 1, dtype = np.float64)
     C = np.zeros((n_steps + 1, dim0, dim1), dtype = np.complex128)
     C[0] = C0
-
-    T_rev = np.ascontiguousarray(T[::-1])
-    AXES_SPEC = ([0, 2], [0, 1])
 
     VERBOSITY = 20
 
@@ -258,9 +209,7 @@ class MoriGQMESolver:
     N_artifact: int = 50
     # A few snapshots in the time-domain to correct the
     # zero-frequency artifact
-    C_history: list = field(default_factory = list)
     N_time_domain_correction: int = 300
-    tmem: float = field(init = False, repr = False)
 
 
     @classmethod
@@ -308,51 +257,27 @@ class MoriGQMESolver:
                 raise ValueError("For time-domain convolution, tf must be specified.")
 
             # solve the problem in the time domain
-            time_time = time.perf_counter()
             tout, Ct_mkct = self._solve_time_domain(tfout = tf, rtol = rtol, algorithm = time_domain_algorithm)
-            time_time = time.perf_counter() - time_time
-
-            # tout = self.t[:Ct_mkct.shape[0]]
-
-            # print(f"{Ct_mkct.shape=} {self.t.shape=}")
-
 
             return tout, Ct_mkct
-
-            if print_time:
-                print(f"Time taken for time-domain solution: {time_time:.2f} seconds")
         else:
             raise ValueError(f"Unknown convolution domain: {conv_domain}. Use 'frequency' or 'time'.")
 
         return self.t, Ct_mkct
 
 
-    def _solve_freq(self, epsilon = None, N_time_domain = 100):
+    def _solve_freq(self, N_time_domain = 100):
         dt = self.t[1] - self.t[0]
         N = self.t.shape[0]
         N_pad = int(1.2 * N)
         t_pad = np.arange(N_pad) * dt
 
-        if epsilon is None:
-            epsilon = 5.0 / self.t[-1]
-
         # frequency axis
-        # w = np.fft.fftfreq(self.t.shape[0], self.t[1] - self.t[0]) * 2 * np.pi
-        # s = 1.j * w
-
-        # w = np.fft.fftfreq(N, dt) * 2 * np.pi
-        # s = epsilon + 1.j * w
-
         w_pad = np.fft.fftfreq(N_pad, dt) * 2 * np.pi
-        # s_pad = epsilon + 1.j * w_pad
         s_pad = 1.j * w_pad
 
-
         # do the fft along the time axis
-        # Ks = np.fft.fft(self.Kt, axis=0) * (self.t[1] - self.t[0])
-
-        Kt_damped = self.Kt # * np.exp(-epsilon * self.t)[:, np.newaxis, np.newaxis]
-        # Ks = np.fft.fft(Kt_damped, axis=0) * dt
+        Kt_damped = self.Kt
 
         shape = list(Kt_damped.shape)
         shape[0] = N_pad
@@ -364,23 +289,12 @@ class MoriGQMESolver:
         Kt_padded[N:, :, :] = Kt_damped[-1] * decay_curve
         Ks_pad = np.fft.fft(Kt_padded, axis = 0) * dt
 
-
         # compute the frequency-domain correlation function
         C0 = np.identity(self.Omega.shape[0], dtype = np.complex128)
-        # Cw_vals = eval_Cw(self.Omega, s, Ks, C0)
         Cw_padded = eval_Cw(self.Omega, s_pad, Ks_pad, C0)
 
-
         # inverse fft to get the correlation function in the time domain
-        # Ct_mkct = np.fft.ifft(Cw_vals, axis=0) / (self.t[1] - self.t[0])
-
-        # Ct_raw = np.fft.ifft(Cw_vals, axis=0) / dt
-        # Ct_mkct = Ct_raw * np.exp(epsilon * self.t)[:, np.newaxis, np.newaxis]
-
-        Ct_raw_padded = np.fft.ifft(Cw_padded, axis = 0) / dt
-        Ct_truncated = Ct_raw_padded[:N, :, :]
-        # exp_factor = np.exp(epsilon * self.t)[:, np.newaxis, np.newaxis]
-        Ct_mkct = Ct_truncated # * exp_factor
+        Ct_mkct = np.fft.ifft(Cw_padded, axis = 0)[:N, :, :] / dt
 
         # ensure the initial condition (to remove gibbs phenomenon)
         tfout = (N_time_domain - 1) * dt

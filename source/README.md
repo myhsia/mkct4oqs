@@ -53,8 +53,9 @@ The remaining modules in `library` are:
 
 ```text
 library
-├── pade_mkct             # scalar MKCT solver (core, solver)
-├── mkct_pade_matrix      # matrix MKCT solver (core, mkct_solver, matrix_mori_gqme_solver, pade_scan)
+├── mkct_pade_matrix      # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
+│   │                     #   shared algebra (core), matrix GQME (matrix_gqme),
+│   │                     #   legacy scalar functions (scalar_gqme)
 │   └── pade_scan.py      # Padé-order scan against HEOM (writes output/pade_scan.*)
 ├── surface_hopping       # surface-hopping reference dynamics (bath, fssh, validation; mash retained unused)
 ├── contfrac_mkct_legacy  # legacy continued-fraction MKCT solver (reference only)
