@@ -264,12 +264,11 @@ MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + 
 [`./source/library/mkct_pade_matrix/pade_scan.py`](./source/library/mkct_pade_matrix/pade_scan.py) scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/5)*100 %`), writing
-`output/pade_scan.md`, `output/pade_scan_results.json`, and `output/figures/pade_scan.pdf`. Run with the
-cached JSON or `--rescan`. The markdown gives the full worst-to-best ranking per config; the JSON keeps
-every pair, recording infeasible (singular) ones as `null`; the heatmap shows the error matrix over the
-admissible `(m, n)` grid (one panel per config, best pair starred). The five observables are the
-population, the two coherences, the autocorrelation, and the cross-correlation, compared as complex
-series over the full `[0, tf]`.
+`output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
+markdown gives the full worst-to-best ranking per config; the JSON keeps every pair, recording
+infeasible (singular) ones as `null`. The reference-scenario error matrix is drawn in `fig:pade` by
+`pade_conv.py`. The five observables are the population, the two coherences, the autocorrelation, and
+the cross-correlation, compared as complex series over the full `[0, tf]`.
 
 ### 6. Bath kernels
 
