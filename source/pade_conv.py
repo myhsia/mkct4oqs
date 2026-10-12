@@ -173,7 +173,7 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         GridPlt._align_corner_badges(fig, badges)
         # Right: the error matrix fills the third column (rectangular, not
         # forced square), with a thin colour bar across the bottom.
-        gs_r = gs[:, 2].subgridspec(2, 1, height_ratios = [7, 1], hspace = 0.35)
+        gs_r = gs[:, 2].subgridspec(2, 1, height_ratios = [40, 1], hspace = 0.05)
         ax_h = fig.add_subplot(gs_r[0])
         for sp in ax_h.spines.values():
             sp.set_zorder(10)
@@ -181,14 +181,14 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         vmin, vmax = log_range(rows)
         pcm = matrix_panel(ax_h, rows, vmin, vmax)
         ax_h.set_aspect("equal")
-        ax_h.set_anchor("W")
+        ax_h.set_anchor("N")
         # The scan saturates (pure colormap-top) beyond m ~ 12; crop those
         # columns so the colour scale resolves the informative region.
         sat = 10.0 ** vmax
         keep_m = max(r["m"] for r in rows
                      if np.isfinite(r["E"])
                      and r["E"] / N_OBS * 100.0 <= sat)
-        ax_h.set_xlim(1.5, keep_m + 0.5)
+        ax_h.set_xlim(1.5, keep_m + 3.5)
         # Mark each selected order with a cell-sized rectangle in the matching
         # legend colour (circles would distort in the stretched grid), framed by
         # a white halo on both sides (inside and outside) for emphasis.  Insets
@@ -210,12 +210,22 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
             ax_h.add_patch(rect)
         ax_h.yaxis.tick_right()
         ax_h.tick_params(labelsize = 13)
-        # Resize the colour bar to the heat's (now square) width.
+        # Fit the colour bar to the heat width and let its thickness fill the
+        # vertical residue below the top-aligned heat.
         fig.canvas.draw()
-        ph, pc = ax_h.get_position(), cax.get_position()
-        cax.set_position([ph.x0, pc.y0, ph.width, pc.height])
+        col  = cax.get_subplotspec().get_position(fig)
+        ph   = ax_h.get_position()
+        inv  = fig.transFigure.inverted()
+        # Start the bar one grid-row-gap below the heat's bottom tick labels.
+        grid_gap   = axs[0, 0].get_position().y0 - axs[1, 0].get_position().y1
+        labs       = [l.get_window_extent() for l in ax_h.get_xticklabels()
+                      if l.get_text()]
+        lab_bottom = (min(inv.transform((0.0, b.y0))[1] for b in labs)
+                      if labs else ph.y0)
+        top = lab_bottom - grid_gap
+        cax.set_position([ph.x0, col.y0, ph.width, max(top - col.y0, 0.02)])
         cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
-        cb.set_label(r"$\lg$ mean relative error (\%)", fontsize = 15)
+        cb.set_label(r"$\lg$ error (\%)", fontsize = 15)
         cax.tick_params(labelsize = 13)
         # Legend bar page, then the body ("Time" under the correlation grid)
         handles, hlabels = axs[0, 0].get_legend_handles_labels()
