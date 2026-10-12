@@ -79,64 +79,57 @@ def resolve_mode(prefix: str, cases) -> str:
     return "matrix"
 
 
-def run_matrix(prefix: str, variants: np.array):
-    names  = list(variants)
-    params = load_config(prefix)
-    xlims  = parse_xlims(params["xlims"], reorder = True)
-    T      = xlims[0][1]
+def run(prefix: str, names: list, params: dict, T: float, projection: str):
+    """Solve each case and save its observables.
+
+    Both projections save the autocorrelation as ``corr_<case>.npz``; the matrix
+    projection additionally saves the populations, coherence and
+    cross-correlation.
+    """
+    solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
     for name in names:
-        t, Ct = load_and_solve(params, prefix, name, "matrix",
-                               TF * T, T, DT, **MATRIX_SOLVE)
-        # Populations: via autocorrelation C(t)
-        pop = np.zeros((len(t), 2), dtype = np.complex128)
-        for i in range(2):
-            pop[:, i] = get_expval_ABrho0(Ct, A["pop"][i], Brho0["pop"],
-                                          basis_list)
-        # Coherence
-        cohe = {}
-        cohe["+"] = get_expval_ABrho0(Ct, A["+"], Brho0["+"], basis_list)
-        cohe["-"] = get_expval_ABrho0(Ct, A["-"], Brho0["-"], basis_list)
-        # Auto correlation
-        C_mu = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
-        C_mu /= C_mu[0]
-        # Cross correlation
-        C_x  = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
-        # Save to npz
-        save_time(t, pop.real,
-                  "./output/data/" + prefix, "pop_" + name + ".npz",
-                  identifier = "P", compress = True)
-        save_time(t, cohe["+"],
-                  "./output/data/" + prefix, "cohe_" + name + ".npz",
-                  identifier = "S+", compress = True)
-        save_time(t, cohe["-"],
-                  "./output/data/" + prefix, "cohem_" + name + ".npz",
-                  identifier = "S-", compress = True)
+        t, C = load_and_solve(params, prefix, name, projection,
+                              TF * T, T, DT, **solve)
+        # Auto correlation (scalar projection: C is the autocorrelation)
+        C_mu = C
+        if projection == "matrix":
+            # Populations: via autocorrelation C(t)
+            pop = np.zeros((len(t), 2), dtype = np.complex128)
+            for i in range(2):
+                pop[:, i] = get_expval_ABrho0(C, A["pop"][i], Brho0["pop"],
+                                              basis_list)
+            # Coherence
+            cohe = {}
+            cohe["+"] = get_expval_ABrho0(C, A["+"], Brho0["+"], basis_list)
+            cohe["-"] = get_expval_ABrho0(C, A["-"], Brho0["-"], basis_list)
+            # Auto correlation (Matrix projection)
+            C_mu = get_expval_ABrho0(C, A["corr"], Brho0["corr"], basis_list)
+            C_mu = C_mu / C_mu[0]
+            # Cross correlation
+            C_x  = get_expval_ABrho0(C, A["xorr"], Brho0["xorr"], basis_list)
+            # Save to npz
+            save_time(t, pop.real,
+                      "./output/data/" + prefix, "pop_" + name + ".npz",
+                      identifier = "P", compress = True)
+            save_time(t, cohe["+"],
+                      "./output/data/" + prefix, "cohe_" + name + ".npz",
+                      identifier = "S+", compress = True)
+            save_time(t, cohe["-"],
+                      "./output/data/" + prefix, "cohem_" + name + ".npz",
+                      identifier = "S-", compress = True)
+            save_time(t, C_x,
+                      "./output/data/" + prefix, "xorr_" + name + ".npz",
+                      identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
         save_time(t, C_mu,
                   "./output/data/" + prefix, "corr_" + name + ".npz",
-                  identifier = "⟨μ(t)μ(0)⟩", compress = True)
-        save_time(t, C_x,
-                  "./output/data/" + prefix, "xorr_" + name + ".npz",
-                  identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
-
-
-def run_scalar(prefix: str, variants: np.array):
-    names  = list(variants)
-    params = load_config(prefix)
-    T      = parse_xlims(params["xlims"], reorder = True)[0][1]
-    # Calculation and output: autocorrelation
-    for name in names:
-        t, C = load_and_solve(params, prefix, name, "scalar",
-                              TF * T, T, DT, **SCALAR_SOLVE)
-        save_time(t, C,
-                  "./output/data/" + prefix, "Cμ_" + name + ".npz",
                   identifier = "⟨μ(t)μ(0)⟩", compress = True)
 
 
 def main(prefix: str, variants: np.array):
-    if resolve_mode(prefix, list(variants)) == "scalar":
-        run_scalar(prefix, variants)
-    else:
-        run_matrix(prefix, variants)
+    names  = list(variants)
+    params = load_config(prefix)
+    T      = parse_xlims(params["xlims"], reorder = True)[0][1]
+    run(prefix, names, params, T, resolve_mode(prefix, names))
 
 
 # Define the running demo list

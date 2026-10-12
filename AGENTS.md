@@ -106,7 +106,7 @@ Running scripts in `./source`:
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets three groups:
   `mkct@` (MKCT + HEOM), `fssh@` (FSSH + HEOM), and `dmrg@` (tDMRG + HEOM, skipped for prefixes without
   DMRG data).  `A-base_line` is skipped here (handled by `FIG2@reference.py`).  A **scalar-only** prefix
-  (only `Cμ_<case>.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
+  (only `corr_<case>.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - `FIG2@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
