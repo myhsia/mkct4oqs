@@ -12,7 +12,6 @@ grid.  Every pair is ranked, and the script writes
 
     output/pade_scan_results.json   all pairs (infeasible pairs as ``null``)
     output/pade_scan.md             the full worst-to-best ranking per config
-    output/figures/pade_scan.pdf    the error matrix over the admissible grid
 
 reporting the mean relative error ``(E / N_OBS) * 100 %``.
 
@@ -22,10 +21,9 @@ Run from anywhere::
     python source/library/mkct_pade_matrix/pade_scan.py --rescan   # force a fresh scan
 """
 
-import contextlib, io, json, math, os, sys, time
+import contextlib, io, json, os, sys, time
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
 
 SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(SOURCE_DIR, "library"))
@@ -53,10 +51,8 @@ RUNLIST = [
 N_OBS = 5            # population, cohe+, cohe-, C_mu, C_x
 DECADES = 3.0        # colour-bar span (decades of the mean relative error)
 OUT_DIR = os.path.join(SOURCE_DIR, "output")
-FIG_DIR = os.path.join(OUT_DIR, "figures")
 MD_PATH = os.path.join(OUT_DIR, "pade_scan.md")
 JSON_PATH = os.path.join(OUT_DIR, "pade_scan_results.json")
-HEATMAP_PATH = os.path.join(FIG_DIR, "pade_scan.pdf")
 
 X, Y = Pauli("x"), Pauli("y")
 P_list = [basis(2, 0, kind = "ketbra"), basis(2, 1, kind = "ketbra")]
@@ -224,33 +220,6 @@ def matrix_panel(ax, rows, vmin, vmax, marks = (), xmax = None):
     return pcm
 
 
-def draw_heatmaps(raw, path = HEATMAP_PATH):
-    """Error matrix ``E(m, n)`` over the admissible grid, one panel per config."""
-    vmin, vmax = log_range([r for rows in raw.values() for r in rows])
-    ncol = 3
-    nrow = math.ceil(len(RUNLIST) / ncol)
-    fig, axs = plt.subplots(nrow, ncol, figsize = (11.0, 8.5), squeeze = False)
-    pcm = None
-    for ax, prefix in zip(axs.flat, RUNLIST):
-        pcm = matrix_panel(ax, raw[prefix], vmin, vmax)
-        b = min((r for r in raw[prefix] if np.isfinite(r["E"])),
-                key = lambda r: r["E"])
-        ax.set_title(f"{prefix}\nbest ({b['m']}, {b['n']}) "
-                     f"{b['E'] / N_OBS * 100:.2f}%", fontsize = 11)
-    for ax in axs.flat[len(RUNLIST):]:
-        ax.axis("off")
-    fig.subplots_adjust(left = 0.06, right = 0.90, top = 0.94, bottom = 0.07,
-                        hspace = 0.60, wspace = 0.30)
-    cax = fig.add_axes([0.915, 0.15, 0.015, 0.7])
-    fig.colorbar(pcm, cax = cax,
-                 label = r"$\lg$ mean relative error (\%)")
-    ensure_dir(FIG_DIR)
-    with PdfPages(path) as pdf:
-        pdf.savefig(fig)
-    plt.close(fig)
-    print("WROTE", path, flush = True)
-
-
 def _to_jsonable(raw):
     """Replace non-finite ``E`` (infeasible) with JSON ``null``."""
     out = {}
@@ -286,7 +255,6 @@ def main(rescan: bool = False):
         json.dump(_to_jsonable(raw), f, indent = 2)
     print("WROTE", JSON_PATH, flush = True)
     write_markdown(raw)
-    draw_heatmaps(raw)
 
 
 if __name__ == "__main__":

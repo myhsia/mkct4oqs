@@ -122,7 +122,7 @@ Library in `./source/library`:
 
 - `symb_moments/` — symbolic moment hierarchy (Liouvillian, bath modes, generating function).
 - `mkct_pade_matrix/` — matrix MKCT solver (`mkct_solver.py`, `matrix_mori_gqme_solver.py`) plus
-  `pade_scan.py` (Padé-order scan vs HEOM: full ranking + error-matrix heatmap).
+  `pade_scan.py` (Padé-order scan vs HEOM: full ranking).
 - `pade_mkct/`, `contfrac_mkct_legacy/` — legacy scalar solvers (reference only).
 - `surface_hopping/` — FSSH implementation (`bath.py`, `fssh.py`; `mash.py` retained unused) and `validation.py`.
 - `dmrg/` — **temporary** tDMRG reference (`chain.py` maps the star bath to a Lanczos chain and runs
@@ -201,9 +201,8 @@ python dmrg.py A-base_line                 # all four cases -> output/data/A-bas
 python library/dmrg/validation.py          # tDMRG regression suite
 ```
 
-Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`), the
-markdown lists the full worst-to-best ranking per config, and `output/figures/pade_scan.pdf` shows
-the error matrix over the admissible `(m, n)` grid.
+Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
+markdown lists the full worst-to-best ranking per config.
 
 ```bash
 python library/mkct_pade_matrix/pade_scan.py            # reuse cached JSON
