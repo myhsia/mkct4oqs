@@ -42,7 +42,7 @@ metadata:
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
   A cut (two-window) config is analogous: page 1 the bar and pages 2–6 the legend-free bodies
   (population; auto; cross; coherence+; coherence−).
-  The reference scenario (`A-base_line`) is instead consolidated by `compare_plot.py` into the single
+  The reference scenario (`A-base_line`) is instead consolidated by `FIG2@reference.py` into the single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
   quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
   for CHM/CAH), pages 5–6 the two coherence bodies, page 7 the bath kernels (colour = case, linestyle =
@@ -227,8 +227,8 @@ An independent classical-nuclei reference, implemented in
 - Covers the harmonic/anharmonic bath and the linear (`V = sigma_z`) and quadratic (`V = |1><1|`) couplings.
 - Generates the four cases and writes `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`.
 - Selection is by the `METHODS`/`CASES` lists; flags `-method -n_traj -N -wmax_factor -dt -seed`.
-- `npzplot.py` overlays them as figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM); the
-  reference scenario is consolidated by `compare_plot.py` instead (see the figure layout note above,
+- `FIG3@robustness.py` overlays them as figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM); the
+  reference scenario is consolidated by `FIG2@reference.py` instead (see the figure layout note above,
   `compare@`).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
 
@@ -250,7 +250,7 @@ using the TeNPy MPS backend (`physics-tenpy`):
   every time-zero system operator is rank one (`sigma_x|0><0| = |1><0|`, `Y|chi><chi| = |Ychi><chi|`,
   with `|chi>`, `|Ychi>` linear in `|0>`, `|1>`); cross terms are `M_ab = <phi_a|sigma_x|phi_b>`.
 - Writes `output/data/A-base_line/{pop,cohe,cohem,corr,xorr}_dmrg_<case>.npz` for the four cases; the
-  reference scenario is consolidated into `compare@A-base_line.pdf`, so `npzplot.py` no longer renders a
+  reference scenario is consolidated into `compare@A-base_line.pdf`, so `FIG3@robustness.py` no longer renders a
   `dmrg@` figure for it.
 - Caveat: MPS can only represent the **quantum** bath; the classical-bath cases have a coupling
   variance below the quantum zero-point and so are **not** a quantum Gibbs state.  `chm`/`cah` use the
@@ -267,7 +267,7 @@ admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
 markdown gives the full worst-to-best ranking per config; the JSON keeps every pair, recording
 infeasible (singular) ones as `null`. The reference-scenario error matrix is drawn in `fig:pade` by
-`pade_conv.py`. The five observables are the population, the two coherences, the autocorrelation, and
+`FIG1@pade_conv.py`. The five observables are the population, the two coherences, the autocorrelation, and
 the cross-correlation, compared as complex series over the full `[0, tf]`.
 
 ### 6. Bath kernels
@@ -277,12 +277,12 @@ $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$, $\eta_n^\text c(0
 $n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`,
 `eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). The generic `GridPlt.semilog_page`
 (`pltools.py`) draws a semilog page, with the values (including the $n{=}0$ divergence
-arrow) supplied by the caller; `compare_plot.py` renders it as page 7 of `compare@A-base_line.pdf`,
+arrow) supplied by the caller; `FIG2@reference.py` renders it as page 7 of `compare@A-base_line.pdf`,
 which the manuscript includes in the appendix.
 
 ### 7. Padé-convergence figure
 
-[`./source/pade_conv.py`](./source/pade_conv.py) solves the QHM GQME for the reference scenario at
+[`./source/FIG1@pade_conv.py`](./source/FIG1@pade_conv.py) solves the QHM GQME for the reference scenario at
 orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None, the best-ranked
 pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
 and not ordered by moment count), saves
@@ -308,14 +308,14 @@ existing HEOM reference. The manuscript's convergence figure includes pages 1–
 - **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
   `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims[0][1]` is the calculation/output time `tfout`
   (`heom.py`/`sh.py`/`mkct_matrix.py`), so enlarging a window needs re-running those drivers, shrinking
-  only needs the plotting scripts (`npzplot.py` / `compare_plot.py`).
+  only needs the plotting scripts (`FIG3@robustness.py` / `FIG2@reference.py`).
 
 ## Workflows and validation
 
 ```bash
 python moments.py && python heom.py && python sh.py && python mkct_matrix.py
-python npzplot.py && python compare_plot.py               # per-method + reference-scenario figures
-python pade_conv.py                                       # Padé-convergence figure (QHM)
+python FIG3@robustness.py && python FIG2@reference.py     # per-method + reference-scenario figures
+python FIG1@pade_conv.py                                  # Padé-convergence figure (QHM)
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
 python dmrg.py A-base_line                                # temporary tDMRG reference data

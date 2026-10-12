@@ -94,8 +94,8 @@ if run_mkct then
   print("[4/5] MKCT Calculation (scalar form)")
   os.execute("python mkct_scalar.py")
   print("[5/5] MKCT Plotting")
-  os.execute("python npzplot.py")
-  os.execute("python compare_plot.py")
+  os.execute("python FIG3@robustness.py")
+  os.execute("python FIG2@reference.py")
   print("Finished MKCT. Time used: " ..
         format_time(os.difftime(os.time(), start_mkct)))
 end
