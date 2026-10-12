@@ -21,9 +21,9 @@ from mkct_pade_matrix.pade_scan import matrix_panel, log_range
 # The displayed orders come from the Padé-order scan (``pade_scan.py``): the
 # explicit ``PICKS`` below or, when ``PICKS`` is None, the best-ranked pair plus
 # two others spanning the bounded error range.  ``pade@<prefix>.pdf`` has page 1
-# the 14:1 legend bar, page 2 the 14:9 combined body, and page 3 the
-# reference-scenario error matrix with the selected orders marked.  Results are
-# stored as ``{corr,xorr}_pade<m>-<n>.npz`` following ``npzplot.py``.
+# the 16:1 legend bar and page 2 the 16:9 body: the auto-/cross-correlation Re/Im
+# grid beside the reference-scenario error matrix with the selected orders
+# marked.  Results are stored as ``{corr,xorr}_pade<m>-<n>.npz`` following ``npzplot.py``.
 PREFIX    = "A-base_line"
 CASE      = "qhm"
 SCAN_JSON = "./output/pade_scan_results.json"

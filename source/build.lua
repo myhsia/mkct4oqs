@@ -95,13 +95,14 @@ if run_mkct then
   os.execute("python mkct_scalar.py")
   print("[5/5] MKCT Plotting")
   os.execute("python npzplot.py")
+  os.execute("python compare_plot.py")
   print("Finished MKCT. Time used: " ..
         format_time(os.difftime(os.time(), start_mkct)))
 end
 
 -- 5. PUSH FIGURES
 if push then
-  os.execute("cp output/figures/*.pdf ../context/figure/")
+  os.execute("mkdir -p ../context/figures && cp output/figures/*.pdf ../context/figures/")
 end
 
 -- Final summary
