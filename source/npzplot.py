@@ -1,8 +1,5 @@
 # %%
-import numpy as np
-import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.ticker import FuncFormatter
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
@@ -103,46 +100,6 @@ def main(prefix: str, group: str = "mkct"):
             pdf = pdf, close_fig = True
         )
 
-        # Figure 6. Bath kernels vs n (mkct group only)
-        kfile = "./output/data/" + prefix + "/bathker.npz"
-        if group == "mkct" and os.path.exists(kfile):
-            K = np.load(kfile)
-            kn = K["n"]
-            fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_LEGEND))
-            ax = fig.add_subplot(111)
-            fig.subplots_adjust(left = 0.08, right = 0.92)
-            ax.semilogy(kn, K["theta"],    color = "k",  ls = "-",  lw = 1.5,
-                        marker = "o", ms = 3.5, label = r"$\theta_n(0,0)$")
-            ax.semilogy(kn, K["eta_q"],    color = "C3", ls = "-",  lw = 1.5,
-                        marker = "s", ms = 3.5,
-                        label = r"$\eta_n^{\text{(q)}}(0,0)$")
-            ax.semilogy(kn, K["eta_q_01"], color = "C0", ls = ":",  lw = 1.5,
-                        marker = "^", ms = 3.5,
-                        label = r"$\eta_n^{\text{(q)}}(0,1)$")
-            ax.semilogy(kn, K["eta_c"],    color = "C4", ls = "--", lw = 1.5,
-                        marker = "D", ms = 3.5,
-                        label = r"$\eta_n^{\text{(c)}}(0,0)$")
-            # Divergence of eta_n^q(0,1) at n = 0: infinite slope at n = 1
-            y1   = K["eta_q_01"][1]
-            ytop = ax.get_ylim()[1]
-            ax.annotate("", xy = (1, ytop), xytext = (1, y1),
-                        arrowprops = dict(arrowstyle = "->", color = "C0",
-                                          ls = ":", lw = 1.5))
-            ax.set_xlabel(r"$n$")
-            ax.set_xticks(np.arange(0, int(kn[-1]) + 1, 3))
-            ax.set_xlim(0, kn[-1])
-            ax.yaxis.set_major_formatter(
-                FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
-            ax.set_ylabel(r"Bath kernel ($\lg$)",
-                          rotation = 270, labelpad = 15)
-            ax.yaxis.set_label_position("right")
-            plt.legend(mode = "expand",     bbox_to_anchor = (0, 1.02, 1, 0.2),
-                       loc  = "lower left", borderaxespad  = 0,
-                       ncol = 4)
-            GridPlt._pin_ylabel(ax, "right")
-            pdf.savefig(fig)
-            plt.close(fig)
-
 
 # Define the running demo list
 RUNLIST = [
@@ -159,8 +116,10 @@ RUNLIST = [
     "K-linear_quad",
 ]
 if __name__ == "__main__":
+    # The reference scenario (A-base_line) is consolidated into the single
+    # compare@ PDF produced by compare_plot.py, so it is skipped here.
     for group in GROUPS:
-        for prefix in RUNLIST:
+        for prefix in [p for p in RUNLIST if p != "A-base_line"]:
             main(prefix = prefix, group = group)
 
 # %%

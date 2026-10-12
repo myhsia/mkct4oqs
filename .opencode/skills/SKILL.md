@@ -37,17 +37,23 @@ metadata:
   parenthesized and upright (`\eta_n^{\text{(q)}}`, `\bm\Omega_n^{\text{(P)}}`); multi-letter
   labels (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
-  For a single-window (2-entry `xlims`) config the PDF is: page 1 the 14:1 legend bar, page 2 the
-  combined body (population left + autocorrelation/cross-correlation 2×2 grid right, no legend; 14:9;
-  `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (14:9, no legend), and page 4
-  the bath kernels (14:10, own legend). A cut (two-window) config is analogous: page 1 the bar (14:1),
-  pages 2–6 the legend-free 14:9 bodies (population; auto; cross; coherence+; coherence−), page 7 the
-  kernel (14:10). So the manuscript includes the bar once per figure via `\legendbar{X}` (page 1) and
-  `\benchfig{X}`/`\benchrow{group}{X}` read page 2 (the quadratic `K` as a single-column float: `\legendbar`
-  + pages 2–4). A float's `\zlabel` goes after its `\caption` (floats/sections use
-  `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other sections). Floats always use
-  `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside `\onecolumngrid`/`\twocolumngrid`,
-  never `figure*`. A figure may be stubbed with `example-image.pdf`.
+  For a single-window (2-entry `xlims`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
+  legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
+  no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
+  A cut (two-window) config is analogous: page 1 the bar and pages 2–6 the legend-free bodies
+  (population; auto; cross; coherence+; coherence−).
+  The reference scenario (`A-base_line`) is instead consolidated by `compare_plot.py` into the single
+  `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
+  quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
+  for CHM/CAH), pages 5–6 the two coherence bodies, page 7 the bath kernels (colour = case, linestyle =
+  method: MKCT solid, FSSH dashed, HEOM black solid, one legend per family). So the manuscript includes
+  the bar once per figure via `\legendbar{X}` (page 1) and `\benchfig{X}`/`\benchrow{group}{X}` read
+  page 2; the reference scenario interleaves `\comparepage{n}{X}` as legend (1), quantum body (3),
+  classical body (4), legend (2), and the appendix kernel figure reads page 7 of `compare@A-base_line.pdf`
+  (the quadratic `K` as a single-column float: `\legendbar` + pages 2–4). A float's `\zlabel` goes after its
+  `\caption` (floats/sections use `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other
+  sections). Floats always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside
+  `\onecolumngrid`/`\twocolumngrid`, never `figure*`. A figure may be stubbed with `example-image.pdf`.
 
 ## Background
 
@@ -221,8 +227,9 @@ An independent classical-nuclei reference, implemented in
 - Covers the harmonic/anharmonic bath and the linear (`V = sigma_z`) and quadratic (`V = |1><1|`) couplings.
 - Generates the four cases and writes `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz`.
 - Selection is by the `METHODS`/`CASES` lists; flags `-method -n_traj -N -wmax_factor -dt -seed`.
-- `npzplot.py` overlays them as separate figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM)
-  (a `dmrg@` group is also written when its data exist).
+- `npzplot.py` overlays them as figure groups: `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM); the
+  reference scenario is consolidated by `compare_plot.py` instead (see the figure layout note above,
+  `compare@`).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
 
 ### 4b. tDMRG reference dynamics (temporary)
@@ -242,8 +249,9 @@ using the TeNPy MPS backend (`physics-tenpy`):
 - The five observables come from just **two** propagations `|phi_b(t)> = U|b>|TFD>` (b = 0, 1), because
   every time-zero system operator is rank one (`sigma_x|0><0| = |1><0|`, `Y|chi><chi| = |Ychi><chi|`,
   with `|chi>`, `|Ychi>` linear in `|0>`, `|1>`); cross terms are `M_ab = <phi_a|sigma_x|phi_b>`.
-- Writes `output/data/A-base_line/{pop,cohe,cohem,corr,xorr}_dmrg_<case>.npz` for the four cases and
-  `npzplot.py` renders `dmrg@A-base_line.pdf` (its `dmrg` group, which also overlays HEOM).
+- Writes `output/data/A-base_line/{pop,cohe,cohem,corr,xorr}_dmrg_<case>.npz` for the four cases; the
+  reference scenario is consolidated into `compare@A-base_line.pdf`, so `npzplot.py` no longer renders a
+  `dmrg@` figure for it.
 - Caveat: MPS can only represent the **quantum** bath; the classical-bath cases have a coupling
   variance below the quantum zero-point and so are **not** a quantum Gibbs state.  `chm`/`cah` use the
   star geometry with a per-mode **squeezed** thermal state matching the classical variance
@@ -268,9 +276,10 @@ series over the full `[0, tf]`.
 `moments.py` evaluates the bath kernels incidentally; it also dumps the four families
 $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$, $\eta_n^\text c(0,0)$ for
 $n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`,
-`eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). `npzplot.py` appends a bath-kernel
-page (semilog vs `n`, with markers and the $n{=}0$ divergence arrow) as the last page of
-`mkct@<prefix>.pdf`. The manuscript includes only the `A-base_line` kernel page.
+`eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). The generic `GridPlt.semilog_page`
+(`pltools.py`) draws a semilog page, with the values (including the $n{=}0$ divergence
+arrow) supplied by the caller; `compare_plot.py` renders it as page 7 of `compare@A-base_line.pdf`,
+which the manuscript includes in the appendix.
 
 ### 7. Padé-convergence figure
 
@@ -279,7 +288,7 @@ orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None,
 pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
 and not ordered by moment count), saves
 `output/data/<prefix>/{corr,xorr}_pade<m>-<n>.npz` through `save_time`, and writes
-`output/figures/pade@<prefix>.pdf` (page 1 the 14:1 legend bar, page 2 the 14:9 body: the
+`output/figures/pade@<prefix>.pdf` (page 1 the 16:1 legend bar, page 2 the 16:9 body: the
 auto-/cross-correlation Re/Im grid on the left, the square reference-scenario error matrix with its
 colour bar on the right, HEOM first, best pair starred and selected orders circled) overlaying the
 existing HEOM reference. The manuscript's convergence figure includes pages 1–2 of
@@ -300,15 +309,16 @@ existing HEOM reference. The manuscript's convergence figure includes pages 1–
 - **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
   `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims[0][1]` is the calculation/output time `tfout`
   (`heom.py`/`sh.py`/`mkct_matrix.py`), so enlarging a window needs re-running those drivers, shrinking
-  only needs `npzplot.py`.
+  only needs the plotting scripts (`npzplot.py` / `compare_plot.py`).
 
 ## Workflows and validation
 
 ```bash
-python moments.py && python heom.py && python sh.py && python mkct_matrix.py && python npzplot.py
+python moments.py && python heom.py && python sh.py && python mkct_matrix.py
+python npzplot.py && python compare_plot.py               # per-method + reference-scenario figures
 python pade_conv.py                                       # Padé-convergence figure (QHM)
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
-python dmrg.py A-base_line && python npzplot.py           # temporary tDMRG reference -> dmrg@A-base_line.pdf
+python dmrg.py A-base_line                                # temporary tDMRG reference data
 python library/dmrg/validation.py                         # tDMRG regression suite
 ```
