@@ -100,7 +100,7 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
                                    n_traj = n_traj, seed = seed,
                                    model = model)
 
-    # 5. Save to npz (same schema as mkct_matrix.py / heom.py)
+    # 5. Save to npz
     save_time(t, res["pop"],
               outdir, "pop_" + tag + ".npz", identifier = "P", compress = True)
     save_time(t, res["cohe_p"],

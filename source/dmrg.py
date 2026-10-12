@@ -91,7 +91,7 @@ def main(prefix: str, quantum: bool = True, anharm: bool = False,
                                    quantum = quantum, anharm2 = a ** 2,
                                    nmax = nmax, chi = chi, dt = dt)
 
-    # 5. Save to npz (same schema as mkct_matrix.py / heom.py / sh.py)
+    # 5. Save to npz
     save_time(t, res["pop"],
               outdir, "pop_" + tag + ".npz", identifier = "P", compress = True)
     save_time(t, res["cohe_p"],

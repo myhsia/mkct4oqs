@@ -94,7 +94,8 @@ class ScalarConvolution:
     default_conv_domain = 'time'
 
     def solve(self, solver, tf, dt, kernel_order, pade_order, conv_domain,
-              pade_backend, redundent_ratio=0.0, post_ifft_smooth=10, **kwargs):
+              pade_backend, tfout=None, redundent_ratio=0.0,
+              post_ifft_smooth=10, **kwargs):
         conv_domain = conv_domain or self.default_conv_domain
 
         Omega_n, auxOmega_n, Kn_0 = solver.Omega_n, solver.tilde_Omega_n, solver.Kn_0
@@ -149,6 +150,12 @@ class ScalarConvolution:
         t = t_mem * solver.rescale
         solver.t = t
         solver.K1t = K1_func(t_mem)
+        # ``tfout`` truncates the output: the scalar engine runs the
+        # convolution to ``tf`` and outputs ``[0, tfout]`` (mirroring the GQME
+        # engine, whose time-domain march stops at ``tfout``).
+        if tfout is not None:
+            mask = t <= tfout + 0.5 * dt
+            t, C1 = t[mask], C1[mask]
         return t, C1
 
 # %%

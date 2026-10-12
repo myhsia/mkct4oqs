@@ -121,17 +121,49 @@ def _bath_kernel_page(pdf, kfile):
         legend_kwargs = {"ncol": 4}, decorate = decorate)
 
 
+def _autocorr_path(d: str, method: str, case: str):
+    """Path to a case's autocorrelation: the matrix ``corr_`` if present, else
+    the scalar ``Cμ_``."""
+    s = _suffix(method, case)
+    for stem in ("corr", "Cμ"):
+        path = d + stem + "_" + s + ".npz"
+        if os.path.exists(path):
+            return path
+    return None
+
+
 def main(prefix: str = "A-base_line"):
     """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
     d = "./output/data/" + prefix + "/"
     entries = [e for _, es in COMPARE_GROUPS for e in es]
-    needed = [d + q + "_" + _suffix(m, c) + ".npz"
-              for m, c in entries
-              for q in ("pop", "cohe", "cohem", "corr", "xorr")]
-    if not all(os.path.exists(f) for f in needed):
-        return
+    needed  = [d + q + "_" + _suffix(m, c) + ".npz"
+               for m, c in entries
+               for q in ("pop", "cohe", "cohem", "corr", "xorr")]
     params  = load_config(prefix)
     xlims   = parse_xlims(params["xlims"], reorder = True)
+    ensure_dir("./output/figures")
+    if not all(os.path.exists(f) for f in needed):
+        # No full comparison: a scalar-only prefix carries just the MKCT
+        # autocorrelation (``corr_`` or the scalar ``Cμ_``) for the four cases.
+        lines = []
+        for case in ("qhm", "qah", "chm", "cah"):
+            path = _autocorr_path(d, "mkct", case)
+            if path is None:
+                continue
+            t, C = load_npz(path)
+            color, lw, alpha = CASE_STYLE[case]
+            lines.append((t, C, color, METHOD_LS["mkct"], lw, alpha,
+                          [-1, 1, 2], r"\ttfamily " + case.upper()))
+        if lines:
+            with PdfPages("./output/figures/compare@" + prefix + ".pdf") as pdf:
+                GridPlt.reim4gridplt(
+                    biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$"],
+                    supxlabel = "Time",
+                    xlims     = xlims,
+                    plot_data = [lines],
+                    pdf = pdf, close_fig = True,
+                )
+        return
     results = {(m, c): _load_case(d, m, c) for m, c in entries}
 
     def lines(grp, which):
@@ -160,7 +192,6 @@ def main(prefix: str = "A-base_line"):
                   r"$\expval*{\sigma_x(t) \sigma_y(0)}$"]
     biylabel_c = [r"$\expval*{\sigma_+(t)}$", r"$\expval*{\sigma_-(t)}$"]
 
-    ensure_dir("./output/figures")
     with PdfPages("./output/figures/compare@" + prefix + ".pdf") as pdf:
         # Pages 1-2: the two family legends, each on its own 16:1 strip.
         legend_kw = {'handlelength': 0.9, 'handletextpad': 0.3,

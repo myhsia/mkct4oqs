@@ -50,8 +50,8 @@ class GridPlt:
     H_LEGEND = 10 * W / 16
 
     @staticmethod
-    def _new_grid(gridspec_kw: dict, figsize = None):
-        return plt.subplots(2, 2, sharey = 'row', sharex = 'col',
+    def _new_grid(gridspec_kw: dict, figsize = None, nrow: int = 2):
+        return plt.subplots(nrow, 2, sharey = 'row', sharex = 'col',
                             figsize  = figsize,
                             gridspec_kw  = gridspec_kw)
 
@@ -139,9 +139,10 @@ class GridPlt:
                          plot_data: list[list[PlotLine]],
                          x_min: float, x_max: float,
                          xticks: np.ndarray) -> list:
-        """Draw the 2x2 Re/Im grid onto ``axs`` and return the badge list."""
+        """Draw the Re/Im grid (one quantity per row) onto ``axs`` and return
+        the badge list; ``axs`` has shape ``(len(plot_data), 2)``."""
         badges = []
-        for row in range(2):
+        for row in range(len(plot_data)):
             for col in range(2):
                 ax = axs[row, col]
                 # Parametric Title Positioning
@@ -393,20 +394,24 @@ class GridPlt:
             xticks = np.arange(x_min, x_max + (x_max - x_min) / x_step,
                               (x_max - x_min) / x_step)
             if pop_lines is None:
+                nrow = len(plot_data)
                 fig, axs = GridPlt._new_grid(
                     {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1],
                      'left': 0.08, 'right': 0.92, 'top': 0.96, 'bottom': 0.12},
-                    figsize = (GridPlt.W, GridPlt.H_BODY)
+                    figsize = (GridPlt.W, GridPlt.H_BODY),
+                    nrow = nrow
                 )
+                axs = np.atleast_2d(axs)
                 badges = GridPlt._reimgrid_panels(
                     axs, biylabel, plot_data, x_min, x_max, xticks)
-                for col in range(2):
-                    axs[0, col].xaxis.set_tick_params(labelbottom = False,
-                                                      bottom = False)
+                if nrow > 1:
+                    for col in range(2):
+                        axs[0, col].xaxis.set_tick_params(labelbottom = False,
+                                                          bottom = False)
                 GridPlt._align_corner_badges(fig, badges)
                 GridPlt._finalize(fig, axs, supxlabel, pdf, close_fig,
                                   legend = False,
-                                  pin_axes = [axs[0, 1], axs[1, 1]])
+                                  pin_axes = [axs[0, 1], axs[-1, 1]])
                 return fig, axs
             # Combined page: population (left) | 2x2 Re/Im grid (right)
             fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
