@@ -191,11 +191,12 @@ def log_range(rows):
     return vmin, vmin + DECADES
 
 
-def matrix_panel(ax, rows, vmin, vmax, marks=()):
+def matrix_panel(ax, rows, vmin, vmax, marks=(), xmax=None):
     """Draw the ``E(m, n)`` matrix on ``ax`` (the axes are the two orders).
 
-    The best pair is starred and each pair in ``marks`` (other than the best)
-    is ringed; returns the mappable for a shared colour bar.
+    The best pair is starred (sized to the grid cell) and each pair in ``marks``
+    (other than the best) is ringed; returns the mappable for a shared colour
+    bar.  ``xmax`` overrides the right x-limit (to crop saturated columns).
     """
     Er, mmax, nmax = _matrix_values(rows)
     Z = np.clip(np.log10(Er), vmin, vmax)
@@ -203,12 +204,19 @@ def matrix_panel(ax, rows, vmin, vmax, marks=()):
                         Z, cmap="viridis", vmin=vmin, vmax=vmax, shading="flat")
     # Admissible orders have m, n >= 2; crop the empty 0/1 columns and tick
     # every sixth order (2, 8, 14, 20, ...).
-    ax.set_xlim(1.5, mmax + 0.5)
+    xhi = xmax if xmax is not None else mmax + 0.5
+    ax.set_xlim(1.5, xhi)
     ax.set_ylim(1.5, nmax + 0.5)
-    ax.set_xticks(np.arange(2, mmax + 0.5, 6))
+    ax.set_xticks(np.arange(2, xhi, 6))
     ax.set_yticks(np.arange(2, nmax + 0.5, 6))
     best = min((r for r in rows if np.isfinite(r["E"])), key=lambda r: r["E"])
-    ax.plot(best["m"], best["n"], marker="*", ms=7,
+    # Star sized to the grid cell (one data unit in x/y, in points); with a
+    # fixed aspect this is the smaller dimension of the cell.
+    p0 = ax.transData.transform((0.5, 0.5))
+    ux = abs(ax.transData.transform((1.5, 0.5))[0] - p0[0])
+    uy = abs(ax.transData.transform((0.5, 1.5))[1] - p0[1])
+    ms = 0.9 * min(ux, uy) * 72.0 / ax.figure.dpi
+    ax.plot(best["m"], best["n"], marker="*", ms=ms,
             mfc=plt.cm.viridis(1.0), mec="none")
     for (m, n) in marks:
         if (m, n) != (best["m"], best["n"]):
