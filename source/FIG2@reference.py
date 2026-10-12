@@ -122,14 +122,9 @@ def _bath_kernel_page(pdf, kfile):
 
 
 def _autocorr_path(d: str, method: str, case: str):
-    """Path to a case's autocorrelation: the matrix ``corr_`` if present, else
-    the scalar ``Cμ_``."""
-    s = _suffix(method, case)
-    for stem in ("corr", "Cμ"):
-        path = d + stem + "_" + s + ".npz"
-        if os.path.exists(path):
-            return path
-    return None
+    """Path to a case's autocorrelation (``corr_<suffix>.npz``)."""
+    path = d + "corr_" + _suffix(method, case) + ".npz"
+    return path if os.path.exists(path) else None
 
 
 def main(prefix: str = "A-base_line"):
@@ -144,7 +139,7 @@ def main(prefix: str = "A-base_line"):
     ensure_dir("./output/figures")
     if not all(os.path.exists(f) for f in needed):
         # No full comparison: a scalar-only prefix carries just the MKCT
-        # autocorrelation (``corr_`` or the scalar ``Cμ_``) for the four cases.
+        # autocorrelation (``corr_``) for the four cases.
         lines = []
         for case in ("qhm", "qah", "chm", "cah"):
             path = _autocorr_path(d, "mkct", case)

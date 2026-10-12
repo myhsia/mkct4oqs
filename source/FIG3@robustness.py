@@ -35,9 +35,8 @@ def _load(d: str, suffix: dict, names: list) -> dict:
     """Load the observables that exist for one group, per case.
 
     Returns ``{name: {quantity: (t, y, ylim)}}`` (``pop`` as ``(t, y)``),
-    reading only the files that are present; the autocorrelation falls back to
-    the scalar ``Cμ_<case>.npz`` when the matrix ``corr_<case>.npz`` is absent
-    (both carry the same y-limit).
+    reading only the files that are present (the autocorrelation is
+    ``corr_<case>.npz`` for both projections).
     """
     def path(stem, n):
         return d + stem + "_" + suffix[n] + ".npz"
@@ -53,9 +52,6 @@ def _load(d: str, suffix: dict, names: list) -> dict:
                 obs[key] = (t, y, YLIMS[key])
         if has("corr", n):
             t, y = load_npz(path("corr", n))
-            obs["corr"] = (t, y, YLIMS["corr"])
-        elif has("Cμ", n):
-            t, y = load_npz(path("Cμ", n))
             obs["corr"] = (t, y, YLIMS["corr"])
         if has("pop", n):
             obs["pop"] = load_npz(path("pop", n))
