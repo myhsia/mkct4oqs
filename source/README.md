@@ -1,6 +1,6 @@
-# Supporting information for "Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings"
+# Supporting information for "Quantum and Classical Spin-Boson Dynamics with Harmonic and Anharmonic Baths from Memory Kernel Coupling Theory"
 
-Source code implementing the methods for computing higher-order moments as described in the paper "Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings". This code provides a general framework for evaluating time derivatives of quantum correlation functions through exact moment expansions, enabling applications across a wide range of open quantum system models and coupling regimes.
+Source code implementing memory kernel coupling theory (MKCT) for the spin-boson model with quantum or classical baths and harmonic or quartic-anharmonic potentials. The moments are computed symbolically as a hierarchy of higher-order moments, and the resulting generalized quantum master equation yields the populations and the auto- and cross-correlation functions, benchmarked against hierarchical equations of motion (HEOM) and fewest-switches surface hopping (FSSH).
 
 ## Directory structure and files
 The directory structure is as follows:
@@ -15,6 +15,9 @@ The directory structure is as follows:
 ├── mkct_matrix.py
 ├── mkct_scalar.py
 ├── npzplot.py
+├── compare_plot.py
+├── pade_conv.py
+├── dmrg.py
 ├── sh.py
 ├── README.md
 ├── requirements.txt
@@ -69,19 +72,23 @@ mkct_matrix.py  # matrix MKCT: populations, coherence, auto- and cross-correlati
 mkct_scalar.py  # scalar MKCT: memory kernel, autocorrelation, absorption lineshape
 heom.py         # numerical reference dynamics (HEOM / extended HEOM)
 sh.py           # surface-hopping reference dynamics (FSSH)
-npzplot.py      # compare MKCT against the references (HEOM, FSSH)
+npzplot.py      # per-method figures: MKCT against the references (HEOM, FSSH)
+compare_plot.py # consolidated reference-scenario comparison figure
+pade_conv.py    # Padé-convergence figure for the reference scenario
+dmrg.py         # temporary MPS/tDMRG reference dynamics (not part of the paper)
 ```
 
 ### Workspaces for the figures in the paper
 
 All running demos for the paper are stored in this single workspace, driven by the `config` list:
 
-- `A-base_line`: base linear case. Corresponds to FIG. 1.
-- `L-linear_quad`: linear + quadratic coupling. Corresponds to FIG. 2.
-- `B-slow_system`, `C-no_bias`, `D-weak_tunneling`, `E-strong_tunneling`: linear parameter regimes. Correspond to FIG. 3.
-- `F-fast_bath`, `G-slow_bath`: fast/slow bath. Correspond to FIG. 4.
-- `H-lowT`, `I-highT`: low/high temperature. Correspond to FIG. 5.
-- `J-weak_coupling`, `K-strong_coupling`: weak/strong coupling. Correspond to FIG. 6.
+- `A-base_line`: the reference scenario; its single `compare@A-base_line.pdf` compares the methods
+  (HEOM, MKCT, FSSH) for the quantum and classical bath families.
+- `B-slow_system`, `C-no_bias`, `D-strong_tunneling`: bias and tunnelling regimes (robustness).
+- `E-fast_bath`, `F-slow_bath`: bath timescale (robustness).
+- `G-lowT`, `H-highT`: temperature (robustness).
+- `I-weak_coupling`, `J-strong_coupling`: coupling strength (robustness).
+- `K-linear_quad`: linear--quadratic coupling.
 
 The paper uses MKCT to post-process the moments computed by the code. A helper repository is written by the authors and is available on [GitHub](https://github.com/ruihao99/mkct_kit).
 
@@ -136,7 +143,8 @@ written to `output/pade_scan.md`. The per-config `Pade_m`/`Pade_n` in
 - The four dynamics cases are `QHM` (quantum harmonic), `QAH` (quantum
   anharmonic), `CHM` (classical harmonic) and `CAH` (classical anharmonic).
 - The results are saved with `fsutils.save_time` in the schema
-  `output/data/<prefix>/<quantity>_<case>.npz` (`t`, `y`, `identifier`).
+  `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` the case
+  (`qhm`/`qah`/`chm`/`cah`), `heom`, or `<method>_<case>` for the surface-hopping data.
 
 ## Workflows for building
 
@@ -168,7 +176,7 @@ lua build.lua --all
 - `--heom`:    compute the numerical reference dynamics (`python heom.py`).
 - `--sh`:      compute the surface-hopping reference dynamics (`python sh.py`; long-running).
 - `--mkct`:    compute populations, coherence, correlations, and plots (`mkct_matrix.py`, `mkct_scalar.py`, `npzplot.py`).
-- `--push`:    copy the generated figures into `../context/figure/`.
+- `--push`:    copy the generated figures into `../context/figures/`.
 - `--all`:     run everything (also the default when no flag is given).
 
 The order is `moments -> heom -> sh -> mkct (matrix, scalar, plot) -> push`, so

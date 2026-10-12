@@ -18,6 +18,9 @@ PlotLine: TypeAlias = (
     tuple[np.ndarray, np.ndarray, str, str, float, float, str]
   | tuple[np.ndarray, np.ndarray, str, str, float, float, list[float], str]
 )
+LogLine: TypeAlias = (
+    tuple[np.ndarray, np.ndarray, str, str, float, str, float, str]
+)
 
 
 def parse_xlims(raw_xlims, reorder: bool = True):
@@ -244,13 +247,18 @@ class GridPlt:
 
     @staticmethod
     def _save_bar_and_body(fig, span_axs, handle_ax, pdf,
-                           supxlabel: str, close_fig: bool = True) -> None:
+                           supxlabel: str, close_fig: bool = True,
+                           emit_bar: bool = True) -> None:
         """Save the legend bar (from ``handle_ax``'s handles and the ``span_axs``
-        x-span) as the first page, then the legend-free body."""
+        x-span) as the first page, then the legend-free body.
+
+        ``emit_bar`` can be turned off for a body whose legend is emitted
+        separately."""
         fig.supxlabel(supxlabel, y = 0)
-        handles, labels = handle_ax.get_legend_handles_labels()
-        x0, x1 = GridPlt._legend_xy(span_axs)
-        GridPlt._legend_bar(handles, labels, x0, x1, pdf)
+        if emit_bar:
+            handles, labels = handle_ax.get_legend_handles_labels()
+            x0, x1 = GridPlt._legend_xy(span_axs)
+            GridPlt._legend_bar(handles, labels, x0, x1, pdf)
         if pdf is not None:
             pdf.savefig(fig)
         if close_fig:
@@ -265,13 +273,53 @@ class GridPlt:
 
     @staticmethod
     def _legend_bar(handles, labels, x0: float, x1: float,
-                    pdf: PdfPages | None = None, close_fig: bool = True) -> None:
-        """Save a 7x0.5 (14:1) legend-only page spanning ``x0..x1`` (figure
-        fraction), so it lines up with the 7-in-wide body when included."""
+                    pdf: PdfPages | None = None, close_fig: bool = True,
+                    legend_kwargs: dict | None = None) -> None:
+        """Save a 7.2x0.45 (16:1) legend-only page spanning ``x0..x1`` (figure
+        fraction), so it lines up with the 7.2-in-wide body when included."""
         fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BAR))
         fig.legend(handles, labels, loc = 'center', mode = 'expand',
                    borderaxespad = 0, ncol = len(labels),
-                   bbox_to_anchor = (x0, 0.0, x1 - x0, 1.0))
+                   bbox_to_anchor = (x0, 0.0, x1 - x0, 1.0),
+                   **(legend_kwargs or {}))
+        if pdf is not None:
+            pdf.savefig(fig)
+        if close_fig:
+            plt.close(fig)
+
+    @staticmethod
+    def semilog_page(pdf, lines: list[LogLine], xlabel: str, ylabel: str,
+                     x_ticks = None, legend_kwargs: dict | None = None,
+                     decorate = None, close_fig: bool = True) -> None:
+        """One-page semilog (log y) figure on the standard 16:10 canvas.
+
+        ``lines`` is a list of ``(x, y, color, ls, lw, marker, ms, label)``
+        specs; the x-limits follow the first line's x-range and ``x_ticks``
+        optionally overrides the ticks.  ``legend_kwargs`` configures the top
+        legend (``None`` omits it).  ``decorate(ax)`` is invoked just before
+        saving for caller-specific annotations."""
+        fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_LEGEND))
+        ax = fig.add_subplot(111)
+        fig.subplots_adjust(left = 0.08, right = 0.92)
+        for x, y, color, ls, lw, marker, ms, label in lines:
+            ax.semilogy(x, y, color = color, ls = ls, lw = lw,
+                        marker = marker, ms = ms, label = label)
+        ax.set_xlabel(xlabel)
+        xs = lines[0][0]
+        ax.set_xlim(xs[0], xs[-1])
+        if x_ticks is not None:
+            ax.set_xticks(x_ticks)
+        ax.yaxis.set_major_formatter(
+            FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
+        ax.set_ylabel(ylabel, rotation = 270, labelpad = 15)
+        ax.yaxis.set_label_position("right")
+        if legend_kwargs is not None:
+            plt.legend(mode = "expand", bbox_to_anchor = (0, 1.02, 1, 0.2),
+                       loc = "lower left", borderaxespad = 0,
+                       **legend_kwargs)
+        if decorate is not None:
+            decorate(ax)
+        GridPlt._pin_ylabel(ax, "right")
         if pdf is not None:
             pdf.savefig(fig)
         if close_fig:
@@ -318,6 +366,7 @@ class GridPlt:
         pop_lines: list[PlotLine] | None = None,
         pdf: PdfPages | None = None,
         close_fig: bool = True,
+        emit_bar: bool = True,
     ) -> tuple:
         """Plot the real/imaginary parts for one or more quantities.
 
@@ -398,7 +447,8 @@ class GridPlt:
                                 right = True, labelright = True)
             GridPlt._align_corner_badges(fig, badges)
             GridPlt._save_bar_and_body(fig, [ax_pop, axs[0, 1]], axs[0, 0],
-                                       pdf, supxlabel, close_fig)
+                                       pdf, supxlabel, close_fig,
+                                       emit_bar = emit_bar)
             return fig, axs
         # ``xlims`` arrives in calculation order (larger window first); swap
         # the two windows back so the earlier one is displayed on the left.
@@ -416,7 +466,8 @@ class GridPlt:
                                    anchor = False)
             axsp[1].tick_params(left = False)
             GridPlt._pop_split_labels(axsp[1], "right", 270)
-            GridPlt._save_bar_and_body(figp, list(axsp), axsp[0], pdf, supxlabel)
+            GridPlt._save_bar_and_body(figp, list(axsp), axsp[0], pdf, supxlabel,
+                                       emit_bar = emit_bar)
         figs = []
         axss = []
         # Create one two-window 2x2 figure per quantity (one pdf page each)

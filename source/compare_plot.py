@@ -1,0 +1,199 @@
+# %%
+"""Consolidated reference-scenario comparison figure.
+
+Unlike the per-method PDFs of ``npzplot.py``, the reference scenario is drawn
+as one figure comparing the methods within each bath family:
+
+  page 1  the quantum-bath legend bar  (QHM/QAH for MKCT and FSSH, plus HEOM);
+  page 2  the classical-bath legend bar (CHM/CAH for MKCT and FSSH);
+  page 3  the quantum-family body  (HEOM plus MKCT and FSSH for QHM/QAH);
+  page 4  the classical-family body (MKCT and FSSH for CHM/CAH);
+  pages 5-6  the two coherence +/- bodies;
+  page 7  the bath kernels.
+
+Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed,
+HEOM black solid).  The manuscript interleaves the pages as
+legend / quantum body / classical body / legend and includes page 7 in the
+appendix.
+"""
+import os, sys
+import numpy as np
+from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.lines import Line2D
+sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
+sys.pycache_prefix = os.path.abspath("./output/pycache")
+from pltools import GridPlt, parse_xlims
+from fsutils import load_config, ensure_dir, load_npz
+
+
+# Case style (colour, linewidth, alpha) and method style (linestyle).  The
+# four case colours mirror ``npzplot.VARIANTS``; the linestyle is the method.
+CASE_STYLE = {
+    "qhm":  ("C3", 1.5, 1.0),
+    "qah":  ("C0", 1.5, 1.0),
+    "chm":  ("C4", 1.8, 0.5),
+    "cah":  ("C2", 1.8, 0.5),
+    "heom": ("k",  1.2, 1.0),
+}
+METHOD_LS = {"mkct": "-", "fssh": "--", "heom": "-"}
+# Each body overlays one bath family across the available methods; HEOM exists
+# for the quantum harmonic case only, so it enters the quantum body alone.
+COMPARE_GROUPS = [
+    ("quantum",   [("heom", "qhm"),
+                   ("mkct", "qhm"), ("mkct", "qah"),
+                   ("fssh", "qhm"), ("fssh", "qah")]),
+    ("classical", [("mkct", "chm"), ("mkct", "cah"),
+                   ("fssh", "chm"), ("fssh", "cah")]),
+]
+# Legend entries per family: (colour, linestyle, label).
+LEGEND_QUANTUM = [
+    ("C3", "-",  "QHM (MKCT)"),
+    ("C0", "-",  "QAH (MKCT)"),
+    ("C3", "--", "QHM (FSSH)"),
+    ("C0", "--", "QAH (FSSH)"),
+    ("k",  "-",  "HEOM"),
+]
+LEGEND_CLASSICAL = [
+    ("C4", "-",  "CHM (MKCT)"),
+    ("C2", "-",  "CAH (MKCT)"),
+    ("C4", "--", "CHM (FSSH)"),
+    ("C2", "--", "CAH (FSSH)"),
+]
+# Left/right margins of the bodies, matched by the standalone legend bars.
+X0, X1 = 0.08, 0.92
+RUNLIST = ["A-base_line"]
+
+
+def _suffix(method: str, case: str) -> str:
+    """npz suffix for one ``(method, case)`` pair."""
+    if method == "mkct":
+        return case
+    if method == "fssh":
+        return "fssh_" + case
+    if method == "heom":
+        return "heom"
+    raise ValueError(f"unknown method {method!r}")
+
+
+def _load_case(d: str, method: str, case: str):
+    """Load the five observables for one ``(method, case)`` pair."""
+    s = _suffix(method, case)
+    t, pop    = load_npz(d + "pop_"   + s + ".npz")
+    _, cohe_p = load_npz(d + "cohe_"  + s + ".npz")
+    _, cohe_m = load_npz(d + "cohem_" + s + ".npz")
+    _, C_mu   = load_npz(d + "corr_"  + s + ".npz")
+    _, C_x    = load_npz(d + "xorr_"  + s + ".npz")
+    return t, pop, {"+": cohe_p, "-": cohe_m}, C_mu, C_x
+
+
+def _bar(entries):
+    """Proxy legend handles/labels for one family's ``(colour, ls, label)``."""
+    handles = [Line2D([], [], color = c, ls = ls, lw = 1.5)
+               for c, ls, _ in entries]
+    labels  = [r"\ttfamily " + t for _, _, t in entries]
+    return handles, labels
+
+
+def _bath_kernel_page(pdf, kfile):
+    """Content spec for the bath-kernel page: the four ``bathker.npz`` families."""
+    if not os.path.exists(kfile):
+        return
+    K  = np.load(kfile)
+    kn = K["n"]
+    lines = [
+        (kn, K["theta"],    "k",  "-",  1.5, "o", 3.5, r"$\theta_n(0,0)$"),
+        (kn, K["eta_q"],    "C3", "-",  1.5, "s", 3.5,
+         r"$\eta_n^{\text{(q)}}(0,0)$"),
+        (kn, K["eta_q_01"], "C0", ":",  1.5, "^", 3.5,
+         r"$\eta_n^{\text{(q)}}(0,1)$"),
+        (kn, K["eta_c"],    "C4", "--", 1.5, "D", 3.5,
+         r"$\eta_n^{\text{(c)}}(0,0)$"),
+    ]
+    def decorate(ax):
+        # eta_n^q(0,1) diverges at n = 0: mark the infinite slope at n = 1
+        ax.annotate("", xy = (1, ax.get_ylim()[1]),
+                    xytext = (1, K["eta_q_01"][1]),
+                    arrowprops = dict(arrowstyle = "->", color = "C0",
+                                      ls = ":", lw = 1.5))
+    GridPlt.semilog_page(
+        pdf, lines, xlabel = r"$n$", ylabel = r"Bath kernel ($\lg$)",
+        x_ticks = np.arange(0, int(kn[-1]) + 1, 3),
+        legend_kwargs = {"ncol": 4}, decorate = decorate)
+
+
+def main(prefix: str = "A-base_line"):
+    """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
+    d = "./output/data/" + prefix + "/"
+    entries = [e for _, es in COMPARE_GROUPS for e in es]
+    needed = [d + q + "_" + _suffix(m, c) + ".npz"
+              for m, c in entries
+              for q in ("pop", "cohe", "cohem", "corr", "xorr")]
+    if not all(os.path.exists(f) for f in needed):
+        return
+    params  = load_config(prefix)
+    xlims   = parse_xlims(params["xlims"], reorder = True)
+    results = {(m, c): _load_case(d, m, c) for m, c in entries}
+
+    def lines(grp, which):
+        out = []
+        for method, case in grp:
+            t, pop, cohe, C_mu, C_x = results[(method, case)]
+            color, lw, alpha = CASE_STYLE[case]
+            ls    = METHOD_LS[method]
+            label = r"\ttfamily " + case.upper()
+            if which == "pop":
+                out.append((t, pop[:, 0], color, ls, lw, alpha, label))
+                out.append((t, pop[:, 1], color, ls, lw, alpha / 2, ""))
+            elif which == "corr":
+                out.append((t, C_mu, color, ls, lw, alpha, [-1, 1, 2], label))
+            elif which == "xorr":
+                out.append((t, C_x, color, ls, lw, alpha, [-1, 1, 2], label))
+            elif which == "cohe+":
+                out.append((t, cohe["+"], color, ls, lw, alpha,
+                            [-.5, .5, 2], label))
+            elif which == "cohe-":
+                out.append((t, cohe["-"], color, ls, lw, alpha,
+                            [-.5, .5, 2], label))
+        return out
+
+    biylabel   = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
+                  r"$\expval*{\sigma_x(t) \sigma_y(0)}$"]
+    biylabel_c = [r"$\expval*{\sigma_+(t)}$", r"$\expval*{\sigma_-(t)}$"]
+
+    ensure_dir("./output/figures")
+    with PdfPages("./output/figures/compare@" + prefix + ".pdf") as pdf:
+        # Pages 1-2: the two family legends, each on its own 16:1 strip.
+        legend_kw = {'handlelength': 0.9, 'handletextpad': 0.3,
+                     'columnspacing': 1.0, 'fontsize': 14}
+        GridPlt._legend_bar(*_bar(LEGEND_QUANTUM), X0, X1, pdf,
+                            legend_kwargs = legend_kw)
+        GridPlt._legend_bar(*_bar(LEGEND_CLASSICAL), X0, X1, pdf,
+                            legend_kwargs = legend_kw)
+        # Pages 3-4: the two bodies (their legends stand alone above).
+        for _, grp in COMPARE_GROUPS:
+            GridPlt.reim4gridplt(
+                biylabel  = biylabel,
+                supxlabel = "Time",
+                xlims     = xlims,
+                pop_lines = lines(grp, "pop"),
+                plot_data = [lines(grp, "corr"), lines(grp, "xorr")],
+                pdf       = pdf, close_fig = True, emit_bar = False,
+            )
+        # Pages 5-6: the two coherence +/- bodies.
+        for _, grp in COMPARE_GROUPS:
+            GridPlt.reim4gridplt(
+                biylabel  = biylabel_c,
+                supxlabel = "Time",
+                xlims     = xlims,
+                plot_data = [lines(grp, "cohe+"), lines(grp, "cohe-")],
+                pdf       = pdf, close_fig = True,
+            )
+        # Page 7: the bath kernels.
+        _bath_kernel_page(pdf, "./output/data/" + prefix + "/bathker.npz")
+
+
+if __name__ == "__main__":
+    for prefix in RUNLIST:
+        main(prefix = prefix)
+
+# %%

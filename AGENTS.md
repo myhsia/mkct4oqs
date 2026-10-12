@@ -8,14 +8,7 @@ The following directories, files, and patterns MUST NOT be read or accessed unde
 - `**/__pycache__/`
 - `**/*_legacy/`
 
-Additionally, `./output/` and all its subdirectories except for `./output/data/`, `./output/moments/`, and the Padé-scan report must NOT be read or accessed:
-
-- `output/` (deny all)
-- `output/data/` (allow — this is one exception)
-- `output/moments/` (allow — this is another exception)
-- `output/pade_scan.md`, `output/pade_scan_results.json` (allow — the Padé-scan report)
-
-Any tool that reads files (`read`, `glob`, `grep`, `bash` with file-reading commands) must respect these restrictions.
+Any tool that reads files (`read`, `glob`, `grep`, `shell` with file-reading commands) must respect these restrictions.
 
 Scientific background, MKCT theory, and the former/current work are described in
 [`.opencode/skills/SKILL.md`](./.opencode/skills/SKILL.md); load the `mkct` skill for the physics.
@@ -104,11 +97,17 @@ Running scripts in `./source`:
 - `dmrg.py` — **temporary** MPS/tDMRG reference dynamics (TeNPy): the spin-boson wavefunction is
   time-evolved as a matrix product state (two-site TDVP) with a purified finite-temperature bath,
   writing `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_dmrg_<case>.npz`.  Not part of the
-  manuscript; produces `dmrg@<prefix>.pdf` only.  Run `python dmrg.py A-base_line` (flags
-  `-N -nmax -chi -dt`); only `A-base_line` is in its `RUNLIST`.
-- `npzplot.py` — figures; writes three groups of PDFs per config: `mkct@` (MKCT + HEOM), `fssh@`
-  (FSSH + HEOM), and `dmrg@` (tDMRG + HEOM, skipped for prefixes without DMRG data); appends a
-  bath-kernel page (semilog vs `n`, with markers) as the last page of `mkct@` from `bathker.npz`.
+  manuscript; `npzplot.py` no longer plots it (the reference scenario is consolidated, see below).
+  Run `python dmrg.py A-base_line` (flags `-N -nmax -chi -dt`); only `A-base_line` is in its `RUNLIST`.
+- `npzplot.py` — per-method figures.  Every config except the reference scenario gets three groups:
+  `mkct@` (MKCT + HEOM), `fssh@` (FSSH + HEOM), and `dmrg@` (tDMRG + HEOM, skipped for prefixes without
+  DMRG data).  `A-base_line` is skipped here (handled by `compare_plot.py`).
+- `compare_plot.py` — the consolidated reference-scenario comparison figure
+  `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
+  page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
+  body (MKCT and FSSH for `chm`/`cah`); pages 5–6 the two coherence± bodies; page 7 the bath kernels.
+  Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
+  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.
 - `pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
@@ -186,18 +185,19 @@ python heom.py             # 2. reference dynamics
 python sh.py               # 3. surface-hopping reference (long-running)
 python mkct_matrix.py      # 4. matrix MKCT + solve
 python mkct_scalar.py      #    scalar MKCT (optional)
-python npzplot.py          # 5. figures (mkct@ / fssh@; dmrg@ if its data exist)
+python npzplot.py          # 5. per-method figures (mkct@ / fssh@ / dmrg@)
+python compare_plot.py     #    reference-scenario comparison figure (compare@A-base_line.pdf)
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
 
 Temporary tDMRG reference (not in `build.lua`; not part of the article): runs MPS/TDVP dynamics for
-`A-base_line` and writes `dmrg@A-base_line.pdf` through `npzplot.py`'s `dmrg` group (which is skipped
-for any prefix without DMRG data).
+`A-base_line`, writing `output/data/A-base_line/*_dmrg_*.npz`.  The reference scenario is consolidated
+into the single `compare@A-base_line.pdf`, so `npzplot.py` no longer emits a `dmrg@` figure for
+`A-base_line`; the data and the regression suite remain available.
 
 ```bash
 python dmrg.py A-base_line                 # all four cases -> output/data/A-base_line/*_dmrg_*.npz
-python npzplot.py                          # -> output/figures/dmrg@A-base_line.pdf
 python library/dmrg/validation.py          # tDMRG regression suite
 ```
 
@@ -246,26 +246,30 @@ Basis algebra and the Liouvillian; The moment matrices; Bath averages and observ
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
 
-**Figure layout.** For a single-window config (2-entry `xlims`), `npzplot.py` writes the PDF as:
-page 1 the **legend bar** — a 7×0.5 in (14:1) legend-only strip copied from the combined figure, spanning
-the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body** — population on the left
-and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend (7×4.5 in, 14:9;
-`GridPlt.reim4gridplt(..., pop_lines=...)`); page 3 the **coherence± body** (14:9, no legend; plain
-`reim4gridplt` without `pop_lines`); and, for `mkct@`, page 4 the **bath kernels** (7×5 in, 14:10, with
-its own legend). A cut (two-window) PDF is analogous: page 1 the legend bar (14:1), pages 2–6 the
-legend-free 14:9 bodies (population; auto; cross; coherence+; coherence−), and, for `mkct@`, page 7 the
-bath kernel (14:10). In the manuscript the legend bar is included once per LaTeX figure via `\legendbar{X}`
-(page 1), and `\benchfig{X}` / `\benchrow{group}{X}` include the legend-free body (page 2). The manuscript
-presents the reference scenario (`A`) as a two-row `\benchrow` benchmark
-(top `mkct@` = MKCT+HEOM, bottom `fssh@` = FSSH+HEOM) plus its bath-kernel page (page 4), the quadratic
-coupling (`K`, cut) as a single-column float (`\legendbar` + pages 2–4), and each `B`–`J` robustness
-scenario as a single-column `\benchfig` (`mkct@` only); all copies live in `context/figures/`. The
-Padé-convergence figure (`pade_conv.py`) reuses the same bar + body layout for the reference
-scenario, overlaying the Padé orders with HEOM, as `pade@A-base_line.pdf` (page 1 the bar, page 2
-the correlations beside the square reference-scenario error matrix, best pair starred and selected
-orders circled). Floats
-always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` environment inside
-`\onecolumngrid` … `\twocolumngrid` (RevTeX), never `figure*`.
+**Figure layout.** For a single-window config (2-entry `xlims`), each per-method PDF (`mkct@`/`fssh@`)
+is: page 1 the **legend bar** — a 7.2×0.45 in (16:1) legend-only strip copied from the combined figure,
+spanning the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body** — population
+on the left and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend
+(7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`); page 3 the **coherence± body** (16:9,
+no legend; plain `reim4gridplt` without `pop_lines`). A cut (two-window) PDF is analogous: page 1 the
+legend bar and pages 2–6 the legend-free bodies (population; auto; cross; coherence+; coherence−). The
+reference scenario (`A-base_line`) is instead consolidated by
+`compare_plot.py` into the single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
+the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus MKCT and FSSH for QHM/QAH),
+page 4 the **classical-family body** (MKCT and FSSH for CHM/CAH), pages 5–6 the two **coherence±
+bodies**, page 7 the **bath kernels**. Colour encodes the case and linestyle the method (MKCT solid,
+FSSH dashed, HEOM black solid), with one legend per family. In the manuscript the legend bar is included
+once per LaTeX figure via `\legendbar{X}` (page 1) and `\benchfig{X}` / `\benchrow{group}{X}` include the
+legend-free body (page 2); the reference scenario is included via `\comparepage{n}{X}` as legend (page 1),
+quantum body (page 3), classical body (page 4), legend (page 2), and the appendix bath-kernel figure
+reads page 7 of `compare@A-base_line.pdf`; the quadratic coupling (`K`, cut) is a single-column
+float (`\legendbar` + pages 2–4), and each `B`–`J` robustness scenario a single-column `\benchfig`
+(`mkct@` only); all copies live in `context/figures/`. The Padé-convergence figure (`pade_conv.py`)
+reuses the same bar + body layout for the reference scenario, overlaying the Padé orders with HEOM, as
+`pade@A-base_line.pdf` (page 1 the bar, page 2 the correlations beside the square reference-scenario
+error matrix, best pair starred and selected orders circled). Floats always use `[htbp]`, never `[tbp]`;
+full-width floats are a `figure` environment inside `\onecolumngrid` … `\twocolumngrid` (RevTeX), never
+`figure*`.
 
 **Writing style.**
 - Impersonal prose (no first-person "we"); prefer "detailed workflow" over "by hand".
