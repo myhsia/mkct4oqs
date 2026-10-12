@@ -35,7 +35,7 @@ CAP       = 100.0                   # keep pairs within 100x the best error
 COLORS    = ["C2", "C3", "C0", "C4"]
 HEOM_LABEL = r"\ttfamily HEOM"      # legend label for the reference
 
-# Operators and time-zero states (shared with mkct_matrix.py).
+# Operators and time-zero states (shared with mkct.py).
 X, Y       = Pauli("x"), Pauli("y")
 basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
                        basis(2, (1, 0)), basis(2, (1, 1))])

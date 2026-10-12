@@ -12,8 +12,7 @@ The directory structure is as follows:
 ├── environment.yaml
 ├── heom.py
 ├── moments.py
-├── mkct_matrix.py
-├── mkct_scalar.py
+├── mkct.py
 ├── FIG1@pade_conv.py
 ├── FIG2@reference.py
 ├── FIG3@robustness.py
@@ -69,8 +68,7 @@ The running scripts at the top level are:
 
 ```text
 moments.py      # compute the moments
-mkct_matrix.py  # matrix MKCT: populations, coherence, auto- and cross-correlation
-mkct_scalar.py  # scalar MKCT: memory kernel, autocorrelation, absorption lineshape
+mkct.py         # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 heom.py         # numerical reference dynamics (HEOM / extended HEOM)
 sh.py           # surface-hopping reference dynamics (FSSH)
 FIG3@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
@@ -176,7 +174,7 @@ lua build.lua --all
 - `--moments`: compute the moments (`python moments.py`).
 - `--heom`:    compute the numerical reference dynamics (`python heom.py`).
 - `--sh`:      compute the surface-hopping reference dynamics (`python sh.py`; long-running).
-- `--mkct`:    compute populations, coherence, correlations, and plots (`mkct_matrix.py`, `mkct_scalar.py`, `FIG3@robustness.py`, `FIG2@reference.py`).
+- `--mkct`:    compute populations, coherence, correlations, and plots (`mkct.py`, `FIG3@robustness.py`, `FIG2@reference.py`).
 - `--push`:    copy the generated figures into `../context/figures/`.
 - `--all`:     run everything (also the default when no flag is given).
 

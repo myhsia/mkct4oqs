@@ -295,7 +295,7 @@ existing HEOM reference. The manuscript's convergence figure includes pages 1–
 
 ### 8. One MKCT solver, pluggable convolution engines
 
-The former `pade_mkct` package is **removed**; `mkct_matrix.py` and `mkct_scalar.py` now share one class,
+The former `pade_mkct` package is **removed**; the MKCT driver `mkct.py` uses one class,
 [`mkct_pade_matrix.mkct_solver.MKCT_solver`](./source/library/mkct_pade_matrix/mkct_solver.py). It holds the
 shared moment algebra (`get_Kn_initial`, `tilde_Omega_from_Omega_recursive`) and delegates the convolution
 to an engine chosen from the moment rank: `GQMEConvolution` (matrix `(N, d, d)`, wrapping `MoriGQMESolver`)
@@ -304,7 +304,7 @@ in `convolution.py`; the raw scalar functions live in `scalar_gqme.py` and the T
 `core.py`. An explicit `engine=` overrides the automatic choice. The scalar path is a faithful port of the
 legacy algorithm, so results are bit-identical (preserving, e.g., the legacy `C(0) ≈ 0.5` of the FFT
 inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order > 1` (via the symbolic
-`get_K1s`), which the GQME engine does not support. The matrix path and `mkct_matrix.py` are unchanged.
+`get_K1s`), which the GQME engine does not support. The matrix path is unchanged.
 `moments.py` writes both projections (`moments_<case>.{mat,scl}.npz`).
 
 ## Conventions
@@ -319,16 +319,25 @@ inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order 
 - Moments are stored as native `.npz` under `output/moments/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
   written by `moments.py` in both projections): the
   matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.
+- The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
+  coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
+  only) when only the scalar moments exist.  Both paths use the unified
+  `mkct_pade_matrix/mkct_solver.py`.  A **scalar-only** prefix is drawn by `FIG3@robustness.py` /
+  `FIG2@reference.py` as a reduced one-page autocorrelation figure (one full-height Re/Im row), dropping the
+  population/coherence/cross pages that lack data.
+- `mkct.py` uses a shared `DT = 1e-3` and `TF = 20`: it solves to `tf = TF * xlims[0][1]` and outputs
+  `[0, xlims[0][1]]`; both engines truncate the result to `tfout` (the scalar engine runs the convolution to
+  `tf` and cuts the output, like the GQME engine whose time-domain march stops at `tfout`).
 - The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
 - **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
   `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims[0][1]` is the calculation/output time `tfout`
-  (`heom.py`/`sh.py`/`mkct_matrix.py`), so enlarging a window needs re-running those drivers, shrinking
+  (`heom.py`/`sh.py`/`mkct.py`), so enlarging a window needs re-running those drivers, shrinking
   only needs the plotting scripts (`FIG3@robustness.py` / `FIG2@reference.py`).
 
 ## Workflows and validation
 
 ```bash
-python moments.py && python heom.py && python sh.py && python mkct_matrix.py
+python moments.py && python heom.py && python sh.py && python mkct.py
 python FIG3@robustness.py && python FIG2@reference.py     # per-method + reference-scenario figures
 python FIG1@pade_conv.py                                  # Padé-convergence figure (QHM)
 python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan

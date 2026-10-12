@@ -85,10 +85,11 @@ Running scripts in `./source`:
 - `moments.py` — compute the moments (symbolic hierarchy) for the four cases in both projections
   (`moments_<case>.{mat,scl}.npz`); also writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
-- `mkct_matrix.py` — matrix MKCT: populations, coherence, auto-/cross-correlation.
-- `mkct_scalar.py` — scalar MKCT: memory kernel, autocorrelation, absorption lineshape.  Uses the unified
-  `mkct_pade_matrix/mkct_solver.py` (auto-selects the scalar engine by moment rank); it reads the scalar
-  moments (`moments_<case>.scl.npz`).
+- `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
+  auto-/cross-correlation) when the matrix moments (`moments_<case>.mat.npz`) exist, otherwise the
+  **scalar** path (autocorrelation only) when only the scalar moments
+  (`moments_<case>.scl.npz`) exist; the mode is resolved per prefix by `resolve_mode`.  Both paths solve
+  via the unified `mkct_pade_matrix/mkct_solver.py`.
 - `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
 - `sh.py` — surface-hopping reference dynamics (FSSH; a MASH implementation is retained but disabled by
   default).  Runs the four cases for each config in its `RUNLIST` and writes
@@ -104,13 +105,16 @@ Running scripts in `./source`:
   Run `python dmrg.py A-base_line` (flags `-N -nmax -chi -dt`); only `A-base_line` is in its `RUNLIST`.
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets three groups:
   `mkct@` (MKCT + HEOM), `fssh@` (FSSH + HEOM), and `dmrg@` (tDMRG + HEOM, skipped for prefixes without
-  DMRG data).  `A-base_line` is skipped here (handled by `FIG2@reference.py`).
+  DMRG data).  `A-base_line` is skipped here (handled by `FIG2@reference.py`).  A **scalar-only** prefix
+  (only `Cμ_<case>.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
+  (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - `FIG2@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
   page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
   body (MKCT and FSSH for `chm`/`cah`); pages 5–6 the two coherence± bodies; page 7 the bath kernels.
   Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
-  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.
+  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A scalar-only prefix
+  gets a reduced one-page MKCT-autocorrelation figure instead.
 - `FIG1@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
@@ -146,20 +150,25 @@ Library in `./source/library`:
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
 - **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
-  `xlims[0][1]` is the calculation/output time `tfout` used by `heom.py`, `sh.py`, and `mkct_matrix.py`, so
+  `xlims[0][1]` is the calculation/output time `tfout` used by `heom.py`, `sh.py`, and `mkct.py`, so
   **enlarging** a window requires re-running those drivers, whereas **shrinking** it only requires
   re-running `FIG3@robustness.py`.
+- **`mkct.py` time settings.** `DT = 1e-3` and `TF = 20` are shared by both paths; the solver runs to
+  `tf = TF * xlims[0][1]` so the frequency-domain result settles, and the output is truncated to
+  `[0, xlims[0][1]]`. `load_and_solve(params, prefix, name, projection, tf, tfout, dt)` passes both ends to
+  `solve_pade`, whose engine truncates the result to `t <= tfout` (the GQME engine's time-domain march stops
+  at `tfout`; the scalar engine runs the convolution to `tf` and cuts the output).
 - **`scale` is a numerical device only.** Physical parameters are the raw YAML values and the reported
   time axis is physical; the solver internally rescales by `scale`. With `scale = s`, the stored moments and
   kernels carry `Omega_n^s = s^n Omega_n` and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers
   physical values via `Omega/s` and `Kt/s^2` (i.e. `Omega_n = Omega_n^s / s^n`). Do not treat `scale` as a
   physical parameter.
 - **Unified MKCT solver with pluggable engines.** `mkct_pade_matrix/mkct_solver.py` is one `MKCT_solver` for
-  both drivers; it selects its convolution engine from the moment rank (`GQMEConvolution` for `(N, d, d)`,
-  `ScalarConvolution` for `(N,)`, both in `convolution.py`) and shares the moment algebra (`get_Kn_initial`,
-  `tilde_Omega_from_Omega_recursive`, `deriv_Kn_recursive`). The scalar engine is a faithful port of the
-  former `pade_mkct` code: same algorithm, bit-identical results (the legacy FFT inverse keeps `C(0) ≈ 0.5`,
-  unlike the matrix GQME's `C(0) = 1`). The matrix path and `mkct_matrix.py` are unchanged.
+  both paths (the `mkct.py` driver); it selects its convolution engine from the moment rank (`GQMEConvolution`
+  for `(N, d, d)`, `ScalarConvolution` for `(N,)`, both in `convolution.py`) and shares the moment algebra
+  (`get_Kn_initial`, `tilde_Omega_from_Omega_recursive`, `deriv_Kn_recursive`). The scalar engine is a
+  faithful port of the former `pade_mkct` code: same algorithm, bit-identical results (the legacy FFT inverse
+  keeps `C(0) ≈ 0.5`, unlike the matrix GQME's `C(0) = 1`). The matrix path is unchanged.
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
@@ -196,8 +205,7 @@ Standard pipeline (order matters so references exist before plotting):
 python moments.py          # 1. moments
 python heom.py             # 2. reference dynamics
 python sh.py               # 3. surface-hopping reference (long-running)
-python mkct_matrix.py      # 4. matrix MKCT + solve
-python mkct_scalar.py      #    scalar MKCT (optional)
+python mkct.py             # 4. MKCT solve (matrix, else scalar)
 python FIG3@robustness.py  # 5. per-method figures (mkct@ / fssh@ / dmrg@)
 python FIG2@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
 ```

@@ -89,10 +89,8 @@ end
 -- 4. MKCT CALCULATION & PLOTTING
 if run_mkct then
   local start_mkct = os.time()
-  print("[4/5] MKCT Calculation (matrix form)")
-  os.execute("python mkct_matrix.py")
-  print("[4/5] MKCT Calculation (scalar form)")
-  os.execute("python mkct_scalar.py")
+  print("[4/5] MKCT Calculation (matrix, else scalar, by available moments)")
+  os.execute("python mkct.py")
   print("[5/5] MKCT Plotting")
   os.execute("python FIG3@robustness.py")
   os.execute("python FIG2@reference.py")

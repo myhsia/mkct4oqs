@@ -26,79 +26,119 @@ GROUPS = {
              "chm": "dmrg_chm", "cah": "dmrg_cah", "heom": "heom"},
 }
 
+# Fixed y-limits for the observables (the same for the matrix and scalar rows).
+YLIMS = {"corr": [-1, 1, 2], "xorr": [-1, 1, 2],
+         "cohe+": [-.5, .5, 2], "cohe-": [-.5, .5, 2]}
+
+
+def _load(d: str, suffix: dict, names: list) -> dict:
+    """Load the observables that exist for one group, per case.
+
+    Returns ``{name: {quantity: (t, y, ylim)}}`` (``pop`` as ``(t, y)``),
+    reading only the files that are present; the autocorrelation falls back to
+    the scalar ``Cμ_<case>.npz`` when the matrix ``corr_<case>.npz`` is absent
+    (both carry the same y-limit).
+    """
+    def path(stem, n):
+        return d + stem + "_" + suffix[n] + ".npz"
+    def has(stem, n):
+        return os.path.exists(path(stem, n))
+
+    out = {}
+    for n in names:
+        obs = {}
+        for stem, key in (("xorr", "xorr"), ("cohe", "cohe+"), ("cohem", "cohe-")):
+            if has(stem, n):
+                t, y = load_npz(path(stem, n))
+                obs[key] = (t, y, YLIMS[key])
+        if has("corr", n):
+            t, y = load_npz(path("corr", n))
+            obs["corr"] = (t, y, YLIMS["corr"])
+        elif has("Cμ", n):
+            t, y = load_npz(path("Cμ", n))
+            obs["corr"] = (t, y, YLIMS["corr"])
+        if has("pop", n):
+            obs["pop"] = load_npz(path("pop", n))
+        out[n] = obs
+    return out
+
 
 def main(prefix: str, group: str = "mkct"):
-    names = list(VARIANTS)
+    names  = list(VARIANTS)
+    cases  = [n for n in names if n != "heom"]
     suffix = GROUPS[group]
-    d = "./output/data/" + prefix + "/"
-    # Skip a group/prefix whose data have not been produced yet.
-    needed = [d + stem + "_" + suffix[n] + ".npz"
-              for n in names for stem in ("pop", "cohe", "cohem", "corr", "xorr")]
-    if not all(os.path.exists(f) for f in needed):
-        return
-    # 2. Loading parameters and data
-    params    = load_config(prefix)
-    xlims     = parse_xlims(params["xlims"], reorder = True)
-    results = {}
-    for n in names:
-        t, pop    = load_npz(d + "pop_"   + suffix[n] + ".npz")
-        _, cohe_p = load_npz(d + "cohe_"  + suffix[n] + ".npz")
-        _, cohe_m = load_npz(d + "cohem_" + suffix[n] + ".npz")
-        _, C_mu   = load_npz(d + "corr_"  + suffix[n] + ".npz")
-        _, C_x    = load_npz(d + "xorr_"  + suffix[n] + ".npz")
-        cohe = {"+": cohe_p, "-": cohe_m}
-        results[n] = (t, pop, cohe, C_mu, C_x)
-    # Plotting
-    ensure_dir("./output/figures")
-    mkct = [n for n in names if n != "heom"]
-    # Population lines (P0 labelled, P1 unlabelled), shared by the standalone
-    # population page and the combined page.
-    pop_lines = []
-    for n in names:
-        t, P, _, _, _ = results[n]
-        if n == "heom":
-            color, ls, lw, alpha = VARIANTS[n]
-            pop_lines.append((t, P[:, 0], color, ls, lw, alpha,
-                              r"\ttfamily " + n.upper()))
-            pop_lines.append((t, P[:, 1], color, ls, lw, alpha / 2, ""))
-            continue
-        p, q = mkct[mkct.index(n) % 2], mkct[2 + mkct.index(n) % 2]
-        color, ls = VARIANTS[n][0], VARIANTS[n][1]
-        pop_lines.append((t, P[:, 0], color, ls,
-                          VARIANTS[p][2], VARIANTS[p][3],
-                          r"\ttfamily " + n.upper()))
-        pop_lines.append((t, P[:, 1], color, ls,
-                          VARIANTS[q][2], VARIANTS[q][3], ""))
-    with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
-        # Figures 1-3. Autocorrelation & crossing correlation (for a two-window
-        # config the population page is also emitted, by ``reim4gridplt``).
-        GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
-                         r"$\expval*{\sigma_x(t) \sigma_y(0)}$"],
-            supxlabel = "Time",
-            xlims     = xlims,
-            pop_lines = pop_lines,
-            plot_data = [
-                [(results[n][0], results[n][3], *VARIANTS[n],
-                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in VARIANTS],
-                [(results[n][0], results[n][4], *VARIANTS[n],
-                  [-1, 1, 2], r"\ttfamily " + n.upper()) for n in VARIANTS]],
-            pdf = pdf, close_fig = True
-        )
+    obs    = _load("./output/data/" + prefix + "/", suffix, names)
 
+    # A quantity is drawn when every case has it (HEOM is optional, added when
+    # present); each row is built only from the cases that carry the data.
+    def have(key):
+        return all(key in obs[n] for n in cases)
+    if not any(have(q) for q in ("corr", "xorr", "cohe+", "cohe-")):
+        return
+
+    params = load_config(prefix)
+    xlims  = parse_xlims(params["xlims"], reorder = True)
+
+    def row(key):
+        out = []
+        for n in names:
+            if key not in obs[n]:
+                continue
+            t, y, ylim = obs[n][key]
+            spec = (t, y, *VARIANTS[n])
+            spec += (ylim,) if ylim is not None else ()
+            out.append(spec + (r"\ttfamily " + n.upper(),))
+        return out
+
+    # Population lines (P0 labelled, P1 unlabelled)
+    pop_lines = None
+    if have("pop"):
+        pop_lines = []
+        for n in names:
+            if "pop" not in obs[n]:
+                continue
+            t, P = obs[n]["pop"]
+            if n == "heom":
+                color, ls, lw, alpha = VARIANTS[n]
+                pop_lines.append((t, P[:, 0], color, ls, lw, alpha,
+                                  r"\ttfamily " + n.upper()))
+                pop_lines.append((t, P[:, 1], color, ls, lw, alpha / 2, ""))
+                continue
+            p, q = cases[cases.index(n) % 2], cases[2 + cases.index(n) % 2]
+            color, ls = VARIANTS[n][0], VARIANTS[n][1]
+            pop_lines.append((t, P[:, 0], color, ls,
+                              VARIANTS[p][2], VARIANTS[p][3],
+                              r"\ttfamily " + n.upper()))
+            pop_lines.append((t, P[:, 1], color, ls,
+                              VARIANTS[q][2], VARIANTS[q][3], ""))
+
+    rows = [row(q) for q in ("corr", "xorr") if have(q)]
+    biy  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
+            r"$\expval*{\sigma_x(t) \sigma_y(0)}$"][:len(rows)]
+
+    ensure_dir("./output/figures")
+    with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
+        # Figures 1-3. Autocorrelation & cross-correlation (the population page
+        # is also emitted by ``reim4gridplt`` for a two-window config).
+        if rows:
+            GridPlt.reim4gridplt(
+                biylabel  = biy,
+                supxlabel = "Time",
+                xlims     = xlims,
+                pop_lines = pop_lines,
+                plot_data = rows,
+                pdf = pdf, close_fig = True
+            )
         # Figure 4 & 5. Coherence ±
-        GridPlt.reim4gridplt(
-            biylabel  = [r"$\expval*{\sigma_+(t)}$", \
-                         r"$\expval*{\sigma_-(t)}$"],
-            supxlabel = "Time",
-            xlims     = xlims,
-            plot_data = [
-                [(results[n][0], results[n][2]["+"], *VARIANTS[n],
-                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in VARIANTS],
-                [(results[n][0], results[n][2]["-"], *VARIANTS[n],
-                  [-.5, .5, 2], r"\ttfamily " + n.upper()) for n in VARIANTS]],
-            pdf = pdf, close_fig = True
-        )
+        if have("cohe+") and have("cohe-"):
+            GridPlt.reim4gridplt(
+                biylabel  = [r"$\expval*{\sigma_+(t)}$",
+                             r"$\expval*{\sigma_-(t)}$"],
+                supxlabel = "Time",
+                xlims     = xlims,
+                plot_data = [row("cohe+"), row("cohe-")],
+                pdf = pdf, close_fig = True
+            )
 
 
 # Define the running demo list
