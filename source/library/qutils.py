@@ -1,9 +1,20 @@
-"""Quantum utilities: operators/states and the spin-boson model."""
+"""Quantum utilities: operators/states, bath statistics, and the spin-boson model.
+
+This is the shared library for the well-known quantum primitives used across the
+sub-libraries (``surface_hopping``, ``dmrg``, ``mkct_pade``, ``symb_moments``):
+Pauli/basis operators, bosonic ladder operators, the spin-boson model, the Ohmic
+spectral density and its Gauss-Legendre discretization, and thermal statistics.
+It depends only on numpy/numba (mpmath is imported lazily by :func:`eta0`), so it
+never imports a sub-library.
+"""
 import numpy as np
 from numba import njit
 from typing import Union, Tuple
 
 
+# ===========================================================================
+# Operators and states
+# ===========================================================================
 def _comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     return np.dot(A, B) - np.dot(B, A)
 
@@ -102,6 +113,18 @@ def qubit(theta: float = 0.0, phi: float = 0.0,
     raise ValueError("kind must be 'ket', 'bra', or 'ketbra'")
 
 
+def ladder_ops(N: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Bosonic annihilation/creation operators ``(a, a^dagger)`` (N x N).
+
+    ``a = sum_n sqrt(n) |n-1><n|``; ``a^dagger = a.T`` (real matrices).
+    """
+    a = np.diag(np.sqrt(np.arange(1, N)), 1)
+    return a, a.T
+
+
+# ===========================================================================
+# Model Hamiltonians
+# ===========================================================================
 def spin_boson(
     model: str = "LSBM", 
     ws: float = 1.0, 
@@ -140,6 +163,113 @@ def spin_boson(
     return H_sys, V
 
 
+# ===========================================================================
+# Bath spectral density and modes
+# ===========================================================================
+def ohmic_J(w, lambd, wC):
+    """Ohmic spectral density ``J(w) = pi*lambd/wC * w * exp(-w/wC)``."""
+    w = np.asarray(w, dtype=float)
+    return np.pi * lambd / wC * w * np.exp(-w / wC)
+
+
+def discretize(J, N, wmax):
+    """Gauss-Legendre discretization of a spectral density.
+
+    Parameters
+    ----------
+    J : callable
+        Spectral density ``J(w)``.
+    N : int
+        Number of bath modes.
+    wmax : float
+        Upper cutoff of the quadrature grid.
+
+    Returns
+    -------
+    omega : (N,) ndarray
+        Mode frequencies.
+    c : (N,) ndarray
+        Mode couplings, such that ``(pi/2) sum_j c_j^2 delta(w - w_j) ~ J(w)``
+        i.e. ``sum_j c_j^2 f(w_j) ~ (2/pi) int J(w) f(w) dw``.
+    """
+    x, wq = np.polynomial.legendre.leggauss(N)
+    omega = 0.5 * wmax * (x + 1.0)
+    wq = 0.5 * wmax * wq
+    c = np.sqrt(np.maximum((2.0 / np.pi) * J(omega) * wq, 0.0))
+    return omega, c
+
+
+def ohmic_modes(lambd, wC, N=100, wmax_factor=8.0):
+    """Discretized Ohmic modes for ``J(w)=pi*lambd/wC * w * exp(-w/wC)``."""
+    return discretize(lambda w: ohmic_J(w, lambd, wC), N, wmax_factor * wC)
+
+
+def reorganization_energy(omega, c):
+    """``E_r = sum_j c_j^2 / (2 w_j)``."""
+    return float(np.sum(c**2 / (2.0 * omega)))
+
+
+def quartic_coefficient(a_prime=0.2):
+    """Physical quartic coefficient ``a = a' * sqrt(7/6)``."""
+    return a_prime * np.sqrt(7.0 / 6.0)
+
+
+# ===========================================================================
+# Thermal statistics
+# ===========================================================================
+def thermal_variances(omega, beta, quantum=True):
+    """``sigma_q^2 = sigma_p^2`` of each mode in the harmonic equilibrium.
+
+    quantum   : sigma^2 = (1/2) coth(beta*w/2)
+    classical : sigma^2 = 1 / (beta*w)
+    """
+    omega = np.asarray(omega, dtype=float)
+    if quantum:
+        return 0.5 / np.tanh(beta * omega / 2.0)
+    return 1.0 / (beta * omega)
+
+
+def thermal_weights(w, beta, nmax):
+    """Harmonic Gibbs weights ``p_n propto exp(-beta w n)``, ``n = 0..nmax``.
+
+    Returns the normalized occupation probabilities (length ``nmax + 1``).
+    """
+    n = np.arange(nmax + 1)
+    p = np.exp(-beta * w * n)
+    return p / p.sum()
+
+
+def sample_bath(omega, beta, quantum=True, n_traj=1, rng=None):
+    """Sample ``(q, p)`` of shape ``(n_traj, N)`` from the bath equilibrium."""
+    if rng is None:
+        rng = np.random.default_rng()
+    sig = np.sqrt(thermal_variances(omega, beta, quantum=quantum))
+    q = rng.normal(size=(n_traj, len(omega))) * sig
+    p = rng.normal(size=(n_traj, len(omega))) * sig
+    return q, p
+
+
+def eta0(J, beta, quantum=True, wmax=np.inf):
+    """Reference ``<q^2> = eta_0``.
+
+    quantum   : (1/pi) int J(w) / tanh(beta w / 2) dw
+    classical : (2 / (pi beta)) int J(w) / w dw
+    """
+    import mpmath as mp
+    wmax = mp.inf if np.isinf(wmax) else mp.mpf(wmax)
+
+    def integrand(w):
+        jw = J(float(w))
+        if quantum:
+            return 1.0 / mp.pi * mp.mpf(jw) / mp.tanh(beta * w / 2.0)
+        return 2.0 / (mp.pi * beta) * mp.mpf(jw) / w
+
+    return float(mp.quad(integrand, [0, wmax]))
+
+
+# ===========================================================================
+# Observables
+# ===========================================================================
 @njit
 def get_expval_ABrho0(C: np.ndarray,
                       A: np.ndarray,

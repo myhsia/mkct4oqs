@@ -16,26 +16,20 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 
 from dmrg import run_observables
+from qutils import Pauli, basis, ladder_ops, qubit
 
 
 # ---------------------------------------------------------------------------
 # Exact references (harmonic initial bath; quartic only in the dynamics)
 # ---------------------------------------------------------------------------
-def _fock_ops(Nf):
-    a = np.diag(np.sqrt(np.arange(1, Nf)), 1)
-    return a, a.T
-
-
 def exact_obs(ws, Om, omega, c, beta, t, Nf=20, anharm2=0.0):
-    sz = np.array([[1, 0], [0, -1]], complex)
-    sx = np.array([[0, 1], [1, 0]], complex)
-    sy = np.array([[0, -1j], [1j, 0]], complex)
+    sz, sx, sy = Pauli("z"), Pauli("x"), Pauli("y")
     n = len(omega)
     dim = Nf ** n
     H = np.zeros((2 * dim, 2 * dim), complex)
     qops = []
     for j in range(n):
-        a, ad = _fock_ops(Nf)
+        a, ad = ladder_ops(Nf)
         q = (a + ad) / np.sqrt(2.0)
         M = None
         for k in range(n):
@@ -63,11 +57,10 @@ def exact_obs(ws, Om, omega, c, beta, t, Nf=20, anharm2=0.0):
     rhoB = np.diag(pn)
     evals, evecs = np.linalg.eigh(H)
     th = 2 * np.pi / 3
-    chi_v = np.array([np.cos(th / 2), np.sin(th / 2)], complex)
-    Ychi = np.array([-1j * chi_v[1], 1j * chi_v[0]])
-    rho0 = np.array([[1, 0], [0, 0]], complex)
-    Sp = np.array([[0, 1], [0, 0]], complex)
-    Sm = np.array([[0, 0], [1, 0]], complex)
+    chi_v = qubit(theta = th).ravel()
+    Ychi = Pauli("y") @ chi_v
+    rho0 = basis(2, 0, kind = "ketbra")
+    Sp, Sm = Pauli("+"), Pauli("-")
 
     def evolve(Aop, Bop):
         rho = np.kron(Bop, rhoB)

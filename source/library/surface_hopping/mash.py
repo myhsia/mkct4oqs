@@ -17,17 +17,12 @@ nonadiabatic coupling vector.  Hops are deterministic (crossing ``Sz = 0``)
 and rescale the momentum along the NAC direction to conserve energy.
 """
 
+import os, sys
 import numpy as np
+from numba import njit
 
-try:
-    from numba import njit
-except ImportError:  # pragma: no cover
-    def njit(*args, **kwargs):
-        def deco(f):
-            return f
-        return deco if not (len(args) == 1 and callable(args[0])) else args[0]
-
-from surface_hopping.bath import sample_bath
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from qutils import sample_bath, Pauli, basis, qubit
 from surface_hopping.fssh import _rescale_momentum
 
 
@@ -491,15 +486,11 @@ def _standard_pairs():
     ``A_op`` is the time-zero operator (``Brho0`` in ``mkct_matrix.py``) and
     ``B_op`` the measured one, both in the diabatic basis.
     """
-    rho0 = np.array([[1, 0], [0, 0]], dtype=complex)
-    rho1 = np.array([[0, 0], [0, 1]], dtype=complex)
-    X = np.array([[0, 1], [1, 0]], dtype=complex)
-    Y = np.array([[0, -1j], [1j, 0]], dtype=complex)
-    Sp = np.array([[0, 1], [0, 0]], dtype=complex)   # sigma_+
-    Sm = np.array([[0, 0], [1, 0]], dtype=complex)   # sigma_-
-    th = 2.0 * np.pi / 3.0
-    v = np.array([np.cos(th/2), np.sin(th/2)])
-    chi = np.outer(v, v)                             # |chi><chi|
+    rho0 = basis(2, 0, kind = "ketbra")
+    rho1 = basis(2, 1, kind = "ketbra")
+    X, Y = Pauli("x"), Pauli("y")
+    Sp, Sm = Pauli("+"), Pauli("-")
+    chi = qubit(theta = 2.0 * np.pi / 3.0, kind = "ketbra")   # |chi><chi|
     return {
         "pop0":  (rho0, rho0),
         "pop1":  (rho0, rho1),
