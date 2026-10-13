@@ -54,18 +54,18 @@ def main(prefix: str):
     theta_B       = params["theta_B"]
     wB            = params["wB"]
     wC            = params["wC"]
-    Omega         = params["Omega"]
-    ws            = params["ws"]
+    Delta         = params["Delta"]
+    epsilon       = params["epsilon"]
     beta          = params["beta"]
     anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
-    wC, Omega, ws, lambd, wB, anharmon = [x * rescale \
-                                for x in [wC, Omega, ws, lambd, wB, anharmon]]
+    wC, Delta, epsilon, lambd, wB, anharmon = [x * rescale \
+                                for x in [wC, Delta, epsilon, lambd, wB, anharmon]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     Hs, V = spin_boson(
-        model = "QSBM" if quadratic else "LSBM",
-        ws    = ws, Omega = Omega, nohalf = True)
+        model   = "QSBM" if quadratic else "LSBM",
+        epsilon = epsilon, Delta = Delta, nohalf = True)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling

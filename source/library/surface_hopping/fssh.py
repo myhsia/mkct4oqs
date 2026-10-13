@@ -9,12 +9,12 @@ General adiabatic model (as for MASH)::
 
     Vbar(Q) = pv0 + pv1 Q + pv2 Q^2
     A(Q)    = pa0 + pa1 Q + pa2 Q^2,     Q = sum_j c_j q_j
-    H_el    = Vbar I + A sigz + Om sigx
-    Vz      = hypot(A, Om),   phi = atan2(Om, A)
+    H_el    = Vbar I + A sigz + Delta sigx
+    Vz      = hypot(A, Delta),   phi = atan2(Delta, A)
     |+> = (cos(phi/2), sin(phi/2)),   E_+ = Vbar + Vz   (active = 0)
     |-> = (-sin(phi/2), cos(phi/2)),  E_- = Vbar - Vz   (active = 1)
 
-LSBM corresponds to ``(0,0,0, ws,1,0)``.
+LSBM corresponds to ``(0,0,0, epsilon,1,0)``.
 """
 
 import os, sys
@@ -26,7 +26,7 @@ from qutils import sample_bath
 
 
 @njit(cache=True, fastmath=True)
-def _fssh_traj_numba(Om, omega, c, q, p, psi, t, aq,
+def _fssh_traj_numba(Delta, omega, c, q, p, psi, t, aq,
                      pv0, pv1, pv2, pa0, pa1, pa2, seed):
     nT = t.shape[0]
     dt = t[1] - t[0]
@@ -51,7 +51,7 @@ def _fssh_traj_numba(Om, omega, c, q, p, psi, t, aq,
     for j in range(n):
         Q += c[j] * q[j]
     A = pa0 + pa1 * Q + pa2 * Q * Q
-    phi = np.arctan2(Om, A)
+    phi = np.arctan2(Delta, A)
     hp = 0.5 * phi
     v00 = np.cos(hp); v01 = np.sin(hp)
     p0 = (v00 * psi0 + v01 * psi1)
@@ -71,15 +71,15 @@ def _fssh_traj_numba(Om, omega, c, q, p, psi, t, aq,
             Q += c[j] * q[j]
         Vbar = pv0 + pv1 * Q + pv2 * Q * Q
         A = pa0 + pa1 * Q + pa2 * Q * Q
-        R = np.sqrt(A * A + Om * Om)
-        phi = np.arctan2(Om, A)
+        R = np.sqrt(A * A + Delta * Delta)
+        phi = np.arctan2(Delta, A)
         hp = 0.5 * phi
         ch = np.cos(hp); sh = np.sin(hp)
 
-        # electronic step: exp(-i H dt) with H = Vbar I + [[A,Om],[Om,-A]]
+        # electronic step: exp(-i H dt) with H = Vbar I + [[A,Delta],[Delta,-A]]
         cd = np.cos(R * dt); sd = np.sin(R * dt)
-        mp0 = A * psi0 + Om * psi1
-        mp1 = Om * psi0 - A * psi1
+        mp0 = A * psi0 + Delta * psi1
+        mp1 = Delta * psi0 - A * psi1
         phv = np.cos(Vbar * dt) - 1j * np.sin(Vbar * dt)
         npsi0 = phv * (cd * psi0 - 1j * sd * mp0 / R)
         npsi1 = phv * (cd * psi1 - 1j * sd * mp1 / R)
@@ -142,7 +142,7 @@ def _fssh_traj_numba(Om, omega, c, q, p, psi, t, aq,
                 Q += c[j] * q[j]
             dVdQ = pv1 + 2.0 * pv2 * Q
             A = pa0 + pa1 * Q + pa2 * Q * Q
-            R = np.sqrt(A * A + Om * Om)
+            R = np.sqrt(A * A + Delta * Delta)
             dAdQ = pa1 + 2.0 * pa2 * Q
             for j in range(n):
                 F = (-omega[j] * (q[j] + aq * q[j] ** 3)
@@ -155,16 +155,16 @@ def _fssh_traj_numba(Om, omega, c, q, p, psi, t, aq,
     return rho
 
 
-def _default_model(ws):
+def _default_model(epsilon):
     """LSBM model coefficients ``(pv0,pv1,pv2,pa0,pa1,pa2)``."""
-    return (0.0, 0.0, 0.0, ws, 1.0, 0.0)
+    return (0.0, 0.0, 0.0, epsilon, 1.0, 0.0)
 
 
-def _phi_of_Q(Om, Q, model):
+def _phi_of_Q(Delta, Q, model):
     """Adiabatic mixing angle at collective coordinate ``Q``."""
     pa0, pa1, pa2 = model[3], model[4], model[5]
     A = pa0 + pa1 * Q + pa2 * Q * Q
-    return np.arctan2(Om, A)
+    return np.arctan2(Delta, A)
 
 
 def _initial_active(psi, phi, rng):
@@ -175,23 +175,23 @@ def _initial_active(psi, phi, rng):
     return 0 if p0 >= rng.random() else 1
 
 
-def fssh_trajectory(ws, Om, omega, c, q, p, psi, tlist,
+def fssh_trajectory(epsilon, Delta, omega, c, q, p, psi, tlist,
                     anharmon=0.0, rng=None, model=None, seed=None):
     """Propagate one FSSH trajectory (numba-accelerated).
 
     ``model`` is an optional ``(pv0,pv1,pv2,pa0,pa1,pa2)`` coefficient tuple
-    (default: LSBM with bias ``ws``).  Returns ``(rho, 0)`` where ``rho`` is
+    (default: LSBM with bias ``epsilon``).  Returns ``(rho, 0)`` where ``rho`` is
     the ``(nT, 2, 2)`` diabatic density matrix per step.
     """
     if model is None:
-        model = _default_model(ws)
+        model = _default_model(epsilon)
     if seed is None:
         if rng is None:
             rng = np.random.default_rng()
         seed = int(rng.integers(0, 2 ** 31 - 1))
     pv0, pv1, pv2, pa0, pa1, pa2 = model
     rho = _fssh_traj_numba(
-        Om, np.ascontiguousarray(omega, dtype=float),
+        Delta, np.ascontiguousarray(omega, dtype=float),
         np.ascontiguousarray(c, dtype=float),
         np.ascontiguousarray(q, dtype=float),
         np.ascontiguousarray(p, dtype=float),
@@ -223,7 +223,7 @@ def _rescale_momentum(p, omega, chat, chat_norm_M, dE):
     return True
 
 
-def run_trajectories(ws, Om, omega, c, beta, tlist, psi0,
+def run_trajectories(epsilon, Delta, omega, c, beta, tlist, psi0,
                      quantum=True, anharmon=0.0, n_traj=500, chunk=100,
                      rng=None, seed=None, model=None):
     """Run an FSSH ensemble and return the averaged diabatic density matrix.
@@ -236,7 +236,7 @@ def run_trajectories(ws, Om, omega, c, beta, tlist, psi0,
     if rng is None:
         rng = np.random.default_rng(seed)
     if model is None:
-        model = _default_model(ws)
+        model = _default_model(epsilon)
     nT = len(tlist)
     rho_sum = np.zeros((nT, 2, 2), dtype=complex)
     n_frustrated = 0
@@ -246,7 +246,7 @@ def run_trajectories(ws, Om, omega, c, beta, tlist, psi0,
         q_all, p_all = sample_bath(omega, beta, quantum=quantum,
                                    n_traj=m, rng=rng)
         for i in range(m):
-            rho, nf = fssh_trajectory(ws, Om, omega, c, q_all[i], p_all[i],
+            rho, nf = fssh_trajectory(epsilon, Delta, omega, c, q_all[i], p_all[i],
                                       psi0, tlist, anharmon=anharmon,
                                       rng=rng, model=model)
             rho_sum += rho
@@ -255,7 +255,7 @@ def run_trajectories(ws, Om, omega, c, beta, tlist, psi0,
     return rho_sum / n_traj, n_frustrated
 
 
-def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
+def run_correlations(epsilon, Delta, omega, c, beta, tlist, pairs,
                      quantum=True, anharmon=0.0, n_traj=4000, chunk=100,
                      rng=None, seed=None, model=None):
     """FSSH correlation functions ``C_AB(t) = Tr[B U(t) A_op (x) rho_B]``.
@@ -270,7 +270,7 @@ def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
     if rng is None:
         rng = np.random.default_rng(seed)
     if model is None:
-        model = _default_model(ws)
+        model = _default_model(epsilon)
     nT = len(tlist)
     pairs = [(np.asarray(A, dtype=complex), np.asarray(B, dtype=complex))
              for A, B in pairs]
@@ -306,7 +306,7 @@ def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
         rho_s = [np.zeros((nT, 2, 2), dtype=complex) for _ in states]
         for i in range(k):
             for s, psi in enumerate(states):
-                rho, _ = fssh_trajectory(ws, Om, omega, c, q_all[i], p_all[i],
+                rho, _ = fssh_trajectory(epsilon, Delta, omega, c, q_all[i], p_all[i],
                                          psi, tlist, anharmon=anharmon,
                                          rng=rng, model=model)
                 rho_s[s] += rho
@@ -318,7 +318,7 @@ def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
     return [acc[ip] for ip in range(len(pairs))]
 
 
-def run_observables(ws, Om, omega, c, beta, tlist,
+def run_observables(epsilon, Delta, omega, c, beta, tlist,
                     quantum=True, anharmon=0.0, n_traj=4000, chunk=100,
                     rng=None, seed=None, model=None):
     """All MKCT observables via FSSH, mirroring ``mash.run_observables``.
@@ -329,7 +329,7 @@ def run_observables(ws, Om, omega, c, beta, tlist,
     from surface_hopping.mash import _standard_pairs
     pairs = _standard_pairs()
     keys = ["pop0", "pop1", "cohe_p", "cohe_m", "Cmu", "Cx"]
-    Cs = run_correlations(ws, Om, omega, c, beta, tlist, [pairs[k] for k in keys],
+    Cs = run_correlations(epsilon, Delta, omega, c, beta, tlist, [pairs[k] for k in keys],
                           quantum=quantum, anharmon=anharmon, n_traj=n_traj,
                           chunk=chunk, rng=rng, seed=seed, model=model)
     C = dict(zip(keys, Cs))

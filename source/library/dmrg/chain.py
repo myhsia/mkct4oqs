@@ -102,14 +102,14 @@ def _make_lattice(Om, nmax):
     return Lattice([1], sites, bc_MPS='finite'), N
 
 
-def build_models(ws, Om_sys, omega, c, nmax=6, anharm2=0.0):
+def build_models(epsilon, Delta, omega, c, nmax=6, anharm2=0.0):
     """Return ``(lat, model_real, model_prep, N)`` on one shared lattice."""
     Om, kappa, gc = chain_params(omega, c)
     lat, N = _make_lattice(Om, nmax)
 
     Mr = CouplingModel(lat)
-    Mr.add_onsite_term(ws, 0, 'Sigmaz')
-    Mr.add_onsite_term(Om_sys, 0, 'Sigmax')
+    Mr.add_onsite_term(epsilon, 0, 'Sigmaz')
+    Mr.add_onsite_term(Delta, 0, 'Sigmax')
     for k in range(N):
         Mr.add_onsite_term(Om[k], _phys(k), 'N')
         if anharm2:
@@ -164,11 +164,11 @@ def prepare_thermal(lat, model_prep, beta, chi=64, dtau=0.01, N=1, nmax=6):
     return psi
 
 
-def run_observables(ws, Om_sys, omega, c, beta, t, quantum=True, anharm2=0.0,
+def run_observables(epsilon, Delta, omega, c, beta, t, quantum=True, anharm2=0.0,
                     nmax=6, chi=64, dt=None, dtau=0.01, verbose=False):
     """Chain-mapped observables (same dict as :func:`dmrg.tdmrg.run_observables`)."""
     t = np.asarray(t, dtype=float)
-    lat, model, model_prep, N = build_models(ws, Om_sys, omega, c, nmax=nmax,
+    lat, model, model_prep, N = build_models(epsilon, Delta, omega, c, nmax=nmax,
                                              anharm2=anharm2)
     bath = prepare_thermal(lat, model_prep, beta, chi=chi, dtau=dtau,
                            N=N, nmax=nmax)

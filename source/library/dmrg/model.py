@@ -12,7 +12,7 @@ Hamiltonian; tracing them out gives the physical density matrix, so
 
 Hamiltonian (matching the project's ``nohalf=True`` convention)::
 
-    H = ws sigmaz + Omega sigmax
+    H = epsilon sigmaz + Delta sigmax
         + sum_j w_j (b_j^dag b_j + 1/2)
         + sigmaz * sum_j c_j q_j
         + sum_j (a^2 w_j / 4) q_j^4,      q_j = (b_j + b_j^dag)/sqrt(2),
@@ -62,13 +62,13 @@ def make_sites(omega, nmax):
     return sites
 
 
-def build_model(ws, Om, omega, c, anharm2=0.0, nmax=6):
+def build_model(epsilon, Delta, omega, c, anharm2=0.0, nmax=6):
     """Return ``(lat, model, H_MPO)`` for the spin-boson star model."""
     sites = make_sites(omega, nmax)
     lat = Lattice([1], sites, bc_MPS='finite')
     M = CouplingModel(lat)
-    M.add_onsite_term(ws, 0, 'Sigmaz')
-    M.add_onsite_term(Om, 0, 'Sigmax')
+    M.add_onsite_term(epsilon, 0, 'Sigmaz')
+    M.add_onsite_term(Delta,   0, 'Sigmax')
     for j in range(len(omega)):
         ip = _phys_idx(j)
         M.add_onsite_term(omega[j], ip, 'N')

@@ -100,8 +100,8 @@ See the published article
 to learn more.
 
 In the code (`source/library/qutils.py`) `spin_boson(..., nohalf=True)` doubles the system and interaction, so the
-implemented Hamiltonians are `H_sys = ws*sigma_z + Omega*sigma_x`, `V = sigma_z` (LSBM) and
-`H_sys = 2*ws|1><1| + Omega*sigma_x`, `V = |1><1|` (QSBM). The spectral density used throughout is the Ohmic
+implemented Hamiltonians are `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z` (LSBM) and
+`H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (QSBM). The spectral density used throughout is the Ohmic
 `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`.
 
 ## Former Work
@@ -149,7 +149,7 @@ for quadratic coupling; see [`./source/heom.py`](./source/heom.py).
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
 surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
-reference parameters (`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+reference parameters (`A-base_line`): `epsilon=Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.

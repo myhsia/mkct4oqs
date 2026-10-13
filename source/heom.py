@@ -45,15 +45,15 @@ def main(prefix: str):
     theta_B       = params["theta_B"]
     wB            = params["wB"]
     wC            = params["wC"]
-    Omega         = params["Omega"]
-    ws            = params["ws"]
+    Delta         = params["Delta"]
+    epsilon       = params["epsilon"]
     beta          = params["beta"]
     anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
     xlims         = parse_xlims(params["xlims"], reorder = True)
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
-    wC, Omega, ws, lambd, wB, anharmon = [x * rescale \
-                                for x in [wC, Omega, ws, lambd, wB, anharmon]]
+    wC, Delta, epsilon, lambd, wB, anharmon = [x * rescale \
+                                for x in [wC, Delta, epsilon, lambd, wB, anharmon]]
     tf     = xlims[0][1]
     dt     = 1e-3
     tscale = 1/rescale
@@ -61,8 +61,8 @@ def main(prefix: str):
     wlist  = np.linspace(0, 100, int(1e3))
     ## 3.2 System Hamiltonian, Interaction Operator
     Hs, V = spin_boson(
-        model = "QSBM" if quadratic else "LSBM",
-        ws    = ws, Omega = Omega, nohalf = True)
+        model   = "QSBM" if quadratic else "LSBM",
+        epsilon = epsilon, Delta = Delta, nohalf = True)
     # 4. Calculation
     ## 4.1 Setup
     #### 4.1.1 Environment & Decompose

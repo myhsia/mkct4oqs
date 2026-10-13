@@ -2,7 +2,7 @@ base: "A-base_line"
 Pade_m: 4
 Pade_n: 8
 # Symbolic Moments
-ws: "*0.0"
+epsilon: "*0.0"
 # MKCT Plotting
 xlims:
   - [0, 8]
