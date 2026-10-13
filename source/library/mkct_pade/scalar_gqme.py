@@ -1,7 +1,7 @@
 """Scalar convolution engine for the legacy MKCT scalar solver.
 
 Moved verbatim out of the former ``pade_mkct`` package so that the scalar
-solver lives alongside the matrix solver in ``mkct_pade_matrix``.  The moment
+solver lives alongside the matrix solver in ``mkct_pade``.  The moment
 algebra (initial kernel moments, the auxiliary-moment recursion, the Taylor
 coefficients and the Pade evaluation) is now shared with the matrix core; only
 the convolution/GQME engine and the symbolic higher-order kernel remain here.

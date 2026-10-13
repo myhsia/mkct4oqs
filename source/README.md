@@ -52,7 +52,7 @@ The remaining modules in `library` are:
 
 ```text
 library
-├── mkct_pade_matrix      # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
+├── mkct_pade             # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
 │   │                     #   shared algebra (core), matrix GQME (matrix_gqme),
 │   │                     #   legacy scalar functions (scalar_gqme)
 │   └── pade_scan.py      # Padé-order scan against HEOM (writes output/pade_scan.*)
@@ -119,14 +119,14 @@ and are expected to deviate for fast/quantum baths.
 ## Padé-order scan
 
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel. The helper
-[`library/mkct_pade_matrix/pade_scan.py`](./library/mkct_pade_matrix/pade_scan.py)
+[`library/mkct_pade/pade_scan.py`](./library/mkct_pade/pade_scan.py)
 scans every admissible pair (`m, n >= 2`, `m + n <= N - 2`), scores the
 reconstructed QHM observables against HEOM with the relative error
 `E = sum_obs ||y - y'||_2 / ||y||_2`, and reports the best pairs per config:
 
 ```bash
-python library/mkct_pade_matrix/pade_scan.py            # reuse cached results
-python library/mkct_pade_matrix/pade_scan.py --rescan   # fresh scan
+python library/mkct_pade/pade_scan.py            # reuse cached results
+python library/mkct_pade/pade_scan.py --rescan   # fresh scan
 ```
 
 Results are cached to `output/pade_scan_results.json` and a markdown summary is
