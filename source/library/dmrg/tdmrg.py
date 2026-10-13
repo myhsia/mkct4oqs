@@ -34,7 +34,7 @@ def _local_expect(psi):
             psi.expectation_value('Sigmay', sites = [0])[0])
 
 
-def run_observables(ws, Om, omega, c, beta, t, quantum = True, anharm2 = 0.0,
+def run_observables(epsilon, Delta, omega, c, beta, t, quantum = True, anharm2 = 0.0,
                     nmax = 6, chi = 128, dt = None, verbose = False):
     """Evolve the spin-boson MPS and return the five observables.
 
@@ -43,7 +43,7 @@ def run_observables(ws, Om, omega, c, beta, t, quantum = True, anharm2 = 0.0,
     :func:`surface_hopping.fssh.run_observables`.
     """
     t = np.asarray(t, dtype = float)
-    lat, model, H = build_model(ws, Om, omega, c, anharm2 = anharm2, nmax = nmax)
+    lat, model, H = build_model(epsilon, Delta, omega, c, anharm2 = anharm2, nmax = nmax)
     dt = float(t[1] - t[0]) if dt is None else float(dt)
     opts = {
         'dt': dt, 'N_steps': 1,

@@ -58,26 +58,26 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
          anharm: bool = False, n_traj: int = 40000, N: int = 200,
          wmax_factor: float = 10.0, dt: float = 0.005, seed: int = 0):
     # 3. Parameters (physical values; ``scale`` is a numerical device only)
-    params = load_config(prefix)
-    ws     = params["ws"]
-    Omega  = params["Omega"]
-    lambd  = params["lambd"]
-    wC     = params["wC"]
-    beta   = params["beta"]
+    params    = load_config(prefix)
+    epsilon   = params["epsilon"]
+    Delta     = params["Delta"]
+    lambd     = params["lambd"]
+    wC        = params["wC"]
+    beta      = params["beta"]
     quadratic = params["quadratic"]
-    model = None
+    model     = None
     if quadratic:
-        # QSBM: H_sys = 2 ws |1><1| + Omega sigma_x, V = |1><1|,
-        # U(q) = a0 + a1 Q + a2 Q^2, so Vbar = ws + U/2 and A = -Vbar.
+        # QSBM: H_sys = 2 epsilon |1><1| + Delta sigma_x, V = |1><1|,
+        # U(q) = a0 + a1 Q + a2 Q^2, so Vbar = epsilon + U/2 and A = -Vbar.
         from symb_moments.poly_moments import parse_coeffs
         theta_B = params["theta_B"]
         wB      = params["wB"]
-        alp0 = lambd * theta_B ** 2
-        alp1 = -(2.0 * lambd * wB) ** 0.5 * theta_B ** 2
-        alp2 = 0.5 * wB * (theta_B ** 2 - 1.0)
+        alp0    = lambd * theta_B ** 2
+        alp1    = -(2.0 * lambd * wB) ** 0.5 * theta_B ** 2
+        alp2    = 0.5 * wB * (theta_B ** 2 - 1.0)
         a2, a1, a0 = parse_coeffs([alp2, alp1, alp0],
                                   linear = params["linear"], quadratic = True)
-        pv0, pv1, pv2 = ws + a0 / 2.0, a1 / 2.0, a2 / 2.0
+        pv0, pv1, pv2 = epsilon + a0 / 2.0, a1 / 2.0, a2 / 2.0
         model = (pv0, pv1, pv2, -pv0, -pv1, -pv2)
     a = float(params["anharmon"]) * np.sqrt(7.0 / 6.0) if anharm else 0.0
     xlims = parse_xlims(params["xlims"], reorder = True)
@@ -92,11 +92,11 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
 
     # 4. Dynamics
     if method == "mash":
-        res = mash.run_observables(ws, Omega, omega, c, beta, t, quantum = quantum,
+        res = mash.run_observables(epsilon, Delta, omega, c, beta, t, quantum = quantum,
                                    anharmon = a, n_traj = n_traj, seed = seed,
                                    model = model)
     else:
-        res = fssh.run_observables(ws, Omega, omega, c, beta, t,
+        res = fssh.run_observables(epsilon, Delta, omega, c, beta, t,
                                    quantum = quantum, anharmon = a,
                                    n_traj = n_traj, seed = seed,
                                    model = model)

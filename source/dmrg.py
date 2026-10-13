@@ -62,8 +62,8 @@ def main(prefix: str, quantum: bool = True, anharm: bool = False,
          wmax_factor: float = 10.0, geometry: str = "chain", dtau: float = 0.02):
     # 3. Parameters (physical values; ``scale`` is a numerical device only)
     params = load_config(prefix)
-    ws     = params["ws"]
-    Omega  = params["Omega"]
+    epsilon= params["epsilon"]
+    Delta  = params["Delta"]
     lambd  = params["lambd"]
     wC     = params["wC"]
     beta   = params["beta"]
@@ -83,11 +83,11 @@ def main(prefix: str, quantum: bool = True, anharm: bool = False,
 
     # 4. Dynamics
     if geom == "chain":
-        res = chain.run_observables(ws, Omega, omega, c, beta, t,
+        res = chain.run_observables(epsilon, Delta, omega, c, beta, t,
                                     quantum = quantum, anharm2 = a ** 2,
                                     nmax = nmax, chi = chi, dt = dt, dtau = dtau)
     else:
-        res = run_observables_star(ws, Omega, omega, c, beta, t,
+        res = run_observables_star(epsilon, Delta, omega, c, beta, t,
                                    quantum = quantum, anharm2 = a ** 2,
                                    nmax = nmax, chi = chi, dt = dt)
 

@@ -27,13 +27,13 @@ from surface_hopping.fssh import _rescale_momentum
 
 
 @njit(cache = True, fastmath = True)
-def _mash_traj_numba(Om, omega, c, q, p, S0, t, aq,
+def _mash_traj_numba(Delta, omega, c, q, p, S0, t, aq,
                      pv0, pv1, pv2, pa0, pa1, pa2):
     """Adiabatic model: ``Vbar(Q) = pv0 + pv1 Q + pv2 Q^2`` and
     ``A(Q) = pa0 + pa1 Q + pa2 Q^2`` with ``Q = sum_j c_j q_j``; the adiabatic
-    half-gap is ``Vz = sqrt(A^2 + Om^2)`` and ``phi = atan2(Om, A)``.
+    half-gap is ``Vz = sqrt(A^2 + Delta^2)`` and ``phi = atan2(Delta, A)``.
     ``aq`` is the quartic bath coefficient (a^2).  LSBM corresponds to
-    ``(0,0,0, ws, 1, 0)``."""
+    ``(0,0,0, epsilon, 1, 0)``."""
     nT = t.shape[0]
     dt = t[1] - t[0]
     n = omega.shape[0]
@@ -56,8 +56,8 @@ def _mash_traj_numba(Om, omega, c, q, p, S0, t, aq,
         for j in range(n):
             Q += c[j] * q[j]
         A = pa0 + pa1 * Q + pa2 * Q * Q
-        R = np.sqrt(A * A + Om * Om)
-        sinphi = Om / R
+        R = np.sqrt(A * A + Delta * Delta)
+        sinphi = Delta / R
         Vz = R
         dAdQ = pa1 + 2.0 * pa2 * Q
         Hy = 0.0
@@ -139,7 +139,7 @@ def _mash_traj_numba(Om, omega, c, q, p, S0, t, aq,
             for j in range(n):
                 Q += c[j] * q[j]
             A = pa0 + pa1 * Q + pa2 * Q * Q
-            R = np.sqrt(A * A + Om * Om)
+            R = np.sqrt(A * A + Delta * Delta)
             dVdQ = pv1 + 2.0 * pv2 * Q
             dAdQ = pa1 + 2.0 * pa2 * Q
             for j in range(n):
@@ -153,29 +153,29 @@ def _mash_traj_numba(Om, omega, c, q, p, S0, t, aq,
     return P_plus, P_minus, Sx, Sy, Sz, Qh
 
 
-def _model_default(ws):
+def _model_default(epsilon):
     """LSBM model coefficients ``(pv0,pv1,pv2,pa0,pa1,pa2)``."""
-    return (0.0, 0.0, 0.0, ws, 1.0, 0.0)
+    return (0.0, 0.0, 0.0, epsilon, 1.0, 0.0)
 
 
-def _phi_of_Q(Om, Q, model):
+def _phi_of_Q(Delta, Q, model):
     """Adiabatic mixing angle at collective coordinate ``Q``."""
     pa0, pa1, pa2 = model[3], model[4], model[5]
     A = pa0 + pa1 * Q + pa2 * Q * Q
-    return np.arctan2(Om, A)
+    return np.arctan2(Delta, A)
 
 
-def _adiabatic(Om, c, q, model):
+def _adiabatic(Delta, c, q, model):
     """Return ``Q, Vbar, A, Vz, cosphi, sinphi`` at the geometry ``q``."""
     Q = float(np.dot(c, q))
     pv0, pv1, pv2, pa0, pa1, pa2 = model
     Vbar = pv0 + pv1 * Q + pv2 * Q * Q
     A = pa0 + pa1 * Q + pa2 * Q * Q
-    R = np.hypot(A, Om)
-    return Q, Vbar, A, R, A / R, Om / R
+    R = np.hypot(A, Delta)
+    return Q, Vbar, A, R, A / R, Delta / R
 
 
-def _mash_trajectory_py(Om, omega, c, q, p, S, tlist, model, anharmon = 0.0):
+def _mash_trajectory_py(Delta, omega, c, q, p, S, tlist, model, anharmon = 0.0):
     """Propagate one MASH trajectory; returns adiabatic populations/coherences.
 
     Returns
@@ -205,7 +205,7 @@ def _mash_trajectory_py(Om, omega, c, q, p, S, tlist, model, anharmon = 0.0):
                          -Hy * Sv[0]])
 
     for it in range(nT):
-        Q, Vbar, A, R, cosphi, sinphi = _adiabatic(Om, c, q, model)
+        Q, Vbar, A, R, cosphi, sinphi = _adiabatic(Delta, c, q, model)
         Vz = R
         dAdQ = model[4] + 2.0 * model[5] * Q
         d_j = c * sinphi * dAdQ / (2.0 * R)
@@ -249,13 +249,13 @@ def _mash_trajectory_py(Om, omega, c, q, p, S, tlist, model, anharmon = 0.0):
 
         # --- nuclear velocity-Verlet step on the active (sgn(Sz)) surface ---
         sgnz = 1.0 if S[2] > 0 else -1.0
-        Q, Vbar, A, R, cosphi, sinphi = _adiabatic(Om, c, q, model)
+        Q, Vbar, A, R, cosphi, sinphi = _adiabatic(Delta, c, q, model)
         dVdQ = model[1] + 2.0 * model[2] * Q
         dAdQ = model[4] + 2.0 * model[5] * Q
         F = -c * dVdQ - c * (A / R) * dAdQ * sgnz - omega * (q + a2 * q ** 3)
         p = p + 0.5 * dt * F
         q = q + dt * (omega * p)
-        Q, Vbar, A, R, cosphi, sinphi = _adiabatic(Om, c, q, model)
+        Q, Vbar, A, R, cosphi, sinphi = _adiabatic(Delta, c, q, model)
         dVdQ = model[1] + 2.0 * model[2] * Q
         dAdQ = model[4] + 2.0 * model[5] * Q
         F = -c * dVdQ - c * (A / R) * dAdQ * sgnz - omega * (q + a2 * q ** 3)
@@ -272,7 +272,7 @@ def sample_full_sphere(n, rng):
     return np.stack([st * np.cos(phi), st * np.sin(phi), cost], axis = 1)
 
 
-def run_mash(ws, Om, omega, c, beta, tlist, init_hemisphere = None,
+def run_mash(epsilon, Delta, omega, c, beta, tlist, init_hemisphere = None,
              quantum = True, anharmon = 0.0, n_traj = 500, rng = None, seed = None):
     """MASH ensemble.  If ``init_hemisphere`` is +1/-1, trajectories are
     sampled full-sphere but restricted to that hemisphere (for a pure
@@ -296,7 +296,7 @@ def run_mash(ws, Om, omega, c, beta, tlist, init_hemisphere = None,
                     continue
                 if init_hemisphere < 0 and S0[2] >= 0:
                     continue
-            Pp, Pm, _, _, _, _ = mash_trajectory(ws, Om, omega, c, q_all[i],
+            Pp, Pm, _, _, _, _ = mash_trajectory(epsilon, Delta, omega, c, q_all[i],
                                               p_all[i], S0, tlist,
                                               anharmon = anharmon)
             w = 2.0 * abs(S0[2])
@@ -309,26 +309,26 @@ def run_mash(ws, Om, omega, c, beta, tlist, init_hemisphere = None,
     return P_plus, P_minus
 
 
-def mash_trajectory(ws, Om, omega, c, q, p, S, tlist, anharmon = 0.0, model = None):
+def mash_trajectory(epsilon, Delta, omega, c, q, p, S, tlist, anharmon = 0.0, model = None):
     """Numba-accelerated MASH trajectory (see ``_mash_trajectory_py``).
 
     ``model`` is an optional ``(pv0,pv1,pv2,pa0,pa1,pa2)`` coefficient tuple
-    (default: LSBM with bias ``ws``).
+    (default: LSBM with bias ``epsilon``).
     """
     if model is None:
-        model = _model_default(ws)
+        model = _model_default(epsilon)
     pv0, pv1, pv2, pa0, pa1, pa2 = model
     q = np.ascontiguousarray(q, dtype = float)
     p = np.ascontiguousarray(p, dtype = float)
     S = np.ascontiguousarray(S, dtype = float)
-    return _mash_traj_numba(Om, np.ascontiguousarray(omega, dtype = float),
+    return _mash_traj_numba(Delta, np.ascontiguousarray(omega, dtype = float),
                             np.ascontiguousarray(c, dtype = float), q, p, S,
                             np.ascontiguousarray(tlist, dtype = float),
                             float(anharmon) ** 2,
                             pv0, pv1, pv2, pa0, pa1, pa2)
 
 
-def run_density_matrix(ws, Om, omega, c, beta, tlist, rho_S_dia,
+def run_density_matrix(epsilon, Delta, omega, c, beta, tlist, rho_S_dia,
                        quantum = True, anharmon = 0.0, n_traj = 1000, rng = None, seed = None,
                        model = None):
     """Ensemble MASH diabatic reduced density matrix ``rho(t)`` for a factorised
@@ -341,7 +341,7 @@ def run_density_matrix(ws, Om, omega, c, beta, tlist, rho_S_dia,
     if rng is None:
         rng = np.random.default_rng(seed)
     if model is None:
-        model = _model_default(ws)
+        model = _model_default(epsilon)
     rho_S_dia = np.asarray(rho_S_dia, dtype = complex)
     nT = len(tlist)
     acc = np.zeros((nT, 2, 2), dtype = complex)
@@ -351,9 +351,9 @@ def run_density_matrix(ws, Om, omega, c, beta, tlist, rho_S_dia,
         S = sample_full_sphere(k, rng)
         q, p = sample_bath(omega, beta, quantum = quantum, n_traj = k, rng = rng)
         for i in range(k):
-            Pp, Pm, Sx, Sy, Sz, Q = mash_trajectory(ws, Om, omega, c, q[i], p[i], S[i], tlist,
+            Pp, Pm, Sx, Sy, Sz, Q = mash_trajectory(epsilon, Delta, omega, c, q[i], p[i], S[i], tlist,
                                                     anharmon = anharmon, model = model)
-            phi0 = _phi_of_Q(Om, Q[0], model); cp0, sp0 = np.cos(phi0/2), np.sin(phi0/2)
+            phi0 = _phi_of_Q(Delta, Q[0], model); cp0, sp0 = np.cos(phi0/2), np.sin(phi0/2)
             U0 = np.array([[cp0, -sp0], [sp0, cp0]])
             r0 = U0.conj().T @ rho_S_dia @ U0
             aPp, aPm = r0[0, 0], r0[1, 1]
@@ -368,7 +368,7 @@ def run_density_matrix(ws, Om, omega, c, beta, tlist, rho_S_dia,
             rpp = fP*wPP*hP + fC*2.0*hP
             rmm = fP*wPP*hM + fC*2.0*hM
             rpm = (fP*2.0 + fC*3.0)*(Sx-1j*Sy)/2
-            phi = _phi_of_Q(Om, Q, model); cp, sp = np.cos(phi/2), np.sin(phi/2)
+            phi = _phi_of_Q(Delta, Q, model); cp, sp = np.cos(phi/2), np.sin(phi/2)
             # transform adiabatic -> diabatic per time step
             U00, U01, U10, U11 = cp, -sp, sp, cp
             d00 = U00*U00.conj()*rpp + U00*U01.conj()*rpm + U01*U00.conj()*np.conj(rpm) + U01*U01.conj()*rmm
@@ -407,7 +407,7 @@ def _unique_ops(ops):
     return uniq, idx
 
 
-def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
+def run_correlations(epsilon, Delta, omega, c, beta, tlist, pairs,
                      quantum = True, anharmon = 0.0, n_traj = 4000, rng = None, seed = None,
                      model = None):
     """MASH correlations ``C_AB(t) = Tr[B U(t) A_op (x) rho_B]`` for many
@@ -426,7 +426,7 @@ def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
     if rng is None:
         rng = np.random.default_rng(seed)
     if model is None:
-        model = _model_default(ws)
+        model = _model_default(epsilon)
     A_list, A_idx = _unique_ops([p[0] for p in pairs])
     B_list, B_idx = _unique_ops([p[1] for p in pairs])
     nPairs = len(pairs)
@@ -443,9 +443,9 @@ def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
         S = sample_full_sphere(k, rng)
         q, p = sample_bath(omega, beta, quantum = quantum, n_traj = k, rng = rng)
         for i in range(k):
-            Pp, Pm, Sx, Sy, Sz, Q = mash_trajectory(ws, Om, omega, c, q[i], p[i], S[i], tlist,
+            Pp, Pm, Sx, Sy, Sz, Q = mash_trajectory(epsilon, Delta, omega, c, q[i], p[i], S[i], tlist,
                                                     anharmon = anharmon, model = model)
-            phi = _phi_of_Q(Om, Q, model)
+            phi = _phi_of_Q(Delta, Q, model)
             ch, sh = np.cos(phi/2), np.sin(phi/2)
             phi0 = phi[0]; c0, s0 = np.cos(phi0/2), np.sin(phi0/2)
             sz0 = S[i, 2]; sx0 = S[i, 0]; sy0 = S[i, 1]
@@ -466,7 +466,7 @@ def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
     return [2.0 * acc[ip] / n_traj for ip in range(nPairs)]
 
 
-def run_correlation(ws, Om, omega, c, beta, tlist, A_op, B_op,
+def run_correlation(epsilon, Delta, omega, c, beta, tlist, A_op, B_op,
                     quantum = True, anharmon = 0.0, n_traj = 4000, rng = None, seed = None,
                     model = None):
     """MASH correlation ``C_AB(t) = Tr[B U(t) A_op (x) rho_B]`` for a factorised
@@ -475,7 +475,7 @@ def run_correlation(ws, Om, omega, c, beta, tlist, A_op, B_op,
     ``A_op`` and ``B_op`` are arbitrary 2x2 system operators (in the diabatic
     basis).  The result is the *unnormalised* correlation; normalise as needed.
     """
-    return run_correlations(ws, Om, omega, c, beta, tlist, [(A_op, B_op)],
+    return run_correlations(epsilon, Delta, omega, c, beta, tlist, [(A_op, B_op)],
                             quantum = quantum, anharmon = anharmon,
                             n_traj = n_traj, rng = rng, seed = seed, model = model)[0]
 
@@ -501,7 +501,7 @@ def _standard_pairs():
     }
 
 
-def run_observables(ws, Om, omega, c, beta, tlist,
+def run_observables(epsilon, Delta, omega, c, beta, tlist,
                     quantum = True, anharmon = 0.0, n_traj = 4000, rng = None, seed = None,
                     model = None):
     """All MKCT observables in one MASH ensemble.
@@ -511,7 +511,7 @@ def run_observables(ws, Om, omega, c, beta, tlist,
     """
     pairs = _standard_pairs()
     keys = ["pop0", "pop1", "cohe_p", "cohe_m", "Cmu", "Cx"]
-    Cs = run_correlations(ws, Om, omega, c, beta, tlist, [pairs[k] for k in keys],
+    Cs = run_correlations(epsilon, Delta, omega, c, beta, tlist, [pairs[k] for k in keys],
                           quantum = quantum, anharmon = anharmon,
                           n_traj = n_traj, rng = rng, seed = seed, model = model)
     C = dict(zip(keys, Cs))

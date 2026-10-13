@@ -187,9 +187,9 @@ Library in `./source/library`:
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
-  factors of the papers are doubled — `LSBM` has `H_sys = ws*sigma_z + Omega*sigma_x`, `V = sigma_z`; `QSBM`
-  (config `K-linear_quad`) has `H_sys = 2*ws|1><1| + Omega*sigma_x`, `V = |1><1|`. Notation map: paper
-  `epsilon` (bias) ↔ config `ws`, paper `Delta` (tunnelling) ↔ config `Omega`.
+  factors of the papers are doubled — `LSBM` has `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z`; `QSBM`
+  (config `K-linear_quad`) has `H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|`. The config keys
+  `epsilon` (bias) and `Delta` (tunnelling) match the paper symbols.
 - **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `I-weak_coupling` uses
   `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
 - **Figure colours** (`FIG3@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
@@ -265,7 +265,7 @@ latexmk -pdf -synctex=1 mkct4sys-bath.tex
 (`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
-(`A-base_line`): `ws=Omega=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+(`A-base_line`): `epsilon=Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K`
 (linear–quadratic).
 
@@ -338,7 +338,7 @@ full-width floats are a `figure` environment inside `\onecolumngrid` … `\twoco
   without braces (`\frac12`, `\frac2\pi`, `\frac\iu2`), and unbrace single-token sub/superscripts
   and `\text` arguments (`x^*`, `\omega_C^n`, `\text P`; keep braces for `^{-1}`, `^{\dagger}`).
   Do not use `\,` in math.
-- Fractions: write reciprocals as negative powers (`\omega^{-1}`, `\Omega^{-2}`) rather than the
+- Fractions: write reciprocals as negative powers (`\omega^{-1}`, `\omega_C^{-2}`) rather than the
   `1/` slash; avoid a literally nested `\frac`-in-`\frac` (flatten the inner one); otherwise keep
   flat `\frac` (`\frac12`, `\frac2\pi`).
 - Delimiters: wrap a math delimiter in `\ab` only when its content is tall enough --- it
