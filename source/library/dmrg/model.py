@@ -20,6 +20,7 @@ Hamiltonian (matching the project's ``nohalf=True`` convention)::
 where ``a^2`` is passed as ``anharm2`` (the quartic coefficient squared,
 ``a = a' * sqrt(7/6)``).
 """
+import os, sys
 import numpy as np
 from scipy.linalg import expm
 
@@ -28,7 +29,8 @@ from tenpy.models.lattice import Lattice
 from tenpy.models.model import CouplingModel, MPOModel
 from tenpy.networks.mps import MPS
 
-from .bath import thermal_weights
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from qutils import thermal_weights, ladder_ops, thermal_variances
 
 
 def _phys_idx(j):
@@ -80,8 +82,7 @@ def build_model(ws, Om, omega, c, anharm2 = 0.0, nmax = 6):
 
 def _squeeze_matrix(nmax, r):
     """Squeezing operator ``exp[(r/2)(a^2 - a^dag^2)]`` in the Fock basis."""
-    a = np.diag(np.sqrt(np.arange(1, nmax + 1)), 1)
-    ad = a.T
+    a, ad = ladder_ops(nmax + 1)
     return expm(0.5 * r * (a @ a - ad @ ad))
 
 
@@ -97,8 +98,8 @@ def _pair_tensor(w, beta, nmax, quantum = True):
     p = thermal_weights(w, beta, nmax)
     if quantum:
         return np.diag(np.sqrt(p))
-    q = np.diag(np.sqrt(np.arange(1, nmax + 1)), 1)
-    q = (q + q.T) / np.sqrt(2.0)
+    a, ad = ladder_ops(nmax + 1)
+    q = (a + ad) / np.sqrt(2.0)
 
     def varq(r):
         S = _squeeze_matrix(nmax, r)
@@ -107,7 +108,7 @@ def _pair_tensor(w, beta, nmax, quantum = True):
         rho = rho / np.trace(rho)
         return float(np.real(np.trace(q @ q @ rho)))
 
-    target = 1.0 / (beta * w)
+    target = float(thermal_variances(w, beta, quantum = False))
     grid = np.linspace(0.0, 2.0, 41)
     vals = np.array([varq(r) for r in grid])
     below = np.nonzero(vals <= target)[0]

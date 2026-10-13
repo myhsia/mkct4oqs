@@ -37,6 +37,10 @@ session a `type(things): …` title (rename any agent auto-title that does not c
   not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
   them back. Build on top of them; if they cause a problem (e.g., a compile overfull), flag it
   instead of silently undoing.
+- **Preserve the user's staging.** When `git status` shows some paths staged and others unstaged,
+  leave the index exactly as found --- never run `git add`, `git reset`, `git restore --staged`, or
+  `git stash` to "tidy" it. Partly-staged work is intentional: the user keeps the remaining changes
+  unstaged so they stay visible in `git diff`.
 - **Keep these guides in sync (routine).** At the end of every task, review whether `AGENTS.md`
   and `.opencode/skills/SKILL.md` need updating --- new or changed files/scripts, commands,
   conventions, figures/plotting, or pitfalls --- and, if so, update them as part of the same task.
@@ -135,14 +139,24 @@ Library in `./source/library`:
 - `pade_mkct/` — **removed**; the scalar solver is merged into the unified `mkct_pade/mkct_solver.py`
   (scalar engine functions in `mkct_pade/scalar_gqme.py`), sharing the matrix-core moment algebra.
 - `contfrac_mkct_legacy/` — legacy scalar continued-fraction solver (reference only).
-- `surface_hopping/` — FSSH implementation (`bath.py`, `fssh.py`; `mash.py` retained unused) and `validation.py`.
+- `surface_hopping/` — FSSH implementation (`fssh.py`; `mash.py` retained unused) and `validation.py`; the
+  bath primitives (Ohmic modes, thermal sampling) come from `qutils`.
 - `dmrg/` — **temporary** tDMRG reference (`chain.py` maps the star bath to a Lanczos chain and runs
   two-site TDVP with an imaginary-time-prepared thermofield-double bath; `model.py` builds the star
   MPS and the per-mode squeezed classical surrogate; `tdmrg.py` has the shared observable extraction;
   `validation.py` is the regression suite).  Backend `physics-tenpy`.  Quantum cases (`qhm`/`qah`) use
   the chain; the classical bath lies below the quantum zero-point, so `chm`/`cah` use the star
   geometry with a per-mode squeezed thermal state (approximate).
-- `extended_heom.py`, `qutils.py`, `fsutils.py`, `pltools.py` — extended HEOM and shared utilities.
+- `qutils.py` — shared quantum primitives used by every sub-library: operators/states (`Pauli`, `basis`,
+  `qubit`, `ladder_ops`) and `comm`, the spin-boson model (`spin_boson`), the Ohmic spectral density with
+  Gauss-Legendre modes (`ohmic_J`, `discretize`, `ohmic_modes`,
+  `reorganization_energy`, `quartic_coefficient`), thermal statistics (`thermal_variances`,
+  `thermal_weights`, `sample_bath`,
+  `eta0`), and `get_expval_ABrho0`/`do_fft`.  The sub-libraries import these directly (adding
+  `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
+  high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
+  helpers) stays explicit in the drivers and the surface-hopping modules.
+- `extended_heom.py`, `fsutils.py`, `pltools.py` — extended HEOM and filesystem/plot utilities.
 
 ## Conventions and pitfalls
 
@@ -388,6 +402,8 @@ python source/library/surface_hopping/validation.py     # SH regression suite (b
 Commits follow the existing history: `type(scope): short summary` with `type` among
 `feat`, `fix`, `tune`, `refactor`, `docs`, `chore`; keep the subject imperative and concise.
 Only commit when explicitly requested; never commit secrets or `output/` artifacts (gitignored).
+Never restage the user's work (see "Preserve the user's staging" above); a mixed staged/unstaged
+index is intentional.
 
 `gh` (GitHub CLI) is installed and authenticated (account `myhsia`; scopes `gist, read:org`,
 `repo`, `workflow`). Prefer it for GitHub-side and remote interactions: `gh repo view` (instead of

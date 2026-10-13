@@ -172,9 +172,14 @@ and also, different from the implementation of [2](#mkct_2), I applied a `RUNLIS
 the original [folder](./bibliography/01-scalar_MKCT/code/03-parameter_regimes).
 
 Additionally, for convenient, I created the [qutils.py](./source/library/qutils.py) script for quantum utilities
-(matrix operations, spin-boson models, expectation values, and FFT),
+(operators/states and ladder operators, spin-boson models, the Ohmic coupling and spectral density,
+Gauss-Legendre bath modes, and thermal statistics, expectation values, and FFT),
 the [fsutils.py](./source/library/fsutils.py) script for filesystem/output IO,
 and the [pltools.py](./source/library/pltools.py) script for plotting and xlims parsing quickly.
+The sub-libraries import the shared primitives from `qutils` (adding `source/library` to `sys.path`),
+so the operators/states and the bath construction live in one place rather than being repeated in the
+former `surface_hopping/bath.py` and `dmrg/bath.py` modules; the high-level composition (observable sets,
+bath-tilt coefficients, adiabatic-model helpers) stays explicit in the drivers.
 
 2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](./source/library).
 
