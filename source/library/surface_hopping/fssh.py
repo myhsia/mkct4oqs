@@ -17,15 +17,12 @@ General adiabatic model (as for MASH)::
 LSBM corresponds to ``(0,0,0, ws,1,0)``.
 """
 
+import os, sys
 import numpy as np
+from numba import njit
 
-try:
-    from numba import njit
-except ImportError:  # pragma: no cover
-    def njit(*args, **kwargs):
-        def deco(f):
-            return f
-        return deco if not (len(args) == 1 and callable(args[0])) else args[0]
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from qutils import sample_bath
 
 
 @njit(cache = True, fastmath = True)
@@ -236,7 +233,6 @@ def run_trajectories(ws, Om, omega, c, beta, tlist, psi0,
     rho_avg : (nT, 2, 2) complex ndarray
     n_frustrated : int
     """
-    from surface_hopping.bath import sample_bath
     if rng is None:
         rng = np.random.default_rng(seed)
     if model is None:
@@ -271,7 +267,6 @@ def run_correlations(ws, Om, omega, c, beta, tlist, pairs,
 
     Returns a list of (nT,) complex arrays, one per pair (unnormalised).
     """
-    from surface_hopping.bath import sample_bath
     if rng is None:
         rng = np.random.default_rng(seed)
     if model is None:

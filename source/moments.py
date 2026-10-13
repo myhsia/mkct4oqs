@@ -7,7 +7,7 @@ import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import load_config, ensure_dir
-from qutils import spin_boson, Pauli, basis
+from qutils import spin_boson, Pauli, basis, ohmic_J
 from symb_moments.poly_moments import poly_moments, parse_coeffs
 from symb_moments.expval_bath_poly import expval_BathPoly
 from symb_moments.memory import memory_cache
@@ -78,12 +78,8 @@ def main(prefix: str):
     poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
                                  linear = linear, quadratic = quadratic)
     # 4.4 Spectral Density and Memory Cache
-    def J_mp(w):
-        return 2.0   * lambd * w * mp.exp(-w / wC)
-    def J_mp(w):
-        return np.pi * lambd * w * mp.exp(-w / wC) / wC
     theta, eta, expval_BathPoly_wrapper = memory_cache(
-        J_mp            = J_mp,
+        J_mp            = lambda w: ohmic_J(w, lambd, wC),
         rescale         = rescale,
         beta            = beta,
         expval_BathPoly = expval_BathPoly,

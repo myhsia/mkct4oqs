@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from dmrg import chain
 from dmrg.tdmrg import run_observables as run_observables_star
-from surface_hopping.bath import ohmic_modes
+from qutils import ohmic_modes
 from fsutils import load_config, save_time
 from pltools import parse_xlims
 

@@ -5,7 +5,8 @@ import numpy as np
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from surface_hopping import bath, mash, fssh
+from surface_hopping import mash, fssh
+from qutils import ohmic_modes
 from fsutils import load_config, save_time
 from pltools import parse_xlims
 
@@ -82,7 +83,7 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
     xlims = parse_xlims(params["xlims"], reorder = True)
     tf    = xlims[0][1]
     t     = np.linspace(0.0, tf, int(tf / dt) + 1)
-    omega, c = bath.ohmic_modes(lambd, wC, N = N, wmax_factor = wmax_factor)
+    omega, c = ohmic_modes(lambd, wC, N = N, wmax_factor = wmax_factor)
 
     tag = f"{method}_{_case_name(quantum, anharm)}"
     outdir = "./output/data/" + prefix
