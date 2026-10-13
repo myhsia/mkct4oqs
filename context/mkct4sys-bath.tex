@@ -14,31 +14,20 @@
   \includegraphics[width = \linewidth, page = 1]{mkct@#1.pdf}}
 \newcommand \benchfig [1]{%
   \includegraphics[width = \linewidth, page = 2]{mkct@#1.pdf}}
-\newcommand \figrowthree [2]{%
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width = \linewidth, page = 1]{#1@#2.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width = \linewidth, page = 2]{#1@#2.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}{.32\linewidth}\centering
-    \includegraphics[width = \linewidth, page = 3]{#1@#2.pdf}
-  \end{minipage}}
-\newcommand \benchrow [2]{%
-  \includegraphics[width = \linewidth, page = 2]{#1@#2.pdf}}
 \newcommand \comparepage [2]{%
   \includegraphics[width = \linewidth, page = #1]{compare@#2.pdf}}
 \makeatletter
 \def\@email#1#2{%
- \endgroup
- \patchcmd{\titleblock@produce}
-  {\frontmatter@RRAPformat}
+  \endgroup
+  \patchcmd{\titleblock@produce}{\frontmatter@RRAPformat}
   {\frontmatter@RRAPformat{\produce@RRAP{%
     Author to whom correspondence should be addressed:
     \href{mailto:#2}{\texttt{#2}}}}\frontmatter@RRAPformat}{}{}
 }
-\makeatother
+\patchcmd{\@affil@script}{\frontmatter@affiliationfont}
+  {\frontmatter@affiliationfont\rightskip\z@skip}{}{}
 \renewcommand\bibsection{\section*{References}}
+\makeatother
 
 \begin{document}
 
@@ -747,7 +736,7 @@ action of the anharmonic bath Liouvillian on the momentum mode $\hat P_n$, and
 the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
@@ -925,7 +914,7 @@ pair $[6/8]$ reproduces the reference, while the lower-ranked pairs $[2/8]$,
 $[3/5]$, and $[2/3]$ deviate progressively, and the resulting error matrix is
 shown beside the curves.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width = \linewidth, page = 1]{pade@A-base_line.pdf}\\
   \includegraphics[width = \linewidth, page = 2]{pade@A-base_line.pdf}
@@ -962,7 +951,7 @@ classical group settles at a noticeably smaller splitting; equivalently,
 the classical bath relaxes closer to the unpolarised state, underestimating the
 equilibrium polarisation.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \comparepage{1}{A-base_line}\\
   \comparepage{3}{A-base_line}\\
@@ -1020,7 +1009,7 @@ coupling, and is instead obtained from the extended nonlinear HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2 = 0$.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \legendbar{K-linear_quad}\\
   \includegraphics[width = \linewidth, page = 2]{mkct@K-linear_quad.pdf}\\
@@ -1071,7 +1060,7 @@ carries no zero-point fluctuations and does not enforce this symmetry. With a
 small but finite bias the two populations remain close to one another, giving a
 much smaller splitting than in the reference case.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \legendbar{B-slow_system}\\
   \benchfig{B-slow_system}\\
@@ -1124,7 +1113,7 @@ the population splitting is larger than in the reference case. As noted above,
 the surface-hopping references should be most reliable precisely in this
 slow-bath regime.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \legendbar{E-fast_bath}\\
   \benchfig{E-fast_bath}\\
@@ -1168,7 +1157,7 @@ equilibrium populations exponentially through the adiabatic bias, whereas the
 auto- and cross-correlation functions probe the fluctuation spectrum about that
 equilibrium and respond only linearly to the same correction.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \legendbar{G-lowT}\\
   \benchfig{G-lowT}\\
@@ -1191,7 +1180,7 @@ classical lines remain close. Since the relative anharmonic shift
 $\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of
 Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \legendbar{I-weak_coupling}\\
   \benchfig{I-weak_coupling}\\
@@ -1574,7 +1563,7 @@ to the infrared $\omega^{-1}$ behaviour of its integrand, so it is plotted only
 from $n = 1$. The moments $\bm\Omega_1$--$\bm\Omega_4$ derived here require
 $n \le 2$, while the full solution uses higher orders.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width = \linewidth, page = 7]{compare@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
