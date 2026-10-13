@@ -22,7 +22,7 @@ from qutils import Pauli, basis, ladder_ops, qubit
 # ---------------------------------------------------------------------------
 # Exact references (harmonic initial bath; quartic only in the dynamics)
 # ---------------------------------------------------------------------------
-def exact_obs(ws, Om, omega, c, beta, t, Nf = 20, anharm2 = 0.0):
+def exact_obs(epsilon, Delta, omega, c, beta, t, Nf = 20, anharm2 = 0.0):
     sz, sx, sy = Pauli("z"), Pauli("x"), Pauli("y")
     n = len(omega)
     dim = Nf ** n
@@ -45,7 +45,7 @@ def exact_obs(ws, Om, omega, c, beta, t, Nf = 20, anharm2 = 0.0):
             H += np.kron(np.eye(2),
                          (anharm2 * omega[j] / 4.0 * np.linalg.matrix_power(q, 4)).astype(complex))
     Q = sum(c[j] * qops[j] for j in range(n))
-    H += np.kron(ws * sz + Om * sx, np.eye(dim)) + np.kron(sz, Q)
+    H += np.kron(epsilon * sz + Delta * sx, np.eye(dim)) + np.kron(sz, Q)
     pn = np.zeros(dim)
     for idx in range(dim):
         e = 0.0
@@ -93,11 +93,11 @@ def _cmp(res, ex, keys = ("pop", "cohe_p", "cohe_m", "Cmu", "Cx")):
 
 def test_bare(tol = 0.02, nmax = 8, chi = 32, dt = 0.05):
     """Bare electronic system (uncoupled bath): exact two-state Rabi dynamics."""
-    ws, Om = 1.0, 1.0
+    epsilon, Delta = 1.0, 1.0
     omega, c = np.array([4.0]), np.array([0.0])
     t = np.linspace(0.0, 8.0, int(8.0 / dt) + 1)
-    ex = exact_obs(ws, Om, omega, c, 0.6, t)
-    res = run_observables(ws, Om, omega, c, 0.6, t, nmax = nmax, chi = chi, dt = dt)
+    ex = exact_obs(epsilon, Delta, omega, c, 0.6, t)
+    res = run_observables(epsilon, Delta, omega, c, 0.6, t, nmax = nmax, chi = chi, dt = dt)
     res["Cmu"] = res["Cmu"] / res["Cmu"][0]
     ex["Cmu"] = ex["Cmu"] / ex["Cmu"][0]
     return _cmp(res, ex), tol
@@ -105,13 +105,13 @@ def test_bare(tol = 0.02, nmax = 8, chi = 32, dt = 0.05):
 
 def test_single_mode(tol = 0.02, nmax = 12, chi = 64, dt = 0.05):
     """Single harmonic mode (thermalised)."""
-    ws, Om, beta = 1.0, 1.0, 0.6
+    epsilon, Delta, beta = 1.0, 1.0, 0.6
     worst = 0.0
     for w0, c0 in [(4.0, 0.6), (4.0, 0.2), (0.5, 0.632)]:
         omega, c = np.array([w0]), np.array([c0])
         t = np.linspace(0.0, 4.0, int(4.0 / dt) + 1)
-        ex = exact_obs(ws, Om, omega, c, beta, t, Nf = 24)
-        res = run_observables(ws, Om, omega, c, beta, t, nmax = nmax, chi = chi, dt = dt)
+        ex = exact_obs(epsilon, Delta, omega, c, beta, t, Nf = 24)
+        res = run_observables(epsilon, Delta, omega, c, beta, t, nmax = nmax, chi = chi, dt = dt)
         res["Cmu"] = res["Cmu"] / res["Cmu"][0]
         ex["Cmu"] = ex["Cmu"] / ex["Cmu"][0]
         worst = max(worst, _cmp(res, ex))
@@ -120,14 +120,14 @@ def test_single_mode(tol = 0.02, nmax = 12, chi = 64, dt = 0.05):
 
 def test_single_mode_anharmonic(tol = 0.05, nmax = 16, chi = 64, dt = 0.05):
     """Single quartic mode (anharmonic bath)."""
-    ws, Om, beta = 1.0, 1.0, 0.6
+    epsilon, Delta, beta = 1.0, 1.0, 0.6
     a = 0.4 * np.sqrt(7.0 / 6.0)
     worst = 0.0
     for w0, c0 in [(4.0, 0.6), (4.0, 0.4)]:
         omega, c = np.array([w0]), np.array([c0])
         t = np.linspace(0.0, 4.0, int(4.0 / dt) + 1)
-        ex = exact_obs(ws, Om, omega, c, beta, t, Nf = 28, anharm2 = a ** 2)
-        res = run_observables(ws, Om, omega, c, beta, t, nmax = nmax, chi = chi,
+        ex = exact_obs(epsilon, Delta, omega, c, beta, t, Nf = 28, anharm2 = a ** 2)
+        res = run_observables(epsilon, Delta, omega, c, beta, t, nmax = nmax, chi = chi,
                               dt = dt, anharm2 = a ** 2)
         res["Cmu"] = res["Cmu"] / res["Cmu"][0]
         ex["Cmu"] = ex["Cmu"] / ex["Cmu"][0]
@@ -138,13 +138,13 @@ def test_single_mode_anharmonic(tol = 0.05, nmax = 16, chi = 64, dt = 0.05):
 def test_chain_multi_mode(tol = 0.05, nmax = 10, chi = 64, dt = 0.1):
     """Chain-mapped TDVP against exact diagonalization (one/two modes)."""
     from dmrg import chain
-    ws, Om, beta = 1.0, 1.0, 0.6
+    epsilon, Delta, beta = 1.0, 1.0, 0.6
     worst = 0.0
     for omega, c in [(np.array([4.0]), np.array([0.6])),
                      (np.array([2.0, 8.0]), np.array([0.5, 0.3]))]:
         t = np.linspace(0.0, 3.0, int(3.0 / dt) + 1)
-        ex = exact_obs(ws, Om, omega, c, beta, t, Nf = 18)
-        res = chain.run_observables(ws, Om, omega, c, beta, t, nmax = nmax,
+        ex = exact_obs(epsilon, Delta, omega, c, beta, t, Nf = 18)
+        res = chain.run_observables(epsilon, Delta, omega, c, beta, t, nmax = nmax,
                                     chi = chi, dt = dt, dtau = 0.005)
         res["Cmu"] = res["Cmu"] / res["Cmu"][0]
         ex["Cmu"] = ex["Cmu"] / ex["Cmu"][0]
