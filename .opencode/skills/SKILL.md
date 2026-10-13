@@ -261,7 +261,7 @@ using the TeNPy MPS backend (`physics-tenpy`):
 ### 5. Padé-order optimization
 
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
-[`./source/library/mkct_pade_matrix/pade_scan.py`](./source/library/mkct_pade_matrix/pade_scan.py) scans every
+[`./source/library/mkct_pade/pade_scan.py`](./source/library/mkct_pade/pade_scan.py) scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/5)*100 %`), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
@@ -296,7 +296,7 @@ existing HEOM reference. The manuscript's convergence figure includes pages 1–
 ### 8. One MKCT solver, pluggable convolution engines
 
 The former `pade_mkct` package is **removed**; the MKCT driver `mkct.py` uses one class,
-[`mkct_pade_matrix.mkct_solver.MKCT_solver`](./source/library/mkct_pade_matrix/mkct_solver.py). It holds the
+[`mkct_pade.mkct_solver.MKCT_solver`](./source/library/mkct_pade/mkct_solver.py). It holds the
 shared moment algebra (`get_Kn_initial`, `tilde_Omega_from_Omega_recursive`) and delegates the convolution
 to an engine chosen from the moment rank: `GQMEConvolution` (matrix `(N, d, d)`, wrapping `MoriGQMESolver`)
 or `ScalarConvolution` (scalar `(N,)`, the legacy `autocorr_convolution` plus the symbolic `get_K1s`), both
@@ -322,7 +322,7 @@ inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order 
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified
-  `mkct_pade_matrix/mkct_solver.py`.  A **scalar-only** prefix is drawn by `FIG3@robustness.py` /
+  `mkct_pade/mkct_solver.py`.  A **scalar-only** prefix is drawn by `FIG3@robustness.py` /
   `FIG2@reference.py` as a reduced one-page autocorrelation figure (one full-height Re/Im row), dropping the
   population/coherence/cross pages that lack data.
 - `mkct.py` uses a shared `DT = 1e-3` and `TF = 20`: it solves to `tf = TF * xlims[0][1]` and outputs
@@ -340,7 +340,7 @@ inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order 
 python moments.py && python heom.py && python sh.py && python mkct.py
 python FIG3@robustness.py && python FIG2@reference.py     # per-method + reference-scenario figures
 python FIG1@pade_conv.py                                  # Padé-convergence figure (QHM)
-python library/mkct_pade_matrix/pade_scan.py --rescan     # Padé-order scan
+python library/mkct_pade/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
 python dmrg.py A-base_line                                # temporary tDMRG reference data
 python library/dmrg/validation.py                         # tDMRG regression suite

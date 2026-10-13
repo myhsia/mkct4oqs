@@ -13,8 +13,8 @@ from fsutils import (load_config, save_time, load_moments, moments_filename,
                      load_npz, ensure_dir)
 from pltools import GridPlt, parse_xlims
 from matplotlib.ticker import FuncFormatter
-from mkct_pade_matrix.mkct_solver import MKCT_solver
-from mkct_pade_matrix.pade_scan import matrix_panel, log_range
+from mkct_pade.mkct_solver import MKCT_solver
+from mkct_pade.pade_scan import matrix_panel, log_range
 
 
 # Padé-convergence figure for the reference scenario (quantum harmonic case).
