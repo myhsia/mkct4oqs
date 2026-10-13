@@ -15,13 +15,13 @@ explicitly overrides that choice.
 # %%
 import numpy as np
 
-from mkct_pade_matrix.core import (
+from mkct_pade.core import (
     deriv_Kn_recursive,
     pade_approx_Knt,
     pade_approx_Knt_func,
 )
-from mkct_pade_matrix.matrix_gqme import MoriGQMESolver
-from mkct_pade_matrix.scalar_gqme import autocorr_convolution, get_K1s
+from mkct_pade.matrix_gqme import MoriGQMESolver
+from mkct_pade.scalar_gqme import autocorr_convolution, get_K1s
 
 
 class GQMEConvolution:

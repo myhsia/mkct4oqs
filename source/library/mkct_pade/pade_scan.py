@@ -17,8 +17,8 @@ reporting the mean relative error ``(E / N_OBS) * 100 %``.
 
 Run from anywhere::
 
-    python source/library/mkct_pade_matrix/pade_scan.py            # scan (or reuse cache)
-    python source/library/mkct_pade_matrix/pade_scan.py --rescan   # force a fresh scan
+    python source/library/mkct_pade/pade_scan.py            # scan (or reuse cache)
+    python source/library/mkct_pade/pade_scan.py --rescan   # force a fresh scan
 """
 
 import contextlib, io, json, os, sys, time
@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.join(SOURCE_DIR, "library"))
 from qutils import Pauli, basis, qubit, get_expval_ABrho0          # noqa: E402
 from fsutils import load_config, load_npz, load_moments, ensure_dir, moments_filename  # noqa: E402
 from pltools import parse_xlims                                    # noqa: E402
-from mkct_pade_matrix.mkct_solver import MKCT_solver               # noqa: E402
+from mkct_pade.mkct_solver import MKCT_solver               # noqa: E402
 
 
 RUNLIST = [

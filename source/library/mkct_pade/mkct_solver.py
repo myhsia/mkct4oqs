@@ -2,7 +2,7 @@
 
 One class holds the shared moment algebra (initial moments, the auxiliary-moment
 recursion) and delegates the memory-kernel convolution to a pluggable engine
-(``mkct_pade_matrix.convolution``):
+(``mkct_pade.convolution``):
 
 - matrix moments ``(N, d, d)`` select ``GQMEConvolution`` (``MoriGQMESolver``);
 - scalar moments ``(N,)`` select ``ScalarConvolution`` (the legacy scalar engine).
@@ -14,11 +14,11 @@ chosen from the moment rank (and can be overridden with ``engine=``).
 import numpy as np
 from numpy.typing import NDArray
 
-from mkct_pade_matrix.core import (
+from mkct_pade.core import (
     get_Kn_initial,
     tilde_Omega_from_Omega_recursive,
 )
-from mkct_pade_matrix.convolution import GQMEConvolution, ScalarConvolution
+from mkct_pade.convolution import GQMEConvolution, ScalarConvolution
 
 from dataclasses import dataclass
 from typing import Tuple, Union

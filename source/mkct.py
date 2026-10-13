@@ -12,7 +12,7 @@ import numpy as np
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from mkct_pade_matrix.mkct_solver import MKCT_solver
+from mkct_pade.mkct_solver import MKCT_solver
 from qutils import Pauli, basis, qubit, get_expval_ABrho0
 from pltools import parse_xlims
 from fsutils import load_config, save_time, load_moments, moments_filename
