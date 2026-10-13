@@ -194,6 +194,10 @@ polynomial in the collective mode $\hat q = \sum_j c_j\hat q_j$,
 \begin{equation}\label{eq:poly}
   U(\hat q) = \alpha_0 + \alpha_1\hat q + \alpha_2\hat q^2 + \cdots .
 \end{equation}
+For the linear coupling $\alpha_0 = 0$, $\alpha_1 = 1$, and
+$\alpha_{i \ge 2} = 0$, so that
+$\hat V U(\hat q) = \hat\sigma_z\sum_j c_j\hat q_j$; the linear-quadratic
+coefficients are given in Sec.~\ref{subsec:robustness}.
 The system will be a two-level spin-boson model with either a linear coupling
 ($\hat V = \hat\sigma_z$) or a linear-quadratic coupling ($\hat V = \kbproj1$).
 Throughout, $\hbar = k_B = 1$ is set. The two-time correlation function of an operator
@@ -578,11 +582,11 @@ with the frequency matrix and memory kernel
   \mathcal K_{ij}(t) \equiv \ab\big(\iu\mathcal L\hat f_i(t),\hat\phi_j),
 \end{equation}
 and the fluctuation operator
-\begin{equation}\label{eqn:fluct}
+\[
   \hat f_i(t) = \upe^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i,
   \quad
   \mathcal Q = \bm 1 - \mathcal P.
-\end{equation}
+\]
 
 Equation~\eqref{eqn:mori_gqme} follows from the Dyson identity of
 Eq.~\eqref{eq:dyson}~\cite{zwanzig1960projection},
@@ -591,26 +595,38 @@ Eq.~\eqref{eq:dyson}~\cite{zwanzig1960projection},
     \upe^{\iu\mathcal L(t-\tau)}\mathcal P\iu\mathcal L
     \upe^{\mathcal Q\iu\mathcal L\tau}
 \end{equation}
-applying it to
-$\mathcal Q\iu\mathcal L\hat\phi_i$ and projecting gives an equation for
-$\odv{\hat\phi_i}/t$ whose inhomogeneous term $\hat f_i(t)$ of
-Eq.~\eqref{eqn:fluct} vanishes, since $\hat f_i(0) = 0$ and
-$\odv{\hat f_i}/t = \mathcal Q\iu\mathcal L\hat f_i(t)$ has zero
-projection, yielding Eq.~\eqref{eqn:mori_gqme}.
+applying it to $\mathcal Q\iu\mathcal L\hat\phi_i$ and projecting gives an
+equation for $\odv{\hat\phi_i}/t$ whose inhomogeneous term
+\[
+  F_{ik}(t) \equiv \Tr \ab\big[\hat f_i(t)\hat\phi_k^\dagger
+    \hat\rho_\text{eq}^\text{bath}]
+\]
+vanishes. Indeed $\hat f_i(t)$ lies in the $\mathcal Q$ subspace, so
+$\mathcal P\hat f_i(t) = 0$ and hence
+$F_{ik}(t) = \ab\big(\hat f_i(t),\hat\phi_k) = 0$; equivalently $F_{ik}(0) = 0$
+together with $\odv{F_{ik}}/t = 0$. This yields Eq.~\eqref{eqn:mori_gqme}.
 
-The tensorial MKCT promotes the scalar
-hierarchy to the matrix form of Eqs.~\eqref{eqn:mkct_eom}
-and~\eqref{eqn:mkct_init}, built from the frequency matrix and kernel of
+The tensorial MKCT promotes the moments and kernels to matrices in the basis of
+Eq.~\eqref{eq:proj_rules},
+\[
+  \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j), \quad
+  \mathcal K_{n,ij}(t) = ((\iu\mathcal L)^n\hat f_i(t),\hat\phi_j),
+\]
+and differentiating $\mathcal K_{n,ik}(t)$ gives
+\begin{align*}
+  \odv*{\mathcal K_{n,ik}(t)}t
+  & = \ab\big((\iu\mathcal L)^n\{\identity - \mathcal P\}\iu\mathcal L\hat f_i(t),\hat\phi_k)\\
+  & = \mathcal K_{n+1,ik}(t) - \sum_j \mathcal K_{1,ij}(t)\Omega_{n,jk},
+\end{align*}
+which yields the matrix hierarchy, built from the frequency matrix and kernel of
 Eq.~\eqref{eqn:freq_kernel},
-\begin{equation}\label{eqn:mkct_eom}
+\[
   \odv*{\bm{\mathcal K}_n(t)}t = \bm{\mathcal K}_{n+1}(t)
     - \bm{\mathcal K}_1(t)\bm\Omega_n,
-\end{equation}
+\]
 with
 \begin{equation}\label{eqn:mkct_init}
-  \bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1,
-  \quad
-  \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j).
+  \bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1.
 \end{equation}
 In the basis of Eq.~\eqref{eq:basis} the general moment is the matrix
 \begin{equation}\label{eqn:Omegan_matrix}
@@ -781,9 +797,12 @@ we use the Ohmic density \cite{Leggett1984,Garg1985},
 whose linear factor $\omega$ is the Ohmic low-frequency behaviour and whose
 exponential $\upe^{-\omega/\omega_C}$ is the high-frequency cutoff that makes
 the bath memory time finite, $\tau_c \sim \omega_C^{-1}$. It is parameterised by
-the coupling strength $\lambda$, a dimensionless measure of the system-bath
-interaction with reorganization energy $E_r = \pi\lambda$, and by the cutoff
-frequency $\omega_C$.
+the reorganization energy $\lambda$, fixed by
+\[
+  \lambda = \frac1\pi \int_0^\infty \d\omega \frac{J(\omega)}{\omega},
+\]
+which the prefactor $\pi/\omega_C$ of Eq.~\eqref{eq:ohmic} is chosen to satisfy,
+and by the cutoff frequency $\omega_C$.
 
 The system is a two-level spin-boson model, specified by its bias $\omega_s$,
 tunnelling amplitude $\Omega$, and inverse temperature $\beta = T^{-1}$, with
@@ -793,6 +812,11 @@ the interaction operator
   \hat V = \hat\sigma_z,
 \]
 while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
+Here the bias is written in the doubled convention of
+Eq.~\eqref{eq:tot.hamiltonian}, i.e.\ without an explicit factor $\frac12$, so
+that $\hat H_\text{sys} = \omega_s\hat\sigma_z + \Omega\hat\sigma_x$; the more
+common form $(\omega_s/2)\hat\sigma_z + \Omega\hat\sigma_x$ corresponds to
+$\omega_s \to 2\omega_s$.
 
 To evaluate the Ohmic kernels it is convenient to substitute
 $x = \omega/\omega_C$ and to use the Euler $\Gamma$ function\cite{DLMF}, so that
@@ -922,7 +946,7 @@ which uses classical nuclei and therefore provides an independent
 semi-classical cross-check that is most reliable for slow baths and high
 temperatures.
 
-\subsection{Reference scenario}\label{subsec:ref}
+\subsection{Reference scenario}
 
 Figure~\zref{fig:A} shows the reference scenario.
 The MKCT populations agree with HEOM quantitatively.

@@ -52,7 +52,9 @@ metadata:
   classical body (4), legend (2), and the appendix kernel figure reads page 7 of `compare@A-base_line.pdf`
   (the quadratic `K` as a single-column float: `\legendbar` + pages 2–4). A float's `\zlabel` goes after its
   `\caption` (floats/sections use `\zlabel`/`\zref`; `\label`/`\ref`/`\eqref` for equations and other
-  sections). Floats always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside
+  sections). Label an equation only when it is actually `\eqref`-referenced; otherwise use an untagged
+  display (`equation` environment to `\[…\]`, `align/multline` environment to `align*/multline*` environment, etc.), and downgrade any `\label` whose reference is later removed.
+  Floats always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside
   `\onecolumngrid`/`\twocolumngrid`, never `figure*`. A figure may be stubbed with `example-image.pdf`.
 
 ## Background
