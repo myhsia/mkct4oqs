@@ -240,8 +240,8 @@ class GridPlt:
         1.0-0.5 gap, proj0 in the 0.5-0.0 gap), baseline-pinned on ``side``."""
         lo, hi = ax.get_ylim()
         yf = lambda v: (v - lo) / (hi - lo)
-        for v, lbl in ((0.75, r"$\expval*{\kbproj1(t)}$"),
-                       (0.25, r"$\expval*{\kbproj0(t)}$")):
+        for v, lbl in ((0.75, r"$\rho_{11}(t)$"),
+                       (0.25, r"$\rho_{00}(t)$")):
             txt = ax.text(0.0, yf(v), lbl, transform = ax.transAxes,
                           rotation = rotation, va = "baseline", ha = "center")
             GridPlt._pin_text(ax, txt, side)
