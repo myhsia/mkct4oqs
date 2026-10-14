@@ -180,7 +180,7 @@ The Hamiltonian is partitioned into system, bath, and interaction terms,
 The bath mode operators,
 \begin{equation}\label{eq:bath_modes}
   \hat q_j \equiv \frac{\hat b_j^\dagger + \hat b_j}{\sqrt2}, \quad
-  \hat p_j \equiv \frac{\hat b_j - \hat b_j^\dagger}{\iu \sqrt2}.
+  \hat p_j \equiv \frac{\hat b_j - \hat b_j^\dagger}{\iu \sqrt2},
 \end{equation}
 satisfy $[\hat q_j,\hat p_k] = \iu\delta_{jk}$, and the interaction is a
 polynomial in the collective mode $\hat q = \sum_j c_j\hat q_j$,
@@ -198,7 +198,7 @@ $\hat A$ is
 \begin{equation}\label{eq:two-time-corr}
   C_{AB}(t) \equiv
   \Tr \ab(\upe^{\iu\hat Ht} \hat A \upe^{-\iu\hat Ht} \hat B^\dagger \hat\rho_0)
-= \expval*{\hat A(t)\hat B(0)},
+= \expval*{\hat A(t)\hat B(0)}.
 \end{equation}
 Throughout we use the factorized initial state
 \[
@@ -805,11 +805,6 @@ the interaction operator
   \hat V = \hat\sigma_z,
 \]
 while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
-Here the bias is written in the doubled convention of
-Eq.~\eqref{eq:tot.hamiltonian}, i.e.\ without an explicit factor $\frac12$, so
-that $\hat H_\text{sys} = \epsilon\hat\sigma_z + \Delta\hat\sigma_x$; the more
-common form $(\epsilon/2)\hat\sigma_z + \Delta\hat\sigma_x$ corresponds to
-$\epsilon \to 2\epsilon$.
 
 To evaluate the Ohmic kernels it is convenient to substitute
 $x = \omega/\omega_C$ and to use the Euler $\Gamma$ function\cite{DLMF}, so that
@@ -821,12 +816,12 @@ $x = \omega/\omega_C$ and to use the Euler $\Gamma$ function\cite{DLMF}, so that
 The commutator moments of Eq.~\eqref{eq:theta} are then elementary,
 \[
   \theta_n = \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n
-  = 2\lambda\omega_C^{n+1}\Gamma(n + 2).
+  = 2\lambda\omega_C^{n+1}\Gamma(n + 2),
 \]
 and so is the classical kernel of Eq.~\eqref{eq:eta_classical},
 \[
   \eta_n^{\text{(c)}} = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{n-1}
-  = \frac{2\lambda}{\beta}\omega_C^{n}\Gamma(n + 1).
+  = \frac{2\lambda}{\beta}\omega_C^{n}\Gamma(n + 1),
 \]
 which involves no infinite series.
 
