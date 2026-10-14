@@ -1,4 +1,4 @@
-\documentclass[aip, jcp, reprint, showkeys, amssymb, floatfix]{revtex4-2}
+\documentclass[aip, jcp, reprint, showkeys, amssymb]{revtex4-2}
 
 \usepackage[user]{zref}
 \usepackage{mathtools, bm, fixdif, derivative, physics3, simplewick, siunitx,
@@ -260,14 +260,9 @@ Because position and momentum do not commute, the generalized modes obey
 
 The coupling is conveniently represented by the spectral density
 \begin{equation}\label{eq:J}
-  J(\omega) \equiv \frac\pi2 \sum_j c_j^2 \delta(\omega - \omega_j),
+  J(\omega) \equiv \frac\pi2 \sum_j c_j^2 \delta(\omega - \omega_j)
 \end{equation}
-which satisfies the sifting property
-\[
-  \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^{m+n}
-= \sum_j c_j^2 \omega_j^{m+n},
-\]
-so that the commutator is
+which satisfies the sifting property, so that the commutator is
 \begin{equation}\label{eq:comm_Q_P}
   \ab\big[\hat Q_m,\hat P_n]
 = \frac{2\iu}\pi \int_0^\infty \d\omega J(\omega) \omega^{m+n}
@@ -1090,7 +1085,6 @@ much smaller splitting than in the reference case.
   \zlabel{fig:BC}
 \end{figure}
 
-
 Strong tunnelling (bottom row of Fig.~\zref{fig:BC}) increases the tunnelling
 amplitude $\Delta$. In the coherent, underdamped regime the population transfer
 follows $t_\text{cross} \sim \pi/\Delta_R$ with
@@ -1099,7 +1093,6 @@ amplitude makes the two populations cross earlier than in the reference case.
 The stationary splitting is only mildly affected, consistent with the fact
 that tunnelling mainly sets the frequency of the coherent motion rather than
 the equilibrium.
-
 
 Figure~\zref{fig:FG} compares the two bath timescales. The fast-bath scenario
 raises the cutoff frequency and the slow-bath scenario lowers it, so the bath
@@ -1528,7 +1521,8 @@ in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
 $n = 2$; the corresponding family-$(0,1)$ kernel is plotted in
 Fig.~\zref{fig:kernels} and given in closed form by Eq.~\eqref{eq:eta01_series}.
 
-For the classical bath, with the same coefficient $\theta_1$, the matrix is
+For the classical bath, with the same coefficient $\theta_1$, the coefficient
+matrix is
 \begin{equation}\label{eq:app:Theta_c}
   \bm\Theta =
   \begin{pmatrix}
