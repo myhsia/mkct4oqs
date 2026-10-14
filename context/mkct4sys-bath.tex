@@ -2,13 +2,13 @@
 
 \usepackage[user]{zref}
 \usepackage{mathtools, bm, fixdif, derivative, physics3, simplewick, siunitx,
-            booktabs, kbordermatrix, caption, orcidlink, anyfontsize, microtype,
-            lmodern, newtxtext, helvet, hyperref}
+            booktabs, kbordermatrix, ragged2e, caption, orcidlink, anyfontsize,
+            microtype, lmodern, newtxtext, helvet, hyperref}
 \graphicspath{{./figures/}}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
 \usephxmodu{ab, ab.braket, operator}
 \DeclareSIUnit \bohr {bohr}
-\captionsetup{justification = raggedright, singlelinecheck = off, labelsep = period}
+\captionsetup{justification = Justified, singlelinecheck = off, labelsep = period}
 \hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
 \newcommand \legendbar [1]{%
   \includegraphics[width = \linewidth, page = 1]{mkct@#1.pdf}}
@@ -148,10 +148,10 @@ Nonlinear system-bath coupling and anharmonic environments are increasingly
 relevant in molecular and condensed-phase settings
 \cite{Xu2018Nonlinear,Zhang2020nonlinear,Chen2023Quad,Han2024quad,Bi2024quad}.
 
-This produces four cases (quantum harmonic, QHM; quantum anharmonic, QAH; classical
-harmonic, CHM; and classical anharmonic, CAH), all of which are
-obtained from the same moment machinery with only the Liouvillian action and
-the thermal bath averages changed. The four cases are benchmarked against
+This produces four cases: quantum harmonic (QHM), quantum anharmonic (QAH),
+classical harmonic (CHM), and classical anharmonic (CAH). All are obtained
+from the same moment machinery, with only the Liouvillian action and the
+thermal bath averages changed. The four cases are benchmarked against
 hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
 where available for linear coupling, and against an independent classical-nuclei
 reference, fewest-switches surface hopping (FSSH) \cite{tully90fssh}.
@@ -336,17 +336,15 @@ with the bath moment $\theta_n$ of Eq.~\eqref{eq:theta}, the Poisson part reads
 \end{multline*}
 
 Replacing the harmonic potential of each mode by a Morse potential
-$V_\text{Morse}(\hat q_j) = D_j(1 - \upe^{-a'\hat q_j})^2$ with
-$D_j = \omega_j/(2a'^2)$ (so that its harmonic part is $(\omega_j/2)\hat q_j^2$),
-and expanding to quartic order \cite{baird2025anharmonic},
 \[
-  \ab\big(1 - \upe^{-a'\hat q_j})^2
-= a'^2\hat q_j^2 - a'^3\hat q_j^3 + \frac{7a'^4}{12}\hat q_j^4
-  + o(\hat q_j^5).
+  V_\text{Morse}(\hat q_j) = D_j\ab\big(1 - \upe^{-a'\hat q_j})^2,
+  \quad D_j = \frac{\omega_j}{2a'^2},
 \]
-Retaining only the even quartic truncation---the odd cubic term, which would
-merely shift the equilibrium, is dropped---and writing it as
-$(\omega_j/4)a^2\hat q_j^4$ gives the quartic coefficient used in this work,
+whose harmonic part is $\frac12 \omega_j \hat q_j^2$, the quartic term of the
+expansion is $\frac{7}{24}\omega_j a'^2\hat q_j^4$ \cite{baird2025anharmonic}.
+The cubic term would merely shift the equilibrium and is dropped. Writing the
+quartic term as $\frac14 \omega_j a^2\hat q_j^4$ gives the quartic coefficient
+used in this work,
 \[
   a^2 = \frac76 a'^2, \quad a = \sqrt{\frac76} a' \approx 0.432,
 \]
@@ -693,12 +691,12 @@ $\bm K = (K_1,\dots,K_N)^T$, $\bm K_{N+1} = (0,\dots,0,K_{N+1})^T$, and the
 companion matrix
 \begin{equation}\label{eqn:instability}
   L_N =
-  \begin{pmatrix}
-    -\Omega_1     & 1               \\
-    \vdots        &   & \ddots      \\
-    -\Omega_{N-1} &   &        & 1  \\
-    -\Omega_N     & 0 & \cdots & 0
-  \end{pmatrix}.
+  \begin{pmatrix*}[l]
+    -\Omega_1           & 1             \\
+    \mkern18.2mu\vdots  &   & \ddots    \\
+    -\Omega_{N-1}       &   &        & 1\\
+    -\Omega_N           & 0 & \cdots & 0
+  \end{pmatrix*}.
 \end{equation}
 Here the scalar hierarchy is written explicitly; the matrix hierarchy inherits
 the same structure componentwise. Half of its eigenvalues have positive real
@@ -899,9 +897,10 @@ observables,
 \begin{equation}\label{eq:pade_error}
   E(m,n) = \sum_{o} \frac{\|y_o - y_o'\|_2}{\|y_o\|_2},
 \end{equation}
-summed over the five observables $o$ (the populations, the two coherences, and
-the auto- and cross-correlation functions), compared as complex series over the
-displayed window; the scan reports the mean relative error $E/5$ as a
+summed over the five observables $o$, namely the populations, the two
+coherences, and the auto- and cross-correlation functions, each compared as a
+complex series over the displayed window; the scan reports the mean relative
+error $E/5$ as a
 percentage. The displayed orders are taken from this scan: the most accurate
 pair $[6/8]$ reproduces the reference, while the lower-ranked pairs $[2/8]$,
 $[3/5]$, and $[2/3]$ deviate progressively, and the resulting error matrix is
@@ -950,11 +949,12 @@ equilibrium polarisation.
   \comparepage{3}{A-base_line}\\
   \comparepage{4}{A-base_line}\\
   \comparepage{2}{A-base_line}
-  \caption{Reference scenario. From the top: the quantum-bath legend, the
-    quantum-bath group (HEOM reference in black, plus MKCT and FSSH for the
-    quantum harmonic and quantum anharmonic baths), the classical-bath group
-    (MKCT and FSSH for the classical harmonic and classical anharmonic baths),
-    and the classical-bath legend. MKCT results are solid and FSSH results
+  \caption{Reference scenario. From the top: the quantum-bath legend; the
+    quantum-bath group, comprising the HEOM reference in black together with
+    MKCT and FSSH for the quantum harmonic and quantum anharmonic baths; the
+    classical-bath group, comprising MKCT and FSSH for the classical harmonic
+    and classical anharmonic baths; and the classical-bath legend. MKCT results
+    are solid and FSSH results
     dashed. Left: populations; right: auto- and cross-correlation functions.
     The parameters are $\epsilon = 1$, $\Delta = 1$, $\lambda = 0.4$,
     $\omega_C = 4$, $\beta = 0.6$, and $a' = 0.4$; the MKCT Pad\'e order is
@@ -1538,8 +1538,8 @@ $(\iu\mathcal L)^n\hat\phi_i$ as a sum of terms
 $\hat O\prod_m\hat Q_m\prod_n\hat P_n$, one applies $\iu\mathcal L$ once more
 through Eq.~\eqref{eq:app:Liouv} together with the product rules of
 Eq.~\eqref{eq:app:phi_products}, and averages each resulting bath polynomial
-with the Gaussian moments of Eq.~\eqref{eq:app:bathavg} (and, where present,
-the ordering moments $\theta$). The coefficient of $\hat\phi_j$ is
+with the Gaussian moments of Eq.~\eqref{eq:app:bathavg}, and with the ordering
+moments $\theta$ where present. The coefficient of $\hat\phi_j$ is
 $\Omega_{n+1,ij}$, so the moments are generated order by order.
 
 \subsection{Bath averages and observables}
