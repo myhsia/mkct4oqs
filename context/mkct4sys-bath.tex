@@ -1,9 +1,9 @@
 \documentclass[aip, jcp, reprint, showkeys, amssymb, floatfix]{revtex4-2}
 
 \usepackage[user]{zref}
-\usepackage{mathtools, bm, fixdif, derivative, physics3, siunitx,
-            kbordermatrix, caption, anyfontsize, microtype, simplewick,
-            lmodern, newtxtext, helvet, orcidlink, hyperref}
+\usepackage{mathtools, bm, fixdif, derivative, physics3, simplewick, siunitx,
+            booktabs, kbordermatrix, caption, orcidlink, anyfontsize, microtype,
+            lmodern, newtxtext, helvet, hyperref}
 \graphicspath{{./figures/}}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
 \usephxmodu{ab, ab.braket, operator}
@@ -694,11 +694,10 @@ companion matrix
 \begin{equation}\label{eqn:instability}
   L_N =
   \begin{pmatrix}
-    -\Omega_1     & 1      & 0      & \cdots & 0      \\
-    -\Omega_2     & 0      & 1      & \cdots & 0      \\
-    \vdots        & \vdots & \vdots & \ddots & \vdots \\
-    -\Omega_{N-1} & 0      & 0      & \cdots & 1      \\
-    -\Omega_N     & 0      & 0      & 0      & 0
+    -\Omega_1     & 1               \\
+    \vdots        &   & \ddots      \\
+    -\Omega_{N-1} &   &        & 1  \\
+    -\Omega_N     & 0 & \cdots & 0
   \end{pmatrix}.
 \end{equation}
 Here the scalar hierarchy is written explicitly; the matrix hierarchy inherits
@@ -726,6 +725,35 @@ Eq.~\eqref{eqn:observables},
 In practice, Eq.~\eqref{eqn:mori_gqme} is integrated directly in the time
 domain once the kernel is available.
 
+\begin{table}[!htbp]
+  \caption{The four bath cases and the distinguishing
+    ingredients of their moment hierarchies. The centered dot denotes the
+    operator on which the bath Liouvillian acts.}
+  \zlabel{tab:cases}
+  \begin{ruledtabular}
+  \begin{tabular}{*5l}
+    Cases & $\iu\mathcal L_\text{bath}$             & $\theta$ terms
+          & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
+          & Variance $\expval*{\hat q_j^2}$\\
+    \midrule
+    QHM   & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
+          & $-\hat Q_{n+1}$
+          & $\frac12 \coth \frac{\beta\omega_j}2$\\
+    QAH   & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed\textsuperscript a
+          & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
+          & $\frac12 \coth \frac{\beta\omega_j}2$\\
+    CHM   & $\{\mathord\cdot,H_\text{bath}\}$       & no
+          & $-Q_{n+1}$
+          & $(\beta\omega_j)^{-1}$\\
+    CAH   & $\{\mathord\cdot,H_\text{bath}\}$       & no
+          & $-Q_{n+1} - \frac{3a^2}\beta Q_n$
+          & $(\beta\omega_j)^{-1}$
+  \end{tabular}
+  \end{ruledtabular}
+  \par \raggedright
+  a. Indicates both the bare and the thermal-weight families contribute.
+\end{table}
+
 Table~\zref{tab:cases} collects the differences between the four cases, which
 share the Hamiltonian of Eq.~\eqref{eq:tot.hamiltonian}. The system and the
 interaction remain quantum in all of them; the ``classical'' label refers
@@ -735,36 +763,6 @@ Liouvillian, the ordering terms $\theta$, the
 action of the anharmonic bath Liouvillian on the momentum mode $\hat P_n$, and
 the thermal variance of a bath coordinate. Only these ingredients change, so
 all four cases can be treated within one common framework.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{The four bath cases and the distinguishing
-    ingredients of their moment hierarchies. The centered dot denotes the
-    operator on which the bath Liouvillian acts.}
-  \zlabel{tab:cases}
-    \begin{ruledtabular}
-    \begin{tabular}{lllll}
-    Cases & $\iu\mathcal L_\text{bath}$                    & $\theta$ terms
-          & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
-          & Variance $\expval*{\hat q_j^2}$\\
-    \hline
-    QHM   & $\iu[\hat H_\text{bath},\mathord\cdot]$        & yes
-          & $-\hat Q_{n+1}$
-          & $\frac12 \coth \frac{\beta\omega_j}2$\\
-    QAH   & $\iu[\hat H_\text{bath},\mathord\cdot]$        & mixed
-          & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
-          & $\frac12 \coth \frac{\beta\omega_j}2$\\
-    CHM   & $\{\mathord\cdot,H_\text{bath}\}$              & no
-          & $-Q_{n+1}$
-          & $(\beta\omega_j)^{-1}$\\
-    CAH   & $\{\mathord\cdot,H_\text{bath}\}$              & no
-          & $-Q_{n+1} - \frac{3a^2}\beta Q_n$
-          & $(\beta\omega_j)^{-1}$\\
-    \end{tabular}
-  \end{ruledtabular}
-\end{table}
-Here, ``mixed'' indicates that both the bare and the thermal-weight
-families contribute.
 
 \section{Numerical Results}\label{sec:num}
 
