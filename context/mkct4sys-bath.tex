@@ -68,7 +68,7 @@
   MKCT \cite{bi2026gqme}, a unified framework is developed for \emph{quantum}
   and \emph{classical} baths, keeping the system and its coupling quantum,
   with \emph{harmonic} and \emph{quartic-anharmonic} potentials. The action of
-  the Liouvillian is derived for the four resulting cases including quantum harmonic, quantum anharmonic, classical harmonic, and~classical
+  the Liouvillian is derived for the four resulting cases, namely quantum harmonic, quantum anharmonic, classical harmonic, and~classical
   anharmonic. It is shown that the anharmonic
   quartic residual is conveniently linearised by the first moment of the bath
   coordinate. The thermal average of this moment encodes the entire
@@ -77,11 +77,11 @@
   frequencies. This single difference controls the temperature, coupling, and
   bath-timescale dependence of the dynamics. The tensorial MKCT then yields
   the populations and the auto- and cross-correlation functions from the same
-  basis correlation matrix.   The four cases are benchmarked against
+  basis correlation matrix. The four cases are benchmarked against
   hierarchical equations of motion as well as against independent
   surface-hopping references, and the system bias, tunnelling,
   bath timescale, temperature, coupling strength, and linear-quadratic
-  coupling are systematically explored. The   observed trends are rationalised in terms of the quantum thermal variance.
+  coupling are systematically explored. The observed trends are rationalised in terms of the quantum thermal variance.
   They include the suppression of classical and anharmonic effects at high
   temperature, the pronounced anharmonic shift at low temperature, and the
   peculiar insensitivity of the correlation functions to that shift.
@@ -187,6 +187,7 @@ polynomial in the collective mode $\hat q = \sum_j c_j\hat q_j$,
 \begin{equation}\label{eq:poly}
   U(\hat q) = \alpha_0 + \alpha_1\hat q + \alpha_2\hat q^2 + \cdots .
 \end{equation}
+
 For the linear coupling $\alpha_0 = 0$, $\alpha_1 = 1$, and
 $\alpha_{i \ge 2} = 0$, so that
 $\hat V U(\hat q) = \hat\sigma_z\sum_j c_j\hat q_j$; the linear-quadratic
@@ -200,6 +201,7 @@ $\hat A$ is
   \Tr \ab(\upe^{\iu\hat Ht} \hat A \upe^{-\iu\hat Ht} \hat B^\dagger \hat\rho_0)
 = \expval*{\hat A(t)\hat B(0)}.
 \end{equation}
+
 Throughout we use the factorized initial state
 \[
   \hat\rho_0 = \hat\sigma_0 \otimes \hat\rho_\text{eq}^\text{bath}, \quad
@@ -212,12 +214,12 @@ and the Mori product
   \ab\big(\hat X,\hat Y)
   \equiv \Tr \ab\big(\hat X\hat Y^\dagger\hat\rho_\text{eq}^\text{bath}).
 \end{equation}
+
 The populations are the expectation values
 \[
   P_i(t) = \Tr[\hat\rho_S(t)\kbproj i],
 \]
-which has been obtained from the same framework as described in
-Sec.~\ref{subsec:matrix_mkct}.
+evaluated from the basis correlation matrix in Sec.~\ref{sec:num}.
 
 \subsection{Action of the Liouvillian}
 
@@ -233,10 +235,11 @@ A generator can be written as
 with the generalized bath modes
 \begin{equation}\label{eq:QmPn}
   \hat Q_m \equiv \sum_j c_j\omega_j^m\hat q_j, \quad
-  \hat P_n \equiv \sum_j c_j\omega_j^n\hat p_j,
+  \hat P_n \equiv \sum_j c_j\omega_j^n\hat p_j.
 \end{equation}
-the moments needed by MKCT are obtained by repeatedly acting with the
-Liouvillian. The necessary ingredients for the four cases are collected below.
+
+The moments needed by MKCT are obtained by repeatedly acting with the
+Liouvillian; the necessary ingredients for the four cases are collected below.
 The system part is common to all cases and stays quantum,
 \[
   \iu\mathcal L_\text{sys}\hat G
@@ -249,10 +252,12 @@ For a harmonic bath the bath Liouvillian acts on the generalized modes as
   \iu\mathcal L_\text{bath} \hat Q_m = + \hat P_{m+1}, \quad
   \iu\mathcal L_\text{bath} \hat P_n = -\hat Q_{n+1}.
 \end{equation}
+
 Because position and momentum do not commute, the generalized modes obey
 \[
   \ab\big[\hat Q_m,\hat P_n] = \iu \sum_j c_j^2 \omega_j^{m+n}.
 \]
+
 The coupling is conveniently represented by the spectral density
 \begin{equation}\label{eq:J}
   J(\omega) \equiv \frac\pi2 \sum_j c_j^2 \delta(\omega - \omega_j),
@@ -272,6 +277,7 @@ with the bath moment
 \begin{equation}\label{eq:theta}
   \theta_n \equiv \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n.
 \end{equation}
+
 Using Eq.~\eqref{eq:comm_Q_P}, moving a momentum operator past a product of
 position operators generates additional terms,
 \begin{align}
@@ -284,6 +290,7 @@ position operators generates additional terms,
   - \iu \sum_\alpha\theta_{m+n_\alpha} \prod_{k\neq\alpha}\hat P_{n_k}.
   \label{eq:order_prod_P_Q}
 \end{align}
+
 Applying Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum} together
 with the product rule and Eq.~\eqref{eq:order_P_prod_Q} gives the bath action
 \begin{multline}\label{eq:quantum.Liouvillian.act.bath}
@@ -315,6 +322,7 @@ condition $\mathcal L\hat\rho_\text{eq} = 0$ for the equilibrium state
   \hat\rho_\text{eq}
 = \upe^{-\beta(\hat H_\text{sys}+\hat V U(q))}\hat\rho_\text{eq}^\text{bath}.
 \end{equation}
+
 The resulting Heisenberg action is
 \begin{equation}\label{eq:classical.system-bath}
   \iu\mathcal L_\text{sys-bath}\hat A
@@ -340,7 +348,7 @@ Replacing the harmonic potential of each mode by a Morse potential
   V_\text{Morse}(\hat q_j) = D_j\ab\big(1 - \upe^{-a'\hat q_j})^2,
   \quad D_j = \frac{\omega_j}{2a'^2},
 \]
-whose harmonic part is $\frac12 \omega_j \hat q_j^2$, the quartic term of the
+whose harmonic part is $\frac12 \omega_j \hat q_j^2$; the quartic term of the
 expansion is $\frac{7}{24}\omega_j a'^2\hat q_j^4$ \cite{baird2025anharmonic}.
 The cubic term would merely shift the equilibrium and is dropped. Writing the
 quartic term as $\frac14 \omega_j a^2\hat q_j^4$ gives the quartic coefficient
@@ -401,12 +409,14 @@ classical anharmonic cases resides in the thermal variance}:
       & = -Q_{n+1} - \frac{3a^2}\beta Q_n,
   \end{aligned}
 \end{equation}
+
 From the harmonic modes of Eq.~\eqref{eq:bath_modes},
 the thermal variance entering $\hat R_m$ is
 \[
   \expval*{\hat q_j^2}
 = \expval*{\hat b^\dagger \hat b} + \frac12 = n_B(\omega_j) + \frac12.
 \]
+
 The momentum operator $\hat p_j$ has the same variance, so that
 \begin{equation}\label{eq:variance}
   \expval*{\hat p_j^2} = \expval*{\hat q_j^2}
@@ -418,6 +428,7 @@ thermal-weight mode is
 \begin{equation}\label{eq:Rm}
   \hat R_m \equiv \sum_j c_j\omega_j^m \coth\ab(\frac{\beta\omega_j}2) \hat q_j.
 \end{equation}
+
 Since the
 $\hat R_m$ of Eq.~\eqref{eq:Rm} belong to a different weight family, they do not commute trivially
 with the momentum modes, and the ordering terms
@@ -449,8 +460,8 @@ dimensionless, temperature-dependent quantity
 
 As $T \to 0$ the quantum relative shift saturates at $3a^2/2$ through zero-point
 motion, whereas the classical shift vanishes; as $T \to \infty$ both tend to
-$3a^2/(\beta\omega_j)$ and coincide. This is why the QAH-QHM shift dominates
-at low temperature while the CAH-CHM shift collapses, and why both shrink as
+$3a^2/(\beta\omega_j)$ and coincide. This is why the QAH--QHM shift dominates
+at low temperature while the CAH--CHM shift collapses, and why both shrink as
 the temperature is raised.
 
 \subsection{Thermal bath averages and weight families}
@@ -493,6 +504,7 @@ label $f$ with weight $g(\omega) = \coth(\beta\omega/2)$, so that
   & \eta^{\text{(c)}}(n;f_a,f_b) && = \frac2{\pi\beta} \int \d\omega J(\omega)
     \omega^{n-1}g^{f_a}g^{f_b}. \label{eq:eta_fam_cl}
 \end{alignat}
+
 The bare modes correspond to $f = 0$; the quantum anharmonic correction uses
 $f = 1$. The family-0 expressions reduce to
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical}.
@@ -515,12 +527,13 @@ Ref.~\cite{bi2025universal}). The desired average is
   \prod_a\partial_{\lambda_a} \prod_c\partial_{\lambda'_c}
   f\Big|_{\lambda=\lambda'=0}.
 \]
+
 Because $f$ is even, the average vanishes unless both
 the number of $Q$ factors and the number of $P$ factors are even, and when it
 is non-zero it reduces to a sum over pairings, i.e. a Hafnian.
 
 In the classical case
-the $Q$-$P$ cross term $\iu\theta/2$ is absent. For the anharmonic cases the
+the $Q$--$P$ cross term $\iu\theta/2$ is absent. For the anharmonic cases the
 same formulas hold with the family-resolved kernels
 \eqref{eq:theta_fam}--\eqref{eq:eta_fam_cl}. This is the only change in the
 moment evaluation: no additional operator algebra is required.
@@ -532,7 +545,7 @@ forms, but diverge for Drude-Lorentz and Brownian-oscillator forms; the
 present implementation is therefore restricted to the former, and the Ohmic
 density of Eq.~\eqref{eq:ohmic} used below falls in this class.
 
-\subsection{Tensorial MKCT and the GQME}\label{subsec:matrix_mkct}
+\subsection{Tensorial MKCT and the GQME}
 
 Following Refs.~\cite{bi2026gqme,bi2025universal}, the system Liouville space
 is spanned by an orthonormal operator basis $\ab\big\{\hat\phi_i\}$ with
@@ -550,11 +563,13 @@ For the two-level spin-boson model we use the orthonormal basis
   \hat\phi_2 = \ketbra|1><0|, \enspace
   \hat\phi_3 = \kbproj1.
 \end{equation}
+
 An arbitrary operator is expanded as
 \[
   \hat A = \sum_i A_i\hat\phi_i, \quad
   A_i = \Tr\ab\big[\hat A\hat\phi_i^\dagger].
 \]
+
 The basis correlation matrix
 \begin{equation}\label{eq:Cij}
   \mathcal C_{ij}(t)
@@ -584,7 +599,7 @@ Eq.~\eqref{eq:dyson}~\cite{zwanzig1960projection},
 \begin{equation}\label{eq:dyson}
   \upe^{\iu\mathcal Lt} = \upe^{\mathcal Q\iu\mathcal Lt} + \int_0^t \d\tau
     \upe^{\iu\mathcal L(t-\tau)}\mathcal P\iu\mathcal L
-    \upe^{\mathcal Q\iu\mathcal L\tau}
+    \upe^{\mathcal Q\iu\mathcal L\tau};
 \end{equation}
 applying it to $\mathcal Q\iu\mathcal L\hat\phi_i$ and projecting gives an
 equation for $\odv{\hat\phi_i}/t$ whose inhomogeneous term
@@ -598,11 +613,11 @@ $F_{ik}(t) = \ab\big(\hat f_i(t),\hat\phi_k) = 0$; equivalently $F_{ik}(0) = 0$
 together with $\odv{F_{ik}}/t = 0$. This yields Eq.~\eqref{eqn:mori_gqme}.
 
 The tensorial MKCT promotes the moments and kernels to matrices in the basis of
-Eq.~\eqref{eq:proj_rules},
-\[
+Eq.~\eqref{eq:basis},
+\begin{equation}\label{eqn:moments}
   \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j), \quad
   \mathcal K_{n,ij}(t) = ((\iu\mathcal L)^n\hat f_i(t),\hat\phi_j),
-\]
+\end{equation}
 and differentiating $\mathcal K_{n,ik}(t)$ gives
 \begin{align*}
   \odv*{\mathcal K_{n,ik}(t)}t
@@ -619,6 +634,7 @@ with
 \begin{equation}\label{eqn:mkct_init}
   \bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1.
 \end{equation}
+
 In the basis of Eq.~\eqref{eq:basis} the general moment is the matrix
 \begin{equation}\label{eqn:Omegan_matrix}
   \bm\Omega_n = \kbordermatrix(){
@@ -634,7 +650,7 @@ In the basis of Eq.~\eqref{eq:basis} the general moment is the matrix
   },
 \end{equation}
 whose $(i,j)$ element $\Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$
-of Eq.~\eqref{eqn:mkct_init} is the projection of the $n$-fold
+of Eq.~\eqref{eqn:moments} is the projection of the $n$-fold
 Liouvillian-evolved $\hat\phi_i$ onto $\hat\phi_j$: the row labels are the
 operators that are evolved and the column labels those onto which they are
 projected. The first moment $\bm\Omega \equiv \bm\Omega_1$ is the frequency
@@ -663,6 +679,7 @@ corresponding sub-matrices of Eq.~\eqref{eqn:Omegan_matrix} are
       \ketbra|0><1| & \Omega_{n,10} & \Omega_{n,13}\\
       \ketbra|1><0| & \Omega_{n,20} & \Omega_{n,23} }.
 \end{alignat*}
+
 The coupling blocks $\bm\Omega_n^{\text{(X)}}$ and $\bm\Omega_n^{\text{(Y)}}$ are in
 general non-zero, so $\bm\Omega_n$ is a full block matrix rather than a direct
 sum $\bm\Omega_n^{\text{(P)}} \oplus \bm\Omega_n^{\text{(C)}}$ of the two sectors.
@@ -687,7 +704,7 @@ $\{\bm\Omega_n\}$.
 
 A naive closure of the hierarchy is unstable. Truncating at order $N$ turns it
 into the linear system $\dot{\bm K} = L_N\bm K + \bm K_{N+1}$, with
-$\bm K = (K_1,\dots,K_N)^T$, $\bm K_{N+1} = (0,\dots,0,K_{N+1})^T$, and the
+$\bm K = (K_1,\dots,K_N)^T$, $\bm K_{N+1} = (0,\dots,0,\bm K_{N+1})^T$, and the
 companion matrix
 \begin{equation}\label{eqn:instability}
   L_N =
@@ -698,6 +715,7 @@ companion matrix
     -\Omega_N           & 0 & \cdots & 0
   \end{pmatrix*}.
 \end{equation}
+
 Here the scalar hierarchy is written explicitly; the matrix hierarchy inherits
 the same structure componentwise. Half of its eigenvalues have positive real
 part, so the naive truncation of
@@ -821,6 +839,7 @@ $\coth(\beta\omega/2)$, expanded as
 \begin{equation}\label{eq:coth_series}
   \coth \frac{\beta\omega}2 = 1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega}.
 \end{equation}
+
 Inserting Eq.~\eqref{eq:coth_series} with the substitution $x = \omega/\omega_C$,
 \begin{align*}
   \eta_n^{\text{(q)}}
@@ -871,6 +890,7 @@ $\hat\sigma_0 = \kbproj0$,
   P_{0,1}(t)
 = \sum_{ij} (\hat\phi_{0,3})_i \mathcal C_{ij}(t)\sigma_{0,j}^*.
 \end{equation}
+
 The correlation function $\expval*{\hat A(t)\hat B(0)}$ of
 Eq.~\eqref{eq:two-time-corr} follows from $\bm{\mathcal C}(t)$ as
 \begin{equation}\label{eqn:cross_corr}
@@ -1144,7 +1164,7 @@ the classical one does not.
 The population splitting of the quantum harmonic
 case \emph{widens} while that of the quantum anharmonic case \emph{narrows},
 and both classical cases narrow; the classical lines again fluctuate more than
-the quantum ones. Remarkably, the large QAH-QHM shift appears almost
+the quantum ones. Remarkably, the large QAH--QHM shift appears almost
 exclusively in the populations and barely at all in the auto- and
 cross-correlation functions. This is a direct consequence of the fact that the
 anharmonic term acts through the frequency renormalisation \eqref{eq:dw2}: to
@@ -1171,7 +1191,7 @@ scenario (top) retains pronounced coherent oscillations, and its anharmonic
 lines nearly coincide with the corresponding harmonic ones, so the quartic
 correction is barely visible. The strongly coupled scenario (bottom) produces
 smoother populations, because the dephasing/broadening grows with the coupling,
-$\Gamma \propto \lambda$; here the QAH-QHM separation is wider, while the two
+$\Gamma \propto \lambda$; here the QAH--QHM separation is wider, while the two
 classical lines remain close. Since the relative anharmonic shift
 $\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of
 Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
@@ -1362,6 +1382,7 @@ Eq.~\eqref{eq:app:phi_products}, one obtains the four compact results
     & = -\iu \Delta \ab\big(\hat\phi_2 - \hat\phi_1).
   \end{aligned}
 \end{equation}
+
 The terms carrying a single $\hat Q_0$ will drop out on average due to
 Eq.~\eqref{eq:app:bathavg}; they only matter at the
 next order, where they produce the variance
@@ -1405,6 +1426,7 @@ case of Eq.~\eqref{eq:app:block}, with the scalar triple
   c_1 = -\iu \Delta, \quad
   d_1 = 2\iu\epsilon.
 \end{equation}
+
 It is purely imaginary and identical in all four cases, since to this order the
 bath only enters through the averaged-away linear term.
 
@@ -1420,6 +1442,7 @@ lines add to $4\eta_0$, with
     d_2 & = -2(\Delta^2+2\eta_0+2\epsilon^2).
   \end{aligned}
 \end{equation}
+
 Here $\eta_0$ is the quantum or classical value computed from the quantum
 evaluation of Eq.~\eqref{eq:eta0_trigamma} and the classical definition of
 Eq.~\eqref{eq:eta_classical},
@@ -1449,6 +1472,7 @@ also contributes. The scalar triple is
     d_3 & = -8\iu\epsilon(\Delta^2 + 3\eta_0 + \epsilon^2).
   \end{aligned}
 \end{equation}
+
 The resulting matrix is purely imaginary, with $\eta_0$ the quantum or classical
 value of
 Eq.~\eqref{eq:app:eta0} and the classical matrix carrying in addition
@@ -1478,6 +1502,7 @@ $\theta$-free part is fixed by the scalar triple
              & + 48\eta_0^2 + 96\eta_0\epsilon^2 + 4\eta_2 + 16\epsilon^4
   \end{aligned}
 \end{equation}
+
 With the scalar $\theta_1$ of Eq.~\eqref{eq:theta}, the coefficient matrix
 $\bm\Theta$ is, in the quantum case,
 \begin{equation}\label{eq:app:Theta_q}
@@ -1531,7 +1556,7 @@ the coherence blocks, where the momentum mode $\hat P_1$ first appears (through
 the $2\iu\hat\phi_{1,2}\hat Q_0$ terms of $\iu\mathcal L\hat\phi_{1,2}$). Hence
 only $\Omega_{4,11}$ and $\Omega_{4,22}$ change, and by the same amount:
 repeating the term-by-term procedure for $(\iu\mathcal L)^4\hat\phi_{1,2}$ with
-the anharmonic term $\delta_n$ from Eq.~\eqref{eq:anharm.linearised} gives a
+the anharmonic residual $\delta_n \equiv \iu\mathcal L_\text{bath}^\text{anh}\hat P_n + \hat Q_{n+1}$ of Eq.~\eqref{eq:anharm.P} gives a
 shift proportional to $a^2$ that is built from the family-weighted bath
 averages of Eqs.~\eqref{eq:eta_fam_q} (the $g = \coth(\beta\omega/2)$ family, QAH)
 and~\eqref{eq:eta_fam_cl} (the bare family, CAH).
@@ -1589,9 +1614,10 @@ $\hat\phi_2$--$\hat\phi_2$) entry.
 The same moments determine all the quantities plotted in Sec.~\ref{sec:num}.
 The populations $P_{0,1}(t)$ of Eq.~\eqref{eqn:population} follow from the
 diagonal basis operators $\hat\phi_0$ and $\hat\phi_3$; the subscript pair is
-read positionally ($P_0$ pairs with $\phi_0$ and $P_1$ with $\phi_3$). The
-populations use $\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij}, obtained from the
-GQME \eqref{eqn:mori_gqme} with the kernel built from $\{\bm\Omega_n\}$. The auto-correlation is the $\hat\phi_1$,
+read positionally ($P_0$ pairs with $\hat\phi_0$ and $P_1$ with $\hat\phi_3$).
+The populations use $\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij}, obtained from
+the GQME \eqref{eqn:mori_gqme} with the kernel built from $\{\bm\Omega_n\}$. The
+auto-correlation is the $\hat\phi_1$,
 $\hat\phi_2$ block of the same matrix (since
 $\hat\sigma_x = \hat\phi_1 + \hat\phi_2 + \text{h.c.}$), and the cross-correlation
 of Eq.~\eqref{eqn:cross_corr} uses
