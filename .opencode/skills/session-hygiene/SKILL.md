@@ -66,6 +66,21 @@ Rename with the OpenCode session-rename tool (or the TUI); keep the session id s
   deleted, but there is no native un-compact.
 - V2 is checkpoint-based and ignores the V1 `prune` / `tail_turns` fields.
 
+## `/undo` is unsafe in v1-migrated sessions
+
+`/undo` (keybind `session.undo`, default `<leader>u`) is snapshot-based. Sessions created under v1 and
+migrated to v2 have assistant messages without a `snapshot` field, so `/undo` there does not stage a
+clean, reversible rollback: it removes content and leaves a `revert` mark. Native v2 sessions (every
+message carries `snapshot`) behave correctly. Identify a migrated session by its assistant messages
+lacking `snapshot` (roughly, created before the v2 era). In those, do not use `/undo`; to revise,
+revert files with `git` and continue in a new branch session.
+
+Remedy if it has already happened:
+
+- Clear the mark: `DELETE /api/session/{id}/revert` (HTTP 204) -> the hidden messages come back.
+- Re-scan: `select id from session_v2 where revert is not null;`.
+- If messages were truly removed, rebuild it (export -> import).
+
 ## Branching and splitting
 
 - **Branch (preferred):** continue in a new session titled by the convention above, carrying a short
