@@ -708,17 +708,12 @@ $\bm{\mathcal K}_1(t) \approx \bm p_{M_1}(t)/\bm q_{M_2}(t)$, then closes the
 hierarchy at finite order \cite{bi2025universal,bi2026gqme,Baker1996pade}: the moments
 yield the kernel, the kernel yields the basis correlation matrix
 $\bm{\mathcal C}(t)$ of Eq.~\eqref{eq:Cij} through Eq.~\eqref{eqn:mori_gqme},
-and the observables follow from
-Eq.~\eqref{eqn:observables},
+and the expectation value of any system operator follows from
+$\bm{\mathcal C}(t)$ as
 \begin{equation}\label{eqn:observables}
-  \begin{alignedat}{2}
-    & \expval*{\hat A(t)} &&
-    = \sum_{ij} A_i\mathcal C_{ij}(t)\sigma_{0,j}^*,\\
-    & C_{AB}(t)           &&
-    = \sum_{ij} A_i\mathcal C_{ij}(t)
-      \Tr \ab\big[\hat\phi_j\ab\big(\hat B\hat\sigma_0)^\dagger].
-  \end{alignedat}
+  \expval*{\hat A(t)} = \sum_{ij} A_i\mathcal C_{ij}(t)\sigma_{0,j}^*,
 \end{equation}
+with $A_i$ the coefficients of $\hat A$ in the basis of Eq.~\eqref{eq:basis}.
 
 In practice, Eq.~\eqref{eqn:mori_gqme} is integrated directly in the time
 domain once the kernel is available.
@@ -868,17 +863,25 @@ Collecting the closed forms,
 \end{equation}
 with $\psi^{(m)}(z) \equiv \odv[m]{\ln\Gamma(z)}/z$.
 
-The reference parameters are $\epsilon = 1$, $\Delta = 1$,
-$\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$ and $a' = 0.4$; the
-Pad\'e order used for each scenario is given in the figure captions. The
-quadratic spin-boson model is introduced in Sec.~\ref{subsec:robustness}.
-
-The populations are computed from the factorized initial state
-$\hat\rho_0 = \kbproj0$, the auto-correlation
-$\expval*{\hat \sigma_x(t) \hat \sigma_x(0)}$ of Eq.~\eqref{eq:two-time-corr}
-from the time-zero operator $\hat \sigma_x\kbproj0$, and the cross-correlation
-$\expval*{\hat \sigma_x(t) \hat \sigma_y(0)}$ from
-$\hat \sigma_y\kbproj\psi$ with
+The populations are the expectation values $\expval*{\hat A(t)}$ of
+Eq.~\eqref{eqn:observables} for the population basis operators
+$\hat A = \hat\phi_0$ and $\hat\phi_3$, with the factorized initial state
+$\hat\sigma_0 = \kbproj0$,
+\begin{equation}\label{eqn:population}
+  P_{0,1}(t)
+= \sum_{ij} (\hat\phi_{0,3})_i \mathcal C_{ij}(t)\sigma_{0,j}^*.
+\end{equation}
+The correlation function $\expval*{\hat A(t)\hat B(0)}$ of
+Eq.~\eqref{eq:two-time-corr} follows from $\bm{\mathcal C}(t)$ as
+\begin{equation}\label{eqn:cross_corr}
+  C_{AB}(t)
+= \sum_{ij} A_i\mathcal C_{ij}(t)
+  \Tr \ab\big[\hat\phi_j\ab\big(\hat B\hat\sigma_0)^\dagger],
+\end{equation}
+the special cases being the auto-correlation $\hat A = \hat B =
+\hat \sigma_x$ with $\hat \sigma_0 = \kbproj0$, and the cross-correlation
+$\hat A = \hat \sigma_x$, $\hat B = \hat \sigma_y$ with
+$\hat \sigma_0 = \kbproj\psi$, where
 $\ket|\psi> = \frac12\ket|0> + \frac{\sqrt3}2\ket|1>$.
 
 The moments $\{\bm\Omega_n\}$ are evaluated symbolically by recursively
@@ -1584,18 +1587,15 @@ quartic correction shifts the $\hat\phi_1$--$\hat\phi_1$ (and
 $\hat\phi_2$--$\hat\phi_2$) entry.
 
 The same moments determine all the quantities plotted in Sec.~\ref{sec:num}.
-The populations follow from the diagonal basis operators,
-\begin{equation}\label{eq:app:pop}
-  P_{0,1}(t) = \sum_{ij} (\phi_{0,3})_i \mathcal C_{ij}(t) \sigma_{0,j}^*,
-\end{equation}
-where the subscript pair is read positionally: $P_0$ pairs with the population
-basis operator $\phi_0$ and $P_1$ with $\phi_3$. The populations of
-Eq.~\eqref{eq:app:pop} use $\mathcal C_{ij}(t)$ of
-Eq.~\eqref{eq:Cij}, obtained from the GQME \eqref{eqn:mori_gqme} with the
-kernel built from $\{\bm\Omega_n\}$. The auto-correlation is the $\hat\phi_1$,
+The populations $P_{0,1}(t)$ of Eq.~\eqref{eqn:population} follow from the
+diagonal basis operators $\hat\phi_0$ and $\hat\phi_3$; the subscript pair is
+read positionally ($P_0$ pairs with $\phi_0$ and $P_1$ with $\phi_3$). The
+populations use $\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij}, obtained from the
+GQME \eqref{eqn:mori_gqme} with the kernel built from $\{\bm\Omega_n\}$. The auto-correlation is the $\hat\phi_1$,
 $\hat\phi_2$ block of the same matrix (since
 $\hat\sigma_x = \hat\phi_1 + \hat\phi_2 + \text{h.c.}$), and the cross-correlation
-uses $\hat\sigma_y = \iu\ab\big(\hat\phi_2 - \hat\phi_1) + \text{h.c.}$.
+of Eq.~\eqref{eqn:cross_corr} uses
+$\hat\sigma_y = \iu\ab\big(\hat\phi_2 - \hat\phi_1) + \text{h.c.}$.
 Repeating the procedure above for every basis operator therefore yields, from a
 single set of moments, the populations and the auto- and cross-correlation
 functions shown in Fig.~\zref{fig:A}.
