@@ -732,7 +732,7 @@ with $A_i$ the coefficients of $\hat A$ in the basis of Eq.~\eqref{eq:basis}.
 In practice, Eq.~\eqref{eqn:mori_gqme} is integrated directly in the time
 domain once the kernel is available.
 
-\begin{table}[!htbp]
+\begin{table}[htbp]
   \caption{The four bath cases and the distinguishing
     ingredients of their moment hierarchies. The centered dot denotes the
     operator on which the bath Liouvillian acts.}
@@ -788,18 +788,17 @@ J(\omega)$ is many-to-one, so $J(\omega)$ is a coarse-grained, effective
 description.
 
 As a specific continuous model for the general definition of Eq.~\eqref{eq:J}
-we use the Ohmic density \cite{Leggett1984,Garg1985},
+we use the Ohmic density\cite{Leggett1984,Garg1985},
 \begin{equation}\label{eq:ohmic}
   J(\omega) = \pi \frac\lambda{\omega_C}\omega \upe^{-\omega/\omega_C},
 \end{equation}
 whose linear factor $\omega$ is the Ohmic low-frequency behaviour and whose
 exponential $\upe^{-\omega/\omega_C}$ is the high-frequency cutoff that makes
-the bath memory time finite, $\tau_c \sim \omega_C^{-1}$. It is parameterised by
-the reorganization energy $\lambda$, fixed by
+the bath memory time finite, $\tau_c \sim \omega_C^{-1}$.
+The prefactor $\pi/\omega_C$ is fixed by the reorganization energy
 \[
-  \lambda = \frac1\pi \int_0^\infty \d\omega \frac{J(\omega)}{\omega},
+  \lambda = \frac1\pi \int_0^\infty \d\omega \omega^{-1} J(\omega)
 \]
-which the prefactor $\pi/\omega_C$ of Eq.~\eqref{eq:ohmic} is chosen to satisfy,
 and by the cutoff frequency $\omega_C$.
 
 The system is a two-level spin-boson model, specified by its bias $\epsilon$,
@@ -809,7 +808,7 @@ the interaction operator
   \hat H_\text{sys} = \epsilon\hat\sigma_z + \Delta\hat\sigma_x, \quad
   \hat V = \hat\sigma_z,
 \]
-while the quartic bath anharmonicity is set by $a'$, with $a = \sqrt{7/6} a'$.
+while the quartic bath anharmonicity is set by $a' = \sqrt{6/7}a$.
 
 The Ohmic kernels of Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and
 \eqref{eq:eta_classical} are evaluated in Appendix~\ref{app:ohmic_kernels}. Collecting the closed forms,
@@ -871,7 +870,7 @@ pair $[6/8]$ reproduces the reference, while the lower-ranked pairs $[2/8]$,
 $[3/5]$, and $[2/3]$ deviate progressively, and the resulting error matrix is
 shown beside the curves.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width = \linewidth, page = 1]{pade@A-base_line.pdf}\\
   \includegraphics[width = \linewidth, page = 2]{pade@A-base_line.pdf}
@@ -908,7 +907,7 @@ classical group settles at a noticeably smaller splitting; equivalently,
 the classical bath relaxes closer to the unpolarised state, underestimating the
 equilibrium polarisation.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \comparepage{1}{A-base_line}\\
   \comparepage{3}{A-base_line}\\
@@ -967,7 +966,7 @@ coupling, and is instead obtained from the extended nonlinear HEOM
 \cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
 when $\alpha_2 = 0$.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \legendbar{K-linear_quad}\\
   \includegraphics[width = \linewidth, page = 2]{mkct@K-linear_quad.pdf}\\
@@ -1016,7 +1015,7 @@ carries no zero-point fluctuations and does not enforce this symmetry. With a
 small but finite bias the two populations remain close to one another, giving a
 much smaller splitting than in the reference case.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \legendbar{B-slow_system}\\
   \benchfig{B-slow_system}\\
@@ -1067,7 +1066,7 @@ the population splitting is larger than in the reference case. As noted above,
 the surface-hopping references should be most reliable precisely in this
 slow-bath regime.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \legendbar{E-fast_bath}\\
   \benchfig{E-fast_bath}\\
@@ -1110,7 +1109,7 @@ equilibrium populations exponentially through the adiabatic bias, whereas the
 auto- and cross-correlation functions probe the fluctuation spectrum about that
 equilibrium and respond only linearly to the same correction.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \legendbar{G-lowT}\\
   \benchfig{G-lowT}\\
@@ -1132,7 +1131,7 @@ classical lines remain close. Since the relative anharmonic shift
 $\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of
 Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \legendbar{I-weak_coupling}\\
   \benchfig{I-weak_coupling}\\
@@ -1520,7 +1519,7 @@ to the infrared $\omega^{-1}$ behaviour of its integrand, so it is plotted only
 from $n = 1$. The moments $\bm\Omega_1$--$\bm\Omega_4$ derived here require
 $n \le 2$, while the full solution uses higher orders.
 
-\begin{figure}[!htbp]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width = \linewidth, page = 7]{compare@A-base_line.pdf}
   \caption{Bath kernels of the reference case against the
