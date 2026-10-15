@@ -1503,7 +1503,8 @@ $\Omega_{n+1,ij}$, so the moments are generated order by order.
 
 The kernels entering the moments are the general bath integrals of
 Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical},
-whose Ohmic closed forms are collected in Eq.~\eqref{eq:ohmic_kernels}.
+whose Ohmic closed forms are Eqs.~\eqref{eq:app:theta} and~\eqref{eq:app:eta_c},
+together with Eq.~\eqref{eq:ohmic_kernels} for the quantum kernel.
 Evaluating them with the rescaled
 reference parameters of Eq.~\eqref{eq:app:params} gives the kernels plotted in
 Fig.~\zref{fig:kernels}, which are used throughout this appendix; here $n$ is
@@ -1569,39 +1570,41 @@ $\Gamma$ function~\cite{DLMF},
 \]
 
 The commutator moments of Eq.~\eqref{eq:theta} are then elementary,
-\[
+\begin{equation}\label{eq:app:theta}
   \theta_n = \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n
   = 2\lambda\omega_C^{n+1}\Gamma(n + 2),
-\]
+\end{equation}
 and so is the classical kernel of Eq.~\eqref{eq:eta_classical},
-\[
+\begin{equation}\label{eq:app:eta_c}
   \eta_n^{\text{(c)}} = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{n-1}
   = \frac{2\lambda}{\beta}\omega_C^{n}\Gamma(n + 1),
-\]
+\end{equation}
 which involves no infinite series.
 
 The quantum kernel of Eq.~\eqref{eq:eta_quantum} carries the thermal weight
 $\coth(\beta\omega/2)$, expanded as
-\begin{equation}\label{eq:coth_series}
+\[
   \coth \frac{\beta\omega}2 = 1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega}.
-\end{equation}
+\]
 
-Inserting Eq.~\eqref{eq:coth_series} with the substitution $x = \omega/\omega_C$,
-\begin{align*}
+Inserting this expansion with the substitution $x = \omega/\omega_C$,
+\begin{align}
+  \begin{split}
   \eta_n^{\text{(q)}}
 = {} & \frac1\pi \int_0^\infty \d\omega J(\omega)\omega^n
        \coth\frac{\beta\omega}2\\
 = {} & \lambda\omega_C^{n+1} \int_0^\infty \d x x^{n+1}
        \upe^{-x} \ab(1 + 2 \sum_{k\ge1} \upe^{-k\beta\omega_C x})\\
 = {} & \lambda\omega_C^{n+1}\Gamma(n+2)
-      \ab[1 + 2 \sum_{k\ge1} (1 + k\beta\omega_C)^{-(n+2)}],
-\end{align*}
-whose sum is a polygamma function~\cite{DLMF}. Its $n = 0$ value,
-\begin{equation}\label{eq:eta0_trigamma}
-  \eta_0^{\text{(q)}}
-= \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
-       \psi_1 \ab(1 + \frac1{\beta\omega_C})],
-\end{equation}
+      \ab[1 + 2 \sum_{k\ge1} (1 + k\beta\omega_C)^{-(n+2)}],\\
+  \end{split}\notag\\
+  \intertext{whose sum is a polygamma function~\cite{DLMF}. Its $n = 0$ value,}
+  \begin{split}\label{eq:eta0_trigamma}
+    \eta_0^{\text{(q)}}
+    = \lambda\omega_C \ab[1 + \frac2{(\beta\omega_C)^2}
+         \psi_1 \ab(1 + \frac1{\beta\omega_C})],
+  \end{split}
+\end{align}
 with the trigamma function $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$, is the
 first of these. The family-$(0,1)$ quantum kernel used by the anharmonic correction is
 Eq.~\eqref{eq:eta_fam_q} with $g^{f_a}g^{f_b} = g = \coth(\beta\omega/2)$, so
