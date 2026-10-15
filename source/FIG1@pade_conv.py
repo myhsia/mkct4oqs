@@ -209,6 +209,19 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
             ax_h.add_patch(rect)
         ax_h.yaxis.tick_right()
         ax_h.tick_params(labelsize = 13)
+        ax_h.set_xlabel("$m$")
+        ax_h.set_ylabel("$n$", rotation = 270, labelpad = 15)
+        ax_h.yaxis.set_label_position("right")
+        GridPlt._pin_ylabel(ax_h, "right")
+        # Put the x-label's facing (top) edge the same distance from the bottom
+        # spine as the y-label's facing edge is from the right spine.
+        fig.canvas.draw()
+        r     = fig.canvas.get_renderer()
+        ext   = ax_h.get_window_extent(r)
+        g     = ax_h.yaxis.get_label().get_window_extent(r).x0 - ext.x1
+        y_disp = ext.y0 - g
+        yfrac  = ax_h.transAxes.inverted().transform((0.0, y_disp))[1]
+        ax_h.xaxis.set_label_coords(0.5, yfrac)
         # Fit the colour bar to the heat width and let its thickness fill the
         # vertical residue below the top-aligned heat.
         fig.canvas.draw()
@@ -219,8 +232,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         grid_gap   = axs[0, 0].get_position().y0 - axs[1, 0].get_position().y1
         labs       = [l.get_window_extent() for l in ax_h.get_xticklabels()
                       if l.get_text()]
-        lab_bottom = (min(inv.transform((0.0, b.y0))[1] for b in labs)
-                      if labs else ph.y0)
+        labs.append(ax_h.xaxis.get_label().get_window_extent())
+        lab_bottom = min(inv.transform((0.0, b.y0))[1] for b in labs)
         top = lab_bottom - grid_gap
         cax.set_position([ph.x0, col.y0, ph.width, max(top - col.y0, 0.02)])
         cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
