@@ -198,13 +198,13 @@ def matrix_panel(ax, rows, vmin, vmax, marks = (), xmax = None):
     Z = np.clip(np.log10(Er), vmin, vmax)
     pcm = ax.pcolormesh(np.arange(mmax + 2) - 0.5, np.arange(nmax + 2) - 0.5,
                         Z, cmap = "viridis", vmin = vmin, vmax = vmax, shading = "flat")
-    # Admissible orders have m, n >= 2; crop the empty 0/1 columns and tick
-    # every sixth order (2, 8, 14, 20, ...).
+    # Admissible orders have m, n >= 2; crop the empty 0/1 columns and mark
+    # only the end orders (2 and the maximum).
     xhi = xmax if xmax is not None else mmax + 0.5
     ax.set_xlim(1.5, xhi)
     ax.set_ylim(1.5, nmax + 0.5)
-    ax.set_xticks(np.arange(2, xhi, 6))
-    ax.set_yticks(np.arange(2, nmax + 0.5, 6))
+    ax.set_xticks([2, xhi - 0.5])
+    ax.set_yticks([2, nmax])
     best = min((r for r in rows if np.isfinite(r["E"])), key = lambda r: r["E"])
     # Star sized to the grid cell (one data unit in x/y, in points); with a
     # fixed aspect this is the smaller dimension of the cell.
