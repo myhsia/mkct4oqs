@@ -74,6 +74,11 @@ def main(prefix: str, group: str = "mkct"):
 
     params = load_config(prefix)
     xlims  = parse_xlims(params["xlims"], reorder = True)
+    # A two-window config (K) keeps the cut only for the population page; its
+    # correlation/coherence pages use the standard single-window 4-grid over
+    # [0, 24] with ticks every 6 (xlims[0][1]/xlims[1]*2 in config order).
+    two_windows = len(xlims) == 4
+    std_xlims   = [[0, 24], 4] if two_windows else xlims
 
     def row(key):
         out = []
@@ -114,14 +119,23 @@ def main(prefix: str, group: str = "mkct"):
 
     ensure_dir("./output/figures")
     with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
-        # Figures 1-3. Autocorrelation & cross-correlation (the population page
-        # is also emitted by ``reim4gridplt`` for a two-window config).
-        if rows:
+        # Figures 1-3. Population (two-window cut) + autocorrelation &
+        # cross-correlation (standard single-window 4-grid).
+        if two_windows and pop_lines is not None:
             GridPlt.reim4gridplt(
                 biylabel  = biy,
                 supxlabel = "Time",
                 xlims     = xlims,
                 pop_lines = pop_lines,
+                plot_data = [],
+                pdf = pdf, close_fig = True
+            )
+        if rows:
+            GridPlt.reim4gridplt(
+                biylabel  = biy,
+                supxlabel = "Time",
+                xlims     = std_xlims,
+                pop_lines = None if two_windows else pop_lines,
                 plot_data = rows,
                 pdf = pdf, close_fig = True
             )
@@ -131,7 +145,7 @@ def main(prefix: str, group: str = "mkct"):
                 biylabel  = [r"$\expval*{\sigma_+(t)}$",
                              r"$\expval*{\sigma_-(t)}$"],
                 supxlabel = "Time",
-                xlims     = xlims,
+                xlims     = std_xlims,
                 plot_data = [row("cohe+"), row("cohe-")],
                 pdf = pdf, close_fig = True
             )
