@@ -59,7 +59,8 @@ jobs:
         with:
           miniconda-version: latest
           auto-update-conda: true
-          auto-activate-base: false
+          auto-activate: false
+          conda-remove-defaults: true
 
       - name: Configure conda
         # Accept the channel Terms of Service non-interactively. The key exists
@@ -69,7 +70,8 @@ jobs:
 
       - name: Ensure the conda-pypi plugin
         # environment.yaml lists the `conda-pypi` channel, which the plugin provides.
-        run: conda install -n base -y conda-pypi
+        # `-c defaults` is explicit because conda-remove-defaults drops it from condarc.
+        run: conda install -n base -y -c defaults conda-pypi
 
       - name: Create the mkct environment
         # Interpreter and pip dependencies come from environment.yaml
