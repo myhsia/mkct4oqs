@@ -21,10 +21,67 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read # dorny/paths-filter lists PR files through the API
 
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      source: ${{ steps.filter.outputs.source }}
+      config: ${{ steps.filter.outputs.config }}
+      sh: ${{ steps.filter.outputs.sh }}
+      dmrg: ${{ steps.filter.outputs.dmrg }}
+      need_env: ${{ steps.need.outputs.need_env }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Filter changed paths
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            source:
+              - "source/**"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
+            config:
+              - "source/config/**"
+              - "source/library/fsutils.py"
+              - "source/library/pltools.py"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
+            sh:
+              - "source/library/surface_hopping/**"
+              - "source/library/qutils.py"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
+            dmrg:
+              - "source/library/dmrg/**"
+              - "source/library/qutils.py"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
+
+      - name: Combine
+        id: need
+        run: |
+          echo "need_env=${{ steps.filter.outputs.config == 'true' || steps.filter.outputs.sh == 'true' || steps.filter.outputs.dmrg == 'true' }}" >> "$GITHUB_OUTPUT"
+
   syntax:
     name: Syntax (compileall)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.source == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,13 +97,29 @@ jobs:
         # Skip output/ (the joblib cache holds non-module snippet files).
         run: python -m compileall -q -x '(^|[/\\])output([/\\]|$)' source
 
-  regression:
-    name: Regression suites (conda)
+  build_env:
+    name: Build environment (conda)
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.need_env == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
+        with:
+          build: "true"
+
+  config:
+    name: Config resolution
+    needs: [changes, build_env]
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.config == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
-        # Login shell so `conda activate` works under setup-miniconda.
         shell: bash -el {0}
     env:
       MPLBACKEND: Agg
@@ -54,35 +127,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Miniconda
-        uses: conda-incubator/setup-miniconda@v4
-        with:
-          miniconda-version: latest
-          auto-update-conda: true
-          auto-activate: false
-          conda-remove-defaults: true
-
-      - name: Configure conda
-        # Accept the channel Terms of Service non-interactively. The key exists
-        # only when the conda-anaconda-tos plugin is installed (as in recent
-        # Miniconda); without it, conda enforces no ToS, so a miss is harmless.
-        run: conda config --set plugins.auto_accept_tos true || true
-
-      - name: Ensure the conda-pypi plugin
-        # environment.yaml lists the `conda-pypi` channel, which the plugin provides.
-        # `-c defaults` is explicit because conda-remove-defaults drops it from condarc.
-        run: conda install -n base -y -c defaults conda-pypi
-
-      - name: Create the mkct environment
-        # Interpreter and pip dependencies come from environment.yaml
-        # (python pinned there, requirements.txt unpinned/latest).
-        run: conda env create -f source/environment.yaml
-
-      - name: Environment report
-        run: |
-          conda activate mkct
-          python -V
-          python -c "import numpy, scipy, sympy, mpmath, joblib, numba, tenpy, qutip; print('dependencies import OK')"
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
 
       - name: Config resolution check
         working-directory: source
@@ -112,11 +158,47 @@ jobs:
           print("configs OK")
           PY
 
+  surface_hopping:
+    name: Surface-hopping suite
+    needs: [changes, build_env]
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.sh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
+
       - name: Surface-hopping regression suite
         working-directory: source
         run: |
           conda activate mkct
           python library/surface_hopping/validation.py
+
+  dmrg:
+    name: tDMRG suite
+    needs: [changes, build_env]
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.dmrg == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
 
       - name: tDMRG regression suite
         working-directory: source
