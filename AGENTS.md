@@ -48,7 +48,7 @@ session a `type(things): …` title (rename any agent auto-title that does not c
 ## Environment
 
 1. A conda virtual environment `mkct` has been created from `./source/environment.yaml` (the pinned
-   interpreter `python=3.14` plus the packages in `./source/requirements.txt`, which stay unpinned).
+   interpreter `python=3.15.0` plus the packages in `./source/requirements.txt`, which stay unpinned).
 2. All project commands assume the working directory is `./source` and the `mkct` env is active
    (the drivers use paths relative to `./source`, e.g. `./config`, `./output`).
 
@@ -409,9 +409,9 @@ filter and a job (e.g. `moments`/`mkct`). The composite action caches the conda 
 the built environment (`$CONDA/envs`, refreshed weekly), following setup-miniconda's documented
 caching pattern.
 
-The interpreter is pinned in `source/environment.yaml` (`python=3.14`, the newest series with wheels
-for every dependency; `qutip` caps at cp314) while `requirements.txt` stays unpinned (always the
-latest). Dependabot's `conda` ecosystem (directory `/source`, daily) bumps that pin. The heavy
+The interpreter is pinned in `source/environment.yaml` (currently `python=3.15.0`; `qutip` has no
+wheel there yet, so `conda env create` builds it from source) while `requirements.txt` stays unpinned
+(always the latest). Dependabot's `conda` ecosystem (directory `/source`, daily) bumps that pin. The heavy
 pipeline (`moments.py` at the production Padé order) is deliberately excluded: it runs far longer
 than a CI budget allows. `main.yaml` (the release stub) is unchanged.
 
