@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "context/**"
+      - "bibliography/**"
+      - "**/*.md"
+  pull_request:
+    paths-ignore:
+      - "context/**"
+      - "bibliography/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Syntax (compileall)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Byte-compile the sources
+        # Skip output/ (the joblib cache holds non-module snippet files).
+        run: python -m compileall -q -x '(^|[/\\])output([/\\]|$)' source
+
+  regression:
+    name: Regression suites (conda)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        # Login shell so `conda activate` works under setup-miniconda.
+        shell: bash -el {0}
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniconda-version: latest
+          auto-update-conda: true
+          auto-activate-base: false
+
+      - name: Configure conda
+        # Accept the channel Terms of Service non-interactively. The key exists
+        # only when the conda-anaconda-tos plugin is installed (as in recent
+        # Miniconda); without it, conda enforces no ToS, so a miss is harmless.
+        run: conda config --set plugins.auto_accept_tos true || true
+
+      - name: Ensure the conda-pypi plugin
+        # environment.yaml lists the `conda-pypi` channel, which the plugin provides.
+        run: conda install -n base -y conda-pypi
+
+      - name: Create the mkct environment
+        # Interpreter and pip dependencies come from environment.yaml
+        # (python pinned there, requirements.txt unpinned/latest).
+        run: conda env create -f source/environment.yaml
+
+      - name: Environment report
+        run: |
+          conda activate mkct
+          python -V
+          python -c "import numpy, scipy, sympy, mpmath, joblib, numba, tenpy, qutip; print('dependencies import OK')"
+
+      - name: Config resolution check
+        working-directory: source
+        run: |
+          conda activate mkct
+          python - <<'PY'
+          import glob
+          import os
+          import sys
+
+          sys.path.insert(0, os.path.abspath("library"))
+
+          from fsutils import load_config
+          from pltools import parse_xlims
+
+          KEYS = ("Pade_m", "Pade_n", "linear", "quadratic", "Delta", "epsilon",
+                  "beta", "lambd", "wC", "anharmon", "scale", "xlims")
+
+          for path in sorted(glob.glob("config/*.yaml")):
+              prefix = os.path.splitext(os.path.basename(path))[0]
+              params = load_config(prefix)
+              missing = [key for key in KEYS if key not in params]
+              assert not missing, f"{prefix}: missing {missing}"
+              parse_xlims(params["xlims"], reorder=True)
+              print(f"{prefix}: OK")
+
+          print("configs OK")
+          PY
+
+      - name: Surface-hopping regression suite
+        working-directory: source
+        run: |
+          conda activate mkct
+          python library/surface_hopping/validation.py
+
+      - name: tDMRG regression suite
+        working-directory: source
+        run: |
+          conda activate mkct
+          python library/dmrg/validation.py

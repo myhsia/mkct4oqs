@@ -2,7 +2,6 @@
 
 The following directories, files, and patterns MUST NOT be read or accessed under any circumstances:
 
-- `.github/`
 - `*.log`
 - `.git/`
 - `**/__pycache__/`
@@ -48,7 +47,8 @@ session a `type(things): …` title (rename any agent auto-title that does not c
 
 ## Environment
 
-1. A conda virtual environment `mkct` has been created with the packages in `./source/requirements.txt` installed.
+1. A conda virtual environment `mkct` has been created from `./source/environment.yaml` (the pinned
+   interpreter `python=3.14` plus the packages in `./source/requirements.txt`, which stay unpinned).
 2. All project commands assume the working directory is `./source` and the `mkct` env is active
    (the drivers use paths relative to `./source`, e.g. `./config`, `./output`).
 
@@ -61,26 +61,16 @@ guard on `rm`); v2 names the shell action `shell`, not `bash`. `compaction` tune
 free below the model limit), so automatic compaction starts only near the 1M window rather than at
 the default 10% buffer.
 
-The provider lives in the machine-global `~/.config/opencode/opencode.json`, using the v2
-`provider` block (`npm: "@ai-sdk/openai-compatible"`, `options.baseURL`; the Westlake HPC endpoint
-stays on its `/v1` API path). The CLI moved under `session`
+The provider lives in the machine-global `~/.config/opencode/opencode.json`, using the native v2
+`providers` block (`package: "aisdk:@ai-sdk/openai-compatible"`, `settings.baseURL`; the Westlake HPC
+endpoint stays on its `/v1` API path). The CLI moved under `session`
 (`opencode session export|import|list|delete`). Tool names follow v2: `shell` (not `bash`),
 `subagent` (not `task`), and `read`/`edit`/`write` take `path` (not `filePath`).
 
 ## Network access
 
-An HTTP/HTTPS proxy for international access is available at `10.11.50.100:1082`.
-
-- The built-in `webfetch` tool does not use the proxy and may time out; prefer the
-  proxy with CLI tools and parse the output (e.g. pipe to `python3`).
-- Export it for `curl`, `wget`, `pip`, `git` (https), etc.:
-
-```bash
-export https_proxy=http://10.11.50.100:1082 http_proxy=http://10.11.50.100:1082
-curl -s --max-time 30 "https://api.crossref.org/works/<doi>"
-```
-
-- Always pass `--max-time` to avoid hangs.
+Governed by the global `network-access` skill: try a direct connection first and use the proxy
+`10.11.50.100:1082` only when a host is blocked or times out.
 
 ## Project layout
 
@@ -395,7 +385,27 @@ stubbed with the TeX Live demo `example-image.pdf` while its real plot is pendin
 
 ```bash
 python source/library/surface_hopping/validation.py     # SH regression suite (bare, harmonic, quartic, QSBM)
+python source/library/dmrg/validation.py                # tDMRG regression suite (bare, harmonic, quartic, chain)
 ```
+
+## Continuous integration
+
+`.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, and manual dispatch (skipping
+`context/**`, `bibliography/**`, and `**/*.md`). Two jobs:
+
+- `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`python -m compileall -q -x
+  'output' source`, skipping the joblib `output/` cache, which holds non-module snippet files).
+- `regression` sets up Miniconda, auto-accepts the channel terms
+  (`conda config --set plugins.auto_accept_tos true`), creates the `mkct` environment from
+  `source/environment.yaml`, and from `./source` checks that every `config/*.yaml` resolves through
+  `load_config` + `parse_xlims` with the required keys, then runs the surface-hopping and tDMRG
+  regression suites above.
+
+The interpreter is pinned in `source/environment.yaml` (`python=3.14`, the newest series with wheels
+for every dependency; `qutip` caps at cp314) while `requirements.txt` stays unpinned (always the
+latest). Dependabot's `conda` ecosystem (directory `/source`, daily) bumps that pin. The heavy
+pipeline (`moments.py` at the production Padé order) is deliberately excluded: it runs far longer
+than a CI budget allows. `main.yaml` (the release stub) is unchanged.
 
 ## Git style
 
