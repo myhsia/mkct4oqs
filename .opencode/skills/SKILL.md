@@ -362,7 +362,7 @@ python library/dmrg/validation.py                         # tDMRG regression sui
 
 CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one
 cached `mkct` conda environment (composite action `.github/actions/mkct-env`, built from
-`source/environment.yaml`, interpreter pinned `python=3.14`, bumped by Dependabot's conda ecosystem;
+`source/environment.yaml`, interpreter pinned `python=3.15.0`, bumped by Dependabot's conda ecosystem;
 `requirements.txt` stays unpinned/latest): `syntax` byte-compiles `source/`, and `config`,
 `surface_hopping`, `dmrg` run the `config/*.yaml` resolution and the two suites above. The production
 `moments.py` pipeline is too heavy and is not run in CI.
