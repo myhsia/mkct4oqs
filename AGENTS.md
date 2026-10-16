@@ -74,7 +74,9 @@ Governed by the global `network-access` skill: try a direct connection first and
 
 ## Project layout
 
-Running scripts in `./source`:
+The user-facing README is at the repository root (`README.md`; the code underneath is
+described there with root-relative links, and the drivers run from `./source`). Running
+scripts in `./source`:
 
 - `moments.py` — compute the moments (symbolic hierarchy) for the four cases in both projections
   (`moments_<case>.{mat,scl}.npz`); also writes the four bath-kernel families to
