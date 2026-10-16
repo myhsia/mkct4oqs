@@ -5,6 +5,6 @@ channels:
 dependencies:
   # Interpreter pinned to the newest series with wheels for every dependency
   # (qutip currently caps at cp314); Dependabot's conda ecosystem bumps it.
-  - python=3.14
+  - python=3.15.0
   - pip:
     - -r requirements.txt   # unpinned: always the latest
