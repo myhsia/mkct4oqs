@@ -420,3 +420,16 @@ index is intentional.
 `git remote -v`), `gh pr`/`gh issue`/`gh release`/`gh run`, and `gh api` (instead of `curl` for
 GitHub endpoints). Local history operations (`git add`/`commit`/`push`) still use `git`; its remote
 auth is backed by `gh` (run `gh auth setup-git` if push auth ever fails).
+
+### Push and pull-request status
+
+After every push, check the result and report it: `gh run list --limit 3`, or `gh run watch <id>` for
+the run just triggered, and `gh pr checks <n>` when a PR is open.
+
+Triage pull requests:
+
+- **Dependabot version updates** (the `conda` and `github-actions` ecosystems): once the checks pass,
+  approve and merge directly (`gh pr review <n> --approve`, then `gh pr merge <n> --squash
+  --delete-branch`); no need to ask first.
+- **Anything else** (contributor PRs, and external ones once the repository is public): read the change
+  and its checks, summarize, and ask the user before approving or merging; never merge on your own.
