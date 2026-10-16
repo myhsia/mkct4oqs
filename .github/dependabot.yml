@@ -6,3 +6,9 @@ updates:
     schedule:
       # Check for updates to GitHub Actions every week
       interval: "daily"
+
+  - package-ecosystem: "conda"
+    directory: "/source"
+    schedule:
+      # Check for interpreter updates every day (`python=3.14` in environment.yaml)
+      interval: "daily"

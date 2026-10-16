@@ -352,3 +352,9 @@ python library/surface_hopping/validation.py              # SH regression suite
 python dmrg.py A-base_line                                # temporary tDMRG reference data
 python library/dmrg/validation.py                         # tDMRG regression suite
 ```
+
+CI (`.github/workflows/ci.yaml`) byte-compiles `source/` and, from `./source`, resolves every
+`config/*.yaml` (`load_config` + `parse_xlims`) and runs the two regression suites above inside the
+`mkct` conda environment built from `source/environment.yaml` (interpreter pinned `python=3.14`,
+bumped by Dependabot's conda ecosystem; `requirements.txt` stays unpinned/latest); the production
+`moments.py` pipeline is too heavy and is not run in CI.
