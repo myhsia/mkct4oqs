@@ -42,6 +42,9 @@ def _parse_args():
     parser.add_argument("-geometry", choices = ["auto", "chain", "star"],
                         default = "auto",
                         help = "Bath geometry (auto: chain for quantum, star for classical)")
+    parser.add_argument("-engine", choices = ["twosite", "onesite"],
+                        default = "twosite",
+                        help = "TDVP engine (onesite uses Krylov subspace expansion, ~3x faster)")
     parser.add_argument("-N", type = int, default = 20,
                         help = "Number of bath modes")
     parser.add_argument("-nmax", type = int, default = 6,
@@ -54,12 +57,15 @@ def _parse_args():
                         help = "Imaginary-time step for the thermal-state preparation")
     parser.add_argument("-wmax_factor", type = float, default = 10.0,
                         help = "Quadrature cutoff, in units of wC")
+    parser.add_argument("-tag", type = str, default = "",
+                        help = "Optional suffix appended to the output tag (dmrg_<case>_<tag>)")
     return parser.parse_args()
 
 
 def main(prefix: str, quantum: bool = True, anharm: bool = False,
          N: int = 20, nmax: int = 6, chi: int = 128, dt: float = 0.02,
-         wmax_factor: float = 10.0, geometry: str = "chain", dtau: float = 0.02):
+         wmax_factor: float = 10.0, geometry: str = "chain", dtau: float = 0.02,
+         engine: str = "twosite", tag_suffix: str = ""):
     # 3. Parameters (physical values; ``scale`` is a numerical device only)
     params = load_config(prefix)
     epsilon= params["epsilon"]
@@ -74,18 +80,20 @@ def main(prefix: str, quantum: bool = True, anharm: bool = False,
     omega, c = ohmic_modes(lambd, wC, N = N, wmax_factor = wmax_factor)
 
     case = _case_name(quantum, anharm)
-    tag = f"dmrg_{case}"
+    tag = f"dmrg_{case}" + (f"_{tag_suffix}" if tag_suffix else "")
     outdir = "./output/data/" + prefix
     geom = geometry if geometry in ("chain", "star") else (
         "chain" if quantum else "star")
-    print(f"[{prefix}] {tag}: geom={geom} N={N} nmax={nmax} chi={chi} tf={tf:g} "
-          f"beta={beta} wC={wC} lambd={lambd} a={a:.4f}", flush=True)
+    print(f"[{prefix}] {tag}: geom={geom} engine={engine} N={N} nmax={nmax} "
+          f"chi={chi} tf={tf:g} beta={beta} wC={wC} lambd={lambd} a={a:.4f}",
+          flush=True)
 
     # 4. Dynamics
     if geom == "chain":
         res = chain.run_observables(epsilon, Delta, omega, c, beta, t,
                                     quantum = quantum, anharm2 = a ** 2,
-                                    nmax = nmax, chi = chi, dt = dt, dtau = dtau)
+                                    nmax = nmax, chi = chi, dt = dt, dtau = dtau,
+                                    engine = engine)
     else:
         res = run_observables_star(epsilon, Delta, omega, c, beta, t,
                                    quantum = quantum, anharm2 = a ** 2,
@@ -111,12 +119,13 @@ RUNLIST = [
 ]
 def run(prefix: str, cases = CASES, N: int = 20, nmax: int = 6,
         chi: int = 128, dt: float = 0.02, wmax_factor: float = 10.0,
-        geometry: str = "auto", dtau: float = 0.02):
+        geometry: str = "auto", dtau: float = 0.02, engine: str = "twosite",
+        tag_suffix: str = ""):
     for case in cases:
         quantum, anharm = _CASE_MATRIX[case]
         main(prefix, quantum = quantum, anharm = anharm, N = N, nmax = nmax,
              chi = chi, dt = dt, wmax_factor = wmax_factor, geometry = geometry,
-             dtau = dtau)
+             dtau = dtau, engine = engine, tag_suffix = tag_suffix)
 
 
 if __name__ == "__main__":
@@ -125,6 +134,7 @@ if __name__ == "__main__":
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
         run(prefix, cases = cases, N = args.N, nmax = args.nmax,
             chi = args.chi, dt = args.dt, wmax_factor = args.wmax_factor,
-            geometry = args.geometry, dtau = args.dtau)
+            geometry = args.geometry, dtau = args.dtau, engine = args.engine,
+            tag_suffix = args.tag)
 
 # %%
