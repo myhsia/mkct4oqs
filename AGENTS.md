@@ -391,21 +391,65 @@ python source/library/dmrg/validation.py                # tDMRG regression suite
 ## Continuous integration
 
 `.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, and manual dispatch (skipping
-`context/**`, `bibliography/**`, and `**/*.md`). Two jobs:
+`context/**`, `bibliography/**`, and `**/*.md`). A `changes` job (`dorny/paths-filter`) gates the rest,
+so only the affected suites run, and they run in parallel:
 
 - `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`python -m compileall -q -x
   'output' source`, skipping the joblib `output/` cache, which holds non-module snippet files).
-- `regression` sets up Miniconda, auto-accepts the channel terms
-  (`conda config --set plugins.auto_accept_tos true`), creates the `mkct` environment from
-  `source/environment.yaml`, and from `./source` checks that every `config/*.yaml` resolves through
-  `load_config` + `parse_xlims` with the required keys, then runs the surface-hopping and tDMRG
-  regression suites above.
+- `build_env` creates or restores the cached `mkct` environment once (composite action
+  `.github/actions/mkct-env`); `config`, `surface_hopping`, and `dmrg` each restore that environment
+  and run one check: the `config/*.yaml` resolution through `load_config` + `parse_xlims` with the
+  required keys, the surface-hopping suite, and the tDMRG suite respectively.
+
+The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
+`fsutils.py`/`pltools.py` to `config`; `library/surface_hopping/**` plus `qutils.py` to
+`surface_hopping`; `library/dmrg/**` plus `qutils.py` to `dmrg`; any `environment.yaml`,
+`requirements.txt`, or `.github/` change re-runs everything. A new method is added the same way: a
+filter and a job (e.g. `moments`/`mkct`). The composite action caches the conda package dir, pip, and
+the built environment (`$CONDA/envs`, refreshed weekly), following setup-miniconda's documented
+caching pattern.
 
 The interpreter is pinned in `source/environment.yaml` (`python=3.14`, the newest series with wheels
 for every dependency; `qutip` caps at cp314) while `requirements.txt` stays unpinned (always the
 latest). Dependabot's `conda` ecosystem (directory `/source`, daily) bumps that pin. The heavy
 pipeline (`moments.py` at the production Padé order) is deliberately excluded: it runs far longer
 than a CI budget allows. `main.yaml` (the release stub) is unchanged.
+
+### Local and CI parity
+
+The runner must mirror the local setup: it builds the same `mkct` environment from the same
+`source/environment.yaml` (same pinned interpreter, same channels, same `requirements.txt`) and runs
+the same commands from `./source` (the config-resolution check and the two regression suites). When
+either end changes, update both in the same change set:
+
+- the interpreter pin or the channel list in `source/environment.yaml`;
+- a dependency added to or removed from `source/requirements.txt`;
+- a new case, method, or validation suite (add a filtered job for it, see the job list above);
+- a change in the conda/miniconda interface (action inputs, renamed or deprecated knobs, default
+  channels, Terms of Service handling).
+
+`source/environment.yaml` is the single source of truth: the workflow must not hard-code its own
+interpreter version or channel list. Recreate the local environment from that file
+(`conda env create -f source/environment.yaml`) rather than by ad-hoc installs, so a fresh CI run and
+a fresh local env agree.
+
+## Data generation on CI
+
+Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one job per
+`<config> × <leg>` where the legs are `mkct` (which computes the moments first), `heom`, `sh`, and
+`dmrg`. Each job uploads a `data-<config>-<leg>` artifact holding `moments/<config>/` and
+`data/<config>/`. The workflow runs:
+
+- manually (`workflow_dispatch`) for a chosen `methods` value and `configs` list (default: the whole
+  A–K `RUNLIST`); and
+- automatically on any `source/config/*.yaml` change (`push`/`pull_request`), running **all methods
+  but only for the changed configs**.
+
+Keep its default config list in step with the drivers' `RUNLIST`. To retrieve a run:
+`gh workflow run data.yaml`, `gh run watch <id> --exit-status`, `gh run download <id> -D <tmp>`, then
+copy each `<tmp>/data-<config>-<leg>/*` into `source/output/` (the generic watch/download mechanics
+live in the global `ci-artifacts` skill). The automatic path is very heavy (a config edit launches
+`configs × 4` long jobs), so the lightweight checks stay in `.github/workflows/ci.yaml`.
 
 ## Git style
 
