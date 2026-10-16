@@ -56,6 +56,9 @@ metadata:
   display (`equation` environment to `\[…\]`, `align/multline` environment to `align*/multline*` environment, etc.), and downgrade any `\label` whose reference is later removed.
   Floats always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside
   `\onecolumngrid`/`\twocolumngrid`, never `figure*`. A figure may be stubbed with `example-image.pdf`.
+- **Push and pull-request status.** After any push, check the run (`gh run list`, `gh run watch <id>`,
+  `gh pr checks <n>`) and report it. Dependabot version-update PRs are approved and merged directly
+  once the checks pass; every other PR is analyzed and brought to the user for a decision.
 
 ## Background
 
