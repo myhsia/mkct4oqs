@@ -37,9 +37,17 @@ on:
         description: "TDVP engine"
         type: choice
         options:
-          - onesite
           - twosite
-        default: onesite
+          - onesite
+        default: twosite
+      geometry:
+        description: "Bath geometry (auto: chain for quantum, star for classical)"
+        type: choice
+        options:
+          - auto
+          - chain
+          - star
+        default: auto
       tag:
         description: "Optional output-tag suffix (default: empty -> dmrg_<case>)"
         required: false
@@ -49,7 +57,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dmrg-${{ github.ref }}
+  group: dmrg-${{ github.ref }}-${{ inputs.geometry }}-${{ inputs.N }}
   cancel-in-progress: false
 
 jobs:
@@ -117,6 +125,7 @@ jobs:
           python dmrg.py "${{ matrix.config }}" -case "${{ matrix.case }}" \
             -N ${{ inputs.N }} -nmax ${{ inputs.nmax }} -chi ${{ inputs.chi }} \
             -dt ${{ inputs.dt }} -dtau ${{ inputs.dtau }} \
+            -geometry "${{ inputs.geometry }}" \
             -engine "${{ inputs.engine }}" -tag "${{ inputs.tag }}"
 
       - name: Upload artifacts
