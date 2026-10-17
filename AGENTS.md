@@ -95,14 +95,17 @@ scripts in `./source`:
   `-method -n_traj -N -wmax_factor -dt -seed`, with `-n_traj` defaulting to the per-method `N_TRAJ`
   budget.  Long-running; runs all configs when no prefix is given.
 - `dmrg.py` — **temporary** MPS/tDMRG reference dynamics (TeNPy): the spin-boson wavefunction is
-  time-evolved as a matrix product state (two-site TDVP, or single-site + Krylov subspace expansion
-  with `-engine onesite`, ~3× faster) with a purified finite-temperature bath,
+  time-evolved as a matrix product state (two-site TDVP; the `-engine onesite` alternative is
+  **numerically wrong** — it oscillates/collapses — so use the default two-site) with a purified
+  finite-temperature bath,
   writing `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_dmrg_<case>[-<tag>].npz`.  Not part of the
   manuscript; `FIG3@robustness.py` no longer plots it (the reference scenario is consolidated, see below).
   Run `python dmrg.py A-base_line` (flags `-N -nmax -chi -dt -dtau -engine -tag -geometry`);
   only `A-base_line` is in its `RUNLIST`.  **The bath needs many modes**: with `N` Gauss-Legendre
   modes the discrete bath correlation recurs at `t ≈ 2πN/w_max`, so matching HEOM over `t ≤ 12`
-  requires `N ≳ 80` (FSSH uses `N = 200`); `nmax ≥ 8` and `χ` must grow with `N` too.
+  requires `N ≳ 80` (FSSH uses `N = 200`); `nmax ≥ 8`, `χ ≳ 64` and `dt ≲ 0.3` are needed too
+  (`dt = 0.5` over-relaxes).  These together exceed a 350-min CI job, so converged runs need
+  time-sharding or an HPC.
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets three groups:
   `mkct@` (MKCT + HEOM), `fssh@` (FSSH + HEOM), and `dmrg@` (tDMRG + HEOM, skipped for prefixes without
   DMRG data).  `A-base_line` is skipped here (handled by `FIG2@reference.py`).  A **scalar-only** prefix
