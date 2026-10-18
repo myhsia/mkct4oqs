@@ -1,11 +1,11 @@
 import numpy as np
 import time
 from math import ceil, floor
-from typing import List, Tuple, Callable, Literal
+from typing import List, Tuple, Callable
 from copy import deepcopy
 from symb_moments.bath_mode import BathMode
 from symb_moments.bath_polynomial import BathPolynomial
-from symb_moments.sb_general_term import SBGeneralTerm
+from symb_moments.sb_general_term import SBGeneralTerm, detect_projection
 from symb_moments.apply_iLv import apply_iLv, apply_QiLv
 from symb_moments.writer import MomentsWriter
 
@@ -54,7 +54,6 @@ def poly_moments(
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
-    projection: Literal["scalar", "matrix"] = "scalar",
     dir: str = "./"
 ) -> None:
     """Compute the moments of polynomial bath interaction
@@ -73,6 +72,11 @@ def poly_moments(
 
     Matrix moments are stored as a native ``(n_moments, d, d)`` complex array;
     scalar moments as a ``(n_moments,)`` complex array (no flattening).
+
+    The projection mode (``"scalar"`` or ``"matrix"``) is inferred from the
+    shapes of ``A`` and ``sigma_0`` (see ``detect_projection``): a single
+    operator paired with a single density matrix, or an operator list paired
+    with the matching density-matrix list.
 
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
 
@@ -93,10 +97,11 @@ def poly_moments(
     # Define new Hs' = Hs + a_0 V
     Hsp = Hs + poly_coeffs[-1] * V
 
+    # Infer the projection mode from the shapes of A and sigma_0
+    projection = detect_projection(A, sigma_0)
+
     # The zeroth order term, the mu operator
-    zeroth_terms = [SBGeneralTerm(op=A, bathpoly=BathPolynomial())] \
-        if projection == "scalar" \
-        else [SBGeneralTerm(op=np.array(A), bathpoly=BathPolynomial())]
+    zeroth_terms = [SBGeneralTerm(op=np.asarray(A), bathpoly=BathPolynomial())]
 
     # The iLv_nth_mu terms
     iLv_nth_mu = deepcopy(zeroth_terms)
@@ -112,8 +117,7 @@ def poly_moments(
         poly_coeffs,
         njobs, innermax,
         quantum = quantum,
-        anharmon = anharmon, beta = beta,
-        projection = projection)
+        anharmon = anharmon, beta = beta)
         # iLv (QiLv)^n mu, n = 0 at this point
 
     # On-the-fly writers
@@ -169,8 +173,7 @@ def poly_moments(
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmon = anharmon, beta = beta,
-                    projection = projection)
+                    anharmon = anharmon, beta = beta)
                 time_comm_and_project_Omega = time.perf_counter() - start
                 OmegaWriter.write_line(Omega_n)
                 # logging
@@ -190,8 +193,7 @@ def poly_moments(
                     poly_coeffs,
                     njobs, innermax,
                     quantum = quantum,
-                    anharmon = anharmon, beta = beta,
-                    projection = projection)
+                    anharmon = anharmon, beta = beta)
                 time_comm_and_proj_K1 = time.perf_counter() - start
                 auxOmegaWriter.write_line(auxOmega_n)
                 # logging

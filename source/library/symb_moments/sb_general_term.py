@@ -16,6 +16,51 @@ from symb_moments.bath_polynomial import BathPolynomial
 # Hence the Poisson term carries V on the LEFT: -V {U,A}.
 
 
+def detect_projection(
+    A: np.ndarray,
+    sigma_0: np.ndarray,
+) -> Literal["scalar", "matrix"]:
+    """Infer the projection mode from the shape of ``A`` and ``sigma_0``.
+
+    - ``A`` and ``sigma_0`` both ``(d, d)``: ``"scalar"`` (single operator and
+      single initial density matrix);
+    - ``A`` ``(N, d, d)`` and ``sigma_0`` ``(N, N, d, d)``: ``"matrix"`` (an
+      operator basis and the density-matrix list built from it).
+
+    ``A`` and ``sigma_0`` must belong to the same category (both single
+    matrices, or both lists); otherwise a ``ValueError`` is raised.
+    """
+    A = np.asarray(A)
+    sigma_0 = np.asarray(sigma_0)
+    A_mono, A_list = A.ndim == 2, A.ndim == 3
+    s_mono, s_list = sigma_0.ndim == 2, sigma_0.ndim == 4
+
+    if A_mono and s_mono:
+        if sigma_0.shape != A.shape:
+            raise ValueError(
+                "A and sigma_0 must have identical matrix dimension; got "
+                f"{A.shape} and {sigma_0.shape}.")
+        return "scalar"
+
+    if A_list and s_list:
+        N, d, d2 = A.shape
+        if d != d2:
+            raise ValueError(
+                "A must be a list of square operators (N, d, d); got "
+                f"{A.shape}.")
+        if sigma_0.shape != (N, N, d, d):
+            raise ValueError(
+                "A (N, d, d) and sigma_0 must be the matching pair "
+                f"(N, N, d, d); got A {A.shape} and sigma_0 {sigma_0.shape}.")
+        return "matrix"
+
+    raise ValueError(
+        "A and sigma_0 must be both single operators "
+        "[A (d, d), sigma_0 (d, d)] or both operator lists "
+        "[A (N, d, d), sigma_0 (N, N, d, d)]; got A with ndim "
+        f"{A.ndim} and sigma_0 with ndim {sigma_0.ndim}.")
+
+
 @dataclass
 class SBGeneralTerm:
     # op: NDArray[np.complex128]
@@ -37,11 +82,10 @@ class SBGeneralTerm:
         A: np.ndarray,
         sigma_0: np.ndarray,
         expval_func: Callable[[str], complex],
-        projection: Literal["scalar", "matrix"] = "scalar",
     ) -> complex | NDArray[np.complex128]:
         """
-        Projection onto the system operator(s).
-        projection : {"scalar", "matrix"}
+        Projection onto the system operator(s), with the mode inferred from the
+        shape of ``A`` and ``sigma_0`` (see :func:`detect_projection`).
         - scalar: Standard MKCT projection
             Ω = (O, A) / (A, A)
           using the Mori inner product
@@ -53,20 +97,15 @@ class SBGeneralTerm:
           onto an operator basis rather than a single normalized operator.
           Here, sigma_0 is absorbed into the basis definition.
         """
+        projection = detect_projection(A, sigma_0)
         if projection == "scalar":
-            if A.ndim        != 2 or self.op.ndim != 2:
-                raise ValueError("A and O must be single operators.")
-            if sigma_0.ndim  != 2:
-                raise ValueError("sigma_0 must be a density matrix.")
-            if sigma_0.shape != A.shape:
+            if self.op.ndim != 2:
                 raise ValueError(
-                    "sigma_0 and A must have identical matrix dimension.")
+                    "O must be a single operator to match a scalar A.")
             denominator = np.trace(A  @ A.conj().T @ sigma_0)
             expval_sys  = np.trace(self.op @ A.conj().T @ sigma_0)
             Omega = expval_sys / denominator
-        elif projection == "matrix":
-            if A.ndim        != 3:
-                raise ValueError("The shape (N, d, d) of A is expected.")
+        else:  # "matrix"
             if self.op.ndim  != 3:
                 raise ValueError("The shape (N, d, d) of O is expected.")
             if self.op.shape != A.shape:
@@ -74,8 +113,6 @@ class SBGeneralTerm:
             # Ω[j, i] = Tr(O[j] * A[i]†)
             Omega = np.einsum(
                 "jab,iab->ji", self.op, np.conj(A))
-        else:
-            raise ValueError(f"Unknown projection mode: {projection}")
         # Expectation <bath> contribution is common to both cases
         Omega *= self.bathpoly.expval(expval_func)
         return Omega
