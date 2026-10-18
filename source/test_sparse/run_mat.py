@@ -10,11 +10,12 @@ Uses ``../library/block_sparse``:
   * ``expval_bath_poly``           bath expectation values by Wick's theorem,
   * ``BlockLiouvillian.to_sparse`` global scipy CSR matrix for X <- L X.
 
-Writes ``moments_<case>.mat.npz`` (the canonical ``fsutils`` schema) under
-``--dir``; validate it with ``python check.py``.
+Runs the four cases (quantum/classical x harmonic/anharmonic) and writes
+``moments_<case>.mat.npz`` (case in qhm/qah/chm/cah, the canonical ``fsutils``
+schema) under ``--dir``; validate it with ``python check.py``.
 
 Usage:
-    python run_mat.py [--nmax N] [--depth K] [--case CASE] [--dir DIR]
+    python run_mat.py [--nmax N] [--depth K] [--dir DIR]
 """
 import argparse
 import hashlib
@@ -38,10 +39,6 @@ from block_sparse.block_moments import block_tensor_moments     # noqa: E402
 
 # ----------------------------------------------------------------------
 # parameters, model, bath integrals.
-#
-# Everything below is defined at module level (not inside a factory) so that
-# theta / eta / expval stay picklable by reference -- the legacy
-# run_legacy.py hands them to joblib's process pool.
 # ----------------------------------------------------------------------
 def _load_params():
     with open(os.path.join(HERE, "tensorial.yaml")) as f:
@@ -57,6 +54,7 @@ def _physics(p):
         "beta": p["beta"] / s,
         "Omega": p["Omega"] * s,
         "Delta": p["Delta"] * s,
+        "anharmon": p.get("anharmon", 0.0) * float(np.sqrt(7 / 6)) * s,
         "scale": s,
     }
 
@@ -76,24 +74,35 @@ def J_mp(w):
     return 2 * PH["lambd"] * w * mp.exp(-w / PH["wD"])
 
 
-@lru_cache(maxsize = None)
-@memory.cache
-def theta(n: int):
-    return float(mp.quad(lambda w: 2 / mp.pi * J_mp(w) * w ** n,
-                         [0, mp.inf]))
+def _g(w, fam):
+    """Weight family: 0 = bare, 1 = quantum thermal weight coth(beta w / 2)."""
+    return 1.0 if fam == 0 else 1.0 / mp.tanh(PH["beta"] * w / 2)
 
 
 @lru_cache(maxsize = None)
 @memory.cache
-def eta(n: int):
+def theta(n: int, fa: int = 0, fb: int = 0):
     return float(mp.quad(
-        lambda w: 1 / mp.pi * J_mp(w) * w ** n / mp.tanh(PH["beta"] * w / 2),
+        lambda w: 2 / mp.pi * J_mp(w) * w ** n * _g(w, fa) * _g(w, fb),
         [0, mp.inf]))
 
 
+@lru_cache(maxsize = None)
 @memory.cache
-def expval_bath_poly_wrapper(bp_str: str) -> complex:
-    return expval_BathPoly(bp_str, theta, eta)
+def eta(n: int, quantum: bool = True, fa: int = 0, fb: int = 0):
+    if quantum:
+        integrand = lambda w: (1 / mp.pi * J_mp(w) * w ** n
+                               * _g(w, fa) * _g(w, fb) / mp.tanh(PH["beta"] * w / 2))
+    else:
+        integrand = lambda w: (2 / (mp.pi * PH["beta"]) * J_mp(w) * w ** (n - 1)
+                               * _g(w, fa) * _g(w, fb))
+    return float(mp.quad(integrand, [0, mp.inf]))
+
+
+@memory.cache
+def expval_bath_poly_wrapper(bp_str: str, quantum: bool = True) -> complex:
+    eta_q = lambda n, fa = 0, fb = 0: eta(n, quantum = quantum, fa = fa, fb = fb)
+    return expval_BathPoly(bp_str, theta, eta_q, quantum)
 
 
 def build_model():
@@ -110,6 +119,11 @@ def build_model():
     return Hs, V, A_list
 
 
+def _case_tag(quantum, anharmon):
+    return ("qah" if quantum and anharmon != 0 else "qhm" if quantum
+            else "cah" if anharmon != 0 else "chm")
+
+
 def main():
     ap = argparse.ArgumentParser(description = "Tensorial block-sparse moments.")
     ap.add_argument("--nmax", type = int, default = None,
@@ -117,8 +131,6 @@ def main():
     ap.add_argument("--depth", type = int, default = None,
                     help = "bath-string truncation K_max "
                          "(default: params['depth'] or deg*Nmax_Omega)")
-    ap.add_argument("--case", type = str, default = "qhm",
-                    help = "case tag in the npz filename (default: qhm)")
     ap.add_argument("--dir", type = str, default = HERE,
                     help = "output directory for the npz (default: this dir)")
     args = ap.parse_args()
@@ -131,23 +143,28 @@ def main():
             else PARAMS.get("depth", deg * nmax))
 
     Hs, V, A_list = build_model()
+    anharmon = PH["anharmon"]
 
     print(f"[tensor/block_sparse] K_max={kmax}, Nmax_Omega={nmax}, "
-          f"deg(poly)={deg}, dim={len(A_list)}")
-    t0 = time.perf_counter()
-    moments = block_tensor_moments(
-        K_max = kmax,
-        Nmax_Omega = nmax,
-        Hs = Hs, V = V, A_list = A_list,
-        theta_func = theta, eta_func = eta,
-        expval_func = expval_bath_poly_wrapper,
-        poly_coeffs = poly_coeffs,
-        dir = args.dir, case = args.case,
-        verbose = True,
-    )
-    out = os.path.join(args.dir, f"moments_{args.case}.mat.npz")
-    print(f"[tensor/block_sparse] {len(moments)} moments in "
-          f"{time.perf_counter() - t0:.2f} s -> {out}")
+          f"deg(poly)={deg}, dim={len(A_list)}, anharmon={anharmon:.4g}")
+    for quantum, ah in [(True, 0.0), (True, anharmon),
+                        (False, 0.0), (False, anharmon)]:
+        tag = _case_tag(quantum, ah)
+        t0 = time.perf_counter()
+        moments = block_tensor_moments(
+            K_max = kmax,
+            Nmax_Omega = nmax,
+            Hs = Hs, V = V, A_list = A_list,
+            theta_func = theta, eta_func = eta,
+            expval_func = lambda bp_str, _q = quantum:
+                expval_bath_poly_wrapper(bp_str, _q),
+            poly_coeffs = poly_coeffs,
+            dir = args.dir, quantum = quantum, anharmon = ah, beta = PH["beta"],
+            verbose = True,
+        )
+        out = os.path.join(args.dir, f"moments_{tag}.mat.npz")
+        print(f"[tensor/block_sparse] {tag}: {len(moments)} moments in "
+              f"{time.perf_counter() - t0:.2f} s -> {out}")
 
 
 if __name__ == "__main__":
