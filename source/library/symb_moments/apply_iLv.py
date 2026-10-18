@@ -1,6 +1,6 @@
 import numpy as np
 from joblib import Parallel, delayed, parallel_config
-from typing import List, Callable, Literal
+from typing import List, Callable
 from symb_moments.sb_general_term import SBGeneralTerm
 from symb_moments.bath_polynomial import BathPolynomial
 
@@ -20,7 +20,6 @@ def apply_iLv(
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
-    projection: Literal["scalar", "matrix"] = "scalar"
 ) -> List[SBGeneralTerm]:
 
     if poly_coeffs is None:
@@ -33,7 +32,7 @@ def apply_iLv(
 
     def single_term_proj(term: SBGeneralTerm) -> complex:
         return term.project_to_A(
-            A, sigma_0, expval_func, projection = projection)
+            A, sigma_0, expval_func)
 
     with parallel_config(backend="loky", inner_max_num_threads=innermax):
         tmp = Parallel(n_jobs=njobs, return_as='generator_unordered')(
@@ -69,7 +68,6 @@ def apply_QiLv(
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
-    projection: Literal["scalar", "matrix"] = "scalar"
 ) -> List[SBGeneralTerm]:
     p_term = SBGeneralTerm(op=-mu*auxOmega, bathpoly=BathPolynomial())
     QiLv_QiLv_n_mu = SBGeneralTerm.combine_pure_system(iLv_QiLv_nth_mu, p_term)
@@ -78,5 +76,4 @@ def apply_QiLv(
                      theta_func, eta_func, expval_func,
                      poly_coeffs = poly_coeffs,
                      njobs = njobs, innermax = innermax,
-                     quantum = quantum, anharmon = anharmon, beta = beta,
-                     projection = projection)
+                     quantum = quantum, anharmon = anharmon, beta = beta)
