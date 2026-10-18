@@ -10,9 +10,8 @@ from qutip.core.environment import OhmicEnvironment
 from qutip.solver.heom import HEOMSolver
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from extended_heom import ExtendedHEOMSolver, build_ohmic_bath
-from symb_moments.poly_moments import parse_coeffs
 from fsutils import load_config, save_time
-from qutils import spin_boson, basis, Pauli, qubit
+from qutils import spin_boson, basis, Pauli, qubit, parse_coeffs
 from pltools import parse_xlims
 
 
