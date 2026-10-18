@@ -56,6 +56,9 @@ class BlockLiouvillian:
         apply_fn=None,
         closure: bool = False,
         progress: bool = False,
+        quantum: bool = True,
+        anharmon: float = 0.0,
+        beta: float = 1.0,
     ) -> "BlockLiouvillian":
         Hs = np.asarray(Hs, dtype=np.complex128)
         V = np.asarray(V, dtype=np.complex128)
@@ -66,7 +69,9 @@ class BlockLiouvillian:
 
             def apply_fn(key):
                 poly = key_to_poly(key)
-                return apply_iLv_structured(poly, poly_coeffs, theta_func)
+                return apply_iLv_structured(
+                    poly, poly_coeffs, theta_func,
+                    quantum=quantum, anharmon=anharmon, beta=beta)
 
         # memoize apply_fn: the basis construction (BFS/closure) already
         # evaluates every retained string once; the triple assembly below

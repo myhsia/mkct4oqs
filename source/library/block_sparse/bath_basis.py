@@ -15,26 +15,28 @@ def key_order(key: Key) -> int:
 
 
 def key_max_power(key: Key) -> int:
-    powers = list(key[0]) + list(key[1])
+    powers = [n for (n, _fam) in list(key[0]) + list(key[1])]
     if len(powers) == 0:
         return 0
     return max(powers)
 
 
 def key_to_poly(key: Key) -> BathPolynomial:
-    pos_modes = [BathMode(sig=1, n=n) for n in key[0]]
-    mom_modes = [BathMode(sig=-1, n=n) for n in key[1]]
+    pos_modes = [BathMode(sig=1, n=n, fam=fam) for (n, fam) in key[0]]
+    mom_modes = [BathMode(sig=-1, n=n, fam=fam) for (n, fam) in key[1]]
     return BathPolynomial(coeff=1.0, pos_modes=pos_modes, mom_modes=mom_modes)
 
 
+def _mode_str(sig_str: str, n: int, fam: int) -> str:
+    base = f"{sig_str}_{n}"
+    return base if fam == 0 else f"{base}:{fam}"
+
+
 def key_to_str(key: Key) -> str:
-    # identical format to BathPolynomial._str_poly()
-    poly_str = ""
-    for n in key[0]:
-        poly_str += f"ρ_{n} "
-    for n in key[1]:
-        poly_str += f"π_{n} "
-    return poly_str
+    # identical format to BathPolynomial._str_poly() (fam suffix for fam != 0)
+    parts = [_mode_str("ρ", n, fam) for (n, fam) in key[0]]
+    parts += [_mode_str("π", n, fam) for (n, fam) in key[1]]
+    return " ".join(parts)
 
 
 class BathStringBasis:
