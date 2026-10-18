@@ -3,6 +3,7 @@ import time
 from math import ceil, floor
 from typing import List, Tuple, Callable
 from copy import deepcopy
+from fsutils import tab_str
 from symb_moments.bath_mode import BathMode
 from symb_moments.bath_polynomial import BathPolynomial
 from symb_moments.sb_general_term import SBGeneralTerm, detect_projection
@@ -31,12 +32,6 @@ def parse_coeffs(
     else:
         # Return edge_coeffs for the default (including only-linear) case
         return np.array(edge_coeffs)
-
-def tab_str(s, N = 80, char = '=', border = '!'):
-    n = len(s)
-    n_left = (N - n - 4) // 2
-    n_right = N - n - 4 - n_left
-    return border + char * n_left + ' ' + s + ' ' + char * n_right + border
 
 def poly_moments(
     poly_coeffs: List[complex],

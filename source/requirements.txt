@@ -1,17 +1,17 @@
-# Padé
+# Symbolic Moments
 joblib
 matplotlib
 mpmath
+numba # For tensorial version
 numpy
 pyyaml
 scipy
 sympy
+# Block Sparse Moments
+tqdm
 
-# HEOM (conda-forge)
+# HEOM 
 qutip
 
 # tDMRG reference (MPS time evolution)
 physics-tenpy
-
-# Population
-numba
