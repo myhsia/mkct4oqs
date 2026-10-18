@@ -109,3 +109,11 @@ def load_moments(path) -> np.ndarray:
     """
     with np.load(path) as f:
         return f["moments"]
+
+
+def tab_str(s, N = 80, char = '=', border = '!'):
+    """Pad ``s`` to a border line of constant width ``N`` for console logging."""
+    n = len(s)
+    n_left = (N - n - 4) // 2
+    n_right = N - n - 4 - n_left
+    return border + char * n_left + ' ' + s + ' ' + char * n_right + border
