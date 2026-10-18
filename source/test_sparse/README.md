@@ -28,8 +28,6 @@ unchanged.
 | `tensorial.yaml` | tensorial parameters (same keys) |
 | `run_scl.py`     | **scalar**: `block_moments` for qhm/qah/chm/cah → `moments_<case>.scl.npz` |
 | `run_mat.py`     | **tensorial**: `block_tensor_moments` for qhm/qah/chm/cah → `moments_<case>.mat.npz` |
-| `run_scl_legacy.py` | legacy `jcp2025` sparse-dictionary scalar `poly_moments`, for comparison |
-| `run_mat_legacy.py` | legacy `jcp2025` tensorial `poly_moments` (17's tree), for comparison |
 | `check.py`       | compares the produced npz against `reference/moments.{scl,mat}.npz`; `--cross-check` re-derives the four cases with both methods and compares |
 | `reference/moments.{scl,mat}.npz` | validated 27-order qhm reference (scalar from `99-production/00-spin_boson_linear`, tensorial from `17-matrix_mkct_formalism/main`) |
 | `reference/moments.{scl,mat}.dat` | the original text reference the npz was converted from |
@@ -60,10 +58,6 @@ python run_scl.py --nmax 6 --depth 12    # faster smoke test with a custom trunc
 python run_scl.py --dir ../output/moments/A-base_line
                                          # write straight into a MKCT prefix
 ```
-
-The `run_scl_legacy.py` / `run_mat_legacy.py` comparison runners are kept from
-the pre-merge layout (they still expect a sibling `run.py` and
-`src_block_sparse`); the block-sparse runners and `check.py` are self-contained.
 
 ## Truncation, coupling and the four cases (`scalar.yaml` / `tensorial.yaml`)
 
