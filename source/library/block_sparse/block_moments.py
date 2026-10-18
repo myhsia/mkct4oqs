@@ -11,6 +11,17 @@ from tqdm import tqdm
 from typing import Callable, List, Optional
 
 
+def _case_tag(quantum: bool, anharmon: float) -> str:
+    """Case tag (qhm/qah/chm/cah), as in moments.py."""
+    if quantum and anharmon != 0:
+        return "qah"
+    if quantum:
+        return "qhm"
+    if anharmon != 0:
+        return "cah"
+    return "chm"
+
+
 def block_moments(
     K_max: int,
     Nmax_Omega: int,
@@ -23,7 +34,9 @@ def block_moments(
     expval_func: Optional[Callable[[str], complex]] = None,
     poly_coeffs: Optional[List[complex]] = None,
     dir: str = "./",
-    case: str = "qhm",
+    quantum: bool = True,
+    anharmon: float = 0.0,
+    beta: float = 1.0,
     verbose: bool = True,
 ) -> List[complex]:
     """Moments Omega_n from the block-sparse Liouvillian.
@@ -47,7 +60,8 @@ def block_moments(
     Hsp = np.asarray(Hs) + poly_coeffs[-1] * np.asarray(V)
 
     L = BlockLiouvillian.build(
-        K_max, Nmax_Omega, Hsp, V, poly_coeffs, theta_func, progress = verbose)
+        K_max, Nmax_Omega, Hsp, V, poly_coeffs, theta_func,
+        progress = verbose, quantum = quantum, anharmon = anharmon, beta = beta)
 
     basis = L.basis
     Ns = L.dim
@@ -90,7 +104,8 @@ def block_moments(
         Omega_n = np.dot(phi, x)
         moments.append(complex(Omega_n))
 
-    save_moments(os.path.join(dir, moments_filename(case, "scalar")), moments)
+    save_moments(os.path.join(
+        dir, moments_filename(_case_tag(quantum, anharmon), "scalar")), moments)
 
     return moments
 
@@ -106,7 +121,9 @@ def block_tensor_moments(
     expval_func: Optional[Callable[[str], complex]] = None,
     poly_coeffs: Optional[List[complex]] = None,
     dir: str = "./",
-    case: str = "qhm",
+    quantum: bool = True,
+    anharmon: float = 0.0,
+    beta: float = 1.0,
     verbose: bool = True,
 ) -> List[np.ndarray]:
     """Tensorial (matrix) moments Omega_n from the block-sparse Liouvillian.
@@ -140,7 +157,8 @@ def block_tensor_moments(
     Hsp = np.asarray(Hs) + poly_coeffs[-1] * np.asarray(V)
 
     L = BlockLiouvillian.build(
-        K_max, Nmax_Omega, Hsp, V, poly_coeffs, theta_func, progress = verbose)
+        K_max, Nmax_Omega, Hsp, V, poly_coeffs, theta_func,
+        progress = verbose, quantum = quantum, anharmon = anharmon, beta = beta)
 
     basis = L.basis
     Ns = L.dim
@@ -183,6 +201,7 @@ def block_tensor_moments(
         Omega_n = np.einsum('jdq,idq->ji', Y, conjA)
         moments.append(Omega_n)
 
-    save_moments(os.path.join(dir, moments_filename(case, "matrix")), moments)
+    save_moments(os.path.join(
+        dir, moments_filename(_case_tag(quantum, anharmon), "matrix")), moments)
 
     return moments
