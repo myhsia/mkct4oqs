@@ -11,28 +11,6 @@ from symb_moments.apply_iLv import apply_iLv, apply_QiLv
 from symb_moments.writer import MomentsWriter
 
 
-def parse_coeffs(
-    coeffs: list[float], 
-    linear: bool = True,
-    quadratic: bool = False
-) -> list[float]:
-    # Remove leading continuous zeros
-    trimmed = np.trim_zeros(coeffs, 'f')
-    # Edge case: if input was all zeros, H_SB = V q
-    edge_coeffs = [1.0, 0.0]
-    if not trimmed:
-        trimmed = np.array(edge_coeffs)
-    if quadratic and linear:
-        # Return the last 3 elements: [alp2, alp1, alp0]
-        return np.array(trimmed[-3:])
-    elif quadratic:
-        # Return alp2 only
-        alp2 = trimmed[-3] if len(trimmed) >= 3 else 0.0
-        return np.array([alp2, 0.0, 0.0])
-    else:
-        # Return edge_coeffs for the default (including only-linear) case
-        return np.array(edge_coeffs)
-
 def poly_moments(
     poly_coeffs: List[complex],
     Nmax_Omega: int,

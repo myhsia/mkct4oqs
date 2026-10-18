@@ -6,7 +6,7 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from surface_hopping import mash, fssh
-from qutils import ohmic_modes
+from qutils import ohmic_modes, parse_coeffs
 from fsutils import load_config, save_time
 from pltools import parse_xlims
 
@@ -69,7 +69,6 @@ def main(prefix: str, method: str = "mash", quantum: bool = True,
     if quadratic:
         # QSBM: H_sys = 2 epsilon |1><1| + Delta sigma_x, V = |1><1|,
         # U(q) = a0 + a1 Q + a2 Q^2, so Vbar = epsilon + U/2 and A = -Vbar.
-        from symb_moments.poly_moments import parse_coeffs
         theta_B = params["theta_B"]
         wB      = params["wB"]
         alp0    = lambd * theta_B ** 2
