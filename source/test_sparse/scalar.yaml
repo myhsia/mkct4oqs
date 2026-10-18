@@ -7,6 +7,7 @@ depth: 22
 # System-bath coupling H_SB = V (a0 + a1 q + a2 q^2 + ...), numpy order.
 # [1, 0] means H_SB = V q (linear); e.g. [0.1, 1.0, 0.0] is quadratic.
 poly_coeffs: [1, 0]
+anharmon: 0.4
 Omega: 0.0
 Delta: 20.0
 beta: 5.0
