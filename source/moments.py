@@ -89,17 +89,18 @@ def main(prefix: str):
 
 
     # 5. Calculation Cases
+    # The projection mode is inferred from the shapes of _A and _sigma_0.
     cases = [
-        (True,  0.0,      basis_mono, sigma_0_mono, "scalar"),
-        (True,  anharmon, basis_mono, sigma_0_mono, "scalar"),
-        (False, 0.0,      basis_mono, sigma_0_mono, "scalar"),
-        (False, anharmon, basis_mono, sigma_0_mono, "scalar"),
-        (True,  0.0,      basis_list, sigma_0_list, "matrix"),
-        (True,  anharmon, basis_list, sigma_0_list, "matrix"),
-        (False, 0.0,      basis_list, sigma_0_list, "matrix"),
-        (False, anharmon, basis_list, sigma_0_list, "matrix"),
+        (True,  0.0,      basis_mono, sigma_0_mono),
+        (True,  anharmon, basis_mono, sigma_0_mono),
+        (False, 0.0,      basis_mono, sigma_0_mono),
+        (False, anharmon, basis_mono, sigma_0_mono),
+        (True,  0.0,      basis_list, sigma_0_list),
+        (True,  anharmon, basis_list, sigma_0_list),
+        (False, 0.0,      basis_list, sigma_0_list),
+        (False, anharmon, basis_list, sigma_0_list),
     ]
-    for _quantum, _anharmon, _A, _sigma_0, _projection in cases:
+    for _quantum, _anharmon, _A, _sigma_0 in cases:
         poly_moments(
             poly_coeffs,
             Nmax_Omega, Nmax_auxOmega,
@@ -110,7 +111,6 @@ def main(prefix: str):
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
             njobs = njobs, innermax = inner_max_num_threads,
             quantum = _quantum, anharmon = _anharmon, beta = beta,
-            projection = _projection,
             dir = "./output/moments/" + prefix)
 
 

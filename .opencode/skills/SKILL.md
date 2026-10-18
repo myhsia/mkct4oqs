@@ -192,23 +192,28 @@ bath-tilt coefficients, adiabatic-model helpers) stays explicit in the drivers.
 
 2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](./source/library).
 
-    - For the moments calculation, the main change is occured on the function `project_to_A` in
+    - For the moments calculation, the function `project_to_A` in
     [sb_general_term.py](./source/library/symb_moments/sb_general_term.py)
-    to support both mono matrix and matrix list.
+    supports both a mono matrix and a matrix list, with the projection mode
+    inferred from the shapes of `A`/`sigma_0` by `detect_projection` (a single
+    operator paired with a single density matrix, or an operator list paired
+    with the matching density-matrix list; a mono/list mismatch raises).
     - For the population, coherence, auto-correlation function, and cross-correlation function calculation, I directly moved the
     [mkct_kit_matrix](./bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](./source/library).
 
 After the above modifications, the `cases` matrix is changed to
 ```python
-  (True,  0.0,      A_mono, sigma_0_mono, "scalar"),
-  (True,  anharmon, A_mono, sigma_0_mono, "scalar"),
-  (False, 0.0,      A_mono, sigma_0_mono, "scalar"),
-  (False, anharmon, A_mono, sigma_0_mono, "scalar"),
-  (True,  0.0,      A_list, sigma_0_list, "matrix"),
-  (True,  anharmon, A_list, sigma_0_list, "matrix"),
-  (False, 0.0,      A_list, sigma_0_list, "matrix"),
-  (False, anharmon, A_list, sigma_0_list, "matrix"),
+  (True,  0.0,      A_mono, sigma_0_mono),
+  (True,  anharmon, A_mono, sigma_0_mono),
+  (False, 0.0,      A_mono, sigma_0_mono),
+  (False, anharmon, A_mono, sigma_0_mono),
+  (True,  0.0,      A_list, sigma_0_list),
+  (True,  anharmon, A_list, sigma_0_list),
+  (False, 0.0,      A_list, sigma_0_list),
+  (False, anharmon, A_list, sigma_0_list),
 ```
+with the projection mode no longer spelled out: `poly_moments` infers it from
+the shapes of `A` and `sigma_0` (via `detect_projection`).
 
 ### 3. The classical and anharmonic branches
 
