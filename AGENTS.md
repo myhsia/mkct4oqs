@@ -409,7 +409,8 @@ so only the affected suites run, and they run in parallel:
 - `build_env` creates or restores the cached `mkct` environment once (composite action
   `.github/actions/mkct-env`); `config`, `surface_hopping`, and `dmrg` each restore that environment
   and run one check: the `config/*.yaml` resolution through `load_config` + `parse_xlims` with the
-  required keys, the surface-hopping suite, and the tDMRG suite respectively.
+  required keys (the non-RUNLIST block-sparse demo configs `scalar`/`tensorial` are skipped), the
+  surface-hopping suite, and the tDMRG suite respectively.
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
 `fsutils.py`/`pltools.py` to `config`; `library/surface_hopping/**` plus `qutils.py` to
@@ -453,7 +454,7 @@ Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one 
 - manually (`workflow_dispatch`) for a chosen `methods` value and `configs` list (default: the whole
   A–K `RUNLIST`); and
 - automatically on any `source/config/*.yaml` change (`push`/`pull_request`), running **all methods
-  but only for the changed configs**.
+  but only for the changed configs** (restricted to the A–K `RUNLIST`; the demo configs are ignored).
 
 Keep its default config list in step with the drivers' `RUNLIST`. To retrieve a run:
 `gh workflow run data.yaml`, `gh run watch <id> --exit-status`, `gh run download <id> -D <tmp>`, then

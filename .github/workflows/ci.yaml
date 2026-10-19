@@ -147,8 +147,12 @@ jobs:
           KEYS = ("Pade_m", "Pade_n", "linear", "quadratic", "Delta", "epsilon",
                   "beta", "lambd", "wC", "anharmon", "scale", "xlims")
 
+          DEMO = {"scalar", "tensorial"}  # block-sparse demo configs (not RUNLIST)
           for path in sorted(glob.glob("config/*.yaml")):
               prefix = os.path.splitext(os.path.basename(path))[0]
+              if prefix in DEMO:
+                  print(f"{prefix}: skipped (demo config)")
+                  continue
               params = load_config(prefix)
               missing = [key for key in KEYS if key not in params]
               assert not missing, f"{prefix}: missing {missing}"
