@@ -79,7 +79,7 @@ def cross_check(nmax):
     symb_moments using the same kernels/model, then compare."""
     import tempfile
     import mpmath as mp
-    from qutils import Pauli, basis
+    from qutils import Pauli, basis, parse_coeffs
     from fsutils import load_config
     from symb_moments.memory import memory_cache
     from symb_moments.poly_moments import poly_moments as sym_poly
@@ -93,29 +93,35 @@ def cross_check(nmax):
 
     def setup(name):
         params   = load_config(name, config_dir=os.path.join(HERE, "config"))
+        linear, quadratic = params["linear"], params["quadratic"]
         rescale  = params["scale"]
-        lambd, wD = params["lambd"], params["wD"]
-        Delta, Omega, beta = params["Delta"], params["Omega"], params["beta"]
+        lambd, wC = params["lambd"], params["wC"]
+        theta_B, wB = params["theta_B"], params["wB"]
+        Delta, epsilon, beta = params["Delta"], params["epsilon"], params["beta"]
         anharmon = float(params["anharmon"] * mp.sqrt(7 / 6))
         beta /= rescale
-        wD, Delta, Omega, anharmon = [x * rescale
-                                      for x in [wD, Delta, Omega, anharmon]]
+        wC, Delta, epsilon, wB, anharmon = [x * rescale
+                                        for x in [wC, Delta, epsilon, wB, anharmon]]
         theta, eta, wrapper = memory_cache(
-            J_mp            = lambda w: 2 * lambd * w * mp.exp(-w / wD),
+            J_mp            = lambda w: 2 * lambd * w * mp.exp(-w / wC),
             rescale         = rescale,
             beta            = beta,
             expval_BathPoly = expval_BathPoly,
             quadratic       = False,
             cache_dir       = os.path.join(HERE, "output", "cache", name),
         )
-        Hs = Delta / 2 * Pauli("z") + Omega / 2 * Pauli("x")
+        Hs = epsilon / 2 * Pauli("z") + Delta / 2 * Pauli("x")
         V  = Pauli("z") / 2
-        return params, theta, eta, wrapper, beta, anharmon, Hs, V
+        alp0 = lambd * theta_B**2
+        alp1 = -(2.0 * lambd * wB)**0.5 * theta_B**2
+        alp2 = 0.5 * wB * (theta_B**2 - 1.0)
+        poly = parse_coeffs([alp2, alp1, alp0],
+                            linear = linear, quadratic = quadratic)
+        return params, theta, eta, wrapper, beta, anharmon, Hs, V, poly
 
     ok = True
     for name, proj in [("scalar", "scl"), ("tensorial", "mat")]:
-        params, theta, eta, wrapper, beta, ah, Hs, V = setup(name)
-        poly = params.get("poly_coeffs", [1, 0])
+        params, theta, eta, wrapper, beta, ah, Hs, V, poly = setup(name)
         for q, a in [(True, 0.0), (True, ah), (False, 0.0), (False, ah)]:
             tag = _tag(q, a)
             ev = lambda s, _q=q: wrapper(s, _q)
