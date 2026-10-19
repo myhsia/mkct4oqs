@@ -95,7 +95,7 @@ def pade_approx_Knt(
             p, q = pade(c.astype(np.complex128), m2, m1)
             return p(t) / q(t)
         elif backend == 'mpmath':
-            mp.dps = 50
+            mp.mp.dps = 50
             p, q = mp.pade(c.tolist(), m1, m2)
             # convert p and q to numpy polynomials
             pc = np.array([np.complex128(x) for x in p])
