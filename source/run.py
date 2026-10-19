@@ -1,17 +1,15 @@
 #!/usr/bin/env python
 """Block-sparse moments: scalar and tensorial, the four cases.
 
-Model: two-level system, coupling ``H_SB = V (a0 + a1 q + ...)`` (linear by
-default), Drude spectral density ``J(w) = 2 lambd w exp(-w / wC)``.  Computes
-``Omega_1 .. Omega_Nmax`` with ``./library/block_sparse`` (a block-sparse
-Liouvillian: Wick expectation values plus a global scipy CSR matrix for
-``x <- L x``).
-
-Like ``moments.py`` it runs the four cases (quantum/classical x harmonic/
-anharmonic, i.e. qhm/qah/chm/cah) for both projections: the scalar cases use
-``basis_mono``/``sigma_0_mono`` and the tensorial cases the four matrix units
-``E_ij`` (``block_moments`` infers the projection from the shape).  For each
-prefix the moments go to
+Model: two-level spin-boson system, coupling ``H_SB = V (a0 + a1 q + ...)``
+(linear by default), Drude spectral density ``J(w) = 2 * lambd * w *
+exp(-w / wC)``.  Builds the block-sparse Liouvillian (normally ordered bath
+strings with Wick expectation values, plus a global scipy CSR matrix for
+``x <- L x``) and computes ``Omega_1 .. Omega_Nmax`` for the four cases
+(quantum/classical x harmonic/anharmonic, i.e. qhm/qah/chm/cah) in both
+projections: scalar (``basis_mono``/``sigma_0_mono``) and tensorial (the four
+matrix units ``E_ij``; ``block_moments`` infers the projection from the shape).
+For each prefix the moments go to
 ``output/moments/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
 schema); validate with ``python check.py``.
 
