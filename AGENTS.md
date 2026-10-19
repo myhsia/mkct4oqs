@@ -218,11 +218,11 @@ python FIG1@pade_conv.py
 
 ## Manuscript (`./context`)
 
-The draft `context/mkct4sys-bath.tex` (RevTeX; bibliography in `context/reference.bib`)
+The draft `context/mkct-oqs.tex` (RevTeX; bibliography in `context/reference.bib`)
 is compiled with `latexmk`, which runs the bibtex passes automatically. Run from `./context`:
 
 ```bash
-latexmk -pdf -synctex=1 mkct4sys-bath.tex
+latexmk -pdf -synctex=1 mkct-oqs.tex
 ```
 
 **Contribution.** Following the scalar MKCT of `10.1063/5.0273707` and the tensorial MKCT of
