@@ -1,7 +1,9 @@
 # Matrix-MKCT model, tensorial moments.
-# Same parameter set as 17-matrix_mkct_formalism/params.yaml, truncated to
-# Nmax_Omega = 22 orders (the range validated against that project).
+# Same parameter set as 17-matrix_mkct_formalism/params.yaml.
 # Bath: Drude spectral density J(w) = 2 lambd w exp(-w / wC).
+# Padé
+Pade_m: 9
+Pade_n: 14
 # Symbolic Moments
 linear: true
 quadratic: false
@@ -14,7 +16,3 @@ wB: 1.0
 wC: 1.0
 anharmon: 0.4
 scale: 0.1
-# Block-sparse
-Nmax_Omega: 22
-# Bath-string truncation (max total order). Omit to default to deg*Nmax_Omega.
-depth: 22
