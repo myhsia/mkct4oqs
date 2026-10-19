@@ -2,7 +2,7 @@
 """Block-sparse moments: scalar and tensorial, the four cases.
 
 Model: two-level spin-boson system, coupling ``H_SB = V (a0 + a1 q + ...)``
-(linear by default), Drude spectral density ``J(w) = 2 * lambd * w *
+(linear by default), Ohmic spectral density ``J(w) = pi * lambd / wC * w *
 exp(-w / wC)``.  Builds the block-sparse Liouvillian (normally ordered bath
 strings with Wick expectation values, plus a global scipy CSR matrix for
 ``x <- L x``) and computes ``Omega_1 .. Omega_Nmax`` for the four cases
@@ -71,15 +71,13 @@ def main(prefix: str):
     beta        = params["beta"]
     anharmon    = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
-    ##     The Drude density has no 1/wC prefactor that would cancel a lambd
-    ##     rescale (unlike ohmic_J), so lambd stays physical.
     beta /= rescale
-    wC, Delta, epsilon, wB, anharmon = [x * rescale \
-                                for x in [wC, Delta, epsilon, wB, anharmon]]
+    wC, Delta, epsilon, lambd, wB, anharmon = [x * rescale \
+                                for x in [wC, Delta, epsilon, lambd, wB, anharmon]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     Hs, V = spin_boson(
         model   = "QSBM" if quadratic else "LSBM",
-        epsilon = epsilon, Delta = Delta, nohalf = False)
+        epsilon = epsilon, Delta = Delta, nohalf = True)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
@@ -91,7 +89,7 @@ def main(prefix: str):
                                  linear = linear, quadratic = quadratic)
     ## 4.4 Spectral Density and Memory Cache
     theta, eta, expval_BathPoly_wrapper = memory_cache(
-        J_mp            = lambda w: 2 * lambd * w * mp.exp(-w / wC),
+        J_mp            = lambda w: ohmic_J(w, lambd, wC),
         rescale         = rescale,
         beta            = beta,
         expval_BathPoly = expval_BathPoly,
@@ -132,8 +130,7 @@ def main(prefix: str):
 
 # 6. Running list
 RUNLIST = [
-    "scalar",
-    "tensorial",
+    "A-base_line",
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
