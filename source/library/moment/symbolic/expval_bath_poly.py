@@ -72,7 +72,7 @@ def expval_BathPoly(
                 key = (mi + mj, min(fi, fj), max(fi, fj))
                 if key not in eta_dict:
                     eta_dict[key] = sp.symbols(
-                        f'eta_{key[0]}_{key[1]}_{key[2]}', real=True)
+                        f'eta_{key[0]}_{key[1]}_{key[2]}', real = True)
                 expo += li * lj * eta_dict[key] / 2
         # 2. P-P Covariances
         for i, (lpi, (ni, fi)) in enumerate(zip(lp_list, n_list)):
@@ -80,7 +80,7 @@ def expval_BathPoly(
                 key = (ni + nj, min(fi, fj), max(fi, fj))
                 if key not in eta_dict:
                     eta_dict[key] = sp.symbols(
-                        f'eta_{key[0]}_{key[1]}_{key[2]}', real=True)
+                        f'eta_{key[0]}_{key[1]}_{key[2]}', real = True)
                 expo += lpi * lpj * eta_dict[key] / 2
         # 3. Q-P Covariances (Quantum Commutator Cross-Terms)
         if quantum:
@@ -89,7 +89,7 @@ def expval_BathPoly(
                     key = (mi + nj, fi, fj)
                     if key not in theta_dict:
                         theta_dict[key] = sp.symbols(
-                            f'theta_{key[0]}_{key[1]}_{key[2]}', real=True)
+                            f'theta_{key[0]}_{key[1]}_{key[2]}', real = True)
                     expo += li * lpj * theta_dict[key] * sp.I / 2
         expr = sp.exp(expo)
 

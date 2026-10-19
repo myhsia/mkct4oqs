@@ -4,9 +4,9 @@ import numpy as np
 
 from qutils import detect_projection
 from fsutils import moments_filename, save_moments
-from moment.block_sparse.bath_basis import BathStringBasis, key_order, key_to_str
-from moment.block_sparse.block_L import BlockLiouvillian
-from moment.block_sparse.expval_bath_poly import expval_BathPoly
+from moment.block_sp.bath_basis import BathStringBasis, key_order, key_to_str
+from moment.block_sp.block_L import BlockLiouvillian
+from moment.block_sp.expval_bath_poly import expval_BathPoly
 
 from tqdm import tqdm
 from typing import Callable, List, Optional
@@ -98,12 +98,12 @@ def block_moments(
         denominator = np.trace(A @ A @ np.asarray(sigma_0))
         X0 = A @ np.asarray(sigma_0)
         # Tr(G X0) = vec_F(G) . vec_F(X0^T)
-        w = X0.T.reshape(-1, order='F')
+        w = X0.T.reshape(-1, order = 'F')
 
-        phi = np.zeros(nb * m, dtype=np.complex128)
+        phi = np.zeros(nb * m, dtype = np.complex128)
         for i, key in enumerate(tqdm(
-                basis.keys, desc="wick expectation values",
-                disable=not verbose)):
+                basis.keys, desc = "wick expectation values",
+                disable = not verbose)):
             if key_order(key) % 2 != 0:
                 continue  # Gaussian expectation of an odd string vanishes
             ev = expval_func(key_to_str(key))
@@ -114,8 +114,8 @@ def block_moments(
         # --------------------------------------------------------------
         # iterate x_{n+1} = L x_n, Omega_n = phi . x_n
         # --------------------------------------------------------------
-        x = np.zeros(nb * m, dtype=np.complex128)
-        x[i_empty * m:(i_empty + 1) * m] = A.astype(np.complex128).reshape(-1, order='F')
+        x = np.zeros(nb * m, dtype = np.complex128)
+        x[i_empty * m:(i_empty + 1) * m] = A.astype(np.complex128).reshape(-1, order = 'F')
 
         moments = []
         for order in range(1, Nmax_Omega + 1):
@@ -134,10 +134,10 @@ def block_moments(
     conjA = A.conj()
 
     # bath expectation values, one per string
-    ev = np.zeros(nb, dtype=np.complex128)
+    ev = np.zeros(nb, dtype = np.complex128)
     for i, key in enumerate(tqdm(
-            basis.keys, desc="wick expectation values",
-            disable=not verbose)):
+            basis.keys, desc = "wick expectation values",
+            disable = not verbose)):
         if key_order(key) % 2 != 0:
             continue  # Gaussian expectation of an odd string vanishes
         ev[i] = expval_func(key_to_str(key))
@@ -145,14 +145,14 @@ def block_moments(
     # carry the state as a dense (nb*m, dim) matrix: the `dim` Liouville-space
     # stacks are just extra columns, which scipy multiplies in C; the state is
     # only mapped back to block form for the projection.
-    X = np.zeros((nb * m, dim), dtype=np.complex128)
+    X = np.zeros((nb * m, dim), dtype = np.complex128)
     X[i_empty * m:(i_empty + 1) * m] = A.transpose(0, 2, 1).reshape(m, dim)
 
     moments = []
     for order in range(1, Nmax_Omega + 1):
         X = L_csr @ X
         blocks = np.stack(
-            [L.vec_to_blocks(X[:, j]) for j in range(dim)], axis=1)
+            [L.vec_to_blocks(X[:, j]) for j in range(dim)], axis = 1)
         Y = np.einsum('b,bjdq->jdq', ev, blocks)
         moments.append(np.einsum('jdq,idq->ji', Y, conjA))
 

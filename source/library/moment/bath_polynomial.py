@@ -13,8 +13,8 @@ class BathPolynomial:
     and the momentum modes on the right.
     """
     coeff: complex = 1.0
-    pos_modes: List[BathMode] = field(default_factory=list)
-    mom_modes: List[BathMode] = field(default_factory=list)
+    pos_modes: List[BathMode] = field(default_factory = list)
+    mom_modes: List[BathMode] = field(default_factory = list)
 
     def sort(self, ):
         self.sort_pos()
@@ -384,7 +384,7 @@ class BathPolynomial:
         # if there is momenta operators, then the commutator is
         # [rho_0, p_n1 p_n2 ... ] = [rho_0, p_n1] p_n2 ... + p_n1 [rho_0, p_n2] ...
         new_poly_list = []
-        rho0 = BathMode(sig=1, n=0)
+        rho0 = BathMode(sig = 1, n = 0)
         for ii, pi in enumerate(mom_modes):
             # compute the commutator
             comm = BathModeCommute(rho0, pi, theta_func, quantum = quantum)

@@ -4,7 +4,7 @@ from joblib import Parallel, delayed, parallel_config
 
 from moment.bath_mode import BathMode
 from moment.bath_polynomial import BathPolynomial
-from moment.block_sparse.apply_iLv_blocks import Key, poly_key, apply_iLv_structured
+from moment.block_sp.apply_iLv_blocks import Key, poly_key, apply_iLv_structured
 
 from typing import Dict, List, Optional, Tuple
 
@@ -24,9 +24,9 @@ def key_max_power(key: Key) -> int:
 
 
 def key_to_poly(key: Key) -> BathPolynomial:
-    pos_modes = [BathMode(sig=1, n=n, fam=fam) for (n, fam) in key[0]]
-    mom_modes = [BathMode(sig=-1, n=n, fam=fam) for (n, fam) in key[1]]
-    return BathPolynomial(coeff=1.0, pos_modes=pos_modes, mom_modes=mom_modes)
+    pos_modes = [BathMode(sig = 1, n = n, fam = fam) for (n, fam) in key[0]]
+    mom_modes = [BathMode(sig = -1, n = n, fam = fam) for (n, fam) in key[1]]
+    return BathPolynomial(coeff = 1.0, pos_modes = pos_modes, mom_modes = mom_modes)
 
 
 def _mode_str(sig_str: str, n: int, fam: int) -> str:
@@ -63,8 +63,8 @@ def _apply_many(keys: List[Key], apply_fn, njobs: int = 1,
         size = base + (1 if i < rem else 0)
         chunks.append(keys[start:start + size])
         start += size
-    with parallel_config(backend="loky", inner_max_num_threads=innermax):
-        parts = Parallel(n_jobs=njobs)(
+    with parallel_config(backend = "loky", inner_max_num_threads = innermax):
+        parts = Parallel(n_jobs = njobs)(
             delayed(_apply_chunk)(chunk, apply_fn) for chunk in chunks)
     return [item for part in parts for item in part]
 
@@ -90,10 +90,10 @@ class BathStringBasis:
         K_max: int,
         Nmax: int,
         poly_coeffs: List[complex] = None,
-        theta_func=None,
-        apply_fn=None,
+        theta_func = None,
+        apply_fn = None,
         closure: bool = False,
-        pbar=None,
+        pbar = None,
         njobs: int = 1,
         innermax: int = 1,
         cache: Optional[Dict[Key, dict]] = None,
@@ -129,7 +129,7 @@ class BathStringBasis:
                 level += 1
                 if pbar is not None:
                     pbar.update(1)
-                    pbar.set_postfix(strings=len(self.keys))
+                    pbar.set_postfix(strings = len(self.keys))
                 outs = _apply_many(frontier, apply_fn, njobs, innermax)
                 next_frontier = []
                 for key, out in zip(frontier, outs):
@@ -153,7 +153,7 @@ class BathStringBasis:
             for level in range(Nmax):
                 if pbar is not None:
                     pbar.update(1)
-                    pbar.set_postfix(strings=len(self.keys))
+                    pbar.set_postfix(strings = len(self.keys))
                 outs = _apply_many(frontier, apply_fn, njobs, innermax)
                 next_frontier = []
                 for key, out in zip(frontier, outs):
@@ -170,9 +170,9 @@ class BathStringBasis:
                         next_frontier.append(akey)
                 frontier = next_frontier
 
-        self.order = np.array([key_order(k) for k in self.keys], dtype=int)
+        self.order = np.array([key_order(k) for k in self.keys], dtype = int)
 
-    def index_of(self, key: Key, default=None):
+    def index_of(self, key: Key, default = None):
         idx = self.index.get(key, None)
         if idx is None:
             if default is None:
