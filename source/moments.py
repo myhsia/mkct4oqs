@@ -44,20 +44,19 @@ sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
 def main(prefix: str):
     # 4. Parameter & Model
     ## 4.1 Loading parameters from YAML
-    params        = load_config(prefix)
-    linear        = params["linear"]
-    quadratic     = params["quadratic"]
-    Nmax_Omega    = params["Pade_m"] + params["Pade_n"] + 2
-    Nmax_auxOmega = params["Nmax_auxOmega"]
-    rescale       = params["scale"]
-    lambd         = params["lambd"]
-    theta_B       = params["theta_B"]
-    wB            = params["wB"]
-    wC            = params["wC"]
-    Delta         = params["Delta"]
-    epsilon       = params["epsilon"]
-    beta          = params["beta"]
-    anharmon      = float(params["anharmon"] * mp.sqrt(7/6))
+    params      = load_config(prefix)
+    linear      = params["linear"]
+    quadratic   = params["quadratic"]
+    Nmax_Omega  = params["Pade_m"] + params["Pade_n"] + 2
+    rescale     = params["scale"]
+    lambd       = params["lambd"]
+    theta_B     = params["theta_B"]
+    wB          = params["wB"]
+    wC          = params["wC"]
+    Delta       = params["Delta"]
+    epsilon     = params["epsilon"]
+    beta        = params["beta"]
+    anharmon    = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
     wC, Delta, epsilon, lambd, wB, anharmon = [x * rescale \
@@ -103,7 +102,7 @@ def main(prefix: str):
     for _quantum, _anharmon, _A, _sigma_0 in cases:
         poly_moments(
             poly_coeffs,
-            Nmax_Omega, Nmax_auxOmega,
+            Nmax_Omega,
             Hs, V, _A, _sigma_0,
             lambda n, fa = 0, fb = 0: theta(n, fa, fb),
             lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,

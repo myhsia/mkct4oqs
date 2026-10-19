@@ -2,7 +2,6 @@ import numpy as np
 from joblib import Parallel, delayed, parallel_config
 from typing import List, Callable
 from symb_moments.sb_general_term import SBGeneralTerm
-from symb_moments.bath_polynomial import BathPolynomial
 
 
 def apply_iLv(
@@ -51,29 +50,3 @@ def apply_iLv(
 
     return new_terms, Omega_n
 
-
-def apply_QiLv(
-    iLv_QiLv_nth_mu: List[SBGeneralTerm],
-    auxOmega: complex,
-    Hs: np.ndarray,
-    V: np.ndarray,
-    mu: np.ndarray,
-    sigma_0: np.ndarray,
-    theta_func: Callable[[int], complex],
-    eta_func: Callable[[int], complex],
-    expval_func: Callable[[str], complex],
-    poly_coeffs: List[complex] = None,
-    njobs: int = -1,
-    innermax: int = 1,
-    quantum: bool = True,
-    anharmon: float = 0.0,
-    beta: float = 1.0,
-) -> List[SBGeneralTerm]:
-    p_term = SBGeneralTerm(op = -mu*auxOmega, bathpoly = BathPolynomial())
-    QiLv_QiLv_n_mu = SBGeneralTerm.combine_pure_system(iLv_QiLv_nth_mu, p_term)
-    return apply_iLv(QiLv_QiLv_n_mu,
-                     Hs, V, mu, sigma_0,
-                     theta_func, eta_func, expval_func,
-                     poly_coeffs = poly_coeffs,
-                     njobs = njobs, innermax = innermax,
-                     quantum = quantum, anharmon = anharmon, beta = beta)
