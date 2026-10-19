@@ -327,6 +327,43 @@ inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order 
 `get_K1s`), which the GQME engine does not support. The matrix path is unchanged.
 `moments.py` writes both projections (`moments_<case>.{mat,scl}.npz`).
 
+### 9. Block-sparse moments (second moment engine)
+
+An independent moment engine lives in
+[`block_sparse`](./source/library/block_sparse) and is driven by
+[`run.py`](./source/run.py). It does not import `symb_moments`; it reproduces the same
+moments through a different representation and is validated against the symbolic method by
+[`check.py`](./source/check.py).
+
+- **Bath-string basis** (`bath_basis.py`): a key is `(positions, momenta)`, each entry a
+  `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
+  ordered strings reachable by repeated `iLv` up to total order `K_max` (`closure=True`
+  instead iterates to a fixed point, for propagation). Family 1 is the `coth` thermal weight
+  of the quantum anharmonic correction.
+- **Structured `iLv`** (`apply_iLv_blocks.py`): one application maps `G x poly` to
+  `(new_key, A, B) -> c` with the system-operator slots `A, B in {I, Hs, V}` (so
+  `op -> A @ op @ B`), without materialising the operators. The quantum `iLSB` is
+  `i[V,op]U`; the classical branch is the Poisson `{O,V}U - V O U'(q) sum_k mu_k P`.
+- **Bath algebra** (`bath_mode.py`, `bath_polynomial.py`, `expval_bath_poly.py`):
+  family-aware modes and the harmonic/anharmonic bath action (`P_n -> -Q_{n+1}` and, for
+  `anharmon != 0`, `-(3a^2/2) R_{n+1}` quantum / `-3a^2/beta Q_n` classical); normal ordering
+  through commutators; the fast Wick/hafnian expectation values (`eta`, `theta`; no Q-P cross
+  terms for the classical bath).
+- **Liouvillian** (`block_L.py`): the basis plus the triples assemble
+  `L_{alpha,beta} = sum_k c_k kron(B^T, A)`; `to_sparse()` builds the global CSR matrix and
+  `matvec`/`vec_to_blocks` give the block-wise form.
+- **Moments** (`block_moments.py`): one entry point, `block_moments`, infers the projection
+  from `A`/`sigma_0` via `detect_projection`; it iterates `x_{n+1} = L x_n` and projects
+  either as a scalar covector `phi . x_n` or onto the operator basis
+  (`Omega_n[j,i] = sum_alpha <alpha> Tr(G_alpha^(j) A_i^dagger)`), writing the canonical
+  `moments_<case>.{scl,mat}.npz`. `K_max` defaults to `deg*Nmax_Omega`; `njobs`/`innermax`
+  are accepted only for signature parity with `poly_moments`.
+- **Driver and validation**: `run.py` targets `A-base_line` (Ohmic `J`, `nohalf=True`,
+  `Nmax_Omega = Pade_m + Pade_n + 2`); `check.py` compares
+  `output/moments/A_base_line` (block) with `output/moments/A_base_line.backup` (symbolic)
+  over the four cases and both projections, using `||new-ref||/||ref||` per order. The
+  observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
+
 ## Conventions
 
 - Run everything from `./source` with the `mkct` conda env active.
@@ -339,6 +376,12 @@ inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order 
 - Moments are stored as native `.npz` under `output/moments/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
   written by `moments.py` in both projections): the
   matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.
+- The block-sparse engine (`run.py`, `block_sparse/`) writes the same schema; its projection is
+  inferred by `detect_projection` (single `(d,d)` operator vs `(N,d,d)` list), and the bath
+  strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
+  `Nmax_Omega` moments).  `check.py` compares `output/moments/A_base_line` (block) with
+  `output/moments/A_base_line.backup` (symbolic, a local gitignored artifact) by
+  `||new-ref||/||ref||` per order.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified
@@ -364,6 +407,13 @@ python library/mkct_pade/pade_scan.py --rescan     # Padé-order scan
 python library/surface_hopping/validation.py              # SH regression suite
 python dmrg.py A-base_line                                # temporary tDMRG reference data
 python library/dmrg/validation.py                         # tDMRG regression suite
+```
+
+Block-sparse moments (the alternative engine, for `A-base_line`) and their comparison with the
+symbolic moments:
+
+```bash
+python run.py && python check.py
 ```
 
 CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one
