@@ -70,7 +70,7 @@ endpoint stays on its `/v1` API path). The CLI moved under `session`
 ## Network access
 
 Governed by the global `network-access` skill: try a direct connection first and use the proxy
-`10.11.50.100:1082` only when a host is blocked or times out.
+`10.11.50.186:1082` only when a host is blocked or times out.
 
 ## Project layout
 
