@@ -74,14 +74,6 @@ jobs:
             methods="all"
           fi
 
-          # Restrict the automatic run to the project RUNLIST (config/ also
-          # holds non-RUNLIST demo configs such as the block-sparse ones).
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
-            list="$(for c in ${list}; do
-              case " ${default} " in *" ${c} "*) printf '%s ' "${c}";; esac
-            done)"
-          fi
-
           case "${methods}" in
             all)     legs='["mkct","heom","sh","dmrg"]' ;;  # mkct runs moments first
             moments) legs='["moments"]' ;;
