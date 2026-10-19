@@ -4,9 +4,10 @@ from math import ceil, floor
 from typing import List, Tuple, Callable
 from copy import deepcopy
 from fsutils import tab_str
+from qutils import detect_projection
 from symb_moments.bath_mode import BathMode
 from symb_moments.bath_polynomial import BathPolynomial
-from symb_moments.sb_general_term import SBGeneralTerm, detect_projection
+from symb_moments.sb_general_term import SBGeneralTerm
 from symb_moments.apply_iLv import apply_iLv, apply_QiLv
 from symb_moments.writer import MomentsWriter
 
