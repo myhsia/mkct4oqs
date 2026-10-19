@@ -15,8 +15,8 @@ class BathMode:
     (``fam``): family 0 is the bare weight (w_j = 1); family 1 is the quantum
     thermal weight w_j = coth(beta*Ω_j/2), used by the anharmonic correction.
     """
-    sig: int # signature = (1, -1), 1 for position, -1 for momentum
-    n: int   # power of omega
+    sig: int      # signature = (1, -1), 1 for position, -1 for momentum
+    n: int        # power of omega
     fam: int = 0  # weight family (0 = bare)
 
     def __hash__(self):

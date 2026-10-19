@@ -194,7 +194,7 @@ bath-tilt coefficients, adiabatic-model helpers) stays explicit in the drivers.
 2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](./source/library).
 
     - For the moments calculation, the function `project_to_A` in
-    [sb_general_term.py](./source/library/symb_moments/sb_general_term.py)
+    [sb_general_term.py](./source/library/moment/symbolic/sb_general_term.py)
     supports both a mono matrix and a matrix list, with the projection mode
     inferred from the shapes of `A`/`sigma_0` by `detect_projection` (a single
     operator paired with a single density matrix, or an operator list paired
@@ -222,13 +222,13 @@ Building on the four cases above, the moment library now supports:
 
 - **Classical bath** (system + interaction stay quantum): the classical system–bath coupling is derived from the
   canonical detailed-balance condition `L rho_eq = 0`, giving the Poisson term `-V {U, A}` (V on the left) in
-  [`sb_general_term.py`](./source/library/symb_moments/sb_general_term.py). The classical branch drops the quantum
+  [`sb_general_term.py`](./source/library/moment/symbolic/sb_general_term.py). The classical branch drops the quantum
   commutator cross-terms (`theta`) from the **bath action** and uses `eta^{class} = (2/pi beta) int J(w) w^{n-1}`;
   the interaction still produces `theta_n` through the Poisson bracket `-V {U, A}` (note: the classical moments
   therefore do retain `theta_n`, e.g. the `-2 i theta_1` term in `Omega_3`).
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
-  [`bath_mode.py`](./source/library/symb_moments/bath_mode.py), [`memory.py`](./source/library/symb_moments/memory.py),
-  [`expval_bath_poly.py`](./source/library/symb_moments/expval_bath_poly.py)) linearises the quartic residual
+  [`bath_mode.py`](./source/library/moment/bath_mode.py), [`memory.py`](./source/library/moment/memory.py),
+  [`expval_bath_poly.py`](./source/library/moment/symbolic/expval_bath_poly.py)) linearises the quartic residual
   `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_{n+1}`,
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
@@ -330,8 +330,8 @@ inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order 
 ### 9. Block-sparse moments (second moment engine)
 
 An independent moment engine lives in
-[`block_sparse`](./source/library/block_sparse) and is driven by
-[`run.py`](./source/run.py). It does not import `symb_moments`; it reproduces the same
+[`moment/block_sparse`](./source/library/moment/block_sparse) and is driven by
+[`run.py`](./source/run.py). It does not import the symbolic engine; it reproduces the same
 moments through a different representation and is validated against the symbolic method by
 [`check.py`](./source/check.py).
 
@@ -376,12 +376,16 @@ moments through a different representation and is validated against the symbolic
 - Moments are stored as native `.npz` under `output/moments/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
   written by `moments.py` in both projections): the
   matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.
-- The block-sparse engine (`run.py`, `block_sparse/`) writes the same schema; its projection is
+- The block-sparse engine (`run.py`, `moment/block_sparse/`) writes the same schema; its projection is
   inferred by `detect_projection` (single `(d,d)` operator vs `(N,d,d)` list), and the bath
   strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
   `Nmax_Omega` moments).  `check.py` compares `output/moments/A_base_line` (block) with
   `output/moments/A_base_line.backup` (symbolic, a local gitignored artifact) by
   `||new-ref||/||ref||` per order.
+- **Moment-module style** (`library/moment/`): spaces around `=` in keyword arguments and
+  decorator parameters (`BathMode(sig = -1, n = ...)`, `key = lambda x: (x.n, x.fam)`,
+  `@dataclass(frozen = True, slots = True)`), one parameter per line in multi-line signatures
+  with `) -> type` on the closing line, and a `# %%` marker at the top.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified

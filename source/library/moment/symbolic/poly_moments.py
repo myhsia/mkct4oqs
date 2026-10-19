@@ -4,10 +4,10 @@ from typing import List, Callable
 from copy import deepcopy
 from fsutils import tab_str
 from qutils import detect_projection
-from symb_moments.bath_polynomial import BathPolynomial
-from symb_moments.sb_general_term import SBGeneralTerm
-from symb_moments.apply_iLv import apply_iLv
-from symb_moments.writer import MomentsWriter
+from moment.bath_polynomial import BathPolynomial
+from moment.symbolic.sb_general_term import SBGeneralTerm
+from moment.symbolic.apply_iLv import apply_iLv
+from moment.symbolic.writer import MomentsWriter
 
 
 def poly_moments(

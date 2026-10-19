@@ -1,7 +1,7 @@
 import numpy as np
 from joblib import Parallel, delayed, parallel_config
 from typing import List, Callable
-from symb_moments.sb_general_term import SBGeneralTerm
+from moment.symbolic.sb_general_term import SBGeneralTerm
 
 
 def apply_iLv(
