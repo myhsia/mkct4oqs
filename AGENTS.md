@@ -82,6 +82,15 @@ scripts in `./source`:
 - `moments.py` — compute the moments (symbolic hierarchy) for the four cases in both projections
   (`moments_<case>.{mat,scl}.npz`); also writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
+- `run.py` — the block-sparse moment engine (the alternative to `moments.py`): builds the
+  Liouvillian in the truncated bath-string basis and iterates it, for the four cases and both
+  projections (the projection is inferred by `detect_projection`), writing the same
+  `output/moments/<prefix>/moments_<case>.{scl,mat}.npz` schema.  Currently `RUNLIST =
+  ["A-base_line"]` (Ohmic, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`).
+- `check.py` — compares the block-sparse `A-base_line` moments with the symbolic method's
+  (`output/moments/A_base_line.backup/`) over all four cases and both projections, using the
+  scale-invariant per-order relative error; the backup is a local, gitignored artifact made
+  from `python moments.py`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments_<case>.mat.npz`) exist, otherwise the
   **scalar** path (autocorrelation only) when only the scalar moments
@@ -132,6 +141,14 @@ scripts in `./source`:
 Library in `./source/library`:
 
 - `symb_moments/` — symbolic moment hierarchy (Liouvillian, bath modes, generating function).
+- `block_sparse/` — block-sparse moment engine (independent of `symb_moments`): the truncated
+  bath-string basis (`bath_basis.py`, BFS to `K_max`), family-aware bath modes (`bath_mode.py`)
+  and normal ordering (`bath_polynomial.py`), the fast Wick/hafnian expectation
+  (`expval_bath_poly.py`), one structured iLv application with `I`/`Hs`/`V` operator labels
+  (`apply_iLv_blocks.py`), the block-sparse Liouvillian and its CSR assembly (`block_L.py`),
+  and the unified scalar/matrix moment iteration (`block_moments.py`).  The classical bath uses
+  the Poisson `iLSB` branch and the classical variance; the quantum anharmonic term uses the
+  family-1 `coth` weight.
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
@@ -188,6 +205,13 @@ Library in `./source/library`:
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
+- **Block-sparse moments** (`block_sparse/`, `run.py`): an independent engine that builds the
+  Liouvillian in the truncated bath-string basis and iterates it.  The projection is inferred by
+  `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
+  truncated at `K_max` (default `deg*Nmax_Omega`; exact for the first `Nmax_Omega` moments).
+  `block_moments` accepts `njobs`/`innermax` for signature parity with `poly_moments` but does not
+  parallelize.  `check.py` compares `output/moments/A_base_line` (block) with
+  `output/moments/A_base_line.backup` (symbolic) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
   factors of the papers are doubled — `LSBM` has `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z`; `QSBM`
   (config `K-linear_quad`) has `H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|`. The config keys
@@ -227,6 +251,14 @@ python FIG2@reference.py   #    reference-scenario comparison figure (compare@A_
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
+
+Block-sparse moments (the alternative engine, run for `A-base_line`) and their comparison with
+the symbolic moments:
+
+```bash
+python run.py             # -> output/moments/A-base_line/
+python check.py           # vs output/moments/A_base_line.backup/
+```
 
 Temporary tDMRG reference (not in `build.lua`; not part of the article): runs MPS/TDVP dynamics for
 `A-base_line`, writing `output/data/A-base_line/*_dmrg_*.npz`.  The reference scenario is consolidated

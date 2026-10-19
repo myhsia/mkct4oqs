@@ -9,10 +9,12 @@ Memory Kernel Coupling Theory for Spin-Boson Dynamics
 Supporting source code for *Quantum and Classical Spin-Boson Dynamics with Harmonic
 and Anharmonic Baths from Memory Kernel Coupling Theory*. It implements memory kernel
 coupling theory (MKCT) for the spin-boson model with quantum or classical baths and
-harmonic or quartic-anharmonic potentials: the moments are computed symbolically as a
-hierarchy of higher-order moments, and the resulting generalized quantum master equation
-yields the populations and the auto- and cross-correlation functions, benchmarked against
-hierarchical equations of motion (HEOM) and fewest-switches surface hopping (FSSH).
+harmonic or quartic-anharmonic potentials: the moments are computed by two independent
+engines — a symbolic hierarchy of higher-order moments (`symb_moments`) and a block-sparse
+Liouvillian in the truncated bath-string basis (`block_sparse`) — and the resulting
+generalized quantum master equation yields the populations and the auto- and
+cross-correlation functions, benchmarked against hierarchical equations of motion (HEOM)
+and fewest-switches surface hopping (FSSH).
 
 Overview
 --------
@@ -37,7 +39,9 @@ Repository layout
 │   ├── config/              # YAML run configurations (A-base_line … K-linear_quad)
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
-│   ├── moments.py           # compute the moments
+│   ├── moments.py           # compute the moments (symbolic engine)
+│   ├── run.py               # compute the moments (block-sparse engine)
+│   ├── check.py             # compare the block-sparse and symbolic moments (A-base_line)
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── heom.py              # numerical reference dynamics (HEOM / extended HEOM)
 │   ├── sh.py                # surface-hopping reference dynamics (FSSH)
@@ -84,10 +88,43 @@ The moments are stored under `output/moments/<prefix>/` as native `.npz` arrays
 array and the scalar projection a complex `(n_moments,)` array, replacing the former
 flat-text `.dat` files.
 
+Block-sparse moments
+--------------------
+
+An independent moment engine is in
+[`source/library/block_sparse`](./source/library/block_sparse). Instead of expanding the
+symbolic hierarchy, it builds the Liouvillian in the basis of normally ordered bath
+strings truncated at total order `K_max`, assembles it as a scipy CSR matrix, and iterates
+the state to obtain the moments. It covers the same four cases (quantum/classical and
+harmonic/anharmonic) and both projections, with the projection inferred from the shape of
+the operator(s), and writes the same `moments_<case>.{scl,mat}.npz` schema.
+
+```text
+library/block_sparse
+├── bath_mode.py          # family-aware bath modes Q_n/P_n and the (an)harmonic bath action
+├── bath_polynomial.py    # normal ordering of bath-polynomial terms
+├── expval_bath_poly.py   # Gaussian (Wick/hafnian) bath expectation values
+├── apply_iLv_blocks.py   # one structured iLv application with I/Hs/V operator labels
+├── bath_basis.py         # the truncated bath-string basis (BFS to K_max)
+├── block_L.py            # the block-sparse Liouvillian and its CSR assembly
+└── block_moments.py      # the moment iteration and scalar/matrix projection
+```
+
+The driver [`source/run.py`](./source/run.py) runs the block-sparse engine for the
+`A-base_line` scenario (Ohmic density, `nohalf = True`, `Nmax_Omega = Pade_m + Pade_n + 2`)
+and writes `output/moments/A-base_line/moments_<case>.{scl,mat}.npz`.
+[`source/check.py`](./source/check.py) compares those against the symbolic method's
+moments, kept under `output/moments/A_base_line.backup/`, over all four cases and both
+projections, using the scale-invariant per-order relative error `||new - ref|| / ||ref||`
+(the meaningful metric for matrix moments, whose entries can be dominated by cancellation).
+The two methods agree to `~1e-7` (harmonic cases) and `~1e-11`–`1e-13`
+(anharmonic/classical).
+
 The remaining modules in [`source/library`](./source/library) are:
 
 ```text
 library
+├── block_sparse          # block-sparse moment engine (bath strings, Liouvillian, projections)
 ├── mkct_pade             # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
 │   │                     #   shared algebra (core), matrix GQME (matrix_gqme),
 │   │                     #   legacy scalar functions (scalar_gqme)
@@ -103,7 +140,9 @@ library
 The running scripts at the top level are:
 
 ```text
-moments.py         # compute the moments
+moments.py         # compute the moments (symbolic engine)
+run.py             # compute the moments (block-sparse engine)
+check.py           # compare the block-sparse and symbolic moments (A-base_line)
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 heom.py            # numerical reference dynamics (HEOM / extended HEOM)
 sh.py              # surface-hopping reference dynamics (FSSH)
@@ -231,6 +270,17 @@ lua build.lua --all
 
 The order is `moments -> heom -> sh -> mkct (matrix, scalar, plot) -> push`, so that the
 HEOM and surface-hopping references are available when plotting.
+
+The block-sparse moment engine (an alternative to `moments.py`, run for `A-base_line`) and
+its comparison with the symbolic moments are run directly. `check.py` reads the symbolic
+moments from `output/moments/A_base_line.backup/`, a local (gitignored) copy produced by
+`python moments.py`:
+
+```bash
+cd source
+python run.py        # block-sparse moments -> output/moments/A-base_line/
+python check.py      # compare against output/moments/A_base_line.backup/
+```
 
 Continuous integration
 ----------------------
