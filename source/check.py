@@ -130,7 +130,7 @@ def cross_check(nmax):
                 sigma_0=sigma0, theta_func=theta, eta_func=eta,
                 expval_func=ev, poly_coeffs=poly, dir=d_blk,
                 quantum=q, anharmon=a, beta=beta, verbose=False))
-            sym_poly(poly, nmax, 1, Hs, V, A, sigma0, theta, eta, ev,
+            sym_poly(poly, nmax, Hs, V, A, sigma0, theta, eta, ev,
                      njobs=1, innermax=1, quantum=q, anharmon=a,
                      beta=beta, dir=d_sym)
             fs = load_moments(os.path.join(d_sym, f"moments_{tag}.{proj}.npz"))

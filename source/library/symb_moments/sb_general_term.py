@@ -285,26 +285,6 @@ class SBGeneralTerm:
                 new_term_dict[key].op += term.op * term.bathpoly.coeff
         return list(new_term_dict.values())
 
-    @staticmethod
-    def combine_pure_system(
-        term_list: List['SBGeneralTerm'],
-        pure_system_term: 'SBGeneralTerm'
-    ) -> List['SBGeneralTerm']:
-        # Assert that the pure_system_term is a pure system term
-        str_pure_system = pure_system_term.bathpoly._str_poly()
-        assert str_pure_system == "", f"Invalid pure system term: {str_pure_system}"
-
-        # Traverse the term_list and combine the terms with the pure_system_term
-        # change inplace
-        for ii, term in enumerate(term_list):
-            if not term.bathpoly.pos_modes and not term.bathpoly.mom_modes:
-                # Found the pure system term
-                term_list[ii].op += pure_system_term.op
-
-                # break the for loop
-                break
-        return term_list
-
     def apply_iLv(
         self,
         poly_coeffs: List[complex],

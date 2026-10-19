@@ -16,9 +16,8 @@ class MomentsWriter:
     def __init__(
         self, dir, case,
         projection: Literal["scalar", "matrix"] = "scalar",
-        aux: bool = False,
     ):
-        filename = moments_filename(case, projection, aux)
+        filename = moments_filename(case, projection)
         self.filepath = Path(os.path.join(dir, filename))
         self._rows = []
 
