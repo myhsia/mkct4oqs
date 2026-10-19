@@ -26,7 +26,8 @@ secret inline. It lives only in `service.json`'s `env` and travels with the Open
 
 ## Check upstream
 
-OpenCode (international — try direct first, fall back to the proxy `10.11.50.186:1082`):
+OpenCode (international — try direct first, fall back to the proxy from the `network-access` skill,
+`env.HTTPS_PROXY` in `~/.config/opencode/service.json`):
 
 - `opencode --version`
 - Docs <https://opencode.ai/v2/docs/> and migration guide <https://opencode.ai/v2/docs/migrate-v1>
