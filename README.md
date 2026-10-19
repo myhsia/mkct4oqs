@@ -1,7 +1,7 @@
-[![Actions Status](https://github.com/myhsia/mkct4sys-bath/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/myhsia/mkct4sys-bath/actions)
-[![License](https://img.shields.io/github/license/myhsia/mkct4sys-bath)](LICENSE)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/myhsia/mkct4sys-bath)](https://github.com/myhsia/mkct4sys-bath/commits)
-[![GitHub Repo stars](https://img.shields.io/github/stars/myhsia/mkct4sys-bath)](https://github.com/myhsia/mkct4sys-bath)
+[![Actions Status](https://github.com/myhsia/mkct-oqs/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/myhsia/mkct-oqs/actions)
+[![License](https://img.shields.io/github/license/myhsia/mkct-oqs)](LICENSE)
+[![GitHub Last Commit](https://img.shields.io/github/last-commit/myhsia/mkct-oqs)](https://github.com/myhsia/mkct-oqs/commits)
+[![GitHub Repo stars](https://img.shields.io/github/stars/myhsia/mkct-oqs)](https://github.com/myhsia/mkct-oqs)
 
 Memory Kernel Coupling Theory for Spin-Boson Dynamics
 =====================================================
@@ -291,7 +291,7 @@ surface-hopping regression suite. The `data` workflow
 (moments, HEOM, MKCT, FSSH) for chosen configs and uploads per-config artifacts.
 
 _Current build status:_
-![build status](https://github.com/myhsia/mkct4sys-bath/actions/workflows/ci.yaml/badge.svg?branch=main)
+![build status](https://github.com/myhsia/mkct-oqs/actions/workflows/ci.yaml/badge.svg?branch=main)
 
 Copyright and License
 ---------------------
