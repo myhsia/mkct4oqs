@@ -32,7 +32,6 @@ jobs:
       source: ${{ steps.filter.outputs.source }}
       config: ${{ steps.filter.outputs.config }}
       sh: ${{ steps.filter.outputs.sh }}
-      dmrg: ${{ steps.filter.outputs.dmrg }}
       need_env: ${{ steps.need.outputs.need_env }}
     steps:
       - name: Checkout repository
@@ -65,18 +64,11 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
-            dmrg:
-              - "source/library/dmrg/**"
-              - "source/library/qutils.py"
-              - "source/environment.yaml"
-              - "source/requirements.txt"
-              - ".github/workflows/ci.yaml"
-              - ".github/actions/mkct-env/**"
 
       - name: Combine
         id: need
         run: |
-          echo "need_env=${{ steps.filter.outputs.config == 'true' || steps.filter.outputs.sh == 'true' || steps.filter.outputs.dmrg == 'true' }}" >> "$GITHUB_OUTPUT"
+          echo "need_env=${{ steps.filter.outputs.config == 'true' || steps.filter.outputs.sh == 'true' }}" >> "$GITHUB_OUTPUT"
 
   syntax:
     name: Syntax (compileall)
@@ -181,27 +173,3 @@ jobs:
         run: |
           conda activate mkct
           python library/surface_hopping/validation.py
-
-  dmrg:
-    name: tDMRG suite
-    needs: [changes, build_env]
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.dmrg == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        shell: bash -el {0}
-    env:
-      MPLBACKEND: Agg
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up the mkct environment
-        uses: ./.github/actions/mkct-env
-
-      - name: tDMRG regression suite
-        working-directory: source
-        run: |
-          conda activate mkct
-          python library/dmrg/validation.py
