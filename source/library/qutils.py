@@ -9,7 +9,7 @@ never imports a sub-library.
 """
 import numpy as np
 from numba import njit
-from typing import Union, Tuple
+from typing import Union, Tuple, Literal
 
 
 # ===========================================================================
@@ -23,6 +23,50 @@ def comm(A: np.ndarray, B: np.ndarray) -> np.ndarray:
         return _comm(A, B)
     elif B.ndim == 3:
         return np.array([_comm(A, b) for b in B])
+
+
+def detect_projection(A: np.ndarray,
+                      sigma_0: np.ndarray = None) -> Literal["scalar", "matrix"]:
+    """Infer the projection mode from the shape of ``A`` (and ``sigma_0``).
+
+    - ``A`` and ``sigma_0`` both ``(d, d)``: ``"scalar"`` (single operator and
+      single initial density matrix);
+    - ``A`` ``(N, d, d)``: ``"matrix"`` (an operator basis, e.g. the matrix
+      units; if ``sigma_0`` is given it must be the matching density-matrix
+      list ``(N, N, d, d)``).
+
+    A scalar ``A`` requires ``sigma_0``; a matrix ``A`` does not (the block
+    formulation absorbs ``sigma_0`` into the basis).  A mono/list mismatch or
+    any other shape raises ``ValueError``.
+    """
+    A = np.asarray(A)
+    if A.ndim == 2:
+        if sigma_0 is None:
+            raise ValueError("scalar projection requires sigma_0")
+        sigma_0 = np.asarray(sigma_0)
+        if sigma_0.ndim != 2 or sigma_0.shape != A.shape:
+            raise ValueError(
+                "A and sigma_0 must be matching (d, d) operators; got "
+                f"{A.shape} and {sigma_0.shape}.")
+        return "scalar"
+
+    if A.ndim == 3:
+        N, d, d2 = A.shape
+        if d != d2:
+            raise ValueError(
+                "A must be a list of square operators (N, d, d); got "
+                f"{A.shape}.")
+        if sigma_0 is not None:
+            sigma_0 = np.asarray(sigma_0)
+            if sigma_0.ndim != 4 or sigma_0.shape != (N, N, d, d):
+                raise ValueError(
+                    "A (N, d, d) and sigma_0 must be the matching pair "
+                    f"(N, N, d, d); got A {A.shape} and sigma_0 {sigma_0.shape}.")
+        return "matrix"
+
+    raise ValueError(
+        "A must be a single operator (d, d) or an operator list (N, d, d); "
+        f"got ndim {A.ndim}.")
 
 
 _PAULI_DICT = {
