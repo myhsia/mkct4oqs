@@ -4,7 +4,7 @@ from joblib import Parallel, delayed, parallel_config
 
 from moment.bath_mode import BathMode
 from moment.bath_polynomial import BathPolynomial
-from moment.block_sparse.apply_iLv_blocks import Key, poly_key, apply_iLv_structured
+from moment.block_sp.apply_iLv_blocks import Key, poly_key, apply_iLv_structured
 
 from typing import Dict, List, Optional, Tuple
 

@@ -79,7 +79,7 @@ class SBGeneralTerm:
         new_op = 1.j * comm(Hs, self.op)
         return [
             SBGeneralTerm(
-                op = new_op,
+                op       = new_op,
                 bathpoly = BathPolynomial(
                     coeff     = self.bathpoly.coeff,
                     pos_modes = self.bathpoly.pos_modes.copy(),
@@ -271,7 +271,7 @@ class SBGeneralTerm:
             # Check if the unique polynomials
             if key not in new_term_dict:
                 new_term = SBGeneralTerm(
-                    op = term.op.copy(),
+                    op       = term.op.copy(),
                     bathpoly = BathPolynomial(
                         coeff     = term.bathpoly.coeff,
                         pos_modes = term.bathpoly.pos_modes.copy(),

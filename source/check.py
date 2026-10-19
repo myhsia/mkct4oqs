@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """Compare the block-sparse moments with the symbolic (old) method.
 
-For the reference scenario ``A-base_line``, compare each produced
-``output/moments/A-base_line/moments_<case>.{scl,mat}.npz`` (from ``run.py``,
-the block-sparse Liouvillian) with the corresponding file in
-``output/moments/A-base_line.backup/`` (the symbolic method), for the four
+For a given prefix (default ``A_base_line``), compare each produced
+``output/moments/<prefix>/moments_<case>.{scl,mat}.npz`` (from ``moments.py
+-method block_sp``, the block-sparse Liouvillian) with the corresponding
+file in ``output/moments.backup/<prefix>/`` (the symbolic method), for the four
 cases qhm/qah/chm/cah and both projections.
 
 The two are independent implementations of the same moments.  Their agreement
@@ -29,8 +29,7 @@ sys.path.append(os.path.join(HERE, "library"))
 from fsutils import load_moments  # noqa: E402
 
 MOMENTS = os.path.join(HERE, "output", "moments")
-NEW = os.path.join(MOMENTS, "A-base_line")
-OLD = os.path.join(MOMENTS, "A-base_line.backup")
+BACKUP = os.path.join(HERE, "output", "moments.backup")
 CASES = ["qhm", "qah", "chm", "cah"]
 PROJS = ["scl", "mat"]
 RTOL = 1.0e-5
@@ -81,20 +80,24 @@ def compare(prod_npz, ref_npz, label, rtol):
 def main():
     ap = argparse.ArgumentParser(
         description = "Compare block-sparse moments with the symbolic method.")
+    ap.add_argument("--prefix", type = str, default = "A-base_line",
+                    help = "config prefix to compare (default: A_base_line)")
     ap.add_argument("--rtol", type = float, default = RTOL,
                     help = f"relative tolerance on ||new-ref||/||ref|| (default {RTOL:g})")
     args = ap.parse_args()
 
-    print(f"comparing {NEW}\n      vs  {OLD}  (rtol={args.rtol:g})")
+    new = os.path.join(MOMENTS, args.prefix)
+    old = os.path.join(BACKUP, args.prefix)
+    print(f"comparing {new}\n      vs  {old}  (rtol={args.rtol:g})")
     results = [
-        compare(os.path.join(NEW, f"moments_{case}.{proj}.npz"),
-                os.path.join(OLD, f"moments_{case}.{proj}.npz"),
+        compare(os.path.join(new, f"moments_{case}.{proj}.npz"),
+                os.path.join(old, f"moments_{case}.{proj}.npz"),
                 f"{case}.{proj}", args.rtol)
         for case in CASES for proj in PROJS
     ]
     checked = [r for r in results if r is not None]
     if not checked:
-        print("nothing to compare; run `python run.py` first")
+        print("nothing to compare; run `python moments.py -method block_sp` first")
         return 1
     ok = all(checked)
     print("PASS" if ok else "FAIL")

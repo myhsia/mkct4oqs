@@ -96,7 +96,7 @@ def apply_iLv_structured(
         # --- Classical Term 1: {O, V} U(q) bathpoly, i[V,op] on each side ---
         for a, n in poly_terms:
             new_poly = BathPolynomial(
-                coeff = a,
+                coeff     = a,
                 pos_modes = poly.pos_modes.copy(),
                 mom_modes = poly.mom_modes.copy())
             new_poly.pos_modes.extend(
@@ -115,7 +115,7 @@ def apply_iLv_structured(
                 del new_mom[k]
                 for a, n in poly_terms:
                     new_poly = BathPolynomial(
-                        coeff = mu_k * a * n,
+                        coeff     = mu_k * a * n,
                         pos_modes = poly.pos_modes.copy(),
                         mom_modes = new_mom.copy())
                     if n - 1 > 0:
