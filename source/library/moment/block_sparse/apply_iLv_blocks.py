@@ -1,7 +1,7 @@
 import numpy as np
 
-from block_sparse.bath_mode import BathMode
-from block_sparse.bath_polynomial import BathPolynomial
+from moment.bath_mode import BathMode
+from moment.bath_polynomial import BathPolynomial
 
 from typing import Dict, List, Tuple
 

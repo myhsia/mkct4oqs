@@ -10,7 +10,7 @@ Supporting source code for *Quantum and Classical Spin-Boson Dynamics with Harmo
 and Anharmonic Baths from Memory Kernel Coupling Theory*. It implements memory kernel
 coupling theory (MKCT) for the spin-boson model with quantum or classical baths and
 harmonic or quartic-anharmonic potentials: the moments are computed by two independent
-engines — a symbolic hierarchy of higher-order moments (`symb_moments`) and a block-sparse
+engines — a symbolic hierarchy of higher-order moments (`moment/symbolic`) and a block-sparse
 Liouvillian in the truncated bath-string basis (`block_sparse`) — and the resulting
 generalized quantum master equation yields the populations and the auto- and
 cross-correlation functions, benchmarked against hierarchical equations of motion (HEOM)
@@ -59,27 +59,34 @@ Repository layout
 Source code
 -----------
 
-The source code for computing the moments is located in
-[`source/library/symb_moments`](./source/library/symb_moments). The directory structure
-and a short description of the files are as follows:
+The moment codes live in [`source/library/moment`](./source/library/moment), which holds the
+modules shared by both engines and one sub-package per engine. The directory structure is as
+follows:
 
 ```text
-library/symb_moments
-├── apply_iLv.py         # wrappers for applying the Liouvillian operator and evaluating the Mori inner products
-├── bath_mode.py         # class for the bath modes Qm (Eq. 21) and Pn (Eq. 22).
-├── bath_polynomial.py   # class for the bath polynomial terms in the general term (Eq. 20)
-├── expval_bath_poly.py  # symbolic evaluation of the bath polynomial expected value using the generating function (Eq. 32)
-├── memory.py            # spectral-density integrals (theta_n, eta_n) and the joblib memory cache
-├── poly_moments.py      # the main function for computing the moments
-├── sb_general_term.py   # class for the general term (Eq. 20)
-└── writer.py            # class for writing moments to .npz (native arrays)
+library/moment
+├── bath_mode.py         # shared: bath modes Q_n/P_n (weight-family tag) and the (an)harmonic bath action
+├── bath_polynomial.py   # shared: normal ordering of bath-polynomial terms
+├── memory.py            # shared: spectral-density integrals (theta_n, eta_n) and the joblib memory cache
+├── symbolic             # the symbolic-hierarchy engine
+│   ├── apply_iLv.py         # applying the Liouvillian and the Mori inner products
+│   ├── expval_bath_poly.py  # bath expectation values via the generating function
+│   ├── poly_moments.py      # the main moment function
+│   ├── sb_general_term.py   # the general term (quantum/classical, harmonic/anharmonic)
+│   └── writer.py            # moments to .npz (native arrays)
+└── block_sparse         # the block-sparse Liouvillian engine
+    ├── apply_iLv_blocks.py  # one structured iLv application with I/Hs/V operator labels
+    ├── bath_basis.py        # the truncated bath-string basis (BFS to K_max)
+    ├── block_L.py           # the block-sparse Liouvillian and its CSR assembly
+    ├── block_moments.py     # the moment iteration and scalar/matrix projection
+    └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
 ```
 
-Two notes on [`source/library/symb_moments`](./source/library/symb_moments):
+Two notes on the moment modules:
 
-- `bath_mode.py` carries an optional **weight-family** tag on `BathMode`, used by the
+- `bath_mode.py` (shared) carries an optional **weight-family** tag on `BathMode`, used by the
   quantum anharmonic correction.
-- `sb_general_term.py` implements the quantum Liouvillian, the derived classical
+- `symbolic/sb_general_term.py` implements the quantum Liouvillian, the derived classical
   (quantum-system + classical-bath) system–bath coupling, and the thermal-variance
   linearisation of the quartic bath term.
 
@@ -91,24 +98,13 @@ flat-text `.dat` files.
 Block-sparse moments
 --------------------
 
-An independent moment engine is in
-[`source/library/block_sparse`](./source/library/block_sparse). Instead of expanding the
-symbolic hierarchy, it builds the Liouvillian in the basis of normally ordered bath
-strings truncated at total order `K_max`, assembles it as a scipy CSR matrix, and iterates
-the state to obtain the moments. It covers the same four cases (quantum/classical and
-harmonic/anharmonic) and both projections, with the projection inferred from the shape of
-the operator(s), and writes the same `moments_<case>.{scl,mat}.npz` schema.
-
-```text
-library/block_sparse
-├── bath_mode.py          # family-aware bath modes Q_n/P_n and the (an)harmonic bath action
-├── bath_polynomial.py    # normal ordering of bath-polynomial terms
-├── expval_bath_poly.py   # Gaussian (Wick/hafnian) bath expectation values
-├── apply_iLv_blocks.py   # one structured iLv application with I/Hs/V operator labels
-├── bath_basis.py         # the truncated bath-string basis (BFS to K_max)
-├── block_L.py            # the block-sparse Liouvillian and its CSR assembly
-└── block_moments.py      # the moment iteration and scalar/matrix projection
-```
+The block-sparse engine
+([`source/library/moment/block_sparse`](./source/library/moment/block_sparse)) builds the
+Liouvillian in the basis of normally ordered bath strings truncated at total order `K_max`,
+assembles it as a scipy CSR matrix, and iterates the state to obtain the moments. It covers
+the same four cases (quantum/classical and harmonic/anharmonic) and both projections, with
+the projection inferred from the shape of the operator(s), and writes the same
+`moments_<case>.{scl,mat}.npz` schema.
 
 The driver [`source/run.py`](./source/run.py) runs the block-sparse engine for the
 `A-base_line` scenario (Ohmic density, `nohalf = True`, `Nmax_Omega = Pade_m + Pade_n + 2`)
@@ -124,7 +120,7 @@ The remaining modules in [`source/library`](./source/library) are:
 
 ```text
 library
-├── block_sparse          # block-sparse moment engine (bath strings, Liouvillian, projections)
+├── moment                # moment engines: shared bath modules + symbolic/ and block_sparse/
 ├── mkct_pade             # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
 │   │                     #   shared algebra (core), matrix GQME (matrix_gqme),
 │   │                     #   legacy scalar functions (scalar_gqme)
