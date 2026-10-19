@@ -78,16 +78,11 @@ def load_npz(path):
     return data["t"], data["y"]
 
 
-def moments_filename(case: str, projection: str = "matrix",
-                     aux: bool = False) -> str:
-    """Canonical moments data filename.
-
-    ``moments_<case>.{mat,scl}.npz`` for the Omega moments and
-    ``auxmoments_<case>.{mat,scl}.npz`` for the Psi (auxiliary) moments,
+def moments_filename(case: str, projection: str = "matrix") -> str:
+    """Canonical moments data filename ``moments_<case>.{mat,scl}.npz``,
     where ``projection`` is ``"matrix"`` (``mat``) or ``"scalar"`` (``scl``).
     """
-    stem = ("auxmoments_" if aux else "moments_") + case
-    return f"{stem}.{'scl' if projection == 'scalar' else 'mat'}.npz"
+    return f"moments_{case}.{'scl' if projection == 'scalar' else 'mat'}.npz"
 
 
 def save_moments(path, arr) -> None:

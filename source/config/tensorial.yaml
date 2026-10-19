@@ -2,7 +2,6 @@
 # Same parameter set as 17-matrix_mkct_formalism/params.yaml, truncated to
 # Nmax_Omega = 22 orders (the range validated against that project).
 Nmax_Omega: 22
-Nmax_tilde_Omega: 0
 # Bath-string truncation (max total order). Omit to default to deg*Nmax_Omega.
 depth: 22
 # System-bath coupling H_SB = V (a0 + a1 q + a2 q^2 + ...), numpy order.
