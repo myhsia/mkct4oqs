@@ -1,8 +1,8 @@
 import numpy as np
 import scipy.sparse as sps
 
-from moment.block_sparse.bath_basis import BathStringBasis, key_order, _apply_many
-from moment.block_sparse.apply_iLv_blocks import apply_iLv_structured
+from moment.block_sp.bath_basis import BathStringBasis, key_order, _apply_many
+from moment.block_sp.apply_iLv_blocks import apply_iLv_structured
 
 from tqdm import tqdm
 from typing import Dict, List, Optional, Tuple
@@ -67,7 +67,7 @@ class BlockLiouvillian:
         Ns = Hs.shape[0]
 
         if apply_fn is None:
-            from moment.block_sparse.bath_basis import key_to_poly
+            from moment.block_sp.bath_basis import key_to_poly
 
             def apply_fn(key):
                 poly = key_to_poly(key)

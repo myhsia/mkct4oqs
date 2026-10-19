@@ -79,18 +79,15 @@ The user-facing README is at the repository root (`README.md`; the code undernea
 described there with root-relative links, and the drivers run from `./source`). Running
 scripts in `./source`:
 
-- `moments.py` — compute the moments (symbolic hierarchy) for the four cases in both projections
-  (`moments_<case>.{mat,scl}.npz`); also writes the four bath-kernel families to
+- `moments.py` — compute the moments for the four cases in both projections
+  (`moments_<case>.{mat,scl}.npz`) with either engine, selected by `-method`: `block_sp`
+  (default; the block-sparse Liouvillian in the truncated bath-string basis) or `symbolic`
+  (the symbolic hierarchy).  It also writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
-- `run.py` — the block-sparse moment engine (the alternative to `moments.py`): builds the
-  Liouvillian in the truncated bath-string basis and iterates it, for the four cases and both
-  projections (the projection is inferred by `detect_projection`), writing the same
-  `output/moments/<prefix>/moments_<case>.{scl,mat}.npz` schema.  Currently `RUNLIST =
-  ["A-base_line"]` (Ohmic, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`).
-- `check.py` — compares the block-sparse `A-base_line` moments with the symbolic method's
-  (`output/moments/A_base_line.backup/`) over all four cases and both projections, using the
-  scale-invariant per-order relative error; the backup is a local, gitignored artifact made
-  from `python moments.py`.
+- `check.py` — compares the block-sparse `output/moments/<prefix>/` against the symbolic
+  method's `output/moments.backup/<prefix>/` over the four cases and both projections, using
+  the scale-invariant per-order relative error; the backup is a local, gitignored artifact
+  made with `python moments.py -method symbolic`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments_<case>.mat.npz`) exist, otherwise the
   **scalar** path (autocorrelation only) when only the scalar moments
@@ -144,7 +141,7 @@ Library in `./source/library`:
   `bath_polynomial.py`, `memory.py`) and one sub-package per engine:
   - `symbolic/` — the symbolic hierarchy (Liouvillian, bath modes, generating function):
     `poly_moments.py`, `apply_iLv.py`, `sb_general_term.py`, `expval_bath_poly.py`, `writer.py`.
-  - `block_sparse/` — the block-sparse Liouvillian: the truncated bath-string basis
+  - `block_sp/` — the block-sparse Liouvillian: the truncated bath-string basis
     (`bath_basis.py`, BFS to `K_max`), one structured iLv application with `I`/`Hs`/`V` operator
     labels (`apply_iLv_blocks.py`), the CSR assembly (`block_L.py`), the unified scalar/matrix
     moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
@@ -208,18 +205,20 @@ Library in `./source/library`:
   physical coefficient `a = anharmon * sqrt(7/6)`.
 - **Coding style** (all Python code in the repository, not just the moment modules): spaces
   around `=` in keyword arguments and decorator parameters (`BathMode(sig = -1, n = ...)`,
-  `key = lambda x: (x.n, x.fam)`, `@dataclass(frozen = True, slots = True)`), one parameter per
+  `key = lambda x: (x.n, x.fam)`, `@dataclass(frozen = True, slots = True)`), with consecutive
+  keyword-argument lines of a call aligning their `=` to one column; one parameter per
   line in multi-line signatures with `) -> type` on the closing line, and a `# %%` marker at the
-  top of a module.
-- **Block-sparse moments** (`moment/block_sparse/`, `run.py`): an independent engine that builds the
+  top of a module.  File trees/tables align their inline comments to a common column, and a
+  related group of imports aligns the `import` keyword.
+- **Block-sparse moments** (`moment/block_sp/`, `moments.py -method block_sp`): an independent engine that builds the
   Liouvillian in the truncated bath-string basis and iterates it.  The projection is inferred by
   `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
   truncated at `K_max` (default `deg*Nmax_Omega`; exact for the first `Nmax_Omega` moments).
   The bath-string BFS is parallelized with joblib (`njobs`/`innermax`, chunked and
   order-preserving); the scipy CSR assembly and matvec stay serial, which bounds the speedup
   (~1.4x on this 8-core machine).
-  `check.py` compares `output/moments/A_base_line` (block) with
-  `output/moments/A_base_line.backup` (symbolic) by `||new-ref||/||ref||` per order.
+  `check.py` compares `output/moments/<prefix>` (block) with
+  `output/moments.backup/<prefix>` (symbolic) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
   factors of the papers are doubled — `LSBM` has `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z`; `QSBM`
   (config `K-linear_quad`) has `H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|`. The config keys
@@ -260,12 +259,11 @@ python FIG2@reference.py   #    reference-scenario comparison figure (compare@A_
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
 
-Block-sparse moments (the alternative engine, run for `A-base_line`) and their comparison with
-the symbolic moments:
+Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
 ```bash
-python run.py             # -> output/moments/A-base_line/
-python check.py           # vs output/moments/A_base_line.backup/
+python moments.py -method block_sp    # -> output/moments/<prefix>/
+python check.py --prefix A-base_line      # vs output/moments.backup/<prefix>/
 ```
 
 Temporary tDMRG reference (not in `build.lua`; not part of the article): runs MPS/TDVP dynamics for
@@ -489,7 +487,8 @@ a fresh local env agree.
 
 Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one job per
 `<config> × <leg>` where the legs are `mkct` (which computes the moments first), `heom`, `sh`, and
-`dmrg`. Each job uploads a `data-<config>-<leg>` artifact holding `moments/<config>/` and
+`dmrg`. The moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
+Each job uploads a `data-<config>-<leg>` artifact holding `moments/<config>/` and
 `data/<config>/`. The workflow runs:
 
 - manually (`workflow_dispatch`) for a chosen `methods` value and `configs` list (default: the whole
