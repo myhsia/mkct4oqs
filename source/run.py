@@ -11,10 +11,10 @@ projections: scalar (``basis_mono``/``sigma_0_mono``) and tensorial (the four
 matrix units ``E_ij``; ``block_moments`` infers the projection from the shape).
 For each prefix the moments go to
 ``output/moments/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
-schema); validate with ``python check.py``.
+schema) and the bath kernels to ``output/data/<prefix>/bathker.npz``.
 
 Usage:
-    python run.py [--depth K]
+    python run.py [-njobs J] [-inner_max_num_threads T]
 """
 # %%
 # 1. Requirements
@@ -31,12 +31,17 @@ from moment.block_sparse.expval_bath_poly import expval_BathPoly
 from moment.memory import memory_cache
 
 
-## 2. Arguments
-parser = argparse.ArgumentParser(description = "Block-sparse moments.")
-parser.add_argument("--depth", type = int, default = None,
-                    help = "bath-string truncation K_max "
-                         "(default: params['depth'] or deg*Nmax_Omega)")
+## 2. Arguments for joblib
+parser = argparse.ArgumentParser(
+    description = "Parse command-line arguments for job settings.")
+# Define expected arguments
+parser.add_argument("-njobs", type = int, default = -1,
+                    help = "Number of jobs to run in parallel")
+parser.add_argument("-inner_max_num_threads", type = int, default = 1,
+                    help = "Max number of threads per job")
 args = parser.parse_args()
+njobs = args.njobs
+inner_max_num_threads = args.inner_max_num_threads
 
 
 # 3. Common Configurations
@@ -82,6 +87,8 @@ def main(prefix: str):
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
     ####    Parameters adapted from https://doi.org/10.1063/5.0134700.
+    # In the convention of this file, poly_coeffs has the dimension of energy,
+    # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
     alp0          = lambd * theta_B**2
     alp1          = -(2.0 * lambd * wB)**0.5 * theta_B**2
     alp2          = 0.5 * wB * (theta_B**2 - 1.0)
@@ -99,10 +106,8 @@ def main(prefix: str):
 
 
     # 5. Calculation Cases
-    deg = len(poly_coeffs) - 1
-    # precedence: CLI --depth  >  params['depth']  >  deg*Nmax_Omega
-    kmax = (args.depth if args.depth is not None
-            else params.get("depth", deg * Nmax_Omega))
+    # bath-string truncation K_max (default deg*Nmax_Omega)
+    kmax = params.get("depth", (len(poly_coeffs) - 1) * Nmax_Omega)
     # The projection mode is inferred from the shapes of _A and _sigma_0.
     cases = [
         (True,  0.0,      basis_mono, sigma_0_mono),
@@ -116,19 +121,31 @@ def main(prefix: str):
     ]
     for _quantum, _anharmon, _A, _sigma_0 in cases:
         block_moments(
-            poly_coeffs,
-            Nmax_Omega,
-            Hs, V, _A, _sigma_0,
+            Nmax_Omega, kmax,
+            njobs, inner_max_num_threads,
+            Hs, V, _A, _sigma_0, poly_coeffs,
             lambda n, fa = 0, fb = 0: theta(n, fa, fb),
             lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,
                                           fa = fa, fb = fb),
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
             quantum = _quantum, anharmon = _anharmon, beta = beta,
-            dir = "./output/moments/" + prefix,
-            K_max = kmax)
+            dir = "./output/moments/" + prefix)
 
 
-# 6. Running list
+    # 6. Bath kernels
+    ns       = np.arange(Nmax_Omega)
+    theta_k  = np.array([theta(n, 0, 0) for n in ns])
+    etaq_k   = np.array([eta(n, quantum = True,  fa = 0, fb = 0) for n in ns])
+    etaq01_k = np.array([eta(n, quantum = True,  fa = 0, fb = 1)
+                         if n >= 1 else np.nan for n in ns])
+    etac_k   = np.array([eta(n, quantum = False, fa = 0, fb = 0) for n in ns])
+    outdir = "./output/data/" + prefix
+    ensure_dir(outdir)
+    np.savez(outdir + "/bathker.npz", n = ns, theta = theta_k,
+             eta_q = etaq_k, eta_q_01 = etaq01_k, eta_c = etac_k)
+
+
+# Define the running demo list
 RUNLIST = [
     "A-base_line",
 ]

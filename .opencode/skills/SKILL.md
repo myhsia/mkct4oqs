@@ -339,7 +339,9 @@ moments through a different representation and is validated against the symbolic
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
   ordered strings reachable by repeated `iLv` up to total order `K_max` (`closure=True`
   instead iterates to a fixed point, for propagation). Family 1 is the `coth` thermal weight
-  of the quantum anharmonic correction.
+  of the quantum anharmonic correction. The BFS is parallelized with joblib
+  (`njobs`/`innermax`, chunked, order-preserving); the CSR assembly/matvec are serial
+  (measured ~1.4x on 8 logical cores).
 - **Structured `iLv`** (`apply_iLv_blocks.py`): one application maps `G x poly` to
   `(new_key, A, B) -> c` with the system-operator slots `A, B in {I, Hs, V}` (so
   `op -> A @ op @ B`), without materialising the operators. The quantum `iLSB` is
@@ -356,8 +358,8 @@ moments through a different representation and is validated against the symbolic
   from `A`/`sigma_0` via `detect_projection`; it iterates `x_{n+1} = L x_n` and projects
   either as a scalar covector `phi . x_n` or onto the operator basis
   (`Omega_n[j,i] = sum_alpha <alpha> Tr(G_alpha^(j) A_i^dagger)`), writing the canonical
-  `moments_<case>.{scl,mat}.npz`. `K_max` defaults to `deg*Nmax_Omega`; `njobs`/`innermax`
-  are accepted only for signature parity with `poly_moments`.
+  `moments_<case>.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
+  default).
 - **Driver and validation**: `run.py` targets `A-base_line` (Ohmic `J`, `nohalf=True`,
   `Nmax_Omega = Pade_m + Pade_n + 2`); `check.py` compares
   `output/moments/A_base_line` (block) with `output/moments/A_base_line.backup` (symbolic)
@@ -379,13 +381,16 @@ moments through a different representation and is validated against the symbolic
 - The block-sparse engine (`run.py`, `moment/block_sparse/`) writes the same schema; its projection is
   inferred by `detect_projection` (single `(d,d)` operator vs `(N,d,d)` list), and the bath
   strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
-  `Nmax_Omega` moments).  `check.py` compares `output/moments/A_base_line` (block) with
+  `Nmax_Omega` moments).  The BFS runs in parallel with joblib
+  (`-njobs`/`-inner_max_num_threads`); the CSR phases are serial.  `check.py` compares
+  `output/moments/A_base_line` (block) with
   `output/moments/A_base_line.backup` (symbolic, a local gitignored artifact) by
   `||new-ref||/||ref||` per order.
-- **Moment-module style** (`library/moment/`): spaces around `=` in keyword arguments and
-  decorator parameters (`BathMode(sig = -1, n = ...)`, `key = lambda x: (x.n, x.fam)`,
-  `@dataclass(frozen = True, slots = True)`), one parameter per line in multi-line signatures
-  with `) -> type` on the closing line, and a `# %%` marker at the top.
+- **Coding style** (all Python code in the repository, not just the moment modules): spaces
+  around `=` in keyword arguments and decorator parameters (`BathMode(sig = -1, n = ...)`,
+  `key = lambda x: (x.n, x.fam)`, `@dataclass(frozen = True, slots = True)`), one parameter per
+  line in multi-line signatures with `) -> type` on the closing line, and a `# %%` marker at the
+  top of a module.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified

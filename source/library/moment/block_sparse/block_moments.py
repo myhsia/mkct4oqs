@@ -24,22 +24,22 @@ def _case_tag(quantum: bool, anharmon: float) -> str:
 
 
 def block_moments(
-    poly_coeffs: Optional[List[complex]],
     Nmax_Omega: int,
+    K_max: Optional[int],
+    njobs: int,
+    innermax: int,
     Hs: np.ndarray,
     V: np.ndarray,
     A: np.ndarray,
     sigma_0: Optional[np.ndarray] = None,
+    poly_coeffs: Optional[List[complex]] = None,
     theta_func: Optional[Callable[[int], complex]] = None,
     eta_func: Optional[Callable[[int], complex]] = None,
     expval_func: Optional[Callable[[str], complex]] = None,
-    njobs: int = -1,          # accepted for parity with poly_moments; unused here
-    innermax: int = 1,        # accepted for parity with poly_moments; unused here
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
     dir: str = "./",
-    K_max: Optional[int] = None,
     verbose: bool = True,
 ) -> List[complex]:
     """Moments Omega_n from the block-sparse Liouvillian (both projections).
@@ -77,7 +77,8 @@ def block_moments(
 
     L = BlockLiouvillian.build(
         K_max, Nmax_Omega, Hsp, V, poly_coeffs, theta_func,
-        progress = verbose, quantum = quantum, anharmon = anharmon, beta = beta)
+        progress = verbose, quantum = quantum, anharmon = anharmon, beta = beta,
+        njobs = njobs, innermax = innermax)
 
     basis = L.basis
     Ns = L.dim
