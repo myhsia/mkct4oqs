@@ -10,32 +10,10 @@ metadata:
 
 ## Repository rules
 
-- **Preserve the user's uncommitted changes.** If `git status` shows uncommitted changes you did
-  not make, treat them as the user's intentional edits: never discard, revert, overwrite, or "fix"
-  them back; build on top of them, and if they cause a problem (e.g., a compile overfull), flag it
-  instead of silently undoing.
-- **Keep these guides in sync (routine).** At the end of every task, review whether `AGENTS.md`
-  and this `SKILL.md` need updating (new/changed files/scripts, commands, conventions,
-  figures/plotting, pitfalls) and update them as part of the same task.
-- Prefer `gh` (authenticated GitHub CLI) for remote/GitHub operations (`gh repo view`, `gh pr`,
-  `gh issue`, `gh release`, `gh run`, `gh api`); use `git` for local add/commit/push.
-- Manuscript writing and LaTeX conventions are recorded in `AGENTS.md` (Manuscript -> Writing style):
-  impersonal prose, label-strong cross-references, no `\,`/em dashes/code-like strings, and the
-  house math-source spacing (spaces around relations/operators, unbraced single-token `\frac`
-  and sub/superscripts/`\text`), `\ab` delimiters only for tall content (large operator, or a
-  `\hat` on an ascender or raised into an exponent, or `^\dagger`; plain for `\hat` on a
-  baseline non-ascender), sized `\ab`/`\ab\big`/`\ab*` accordingly, never bare `\left...\right`,
-  `& =` alignment tabs, column-aligned matrices/tables in the source, and
-  labelled matrices via `kbordermatrix` (`nicematrix` is incompatible with RevTeX; its source
-  layout is exempt from column-alignment and left as is). Display environments: `multline`
-  for a single formula split at a binary operator, `align` for multi-relation/labelled-case
-  displays, `dcases` for identical-operator case distinctions, and `psmallmatrix` for
-  pure-numerical matrices. Reciprocals are written as negative powers (`\omega^{-1}`, not the
-  `1/` slash), a literal nested `\frac`-in-`\frac` is avoided, and inline derivatives use `\odv`.
-  Wick-contraction diagrams use the `simplewick` package (`\contraction`/`\bcontraction`, with
-  explicit rises and pre-args). Single-letter superscript labels that could read as powers are
-  parenthesized and upright (`\eta_n^{\text{(q)}}`, `\bm\Omega_n^{\text{(P)}}`); multi-letter
-  labels (`^\text{bath}`, `^\text{anh}`) stay unparenthesized.
+Shared conventions (repo etiquette, Python style, the git/PR workflow, LaTeX writing and source
+style, tooling/upkeep, local/CI parity) live in the workspace `repo-rules` skill.
+
+Project-specific figure layout:
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
   For a single-window (2-entry `xlims`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
@@ -56,13 +34,8 @@ metadata:
   display (`equation` environment to `\[…\]`, `align/multline` environment to `align*/multline*` environment, etc.), and downgrade any `\label` whose reference is later removed.
   Floats always use `[htbp]`, never `[tbp]`; full-width floats are a `figure` env inside
   `\onecolumngrid`/`\twocolumngrid`, never `figure*`. A figure may be stubbed with `example-image.pdf`.
-- **Push and pull-request status.** After any push, check the run (`gh run list`, `gh run watch <id>`,
-  `gh pr checks <n>`) and report it. Dependabot version-update PRs are approved and merged directly
-  once the checks pass; every other PR is analyzed and brought to the user for a decision.
-- **Local/CI parity.** CI builds the same `mkct` environment from `source/environment.yaml` (same
-  interpreter pin, channels, `requirements.txt`) and runs the same commands as locally; when a
-  dependency, validation suite, the interpreter pin/channels, or the conda interface changes, update
-  both the local setup and `.github/workflows/ci.yaml` in the same change.
+
+(Push and pull-request status and local/CI parity: see the workspace `repo-rules` skill.)
 
 ## Background
 
@@ -367,13 +340,7 @@ moments through a different representation and is validated against the symbolic
   `output/moments/<prefix>` (block) with
   `output/moments.backup/<prefix>` (symbolic, a local gitignored artifact) by
   `||new-ref||/||ref||` per order.
-- **Coding style** (all Python code in the repository, not just the moment modules): spaces
-  around `=` in keyword arguments and decorator parameters (`BathMode(sig = -1, n = ...)`,
-  `key = lambda x: (x.n, x.fam)`, `@dataclass(frozen = True, slots = True)`), with consecutive
-  keyword-argument lines of a call aligning their `=` to one column; one parameter per
-  line in multi-line signatures with `) -> type` on the closing line, and a `# %%` marker at the
-  top of a module.  File trees/tables align their inline comments to a common column, and a
-  related group of imports aligns the `import` keyword.
+- **Coding style**: see the workspace `repo-rules` skill.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified
