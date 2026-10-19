@@ -1,13 +1,15 @@
 #!/usr/bin/env python
-"""Compare the produced moments against the reference, and (optionally)
-cross-check the four cases against the former symbolic method.
+"""Compare the produced block-sparse moments against the reference, and
+(optionally) cross-check the four cases against the former symbolic method.
 
-Default mode: compare the produced ``moments_<case>.{scl,mat}.npz`` against
-``reference/moments.{scl,mat}.npz`` (npz against npz).  Both use the canonical
-``fsutils`` schema (key ``moments``, native shape ``(N,)`` or ``(N, d, d)``);
-the first N orders are compared (N = number of orders produced).  The reference
-was stored with 10 significant decimals, so the tolerance has an absolute floor
-of 1e-11 to absorb the print quantisation.
+Default mode: compare the produced ``output/moments/<prefix>/moments_<case>.
+{scl,mat}.npz`` against the validated reference ``test_sparse/reference/
+moments.{scl,mat}.npz`` (npz against npz).  The scalar reference comes from the
+``scalar`` prefix and the tensorial one from the ``tensorial`` prefix (two
+distinct validated models); the first N orders are compared (N = produced).
+Both use the canonical ``fsutils`` schema (key ``moments``, native shape
+``(N,)`` or ``(N, d, d)``); the reference was stored with 10 significant
+decimals, so the tolerance has an absolute floor of 1e-11.
 
 ``--cross-check`` instead recomputes the four cases (qhm/qah/chm/cah, scalar and
 matrix) with both ``block_sparse`` and ``symb_moments`` at a small order and
@@ -22,10 +24,13 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, os.pardir, "library"))
+sys.path.append(os.path.join(HERE, "library"))
 
 from fsutils import load_moments  # noqa: E402
 
+MOMENTS = os.path.join(HERE, "output", "moments")
+REF     = os.path.join(HERE, "test_sparse", "reference")
+PREFIX  = {"scl": "scalar", "mat": "tensorial"}
 RTOL, ATOL = 1.0e-8, 1.0e-11
 
 
@@ -64,15 +69,6 @@ def compare(prod_npz, ref_npz, label):
     return ok
 
 
-def _import_runner(name):
-    import importlib.util
-    path = os.path.join(HERE, name + ".py")
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def _tag(quantum, anharmon):
     return ("qah" if quantum and anharmon != 0 else "qhm" if quantum
             else "cah" if anharmon != 0 else "chm")
@@ -82,40 +78,66 @@ def cross_check(nmax):
     """Recompute qhm/qah/chm/cah (scalar + matrix) with block_sparse and
     symb_moments using the same kernels/model, then compare."""
     import tempfile
-    from block_sparse.block_moments import block_moments, block_tensor_moments
+    import mpmath as mp
+    from qutils import Pauli, basis
+    from fsutils import load_config
+    from symb_moments.memory import memory_cache
     from symb_moments.poly_moments import poly_moments as sym_poly
+    from block_sparse.expval_bath_poly import expval_BathPoly
+    from block_sparse.block_moments import block_moments
 
-    rs, rm = _import_runner("run_scl"), _import_runner("run_mat")
+    basis_mono = Pauli("x") / 2
+    sigma_0_mono = basis(2, 0, kind = "ketbra")
+    basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                           basis(2, (1, 0)), basis(2, (1, 1))])
+
+    def setup(name):
+        params   = load_config(name, config_dir = os.path.join(HERE, "config"))
+        rescale  = params["scale"]
+        lambd, wD = params["lambd"], params["wD"]
+        Delta, Omega, beta = params["Delta"], params["Omega"], params["beta"]
+        anharmon = float(params["anharmon"] * mp.sqrt(7 / 6))
+        beta /= rescale
+        wD, Delta, Omega, anharmon = [x * rescale
+                                      for x in [wD, Delta, Omega, anharmon]]
+        theta, eta, wrapper = memory_cache(
+            J_mp            = lambda w: 2 * lambd * w * mp.exp(-w / wD),
+            rescale         = rescale,
+            beta            = beta,
+            expval_BathPoly = expval_BathPoly,
+            quadratic       = False,
+            cache_dir       = os.path.join(HERE, "output", "cache", name),
+        )
+        Hs = Delta / 2 * Pauli("z") + Omega / 2 * Pauli("x")
+        V  = Pauli("z") / 2
+        return params, theta, eta, wrapper, beta, anharmon, Hs, V
+
     ok = True
-    for mod, proj, kernel in [(rs, "scl", block_moments),
-                              (rm, "mat", block_tensor_moments)]:
-        PH = mod.PH
-        theta, eta = mod.theta, mod.eta
-        poly = mod.PARAMS.get("poly_coeffs", [1, 0])
-        ah = PH["anharmon"]
-        if proj == "mat":
-            Hs, V, A = rm.build_model()
-            sigma0 = np.einsum("iyk,jxk->ijxy", A, A)
-        else:
-            Hs, V, A, sigma0 = rs.build_model()
+    for name, proj in [("scalar", "scl"), ("tensorial", "mat")]:
+        params, theta, eta, wrapper, beta, ah, Hs, V = setup(name)
+        poly = params.get("poly_coeffs", [1, 0])
         for q, a in [(True, 0.0), (True, ah), (False, 0.0), (False, ah)]:
             tag = _tag(q, a)
-            ev = lambda s, _q=q: mod.expval_bath_poly_wrapper(s, _q)
+            ev = lambda s, _q=q: wrapper(s, _q)
             d_blk, d_sym = tempfile.mkdtemp(), tempfile.mkdtemp()
-            extra = (dict(A_list = A) if proj == "mat"
-                     else dict(mu = A, sigma_0 = sigma0))
-            mb = np.asarray(kernel(
-                K_max = nmax, Nmax_Omega = nmax, Hs = Hs, V = V, theta_func = theta,
-                eta_func = eta, expval_func = ev, poly_coeffs = poly, dir = d_blk,
-                quantum = q, anharmon = a, beta = PH["beta"], verbose = False, **extra))
+            if proj == "scl":
+                A, sigma0 = basis_mono, sigma_0_mono
+            else:
+                A = basis_list
+                sigma0 = np.einsum("iyk,jxk->ijxy", A, A)
+            mb = np.asarray(block_moments(
+                K_max = nmax, Nmax_Omega = nmax, Hs = Hs, V = V, A = A,
+                sigma_0 = sigma0, theta_func = theta, eta_func = eta,
+                expval_func = ev, poly_coeffs = poly, dir = d_blk,
+                quantum = q, anharmon = a, beta = beta, verbose = False))
             sym_poly(poly, nmax, 1, Hs, V, A, sigma0, theta, eta, ev,
                      njobs = 1, innermax = 1, quantum = q, anharmon = a,
-                     beta = PH["beta"], dir = d_sym)
+                     beta = beta, dir = d_sym)
             fs = load_moments(os.path.join(d_sym, f"moments_{tag}.{proj}.npz"))
             diff = float(np.max(np.abs(mb - fs)))
             good = diff < 1.0e-10
             ok &= good
-            print(f"[cross {proj}] {tag}: max|block - symb| = {diff:.3e}"
+            print(f"[cross {proj}/{name}] {tag}: max|block - symb| = {diff:.3e}"
                   f"{'' if good else '   <-- FAIL'}")
     return ok
 
@@ -143,8 +165,9 @@ def main():
         else [args.projection]
     results = [
         compare(
-            os.path.join(HERE, f"moments_{args.case}.{proj}.npz"),
-            os.path.join(HERE, "reference", f"moments.{proj}.npz"),
+            os.path.join(MOMENTS, PREFIX[proj],
+                         f"moments_{args.case}.{proj}.npz"),
+            os.path.join(REF, f"moments.{proj}.npz"),
             proj,
         )
         for proj in projections
