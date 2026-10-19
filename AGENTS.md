@@ -15,13 +15,13 @@ Scientific background, MKCT theory, and the former/current work are described in
 ## Daily upkeep (`opencode-hpc-update`)
 
 Not a scheduled job and never runs on its own --- it rides along with a message. When a user message
-arrives, quietly consult `.opencode/scripts/update-due.sh` (from the repository root). If it prints
+arrives, quietly consult `../.opencode/scripts/update-due.sh` (from the workspace root). If it prints
 `DUE`, load the `opencode-hpc-update` skill, refresh the config, and stamp the day with
-`.opencode/scripts/update-due.sh --mark`; otherwise carry on normally, without mentioning it.
+`../.opencode/scripts/update-due.sh --mark`; otherwise carry on normally, without mentioning it.
 
 Timing is Asia/Shanghai (GMT+0800), at most once per calendar day: due from 17:00 onward on a day not
 yet checked, or immediately on the next day's first message if a whole day passed with no session.
-The last check date is kept in `.opencode/.update-check` (gitignored).
+The last check date is kept in `../.opencode/.update-check` (gitignored).
 
 ## Session upkeep (`session-hygiene`)
 
@@ -54,7 +54,7 @@ session a `type(things): …` title (rename any agent auto-title that does not c
 
 ## opencode (v2)
 
-`opencode.json` is kept in strict v2 form. `permissions` is an ordered array of
+`../opencode.json` is kept in strict v2 form. `permissions` is an ordered array of
 `{action, resource, effect}` rules (the `edit` guard on restricted paths plus the matching `shell`
 guard on `rm`); v2 names the shell action `shell`, not `bash`. `compaction` tunes context handling
 (`auto: true`, `keep.tokens: 60000` kept verbatim beside the summary, `buffer: 25000` tokens kept
