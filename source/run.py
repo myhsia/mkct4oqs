@@ -16,7 +16,7 @@ prefix the moments go to
 schema); validate with ``python check.py``.
 
 Usage:
-    python run.py [--nmax N] [--depth K]
+    python run.py [--depth K]
 """
 # %%
 # 1. Requirements
@@ -35,8 +35,6 @@ from block_sparse.block_moments import block_moments
 
 ## 2. Arguments
 parser = argparse.ArgumentParser(description="Block-sparse moments.")
-parser.add_argument("--nmax", type=int, default=None,
-                    help="number of moments (default: params['Nmax_Omega'])")
 parser.add_argument("--depth", type=int, default=None,
                     help="bath-string truncation K_max "
                          "(default: params['depth'] or deg*Nmax_Omega)")
@@ -64,7 +62,7 @@ def main(prefix: str):
     params      = load_config(prefix)
     linear      = params["linear"]
     quadratic   = params["quadratic"]
-    Nmax_Omega  = args.nmax if args.nmax is not None else params["Nmax_Omega"]
+    Nmax_Omega  = params["Pade_m"] + params["Pade_n"] + 2
     rescale     = params["scale"]
     lambd       = params["lambd"]
     theta_B     = params["theta_B"]

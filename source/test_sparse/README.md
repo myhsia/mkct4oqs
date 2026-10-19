@@ -19,7 +19,7 @@ This directory holds the validated reference data used by `../check.py`:
 ## Run (from `source/`)
 
 ```bash
-python run.py                    # both prefixes, four cases each (default Nmax = 22)
-python check.py                  # qhm vs reference
+python run.py                    # both prefixes, four cases each (Nmax = Pade_m + Pade_n + 2)
+python check.py                  # qhm vs reference (first 22 validated orders)
 python check.py --cross-check    # four cases vs symb_moments (nmax = 6)
 ```
