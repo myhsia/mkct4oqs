@@ -32,7 +32,7 @@ Repository layout
 .
 ├── .github/                 # CI: ci.yaml (checks), data.yaml (heavy data),
 │   └── actions/mkct-env/    #   and the cached-conda-environment composite action
-├── .opencode/               # agent skills and upkeep scripts
+├── .opencode/               # the physics skill (workflow scripts live in the workspace root)
 ├── context/                 # manuscript sources (draft, figures, bibliography)
 ├── source/                  # all code and drivers (the working directory)
 │   ├── build.lua
@@ -50,8 +50,7 @@ Repository layout
 │   └── library/             # the libraries (see below)
 ├── AGENTS.md                # maintainer notes and conventions
 ├── LICENSE
-├── README.md
-└── opencode.json
+└── README.md
 ```
 
 Source code
