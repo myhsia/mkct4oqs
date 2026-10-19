@@ -26,11 +26,11 @@ import numpy as np
 import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from fsutils import load_config
-from qutils import Pauli, basis, parse_coeffs
-from symb_moments.memory import memory_cache
-from block_sparse.expval_bath_poly import expval_BathPoly
+from fsutils import load_config, ensure_dir
+from qutils import spin_boson, Pauli, basis, ohmic_J, parse_coeffs
 from block_sparse.block_moments import block_moments
+from block_sparse.expval_bath_poly import expval_BathPoly
+from symb_moments.memory import memory_cache
 
 
 ## 2. Arguments
@@ -79,8 +79,9 @@ def main(prefix: str):
     wC, Delta, epsilon, wB, anharmon = [x * rescale \
                                 for x in [wC, Delta, epsilon, wB, anharmon]]
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    Hs = epsilon / 2 * Pauli("z") + Delta / 2 * Pauli("x")
-    V  = Pauli("z") / 2
+    Hs, V = spin_boson(
+        model   = "QSBM" if quadratic else "LSBM",
+        epsilon = epsilon, Delta = Delta, nohalf = False)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
@@ -96,9 +97,10 @@ def main(prefix: str):
         rescale         = rescale,
         beta            = beta,
         expval_BathPoly = expval_BathPoly,
-        quadratic       = False,
+        quadratic       = quadratic,
         cache_dir       = "./output/cache/" + prefix,
     )
+
 
     # 5. Calculation Cases
     deg = len(poly_coeffs) - 1
@@ -135,9 +137,8 @@ RUNLIST = [
     "scalar",
     "tensorial",
 ]
-
 if __name__ == "__main__":
     for prefix in RUNLIST:
-        main(prefix)
+        main(prefix = prefix)
 
 # %%
