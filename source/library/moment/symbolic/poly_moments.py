@@ -69,7 +69,7 @@ def poly_moments(
     projection = detect_projection(A, sigma_0)
 
     # The zeroth order term, the mu operator
-    zeroth_terms = [SBGeneralTerm(op=np.asarray(A), bathpoly=BathPolynomial())]
+    zeroth_terms = [SBGeneralTerm(op = np.asarray(A), bathpoly = BathPolynomial())]
 
     # The iLv_nth_mu terms
     iLv_nth_mu = deepcopy(zeroth_terms)

@@ -58,7 +58,7 @@ def expval_BathPoly(bp_str: str, theta: type_i2c, eta: type_i2c,
     r = len(types)
 
     # two-point function between distinct modes
-    G = np.empty((r, r), dtype=np.complex128)
+    G = np.empty((r, r), dtype = np.complex128)
     for a, (sa, na, fa) in enumerate(types):
         for b, (sb, nb, fb) in enumerate(types):
             s = na + nb
@@ -69,7 +69,7 @@ def expval_BathPoly(bp_str: str, theta: type_i2c, eta: type_i2c,
             else:
                 G[a, b] = 0.0
 
-    @lru_cache(maxsize=None)
+    @lru_cache(maxsize = None)
     def wick(mt):
         # pair the first remaining mode with every partner it can contract with;
         # the partner-type multiplicity is the number of ways to choose it

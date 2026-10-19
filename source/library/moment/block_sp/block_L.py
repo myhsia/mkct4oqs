@@ -1,8 +1,8 @@
 import numpy as np
 import scipy.sparse as sps
 
-from moment.block_sparse.bath_basis import BathStringBasis, key_order, _apply_many
-from moment.block_sparse.apply_iLv_blocks import apply_iLv_structured
+from moment.block_sp.bath_basis import BathStringBasis, key_order, _apply_many
+from moment.block_sp.apply_iLv_blocks import apply_iLv_structured
 
 from tqdm import tqdm
 from typing import Dict, List, Optional, Tuple
@@ -52,8 +52,8 @@ class BlockLiouvillian:
         Hs: np.ndarray,
         V: np.ndarray,
         poly_coeffs: List[complex] = None,
-        theta_func=None,
-        apply_fn=None,
+        theta_func = None,
+        apply_fn = None,
         closure: bool = False,
         progress: bool = False,
         quantum: bool = True,
@@ -62,18 +62,18 @@ class BlockLiouvillian:
         njobs: int = 1,
         innermax: int = 1,
     ) -> "BlockLiouvillian":
-        Hs = np.asarray(Hs, dtype=np.complex128)
-        V = np.asarray(V, dtype=np.complex128)
+        Hs = np.asarray(Hs, dtype = np.complex128)
+        V = np.asarray(V, dtype = np.complex128)
         Ns = Hs.shape[0]
 
         if apply_fn is None:
-            from moment.block_sparse.bath_basis import key_to_poly
+            from moment.block_sp.bath_basis import key_to_poly
 
             def apply_fn(key):
                 poly = key_to_poly(key)
                 return apply_iLv_structured(
                     poly, poly_coeffs, theta_func,
-                    quantum=quantum, anharmon=anharmon, beta=beta)
+                    quantum = quantum, anharmon = anharmon, beta = beta)
 
         # Shared memo of apply_fn results: the basis construction populates it
         # as it visits each string, and the triple assembly reuses it, so no
@@ -85,23 +85,23 @@ class BlockLiouvillian:
             # Nmax levels, so the bar has a known total and is visible from the
             # start; the closure BFS runs to a fixed point, so its level count
             # is unknown (count-only bar).
-            pbar = tqdm(desc="building block-sparse L", unit="level",
-                        total=(None if closure else Nmax))
+            pbar = tqdm(desc = "building block-sparse L", unit = "level",
+                        total = (None if closure else Nmax))
         else:
             pbar = None
 
-        basis = BathStringBasis(K_max, Nmax, apply_fn=apply_fn, closure=closure,
-                                pbar=pbar, njobs=njobs, innermax=innermax,
-                                cache=cache)
+        basis = BathStringBasis(K_max, Nmax, apply_fn = apply_fn, closure = closure,
+                                pbar = pbar, njobs = njobs, innermax = innermax,
+                                cache = cache)
         if pbar is not None:
             # Phase 2: walk every retained string once to assemble the
             # triples, reusing the same bar with a now-known total.
-            pbar.reset(total=len(basis.keys))
+            pbar.reset(total = len(basis.keys))
             pbar.unit = "string"
-            pbar.set_postfix(strings=len(basis.keys))
+            pbar.set_postfix(strings = len(basis.keys))
 
         op_label_map = {
-            "I": np.eye(Ns, dtype=np.complex128),
+            "I": np.eye(Ns, dtype = np.complex128),
             "Hs": Hs,
             "V": V,
         }
@@ -118,7 +118,7 @@ class BlockLiouvillian:
             b = basis.index_of(key)
             out = cache[key]
             for (akey, A, B), c in out.items():
-                a = basis.index_of(akey, default=-1)
+                a = basis.index_of(akey, default = -1)
                 if a == -1:
                     # restricted-space truncation: string outside the basis
                     continue
@@ -180,7 +180,7 @@ class BlockLiouvillian:
         total = self.nblocks * m
         T = len(self.triples)
         if T == 0:
-            return sps.csr_matrix((total, total), dtype=np.complex128)
+            return sps.csr_matrix((total, total), dtype = np.complex128)
 
         kron_flat = {}
         for A in self.op_label_map:
@@ -189,23 +189,23 @@ class BlockLiouvillian:
                     self.op_label_map[B].T, self.op_label_map[A]).ravel()
 
         a_arr = np.fromiter((t[0] for t in self.triples),
-                            dtype=np.int64, count=T)
+                            dtype = np.int64, count = T)
         b_arr = np.fromiter((t[1] for t in self.triples),
-                            dtype=np.int64, count=T)
+                            dtype = np.int64, count = T)
         c_arr = np.fromiter((t[4] for t in self.triples),
-                            dtype=np.complex128, count=T)
-        S = np.empty((T, m * m), dtype=np.complex128)
+                            dtype = np.complex128, count = T)
+        S = np.empty((T, m * m), dtype = np.complex128)
         for t, (a, b, A, B, _c) in enumerate(self.triples):
             S[t] = kron_flat[(A, B)]
 
-        ii, jj = np.meshgrid(np.arange(m), np.arange(m), indexing="ij")
+        ii, jj = np.meshgrid(np.arange(m), np.arange(m), indexing = "ij")
         ii = ii.ravel()
         jj = jj.ravel()
         rows = (a_arr[:, None] * m + ii[None, :]).ravel()
         cols = (b_arr[:, None] * m + jj[None, :]).ravel()
         data = (c_arr[:, None] * S).ravel()
         M = sps.coo_matrix((data, (rows, cols)),
-                           shape=(total, total), dtype=np.complex128)
+                           shape = (total, total), dtype = np.complex128)
         return M.tocsr()
 
     # ------------------------------------------------------------------

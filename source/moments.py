@@ -1,18 +1,25 @@
 #!/usr/bin/env python
-"""Symbolic moments: scalar and tensorial, the four cases.
+"""Moments: scalar and tensorial, the four cases, two engines.
 
 Model: two-level spin-boson system, coupling ``H_SB = V (a0 + a1 q + ...)``
 (linear by default), Ohmic spectral density ``J(w) = pi * lambd / wC * w *
-exp(-w / wC)``.  Builds the symbolic moment hierarchy (commutator algebra with
-Wick expectation values) and computes ``Omega_1 .. Omega_Nmax`` for the four
-cases (quantum/classical x harmonic/anharmonic, i.e. qhm/qah/chm/cah) in both
-projections: scalar (``basis_mono``/``sigma_0_mono``) and tensorial (the four
-matrix units ``E_ij``).  For each prefix the moments go to
+exp(-w / wC)``.  Two interchangeable engines compute ``Omega_1 .. Omega_Nmax``
+for the four cases (quantum/classical x harmonic/anharmonic, i.e.
+qhm/qah/chm/cah) in both projections (scalar ``basis_mono``/``sigma_0_mono`` and
+tensorial, the four matrix units ``E_ij``):
+
+- ``-method symbolic``: the symbolic moment hierarchy (commutator algebra with
+  Wick expectation values);
+- ``-method block_sp``: the block-sparse Liouvillian (normally ordered bath
+  strings with Wick expectation values, plus a global scipy CSR matrix for
+  ``x <- L x``; the projection is inferred from the shape).
+
+For each prefix the moments go to
 ``output/moments/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
 schema) and the bath kernels to ``output/data/<prefix>/bathker.npz``.
 
 Usage:
-    python moments.py [-njobs J] [-inner_max_num_threads T]
+    python moments.py [-method {symbolic,block_sp}] [-njobs J] [-inner_max_num_threads T]
 """
 # %%
 # 1. Requirements
@@ -24,9 +31,13 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import load_config, ensure_dir
 from qutils import spin_boson, Pauli, basis, ohmic_J, parse_coeffs
-from moment.symbolic.poly_moments import poly_moments
-from moment.symbolic.expval_bath_poly import expval_BathPoly
+from moment.symbolic.poly_moments     import poly_moments
+from moment.symbolic.expval_bath_poly import expval_BathPoly as expval_symbolic
+from moment.block_sp.block_moments    import block_moments
+from moment.block_sp.expval_bath_poly import expval_BathPoly as expval_block
 from moment.memory import memory_cache
+
+METHOD = "block_sp"  # default engine; override with -method
 
 
 ## 2. Arguments for joblib
@@ -37,9 +48,13 @@ parser.add_argument("-njobs", type = int, default = -1,
                     help = "Number of jobs to run in parallel")
 parser.add_argument("-inner_max_num_threads", type = int, default = 1,
                     help = "Max number of threads per job")
+parser.add_argument("-method", type = str, default = METHOD,
+                    choices = ["symbolic", "block_sp"],
+                    help = "moment engine (default: %(default)s)")
 args = parser.parse_args()
 njobs = args.njobs
 inner_max_num_threads = args.inner_max_num_threads
+method = args.method
 
 
 # 3. Common Configurations
@@ -57,7 +72,7 @@ sigma_0_mono = basis(2, 0, kind = "ketbra")
 sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
 
 
-def main(prefix: str):
+def main(prefix: str, method: str = METHOD):
     # 4. Parameter & Model
     ## 4.1 Loading parameters from YAML
     params      = load_config(prefix)
@@ -93,6 +108,7 @@ def main(prefix: str):
     poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
                                  linear = linear, quadratic = quadratic)
     ## 4.4 Spectral Density and Memory Cache
+    expval_BathPoly = expval_symbolic if method == "symbolic" else expval_block
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = lambda w: ohmic_J(w, lambd, wC),
         rescale         = rescale,
@@ -104,6 +120,14 @@ def main(prefix: str):
 
 
     # 5. Calculation Cases
+    if method == "block_sp":
+        # bath-string truncation K_max (default deg*Nmax_Omega)
+        kmax       = params.get("depth", (len(poly_coeffs) - 1) * Nmax_Omega)
+        solve      = block_moments
+        settings   = (Nmax_Omega, kmax, njobs, inner_max_num_threads)
+    else:
+        solve      = poly_moments
+        settings   = (Nmax_Omega, njobs, inner_max_num_threads)
     # The projection mode is inferred from the shapes of _A and _sigma_0.
     cases = [
         (True,  0.0,      basis_mono, sigma_0_mono),
@@ -116,8 +140,8 @@ def main(prefix: str):
         (False, anharmon, basis_list, sigma_0_list),
     ]
     for _quantum, _anharmon, _A, _sigma_0 in cases:
-        poly_moments(
-            Nmax_Omega, njobs, inner_max_num_threads,
+        solve(
+            *settings,
             Hs, V, _A, _sigma_0, poly_coeffs,
             lambda n, fa = 0, fb = 0: theta(n, fa, fb),
             lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,
@@ -134,7 +158,7 @@ def main(prefix: str):
     etaq01_k = np.array([eta(n, quantum = True,  fa = 0, fb = 1)
                          if n >= 1 else np.nan for n in ns])
     etac_k   = np.array([eta(n, quantum = False, fa = 0, fb = 0) for n in ns])
-    outdir = "./output/data/" + prefix
+    outdir   = "./output/data/" + prefix
     ensure_dir(outdir)
     np.savez(outdir + "/bathker.npz", n = ns, theta = theta_k,
              eta_q = etaq_k, eta_q_01 = etaq01_k, eta_c = etac_k)
@@ -156,6 +180,6 @@ RUNLIST = [
 ]
 if __name__ == "__main__":
     for prefix in RUNLIST:
-        main(prefix = prefix)
+        main(prefix = prefix, method = method)
 
 # %%
