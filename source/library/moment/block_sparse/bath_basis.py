@@ -1,8 +1,8 @@
 import numpy as np
 
-from block_sparse.bath_mode import BathMode
-from block_sparse.bath_polynomial import BathPolynomial
-from block_sparse.apply_iLv_blocks import Key, poly_key, apply_iLv_structured
+from moment.bath_mode import BathMode
+from moment.bath_polynomial import BathPolynomial
+from moment.block_sparse.apply_iLv_blocks import Key, poly_key, apply_iLv_structured
 
 from typing import Dict, List, Optional, Tuple
 

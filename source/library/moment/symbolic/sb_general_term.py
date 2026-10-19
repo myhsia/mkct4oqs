@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from typing import List, Callable
 from numpy.typing import NDArray
 from qutils import comm, detect_projection
-from symb_moments.bath_mode import BathMode
-from symb_moments.bath_polynomial import BathPolynomial
+from moment.bath_mode import BathMode
+from moment.bath_polynomial import BathPolynomial
 
 
 # Classical bath (system + interaction quantum).  The Liouvillian is derived

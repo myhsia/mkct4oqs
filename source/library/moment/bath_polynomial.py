@@ -1,4 +1,4 @@
-from block_sparse.bath_mode import BathMode, BathModeCommute, apply_iLB
+from moment.bath_mode import BathMode, BathModeCommute, apply_iLB
 from typing import List, Tuple, Callable
 from dataclasses import dataclass, field
 from bisect import insort
@@ -111,7 +111,7 @@ class BathPolynomial:
         # recursively apply the left_multiply_mode function
         new_poly_list = [
             BathPolynomial(
-                coeff = self.coeff,
+                coeff     = self.coeff,
                 pos_modes = self.pos_modes.copy(),
                 mom_modes = self.mom_modes.copy(),
             )
@@ -143,7 +143,7 @@ class BathPolynomial:
             # append the mode to the list of position modes
             # and the sort the list
             new_poly = BathPolynomial(
-                coeff = self.coeff,
+                coeff     = self.coeff,
                 pos_modes = self.pos_modes.copy(),
                 mom_modes = self.mom_modes.copy(),
             )
@@ -153,7 +153,7 @@ class BathPolynomial:
             if len(self.pos_modes) == 0:
                 # no position operator in the left
                 new_poly = BathPolynomial(
-                    coeff = self.coeff,
+                    coeff     = self.coeff,
                     pos_modes = self.pos_modes.copy(),
                     mom_modes = self.mom_modes.copy(),
                 )
@@ -169,14 +169,14 @@ class BathPolynomial:
                 base_mom = self.mom_modes.copy()
                 for coeff_i, pos_i in zip(coeff_list, modes_list):
                     new_poly = BathPolynomial(
-                        coeff = self.coeff * coeff_i,
+                        coeff     = self.coeff * coeff_i,
                         pos_modes = pos_i,
                         mom_modes = base_mom.copy(),
                     )
                     new_poly_list.append(new_poly)
 
                 new_poly = BathPolynomial(
-                    coeff = self.coeff,
+                    coeff     = self.coeff,
                     pos_modes = self.pos_modes.copy(),
                     mom_modes = self.mom_modes.copy(),
                 )
@@ -194,7 +194,7 @@ class BathPolynomial:
     ) -> List['BathPolynomial']:
         new_poly_list = [
             BathPolynomial(
-                coeff = self.coeff,
+                coeff     = self.coeff,
                 pos_modes = self.pos_modes.copy(),
                 mom_modes = self.mom_modes.copy(),
             )
@@ -229,7 +229,7 @@ class BathPolynomial:
             # append the mode to the list of momentum modes
             # and the sort the list
             new_poly = BathPolynomial(
-                coeff = self.coeff,
+                coeff     = self.coeff,
                 pos_modes = self.pos_modes.copy(),
                 mom_modes = self.mom_modes.copy(),
             )
@@ -240,7 +240,7 @@ class BathPolynomial:
             # then we simply append the position operator to the list
             if len(self.mom_modes) == 0:
                 new_poly = BathPolynomial(
-                    coeff = self.coeff,
+                    coeff     = self.coeff,
                     pos_modes = self.pos_modes.copy(),
                     mom_modes = self.mom_modes.copy(),
                 )
@@ -255,14 +255,14 @@ class BathPolynomial:
                 base_pos = self.pos_modes.copy()
                 for coeff_i, mom_i in zip(coeff_list, modes_list):
                     new_poly = BathPolynomial(
-                        coeff = self.coeff * coeff_i,
+                        coeff     = self.coeff * coeff_i,
                         pos_modes = base_pos.copy(),
                         mom_modes = mom_i,
                     )
                     new_poly_list.append(new_poly)
 
                 new_poly = BathPolynomial(
-                    coeff = self.coeff,
+                    coeff     = self.coeff,
                     pos_modes = self.pos_modes.copy(),
                     mom_modes = self.mom_modes.copy(),
                 )
@@ -316,7 +316,7 @@ class BathPolynomial:
                     base_mom = mom_modes.copy()
                     for coeff_i, pos_modes_i in zip(coeff_list, mode_list):
                         new_poly = BathPolynomial(
-                            coeff = self.coeff * coeff * coeff_i,
+                            coeff     = self.coeff * coeff * coeff_i,
                             pos_modes = pos_modes_before + pos_modes_i,
                             mom_modes = base_mom.copy()
                         )
@@ -326,7 +326,7 @@ class BathPolynomial:
                     pos_modes_last = pos_modes_before + pos_modes_after
                     mom_modes_last = [*mom_modes, new_mom_mode]
                     new_poly = BathPolynomial(
-                        coeff = coeff_last,
+                        coeff     = coeff_last,
                         pos_modes = pos_modes_last,
                         mom_modes = mom_modes_last
                     )
@@ -348,7 +348,7 @@ class BathPolynomial:
                     base_pos = pos_modes.copy()
                     for coeff_i, mom_modes_i in zip(coeff_list, mode_list):
                         new_poly = BathPolynomial(
-                            coeff = self.coeff * coeff * coeff_i,
+                            coeff     = self.coeff * coeff * coeff_i,
                             pos_modes = base_pos.copy(),
                             mom_modes = mom_modes_i + mom_modes_after
                         )
@@ -359,7 +359,7 @@ class BathPolynomial:
                     pos_modes_last = pos_modes.copy()
                     pos_modes_last.append(new_pos_mode)
                     new_poly = BathPolynomial(
-                        coeff = coeff_last,
+                        coeff     = coeff_last,
                         pos_modes = pos_modes_last,
                         mom_modes = mom_modes_last
                     )
@@ -392,7 +392,7 @@ class BathPolynomial:
             new_mom = mom_modes.copy()
             del new_mom[ii]
             new_poly = BathPolynomial(
-                coeff = self.coeff * comm,
+                coeff     = self.coeff * comm,
                 pos_modes = self.pos_modes.copy(),
                 mom_modes = new_mom,
             )

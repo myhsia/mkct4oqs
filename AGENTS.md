@@ -140,15 +140,16 @@ scripts in `./source`:
 
 Library in `./source/library`:
 
-- `symb_moments/` — symbolic moment hierarchy (Liouvillian, bath modes, generating function).
-- `block_sparse/` — block-sparse moment engine (independent of `symb_moments`): the truncated
-  bath-string basis (`bath_basis.py`, BFS to `K_max`), family-aware bath modes (`bath_mode.py`)
-  and normal ordering (`bath_polynomial.py`), the fast Wick/hafnian expectation
-  (`expval_bath_poly.py`), one structured iLv application with `I`/`Hs`/`V` operator labels
-  (`apply_iLv_blocks.py`), the block-sparse Liouvillian and its CSR assembly (`block_L.py`),
-  and the unified scalar/matrix moment iteration (`block_moments.py`).  The classical bath uses
-  the Poisson `iLSB` branch and the classical variance; the quantum anharmonic term uses the
-  family-1 `coth` weight.
+- `moment/` — the moment engines, with the modules both share at the top (`bath_mode.py`,
+  `bath_polynomial.py`, `memory.py`) and one sub-package per engine:
+  - `symbolic/` — the symbolic hierarchy (Liouvillian, bath modes, generating function):
+    `poly_moments.py`, `apply_iLv.py`, `sb_general_term.py`, `expval_bath_poly.py`, `writer.py`.
+  - `block_sparse/` — the block-sparse Liouvillian: the truncated bath-string basis
+    (`bath_basis.py`, BFS to `K_max`), one structured iLv application with `I`/`Hs`/`V` operator
+    labels (`apply_iLv_blocks.py`), the CSR assembly (`block_L.py`), the unified scalar/matrix
+    moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
+    (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
+    classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
@@ -205,7 +206,12 @@ Library in `./source/library`:
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
-- **Block-sparse moments** (`block_sparse/`, `run.py`): an independent engine that builds the
+- **Moment-module style** (`library/moment/`): follow the `bath_mode.py`/`bath_polynomial.py`
+  conventions — spaces around `=` in keyword arguments and decorator parameters
+  (`BathMode(sig = -1, n = ...)`, `key = lambda x: (x.n, x.fam)`,
+  `@dataclass(frozen = True, slots = True)`), one parameter per line in multi-line signatures
+  with `) -> type` on the closing line, and a `# %%` marker at the top of the module.
+- **Block-sparse moments** (`moment/block_sparse/`, `run.py`): an independent engine that builds the
   Liouvillian in the truncated bath-string basis and iterates it.  The projection is inferred by
   `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
   truncated at `K_max` (default `deg*Nmax_Omega`; exact for the first `Nmax_Omega` moments).
