@@ -42,7 +42,6 @@ Repository layout
 │   ├── moments.py           # compute the moments (-method symbolic or block_sp)
 │   ├── check.py             # compare block_sp (output/moments) vs symbolic (moments.backup)
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
-│   ├── heom.py              # numerical reference dynamics (HEOM / extended HEOM)
 │   ├── sh.py                # surface-hopping reference dynamics (FSSH)
 │   ├── FIG1@pade_conv.py    # Padé-convergence figure
 │   ├── FIG2@reference.py    # consolidated reference-scenario figure
@@ -126,7 +125,6 @@ library
 │   └── pade_scan.py      # Padé-order scan against HEOM (writes output/pade_scan.*)
 ├── surface_hopping       # surface-hopping reference dynamics (bath, fssh, validation; mash retained unused)
 ├── contfrac_mkct_legacy  # legacy continued-fraction MKCT solver (reference only)
-├── extended_heom.py      # extended (nonlinear) HEOM / extended DEOM for polynomial coupling
 ├── qutils.py             # quantum utilities: Pauli/basis/qubit, commutator, spin-boson model, expectation values, FFT
 ├── fsutils.py            # filesystem/IO: config loading, output writers and loaders
 └── pltools.py            # plotting utilities and xlims parsing
@@ -138,7 +136,6 @@ The running scripts at the top level are:
 moments.py         # compute the moments (-method symbolic or block_sp)
 check.py           # compare block_sp (output/moments) with symbolic (moments.backup)
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
-heom.py            # numerical reference dynamics (HEOM / extended HEOM)
 sh.py              # surface-hopping reference dynamics (FSSH)
 FIG3@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
 FIG2@reference.py  # consolidated reference-scenario comparison figure
@@ -166,12 +163,13 @@ The paper uses MKCT to post-process the moments computed by the code. A helper r
 written by the authors is available on
 [GitHub](https://github.com/ruihao99/mkct_kit).
 
-The numerical reference dynamics are computed with qutip's `HEOMSolver` for linear
-coupling and with the extended HEOM (extended DEOM) solver in
-[`source/library/extended_heom.py`](./source/library/extended_heom.py) for quadratic
-coupling; see [`source/heom.py`](./source/heom.py). Earlier results used the DEOM
-approach, whose code was developed by our collaborators and is available at the GitLab
-repository [`moscal2.0`](https://git.lug.ustc.edu.cn/czh123/moscal2.0.git).
+The HEOM reference dynamics (qutip's `HEOMSolver` for linear coupling, the extended
+HEOM/DEOM for quadratic coupling) are implemented and documented in the public companion
+repository [`heomXdmrg-spin_boson`](https://github.com/myhsia/heomXdmrg-spin_boson); run it
+there and link its `*_heom.npz` into `source/output/data/<prefix>/` with
+`bash tools/link_heom.sh` before plotting.  Earlier results used the DEOM approach, whose
+code was developed by our collaborators and is available at the GitLab repository
+[`moscal2.0`](https://git.lug.ustc.edu.cn/czh123/moscal2.0.git).
 
 Surface-hopping reference dynamics
 ----------------------------------
@@ -226,7 +224,7 @@ Conventions
   (classical harmonic) and `CAH` (classical anharmonic).
 - The results are saved with `fsutils.save_time` in the schema
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` the
-  case (`qhm`/`qah`/`chm`/`cah`), `heom`, or `<method>_<case>` for the surface-hopping data.
+  case (`qhm`/`qah`/`chm`/`cah`) or `<method>_<case>` for the surface-hopping data.
 
 Building
 --------
@@ -258,14 +256,14 @@ lua build.lua --all
 
 - `--clean`:   clean the cached and output files.
 - `--moments`: compute the moments (`python moments.py`).
-- `--heom`:    compute the numerical reference dynamics (`python heom.py`).
 - `--sh`:      compute the surface-hopping reference dynamics (`python sh.py`; long-running).
 - `--mkct`:    compute populations, coherence, correlations, and plots (`mkct.py`, `FIG3@robustness.py`, `FIG2@reference.py`).
 - `--push`:    copy the generated figures into `../context/figures/`.
 - `--all`:     run everything (also the default when no flag is given).
 
-The order is `moments -> heom -> sh -> mkct (matrix, scalar, plot) -> push`, so that the
-HEOM and surface-hopping references are available when plotting.
+The order is `moments -> sh -> mkct (matrix, scalar, plot) -> push`, after linking the HEOM
+reference data from the companion repository (`tools/link_heom.sh`), so that the references are
+available when plotting.
 
 The moment engine is chosen with `-method` (default `block_sp`; the alternative is
 `symbolic`). The old symbolic moments are kept under `output/moments.backup/<prefix>/`

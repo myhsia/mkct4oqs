@@ -46,7 +46,6 @@ scripts in `./source`:
   **scalar** path (autocorrelation only) when only the scalar moments
   (`moments_<case>.scl.npz`) exist; the mode is resolved per prefix by `resolve_mode`.  Both paths solve
   via the unified `mkct_pade/mkct_solver.py`.
-- `heom.py` — HEOM reference (owned by the companion repository and symlinked here).
 - `sh.py` — surface-hopping reference dynamics (FSSH; a MASH implementation is retained but disabled by
   default).  Runs the four cases for each config in its `RUNLIST` and writes
   `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz` (`<method>` = `fssh`, `<case>` =
@@ -78,9 +77,11 @@ scripts in `./source`:
 
 Shared, **non-sensitive** pieces are owned by the public companion repository
 [heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) and symlinked here (gitignored):
-`source/config/`, `source/heom.py`, and `source/library/{extended_heom,qutils,fsutils,pltools}.py`.
-Locally the links resolve through the sibling checkout; the CI checks that public repository out
-anonymously and copies the files into `source/` before running (no token).
+`source/config/` and `source/library/{qutils,fsutils,pltools}.py`.  Locally the links resolve through
+the sibling checkout; the CI checks that public repository out anonymously and copies the files into
+`source/` before running (no token).  The HEOM and MPS/tDMRG code, and their documentation, live in
+that repository; its `*_heom.npz` reference data is linked into `source/output/data/<prefix>/` by
+`source/tools/link_heom.sh`.
 
 Library in `./source/library`:
 
@@ -114,7 +115,7 @@ Library in `./source/library`:
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
   helpers) stays explicit in the drivers and the surface-hopping modules.
-- `extended_heom.py`, `fsutils.py`, `pltools.py` — shared extended-HEOM module and filesystem/plot utilities.
+- `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.
 
 ## Conventions and pitfalls
 
@@ -122,7 +123,7 @@ Library in `./source/library`:
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
 - **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
-  `xlims[0][1]` is the calculation/output time `tfout` used by `heom.py`, `sh.py`, and `mkct.py`, so
+  `xlims[0][1]` is the calculation/output time `tfout` used by `sh.py` and `mkct.py`, so
   **enlarging** a window requires re-running those drivers, whereas **shrinking** it only requires
   re-running `FIG3@robustness.py`.
 - **`mkct.py` time settings.** `DT = 1e-3` and `TF = 20` are shared by both paths; the solver runs to
@@ -168,7 +169,7 @@ Library in `./source/library`:
   `fig.align_ylabels` is not used, so a descender (e.g. a subscript `y`) cannot shift the label.
 - **Output schema**: results are written with `fsutils.save_time` as
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`); `<tag>` is `qhm/qah/chm/cah`,
-  `heom`, `fssh_<case>`, or `mash_<case>`.
+  `fssh_<case>` or `mash_<case>`.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
@@ -185,14 +186,13 @@ Standard pipeline (order matters so references exist before plotting):
 
 ```bash
 python moments.py          # 1. moments
-python heom.py             # 2. reference dynamics
-python sh.py               # 3. surface-hopping reference (long-running)
-python mkct.py             # 4. MKCT solve (matrix, else scalar)
-python FIG3@robustness.py  # 5. per-method figures (mkct@ / fssh@)
+python sh.py               # 2. surface-hopping reference (long-running)
+python mkct.py             # 3. MKCT solve (matrix, else scalar)
+python FIG3@robustness.py  # 4. per-method figures (mkct@ / fssh@)
 python FIG2@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
 ```
 
-Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --heom --sh --mkct --push`).
+Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --sh --mkct --push`).
 
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
@@ -327,8 +327,8 @@ and the regression suites); `source/environment.yaml` is the single source of tr
 ## Data generation on CI
 
 Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one job per
-`<config> × <leg>` where the legs are `mkct` (which computes the moments first), `heom`, and
-`sh`. The moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
+`<config> × <leg>` where the legs are `mkct` (which computes the moments first) and `sh`. The
+moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
 Each job uploads a `data-<config>-<leg>` artifact holding `moments/<config>/` and
 `data/<config>/`. The workflow runs:
 

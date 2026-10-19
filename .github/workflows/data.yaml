@@ -9,7 +9,6 @@ on:
         options:
           - all
           - moments
-          - heom
           - mkct
           - sh
         default: moments
@@ -59,7 +58,7 @@ jobs:
         id: plan
         shell: bash
         run: |
-          # Keep in step with the RUNLIST in moments.py / heom.py / mkct.py / sh.py.
+          # Keep in step with the RUNLIST in moments.py / mkct.py / sh.py.
           default="A-base_line B-slow_system C-no_bias D-strong_tunneling E-fast_bath F-slow_bath G-lowT H-highT I-weak_coupling J-strong_coupling K-linear_quad"
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -74,7 +73,7 @@ jobs:
           fi
 
           case "${methods}" in
-            all)     legs='["mkct","heom","sh"]' ;;  # mkct runs moments first
+            all)     legs='["mkct","sh"]' ;;  # mkct runs moments first
             moments) legs='["moments"]' ;;
             *)       legs='["'"${methods}"'"]' ;;
           esac
@@ -137,8 +136,6 @@ jobs:
           cp _public/source/config/*.yaml source/config/
           cp _public/source/library/qutils.py _public/source/library/fsutils.py \
              _public/source/library/pltools.py source/library/
-          cp _public/source/library/extended_heom.py source/library/
-          cp _public/source/heom.py source/
 
       - name: Set up the mkct environment
         uses: ./.github/actions/mkct-env
@@ -154,7 +151,6 @@ jobs:
               python -c "import moments; moments.main('$C')"
               python -c "import mkct; mkct.main('$C', mkct.VARIANTS)"
               ;;
-            heom) python -c "import heom; heom.main('$C')" ;;
             sh)   python -c "import sh; sh.run('$C')" ;;
           esac
 
