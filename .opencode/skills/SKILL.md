@@ -255,7 +255,7 @@ An independent classical-nuclei reference, implemented in
 ### 4b. tDMRG reference dynamics (moved)
 
 The temporary MPS/tDMRG reference now lives in the separate public repository
-[dmrg-spin_boson](https://github.com/myhsia/dmrg-spin_boson) (two-site TDVP on a Lanczos chain
+[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) (two-site TDVP on a Lanczos chain
 with a thermofield-double bath, the four cases, regression suite, and CI).  It is no longer part
 of this workspace.
 

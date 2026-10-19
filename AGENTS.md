@@ -102,7 +102,7 @@ scripts in `./source`:
   `-method -n_traj -N -wmax_factor -dt -seed`, with `-n_traj` defaulting to the per-method `N_TRAJ`
   budget.  Long-running; runs all configs when no prefix is given.
 - MPS/tDMRG reference — **moved** out of this workspace to the separate public repository
-  [dmrg-spin_boson](https://github.com/myhsia/dmrg-spin_boson) (two-site TDVP on a Lanczos chain with
+  [heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) (two-site TDVP on a Lanczos chain with
   a thermofield-double bath; not part of the manuscript).  This repository no longer ships or plots it.
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
   `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
@@ -125,6 +125,12 @@ scripts in `./source`:
   auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
   its colour bar (right; best pair starred, selected orders circled), all overlaying the HEOM
   reference.
+
+Shared, **non-sensitive** pieces are owned by the public companion repository
+[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) and symlinked here (gitignored):
+`source/config/`, `source/heom.py`, and `source/library/{extended_heom,qutils,fsutils,pltools}.py`.
+Locally the links resolve through the sibling checkout; the CI checks that public repository out
+anonymously and copies the files into `source/` before running (no token).
 
 Library in `./source/library`:
 
@@ -252,7 +258,7 @@ python check.py --prefix A-base_line      # vs output/moments.backup/<prefix>/
 ```
 
 The temporary MPS/tDMRG reference has its own public repository,
-[dmrg-spin_boson](https://github.com/myhsia/dmrg-spin_boson) (code, regression suite, and CI); it is
+[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) (code, regression suite, and CI); it is
 not part of this workspace.
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
