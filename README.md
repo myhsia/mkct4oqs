@@ -147,7 +147,7 @@ FIG1@pade_conv.py  # Padé-convergence figure for the reference scenario
 ```
 
 The temporary MPS/tDMRG reference is not part of this workspace; it lives in the separate
-public repository [dmrg-spin_boson](https://github.com/myhsia/dmrg-spin_boson).
+public repository [heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson).
 
 Workspaces for the figures in the paper
 ---------------------------------------
