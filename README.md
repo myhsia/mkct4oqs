@@ -104,7 +104,8 @@ Liouvillian in the basis of normally ordered bath strings truncated at total ord
 assembles it as a scipy CSR matrix, and iterates the state to obtain the moments. It covers
 the same four cases (quantum/classical and harmonic/anharmonic) and both projections, with
 the projection inferred from the shape of the operator(s), and writes the same
-`moments_<case>.{scl,mat}.npz` schema.
+`moments_<case>.{scl,mat}.npz` schema. The bath-string basis is built in parallel
+with joblib; the CSR assembly and iteration remain serial, which bounds the speedup.
 
 The driver [`source/run.py`](./source/run.py) runs the block-sparse engine for the
 `A-base_line` scenario (Ohmic density, `nohalf = True`, `Nmax_Omega = Pade_m + Pade_n + 2`)

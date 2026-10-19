@@ -1,4 +1,6 @@
+import os
 import numpy as np
+from joblib import Parallel, delayed, parallel_config
 
 from moment.bath_mode import BathMode
 from moment.bath_polynomial import BathPolynomial
@@ -39,6 +41,34 @@ def key_to_str(key: Key) -> str:
     return " ".join(parts)
 
 
+def _apply_chunk(keys: List[Key], apply_fn) -> List[dict]:
+    return [apply_fn(key) for key in keys]
+
+
+def _apply_many(keys: List[Key], apply_fn, njobs: int = 1,
+                innermax: int = 1) -> List[dict]:
+    """Evaluate ``apply_fn`` over ``keys``, optionally in parallel chunks.
+
+    The results are returned in the input order, so the caller's sequential
+    insertion yields an identical basis regardless of ``njobs``.  Small
+    frontiers run serially to avoid the joblib overhead.
+    """
+    n_jobs = njobs if njobs and njobs > 0 else (os.cpu_count() or 1)
+    if n_jobs == 1 or len(keys) < 2 * n_jobs:
+        return [apply_fn(key) for key in keys]
+    n_chunks = min(len(keys), n_jobs * 4)
+    base, rem = divmod(len(keys), n_chunks)
+    chunks, start = [], 0
+    for i in range(n_chunks):
+        size = base + (1 if i < rem else 0)
+        chunks.append(keys[start:start + size])
+        start += size
+    with parallel_config(backend = "loky", inner_max_num_threads = innermax):
+        parts = Parallel(n_jobs = njobs)(
+            delayed(_apply_chunk)(chunk, apply_fn) for chunk in chunks)
+    return [item for part in parts for item in part]
+
+
 class BathStringBasis:
     """Block index set for the block-sparse Liouvillian.
 
@@ -64,6 +94,9 @@ class BathStringBasis:
         apply_fn = None,
         closure: bool = False,
         pbar = None,
+        njobs: int = 1,
+        innermax: int = 1,
+        cache: Optional[Dict[Key, dict]] = None,
     ):
         self.K_max = K_max
         self.Nmax = Nmax
@@ -97,9 +130,11 @@ class BathStringBasis:
                 if pbar is not None:
                     pbar.update(1)
                     pbar.set_postfix(strings = len(self.keys))
+                outs = _apply_many(frontier, apply_fn, njobs, innermax)
                 next_frontier = []
-                for key in frontier:
-                    out = apply_fn(key)
+                for key, out in zip(frontier, outs):
+                    if cache is not None:
+                        cache[key] = out
                     for (akey, _, _) in out.keys():
                         if akey in self.index:
                             continue
@@ -119,9 +154,11 @@ class BathStringBasis:
                 if pbar is not None:
                     pbar.update(1)
                     pbar.set_postfix(strings = len(self.keys))
+                outs = _apply_many(frontier, apply_fn, njobs, innermax)
                 next_frontier = []
-                for key in frontier:
-                    out = apply_fn(key)
+                for key, out in zip(frontier, outs):
+                    if cache is not None:
+                        cache[key] = out
                     for (akey, _, _) in out.keys():
                         if akey in self.index:
                             continue

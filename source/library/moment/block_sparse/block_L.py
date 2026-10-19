@@ -1,7 +1,7 @@
 import numpy as np
 import scipy.sparse as sps
 
-from moment.block_sparse.bath_basis import BathStringBasis, key_order
+from moment.block_sparse.bath_basis import BathStringBasis, key_order, _apply_many
 from moment.block_sparse.apply_iLv_blocks import apply_iLv_structured
 
 from tqdm import tqdm
@@ -59,6 +59,8 @@ class BlockLiouvillian:
         quantum: bool = True,
         anharmon: float = 0.0,
         beta: float = 1.0,
+        njobs: int = 1,
+        innermax: int = 1,
     ) -> "BlockLiouvillian":
         Hs = np.asarray(Hs, dtype = np.complex128)
         V = np.asarray(V, dtype = np.complex128)
@@ -73,18 +75,10 @@ class BlockLiouvillian:
                     poly, poly_coeffs, theta_func,
                     quantum = quantum, anharmon = anharmon, beta = beta)
 
-        # memoize apply_fn: the basis construction (BFS/closure) already
-        # evaluates every retained string once; the triple assembly below
-        # would otherwise evaluate them a second time, which dominates
-        # build cost for large bases.
-        _cache: Dict[Tuple, Dict] = {}
-
-        def cache_fn(key):
-            out = _cache.get(key)
-            if out is None:
-                out = apply_fn(key)
-                _cache[key] = out
-            return out
+        # Shared memo of apply_fn results: the basis construction populates it
+        # as it visits each string, and the triple assembly reuses it, so no
+        # string is evaluated twice.
+        cache: Dict[Tuple, Dict] = {}
 
         if progress:
             # Phase 1 (BFS) is level-driven. The level-capped BFS runs exactly
@@ -96,8 +90,9 @@ class BlockLiouvillian:
         else:
             pbar = None
 
-        basis = BathStringBasis(K_max, Nmax, apply_fn = cache_fn, closure = closure,
-                                pbar = pbar)
+        basis = BathStringBasis(K_max, Nmax, apply_fn = apply_fn, closure = closure,
+                                pbar = pbar, njobs = njobs, innermax = innermax,
+                                cache = cache)
         if pbar is not None:
             # Phase 2: walk every retained string once to assemble the
             # triples, reusing the same bar with a now-known total.
@@ -111,10 +106,17 @@ class BlockLiouvillian:
             "V": V,
         }
 
+        # keys added to the final frontier were not visited by the BFS
+        missing = [key for key in basis.keys if key not in cache]
+        if missing:
+            outs = _apply_many(missing, apply_fn, njobs, innermax)
+            for key, out in zip(missing, outs):
+                cache[key] = out
+
         triples = []
         for key in basis.keys:
             b = basis.index_of(key)
-            out = cache_fn(key)
+            out = cache[key]
             for (akey, A, B), c in out.items():
                 a = basis.index_of(akey, default = -1)
                 if a == -1:
