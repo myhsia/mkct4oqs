@@ -35,8 +35,6 @@
 /**/drafts/
 # Shared non-sensitive pieces owned by the public heomXdmrg-spin_boson repo
 /source/config
-/source/heom.py
 /source/library/qutils.py
 /source/library/fsutils.py
 /source/library/pltools.py
-/source/library/extended_heom.py
