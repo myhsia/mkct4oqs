@@ -206,17 +206,19 @@ Library in `./source/library`:
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
-- **Moment-module style** (`library/moment/`): follow the `bath_mode.py`/`bath_polynomial.py`
-  conventions — spaces around `=` in keyword arguments and decorator parameters
-  (`BathMode(sig = -1, n = ...)`, `key = lambda x: (x.n, x.fam)`,
-  `@dataclass(frozen = True, slots = True)`), one parameter per line in multi-line signatures
-  with `) -> type` on the closing line, and a `# %%` marker at the top of the module.
+- **Coding style** (all Python code in the repository, not just the moment modules): spaces
+  around `=` in keyword arguments and decorator parameters (`BathMode(sig = -1, n = ...)`,
+  `key = lambda x: (x.n, x.fam)`, `@dataclass(frozen = True, slots = True)`), one parameter per
+  line in multi-line signatures with `) -> type` on the closing line, and a `# %%` marker at the
+  top of a module.
 - **Block-sparse moments** (`moment/block_sparse/`, `run.py`): an independent engine that builds the
   Liouvillian in the truncated bath-string basis and iterates it.  The projection is inferred by
   `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
   truncated at `K_max` (default `deg*Nmax_Omega`; exact for the first `Nmax_Omega` moments).
-  `block_moments` accepts `njobs`/`innermax` for signature parity with `poly_moments` but does not
-  parallelize.  `check.py` compares `output/moments/A_base_line` (block) with
+  The bath-string BFS is parallelized with joblib (`njobs`/`innermax`, chunked and
+  order-preserving); the scipy CSR assembly and matvec stay serial, which bounds the speedup
+  (~1.4x on this 8-core machine).
+  `check.py` compares `output/moments/A_base_line` (block) with
   `output/moments/A_base_line.backup` (symbolic) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
   factors of the papers are doubled — `LSBM` has `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z`; `QSBM`
