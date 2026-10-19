@@ -147,7 +147,8 @@ Library in `./source/library`:
   the chain; the classical bath lies below the quantum zero-point, so `chm`/`cah` use the star
   geometry with a per-mode squeezed thermal state (approximate).
 - `qutils.py` — shared quantum primitives used by every sub-library: operators/states (`Pauli`, `basis`,
-  `qubit`, `ladder_ops`) and `comm`, the spin-boson model (`spin_boson`) and the coupling-coefficient
+  `qubit`, `ladder_ops`) and `comm`, the projection-shape detector (`detect_projection`), the spin-boson
+  model (`spin_boson`) and the coupling-coefficient
   parser (`parse_coeffs`), the Ohmic spectral density with
   Gauss-Legendre modes (`ohmic_J`, `discretize`, `ohmic_modes`,
   `reorganization_energy`, `quartic_coefficient`), thermal statistics (`thermal_variances`,
