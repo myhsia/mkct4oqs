@@ -1,3 +1,19 @@
+#!/usr/bin/env python
+"""Symbolic moments: scalar and tensorial, the four cases.
+
+Model: two-level spin-boson system, coupling ``H_SB = V (a0 + a1 q + ...)``
+(linear by default), Ohmic spectral density ``J(w) = pi * lambd / wC * w *
+exp(-w / wC)``.  Builds the symbolic moment hierarchy (commutator algebra with
+Wick expectation values) and computes ``Omega_1 .. Omega_Nmax`` for the four
+cases (quantum/classical x harmonic/anharmonic, i.e. qhm/qah/chm/cah) in both
+projections: scalar (``basis_mono``/``sigma_0_mono``) and tensorial (the four
+matrix units ``E_ij``).  For each prefix the moments go to
+``output/moments/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
+schema) and the bath kernels to ``output/data/<prefix>/bathker.npz``.
+
+Usage:
+    python moments.py [-njobs J] [-inner_max_num_threads T]
+"""
 # %%
 # 1. Requirements
 import mpmath as mp
