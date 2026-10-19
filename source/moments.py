@@ -117,14 +117,12 @@ def main(prefix: str):
     ]
     for _quantum, _anharmon, _A, _sigma_0 in cases:
         poly_moments(
-            poly_coeffs,
-            Nmax_Omega,
-            Hs, V, _A, _sigma_0,
+            Nmax_Omega, njobs, inner_max_num_threads,
+            Hs, V, _A, _sigma_0, poly_coeffs,
             lambda n, fa = 0, fb = 0: theta(n, fa, fb),
             lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,
                                           fa = fa, fb = fb),
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
-            njobs = njobs, innermax = inner_max_num_threads,
             quantum = _quantum, anharmon = _anharmon, beta = beta,
             dir = "./output/moments/" + prefix)
 
@@ -132,10 +130,10 @@ def main(prefix: str):
     # 6. Bath kernels
     ns       = np.arange(Nmax_Omega)
     theta_k  = np.array([theta(n, 0, 0) for n in ns])
-    etaq_k   = np.array([eta(n, quantum=True,  fa=0, fb=0) for n in ns])
-    etaq01_k = np.array([eta(n, quantum=True,  fa=0, fb=1) if n >= 1 else np.nan
-                         for n in ns])
-    etac_k   = np.array([eta(n, quantum=False, fa=0, fb=0) for n in ns])
+    etaq_k   = np.array([eta(n, quantum = True,  fa = 0, fb = 0) for n in ns])
+    etaq01_k = np.array([eta(n, quantum = True,  fa = 0, fb = 1)
+                         if n >= 1 else np.nan for n in ns])
+    etac_k   = np.array([eta(n, quantum = False, fa = 0, fb = 0) for n in ns])
     outdir = "./output/data/" + prefix
     ensure_dir(outdir)
     np.savez(outdir + "/bathker.npz", n = ns, theta = theta_k,

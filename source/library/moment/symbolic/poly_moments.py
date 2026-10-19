@@ -11,17 +11,17 @@ from moment.symbolic.writer import MomentsWriter
 
 
 def poly_moments(
-    poly_coeffs: List[complex],
     Nmax_Omega: int,
+    njobs: int,
+    innermax: int,
     Hs: np.ndarray,
     V: np.ndarray,
     A: List[np.ndarray],
     sigma_0: np.ndarray,
+    poly_coeffs: List[complex],
     theta_func: Callable[[int], complex],
     eta_func: Callable[[int], complex],
     expval_func: Callable[[str], complex],
-    njobs: int = -1,
-    innermax: int = 1,
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
@@ -50,17 +50,17 @@ def poly_moments(
     Notice: will define Hs' = Hs + a_0 V since this term does not contribute to the bath hierarchy
 
     Args:
-        poly_coeffs (List[complex]): bath polynomial coefficients in reverse order (numpy convention)
         Nmax_Omega (int): maximum order of Omega_n to compute
+        njobs (int): number of jobs for parallel computation
+        innermax (int): maximum number of threads for each job
         Hs (np.ndarray): the system Hamiltonian
         V (np.ndarray): the system-bath interaction mode
         A (np.ndarray): the interested system operator
         sigma_0 (np.ndarray): the initial system density matrix
+        poly_coeffs (List[complex]): bath polynomial coefficients in reverse order (numpy convention)
         theta_func (Callable[[int], complex]): theta function
         eta_func (Callable[[int], complex]): eta function
         expval_func (Callable[[str], complex]): expectation value wrapper function
-        njobs (int, optional): number of jobs for parallel computation. Defaults to -1.
-        innermax (int, optional): maximum number of threads for each job. Defaults to 1.
     """
     # Define new Hs' = Hs + a_0 V
     Hsp = Hs + poly_coeffs[-1] * V
