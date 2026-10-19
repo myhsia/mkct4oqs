@@ -12,7 +12,6 @@ on:
           - heom
           - mkct
           - sh
-          - dmrg
         default: moments
       configs:
         description: "Space-separated config prefixes (default: the whole RUNLIST, A to K)."
@@ -75,7 +74,7 @@ jobs:
           fi
 
           case "${methods}" in
-            all)     legs='["mkct","heom","sh","dmrg"]' ;;  # mkct runs moments first
+            all)     legs='["mkct","heom","sh"]' ;;  # mkct runs moments first
             moments) legs='["moments"]' ;;
             *)       legs='["'"${methods}"'"]' ;;
           esac
@@ -142,7 +141,6 @@ jobs:
               ;;
             heom) python -c "import heom; heom.main('$C')" ;;
             sh)   python -c "import sh; sh.run('$C')" ;;
-            dmrg) python -c "import dmrg; dmrg.run('$C')" ;;
           esac
 
       - name: Upload artifacts

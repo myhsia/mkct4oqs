@@ -44,7 +44,6 @@ Repository layout
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── heom.py              # numerical reference dynamics (HEOM / extended HEOM)
 │   ├── sh.py                # surface-hopping reference dynamics (FSSH)
-│   ├── dmrg.py              # temporary MPS/tDMRG reference dynamics
 │   ├── FIG1@pade_conv.py    # Padé-convergence figure
 │   ├── FIG2@reference.py    # consolidated reference-scenario figure
 │   ├── FIG3@robustness.py   # per-method figures
@@ -145,8 +144,10 @@ sh.py              # surface-hopping reference dynamics (FSSH)
 FIG3@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
 FIG2@reference.py  # consolidated reference-scenario comparison figure
 FIG1@pade_conv.py  # Padé-convergence figure for the reference scenario
-dmrg.py            # temporary MPS/tDMRG reference dynamics (not part of the paper)
 ```
+
+The temporary MPS/tDMRG reference is not part of this workspace; it lives in the separate
+public repository [dmrg-spin_boson](https://github.com/myhsia/dmrg-spin_boson).
 
 Workspaces for the figures in the paper
 ---------------------------------------
@@ -286,9 +287,9 @@ continuous integration service, and the local setup and CI build the same `mkct`
 environment from [`source/environment.yaml`](./source/environment.yaml). The `ci` workflow
 ([`.github/workflows/ci.yaml`](./.github/workflows/ci.yaml)) is path-filtered into parallel
 jobs that byte-compile `source/` and run the config-resolution check along with the
-surface-hopping and tDMRG regression suites. The `data` workflow
+surface-hopping regression suite. The `data` workflow
 ([`.github/workflows/data.yaml`](./.github/workflows/data.yaml)) generates heavy data
-(moments, HEOM, MKCT, FSSH, tDMRG) for chosen configs and uploads per-config artifacts.
+(moments, HEOM, MKCT, FSSH) for chosen configs and uploads per-config artifacts.
 
 _Current build status:_
 ![build status](https://github.com/myhsia/mkct4sys-bath/actions/workflows/ci.yaml/badge.svg?branch=main)
