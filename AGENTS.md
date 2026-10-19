@@ -101,21 +101,12 @@ scripts in `./source`:
   couplings.  Selection is by the `METHODS`/`CASES` lists (comment out entries); flags
   `-method -n_traj -N -wmax_factor -dt -seed`, with `-n_traj` defaulting to the per-method `N_TRAJ`
   budget.  Long-running; runs all configs when no prefix is given.
-- `dmrg.py` — **temporary** MPS/tDMRG reference dynamics (TeNPy): the spin-boson wavefunction is
-  time-evolved as a matrix product state (two-site TDVP; the `-engine onesite` alternative is
-  **numerically wrong** — it oscillates/collapses — so use the default two-site) with a purified
-  finite-temperature bath,
-  writing `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_dmrg_<case>[-<tag>].npz`.  Not part of the
-  manuscript; `FIG3@robustness.py` no longer plots it (the reference scenario is consolidated, see below).
-  Run `python dmrg.py A-base_line` (flags `-N -nmax -chi -dt -dtau -engine -tag -geometry`);
-  only `A-base_line` is in its `RUNLIST`.  **The bath needs many modes**: with `N` Gauss-Legendre
-  modes the discrete bath correlation recurs at `t ≈ 2πN/w_max`, so matching HEOM over `t ≤ 12`
-  requires `N ≳ 80` (FSSH uses `N = 200`); `nmax ≥ 8`, `χ ≳ 64` and `dt ≲ 0.3` are needed too
-  (`dt = 0.5` over-relaxes).  These together exceed a 350-min CI job, so converged runs need
-  time-sharding or an HPC.
-- `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets three groups:
-  `mkct@` (MKCT + HEOM), `fssh@` (FSSH + HEOM), and `dmrg@` (tDMRG + HEOM, skipped for prefixes without
-  DMRG data).  `A-base_line` is skipped here (handled by `FIG2@reference.py`).  A **scalar-only** prefix
+- MPS/tDMRG reference — **moved** out of this workspace to the separate public repository
+  [dmrg-spin_boson](https://github.com/myhsia/dmrg-spin_boson) (two-site TDVP on a Lanczos chain with
+  a thermofield-double bath; not part of the manuscript).  This repository no longer ships or plots it.
+- `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
+  `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
+  `FIG2@reference.py`).  A **scalar-only** prefix
   (only `corr_<case>.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - `FIG2@reference.py` — the consolidated reference-scenario comparison figure
@@ -156,12 +147,6 @@ Library in `./source/library`:
 - `contfrac_mkct_legacy/` — legacy scalar continued-fraction solver (reference only).
 - `surface_hopping/` — FSSH implementation (`fssh.py`; `mash.py` retained unused) and `validation.py`; the
   bath primitives (Ohmic modes, thermal sampling) come from `qutils`.
-- `dmrg/` — **temporary** tDMRG reference (`chain.py` maps the star bath to a Lanczos chain and runs
-  two-site TDVP with an imaginary-time-prepared thermofield-double bath; `model.py` builds the star
-  MPS and the per-mode squeezed classical surrogate; `tdmrg.py` has the shared observable extraction;
-  `validation.py` is the regression suite).  Backend `physics-tenpy`.  Quantum cases (`qhm`/`qah`) use
-  the chain; the classical bath lies below the quantum zero-point, so `chm`/`cah` use the star
-  geometry with a per-mode squeezed thermal state (approximate).
 - `qutils.py` — shared quantum primitives used by every sub-library: operators/states (`Pauli`, `basis`,
   `qubit`, `ladder_ops`) and `comm`, the projection-shape detector (`detect_projection`), the spin-boson
   model (`spin_boson`) and the coupling-coefficient
@@ -233,7 +218,7 @@ Library in `./source/library`:
   `fig.align_ylabels` is not used, so a descender (e.g. a subscript `y`) cannot shift the label.
 - **Output schema**: results are written with `fsutils.save_time` as
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`); `<tag>` is `qhm/qah/chm/cah`,
-  `heom`, `fssh_<case>`, `mash_<case>`, or `dmrg_<case>`.
+  `heom`, `fssh_<case>`, or `mash_<case>`.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
@@ -253,7 +238,7 @@ python moments.py          # 1. moments
 python heom.py             # 2. reference dynamics
 python sh.py               # 3. surface-hopping reference (long-running)
 python mkct.py             # 4. MKCT solve (matrix, else scalar)
-python FIG3@robustness.py  # 5. per-method figures (mkct@ / fssh@ / dmrg@)
+python FIG3@robustness.py  # 5. per-method figures (mkct@ / fssh@)
 python FIG2@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
 ```
 
@@ -266,15 +251,9 @@ python moments.py -method block_sp    # -> output/moments/<prefix>/
 python check.py --prefix A-base_line      # vs output/moments.backup/<prefix>/
 ```
 
-Temporary tDMRG reference (not in `build.lua`; not part of the article): runs MPS/TDVP dynamics for
-`A-base_line`, writing `output/data/A-base_line/*_dmrg_*.npz`.  The reference scenario is consolidated
-into the single `compare@A-base_line.pdf`, so `FIG3@robustness.py` no longer emits a `dmrg@` figure for
-`A-base_line`; the data and the regression suite remain available.
-
-```bash
-python dmrg.py A-base_line                 # all four cases -> output/data/A-base_line/*_dmrg_*.npz
-python library/dmrg/validation.py          # tDMRG regression suite
-```
+The temporary MPS/tDMRG reference has its own public repository,
+[dmrg-spin_boson](https://github.com/myhsia/dmrg-spin_boson) (code, regression suite, and CI); it is
+not part of this workspace.
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
 markdown lists the full worst-to-best ranking per config.
@@ -435,7 +414,6 @@ stubbed with the TeX Live demo `example-image.pdf` while its real plot is pendin
 
 ```bash
 python source/library/surface_hopping/validation.py     # SH regression suite (bare, harmonic, quartic, QSBM)
-python source/library/dmrg/validation.py                # tDMRG regression suite (bare, harmonic, quartic, chain)
 ```
 
 ## Continuous integration
@@ -447,14 +425,14 @@ so only the affected suites run, and they run in parallel:
 - `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`python -m compileall -q -x
   'output' source`, skipping the joblib `output/` cache, which holds non-module snippet files).
 - `build_env` creates or restores the cached `mkct` environment once (composite action
-  `.github/actions/mkct-env`); `config`, `surface_hopping`, and `dmrg` each restore that environment
-  and run one check: the `config/*.yaml` resolution through `load_config` + `parse_xlims` with the
-  required keys, the surface-hopping suite, and the tDMRG suite respectively.
+  `.github/actions/mkct-env`); `config` and `surface_hopping` each restore that environment and run
+  one check: the `config/*.yaml` resolution through `load_config` + `parse_xlims` with the required
+  keys, and the surface-hopping suite respectively.
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
 `fsutils.py`/`pltools.py` to `config`; `library/surface_hopping/**` plus `qutils.py` to
-`surface_hopping`; `library/dmrg/**` plus `qutils.py` to `dmrg`; any `environment.yaml`,
-`requirements.txt`, or `.github/` change re-runs everything. A new method is added the same way: a
+`surface_hopping`; any `environment.yaml`, `requirements.txt`, or `.github/` change re-runs
+everything. A new method is added the same way: a
 filter and a job (e.g. `moments`/`mkct`). The composite action caches the conda package dir, pip, and
 the built environment (`$CONDA/envs`, refreshed weekly), following setup-miniconda's documented
 caching pattern.
@@ -486,8 +464,8 @@ a fresh local env agree.
 ## Data generation on CI
 
 Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one job per
-`<config> × <leg>` where the legs are `mkct` (which computes the moments first), `heom`, `sh`, and
-`dmrg`. The moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
+`<config> × <leg>` where the legs are `mkct` (which computes the moments first), `heom`, and
+`sh`. The moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
 Each job uploads a `data-<config>-<leg>` artifact holding `moments/<config>/` and
 `data/<config>/`. The workflow runs:
 
@@ -501,12 +479,6 @@ Keep its default config list in step with the drivers' `RUNLIST`. To retrieve a 
 copy each `<tmp>/data-<config>-<leg>/*` into `source/output/` (the generic watch/download mechanics
 live in the global `ci-artifacts` skill). The automatic path is very heavy (a config edit launches
 `configs × 4` long jobs), so the lightweight checks stay in `.github/workflows/ci.yaml`.
-
-The heavy tDMRG reference runs its own dispatch-only `.github/workflows/dmrg.yaml` (matrix over
-`config × case`, one artifact `dmrg-<config>-<case>` per job, non-default `N`/`nmax`/`χ`/`dt`/`engine`
-as inputs) so the multi-hour runs go out in parallel and are downloaded back the same way; this is the
-intended path for the converged `dmrg_<case>` data (`N ≈ 80–160`, `engine=onesite`), since the
-interleaved-lattice TDVP is far too slow locally.
 
 ## Git style
 

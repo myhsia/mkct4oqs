@@ -12,6 +12,3 @@ tqdm
 
 # HEOM 
 qutip
-
-# tDMRG reference (MPS time evolution)
-physics-tenpy

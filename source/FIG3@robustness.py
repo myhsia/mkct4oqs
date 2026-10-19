@@ -22,8 +22,6 @@ GROUPS = {
              "chm": "chm",      "cah": "cah",      "heom": "heom"},
     "fssh": {"qhm": "fssh_qhm", "qah": "fssh_qah",
              "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
-    "dmrg": {"qhm": "dmrg_qhm", "qah": "dmrg_qah",
-             "chm": "dmrg_chm", "cah": "dmrg_cah", "heom": "heom"},
 }
 
 # Fixed y-limits for the observables (the same for the matrix and scalar rows).
