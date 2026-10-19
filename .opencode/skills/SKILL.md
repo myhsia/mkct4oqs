@@ -121,9 +121,9 @@ configurations in [`./source/config`](./source/config):
   parameter regimes used to test the robustness of MKCT.
 - `K-linear_quad`: the combined linear and quadratic coupling case.
 
-The numerical reference dynamics are computed with qutip's `HEOMSolver` for linear coupling and with the
-extended HEOM (extended DEOM) solver in [`./source/library/extended_heom.py`](./source/library/extended_heom.py)
-for quadratic coupling; see [`./source/heom.py`](./source/heom.py).
+The numerical references (HEOM and MPS/tDMRG) live in the companion repository
+[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson); `heom.py` is symlinked here for
+the pipeline.
 
 **Contribution.** Following the scalar MKCT of [2](#mkct_2) and the tensorial MKCT of [3](#tensor_mkct), the
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
@@ -224,13 +224,6 @@ An independent classical-nuclei reference, implemented in
   reference scenario is consolidated by `FIG2@reference.py` instead (see the figure layout note above,
   `compare@`).
 - Caveat: classical nuclei, so it is a cross-check, reliable mainly for slow baths and high temperature.
-
-### 4b. tDMRG reference dynamics (moved)
-
-The temporary MPS/tDMRG reference now lives in the separate public repository
-[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) (two-site TDVP on a Lanczos chain
-with a thermofield-double bath, the four cases, regression suite, and CI).  It is no longer part
-of this workspace.
 
 ### 5. Padé-order optimization
 
