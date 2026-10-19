@@ -1,7 +1,6 @@
 # Spin-boson model, scalar moments.
 # Bath: Drude spectral density J(w) = 2 lambd w exp(-w / wD).
 Nmax_Omega: 22
-Nmax_tilde_Omega: 1
 # Bath-string truncation (max total order). Omit to default to deg*Nmax_Omega.
 depth: 22
 # System-bath coupling H_SB = V (a0 + a1 q + a2 q^2 + ...), numpy order.
