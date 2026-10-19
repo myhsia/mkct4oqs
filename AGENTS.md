@@ -425,7 +425,7 @@ python source/library/surface_hopping/validation.py     # SH regression suite (b
 ## Continuous integration
 
 `.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, and manual dispatch (skipping
-`context/**`, `bibliography/**`, and `**/*.md`). A `changes` job (`dorny/paths-filter`) gates the rest,
+`context/**` and `**/*.md`). A `changes` job (`dorny/paths-filter`) gates the rest,
 so only the affected suites run, and they run in parallel:
 
 - `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`python -m compileall -q -x

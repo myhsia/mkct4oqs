@@ -103,7 +103,7 @@ $$
   \mathcal V = |1\rangle\langle 1|
 $$
 See the published article
-[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](./bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
+[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
 to learn more.
 
 In the code (`source/library/qutils.py`) `spin_boson(..., nohalf=True)` doubles the system and interaction, so the
@@ -114,17 +114,17 @@ implemented Hamiltonians are `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sig
 ## Former Work
 
 1. <a id="mkct_1"></a>The published article
-[Memory Kernel Coupling Theory: Obtain Time Correlation Function from Higher-order Moments](./bibliography/01-scalar_MKCT/drafts/00-mkct_1.tex)
+[Memory Kernel Coupling Theory: Obtain Time Correlation Function from Higher-order Moments](../bibliography/01-scalar_MKCT/drafts/00-mkct_1.tex)
 implemented the MKCT method to compute the correlation function from moments.
 
 2. <a id="mkct_2"></a>The published article
-[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](./bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
+[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
 computed the moments for the spin-boson model under the quantum harmonic case with linear and quadratic couplings and then
 calculated the auto-correlation function from the moments via [1](#mkct_1).
-This article is originally implemented in [this folder](./bibliography/01-scalar_MKCT/code).
+This article is originally implemented in [this folder](../bibliography/01-scalar_MKCT/code).
 
 3. <a id="tensor_mkct"></a>The published article
-[Generalized quantum master equation from memory kernel coupling theory](./bibliography/03-tensor_MKCT/drafts/05-population.tex)
+[Generalized quantum master equation from memory kernel coupling theory](../bibliography/03-tensor_MKCT/drafts/05-population.tex)
 (*J. Chem. Theory Comput.* **22**, 4288 (2026); key `bi2026gqme`)
 is based on [2](#mkct_2), it calculated the moments under the quantum harmonic case in the matrix form by
 
@@ -133,12 +133,12 @@ is based on [2](#mkct_2), it calculated the moments under the quantum harmonic c
 
 then obtained the population, coherence, auto- and cross-correlation function from the moments via [1](#mkct_1).
 This article is originally implemented in
-[this folder](./bibliography/03-tensor_MKCT/code).
+[this folder](../bibliography/03-tensor_MKCT/code).
 
 ## Current Work
 
 All of the implementation demos and reference materials (the *former work* mentioned before is the *successful* part of them)
-from my labmates are stored [here](./bibliography) first, and some of them have been adapted into
+from my labmates are stored [here](../bibliography) first, and some of them have been adapted into
 [this workspace](./source) and the [library](./source/library).
 
 The running demos (for publication) are stored in [this workspace](./source), driven by the YAML
@@ -178,7 +178,7 @@ the 4 cases, I wrote the `cases` matrix like
   (False, anharmon, ...),
 ```
 and also, different from the implementation of [2](#mkct_2), I applied a `RUNLIST` instead of plenty of folders, especially in
-the original [folder](./bibliography/01-scalar_MKCT/code/03-parameter_regimes).
+the original [folder](../bibliography/01-scalar_MKCT/code/03-parameter_regimes).
 
 Additionally, for convenient, I created the [qutils.py](./source/library/qutils.py) script for quantum utilities
 (operators/states and ladder operators, the projection-shape detector, spin-boson models and the
@@ -200,7 +200,7 @@ bath-tilt coefficients, adiabatic-model helpers) stays explicit in the drivers.
     operator paired with a single density matrix, or an operator list paired
     with the matching density-matrix list; a mono/list mismatch raises).
     - For the population, coherence, auto-correlation function, and cross-correlation function calculation, I directly moved the
-    [mkct_kit_matrix](./bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](./source/library).
+    [mkct_kit_matrix](../bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](./source/library).
 
 After the above modifications, the `cases` matrix is changed to
 ```python
