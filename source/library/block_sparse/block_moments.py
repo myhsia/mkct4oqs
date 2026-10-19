@@ -24,7 +24,7 @@ def _case_tag(quantum: bool, anharmon: float) -> str:
 
 
 def block_moments(
-    K_max: int,
+    poly_coeffs: Optional[List[complex]],
     Nmax_Omega: int,
     Hs: np.ndarray,
     V: np.ndarray,
@@ -33,11 +33,13 @@ def block_moments(
     theta_func: Optional[Callable[[int], complex]] = None,
     eta_func: Optional[Callable[[int], complex]] = None,
     expval_func: Optional[Callable[[str], complex]] = None,
-    poly_coeffs: Optional[List[complex]] = None,
-    dir: str = "./",
+    njobs: int = -1,          # accepted for parity with poly_moments; unused here
+    innermax: int = 1,        # accepted for parity with poly_moments; unused here
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
+    dir: str = "./",
+    K_max: Optional[int] = None,
     verbose: bool = True,
 ) -> List[complex]:
     """Moments Omega_n from the block-sparse Liouvillian (both projections).
@@ -64,6 +66,9 @@ def block_moments(
 
     if poly_coeffs is None:
         poly_coeffs = [1.0, 0.0]  # H_SB = V q
+    if K_max is None:
+        # bath-string truncation: exact for the first Nmax_Omega moments
+        K_max = (len(poly_coeffs) - 1) * Nmax_Omega
     if expval_func is None:
         expval_func = lambda s: expval_BathPoly(s, theta_func, eta_func)
 

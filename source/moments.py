@@ -76,7 +76,7 @@ def main(prefix: str):
     alp2          = 0.5 * wB * (theta_B**2 - 1.0)
     poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
                                  linear = linear, quadratic = quadratic)
-    # 4.4 Spectral Density and Memory Cache
+    ## 4.4 Spectral Density and Memory Cache
     theta, eta, expval_BathPoly_wrapper = memory_cache(
         J_mp            = lambda w: ohmic_J(w, lambd, wC),
         rescale         = rescale,
