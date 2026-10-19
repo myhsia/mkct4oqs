@@ -1,7 +1,7 @@
 """Quantum utilities: operators/states, bath statistics, and the spin-boson model.
 
 This is the shared library for the well-known quantum primitives used across the
-sub-libraries (``surface_hopping``, ``dmrg``, ``mkct_pade``, ``symb_moments``):
+sub-libraries (``surface_hopping``, ``dmrg``, ``mkct_pade``, ``moment``):
 Pauli/basis operators, bosonic ladder operators, the spin-boson model, the Ohmic
 spectral density and its Gauss-Legendre discretization, and thermal statistics.
 It depends only on numpy/numba (mpmath is imported lazily by :func:`eta0`), so it
