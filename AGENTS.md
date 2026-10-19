@@ -46,7 +46,7 @@ scripts in `./source`:
   **scalar** path (autocorrelation only) when only the scalar moments
   (`moments_<case>.scl.npz`) exist; the mode is resolved per prefix by `resolve_mode`.  Both paths solve
   via the unified `mkct_pade/mkct_solver.py`.
-- `heom.py` — numerical reference dynamics (HEOM for linear coupling; extended HEOM/DEOM for quadratic).
+- `heom.py` — HEOM reference (owned by the companion repository and symlinked here).
 - `sh.py` — surface-hopping reference dynamics (FSSH; a MASH implementation is retained but disabled by
   default).  Runs the four cases for each config in its `RUNLIST` and writes
   `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz` (`<method>` = `fssh`, `<case>` =
@@ -54,9 +54,6 @@ scripts in `./source`:
   couplings.  Selection is by the `METHODS`/`CASES` lists (comment out entries); flags
   `-method -n_traj -N -wmax_factor -dt -seed`, with `-n_traj` defaulting to the per-method `N_TRAJ`
   budget.  Long-running; runs all configs when no prefix is given.
-- MPS/tDMRG reference — **moved** out of this workspace to the separate public repository
-  [heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) (two-site TDVP on a Lanczos chain with
-  a thermofield-double bath; not part of the manuscript).  This repository no longer ships or plots it.
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
   `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
   `FIG2@reference.py`).  A **scalar-only** prefix
@@ -117,7 +114,7 @@ Library in `./source/library`:
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
   helpers) stays explicit in the drivers and the surface-hopping modules.
-- `extended_heom.py`, `fsutils.py`, `pltools.py` — extended HEOM and filesystem/plot utilities.
+- `extended_heom.py`, `fsutils.py`, `pltools.py` — shared extended-HEOM module and filesystem/plot utilities.
 
 ## Conventions and pitfalls
 
@@ -203,10 +200,6 @@ Block-sparse moments (the default engine) and their comparison with the symbolic
 python moments.py -method block_sp    # -> output/moments/<prefix>/
 python check.py --prefix A-base_line      # vs output/moments.backup/<prefix>/
 ```
-
-The temporary MPS/tDMRG reference has its own public repository,
-[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) (code, regression suite, and CI); it is
-not part of this workspace.
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
 markdown lists the full worst-to-best ranking per config.
