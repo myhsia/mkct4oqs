@@ -181,9 +181,9 @@ and also, different from the implementation of [2](#mkct_2), I applied a `RUNLIS
 the original [folder](./bibliography/01-scalar_MKCT/code/03-parameter_regimes).
 
 Additionally, for convenient, I created the [qutils.py](./source/library/qutils.py) script for quantum utilities
-(operators/states and ladder operators, spin-boson models and the coupling-coefficient parser,
-the Ohmic coupling and spectral density, Gauss-Legendre bath modes, and thermal statistics,
-expectation values, and FFT),
+(operators/states and ladder operators, the projection-shape detector, spin-boson models and the
+coupling-coefficient parser, the Ohmic coupling and spectral density, Gauss-Legendre bath modes, and
+thermal statistics, expectation values, and FFT),
 the [fsutils.py](./source/library/fsutils.py) script for filesystem/output IO,
 and the [pltools.py](./source/library/pltools.py) script for plotting and xlims parsing quickly.
 The sub-libraries import the shared primitives from `qutils` (adding `source/library` to `sys.path`),

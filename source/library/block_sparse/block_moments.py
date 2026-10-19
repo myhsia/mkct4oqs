@@ -2,6 +2,7 @@ import os
 
 import numpy as np
 
+from qutils import detect_projection
 from fsutils import moments_filename, save_moments
 from block_sparse.bath_basis import BathStringBasis, key_order, key_to_str
 from block_sparse.block_L import BlockLiouvillian
@@ -20,31 +21,6 @@ def _case_tag(quantum: bool, anharmon: float) -> str:
     if anharmon != 0:
         return "cah"
     return "chm"
-
-
-def _detect_projection(A: np.ndarray,
-                       sigma_0: Optional[np.ndarray]) -> str:
-    """Infer the projection mode from the shape of ``A`` (and ``sigma_0``).
-
-    - ``A`` ``(d, d)`` with ``sigma_0`` ``(d, d)``: ``"scalar"`` (a single
-      operator and the single initial density matrix);
-    - ``A`` ``(N, d, d)``: ``"matrix"`` (a stack of operators, e.g. the matrix
-      units; ``sigma_0`` is unused).
-    """
-    A = np.asarray(A)
-    if A.ndim == 2:
-        if sigma_0 is None:
-            raise ValueError("scalar projection requires sigma_0")
-        sigma_0 = np.asarray(sigma_0)
-        if sigma_0.ndim != 2 or sigma_0.shape != A.shape:
-            raise ValueError(
-                "A and sigma_0 must be matching (d, d) operators; got "
-                f"{A.shape} and {sigma_0.shape}.")
-        return "scalar"
-    if A.ndim == 3:
-        return "matrix"
-    raise ValueError(
-        f"A must be a single operator (d, d) or a list (N, d, d); got ndim {A.ndim}.")
 
 
 def block_moments(
@@ -69,7 +45,7 @@ def block_moments(
     Builds the block-sparse matrix L whose block indices encode normally
     ordered bath strings truncated at total order K_max, then iterates
     ``x_{n+1} = L x_n`` and projects each order.  The projection mode is
-    inferred from the shape of ``A`` / ``sigma_0`` (see ``_detect_projection``):
+    inferred from the shape of ``A`` / ``sigma_0`` (see ``detect_projection``):
 
     - scalar, ``A = mu`` (d, d) with ``sigma_0`` (d, d): the projection covector
       is ``Tr(G_alpha mu sigma_0) / Tr(mu mu sigma_0) * <alpha>`` and
@@ -83,7 +59,7 @@ def block_moments(
     projection, ``(d, d)`` matrices for the matrix one) and writes it under
     ``dir`` in the canonical ``fsutils`` schema (key ``moments``, native shape).
     """
-    projection = _detect_projection(A, sigma_0)
+    projection = detect_projection(A, sigma_0)
     A = np.asarray(A)
 
     if poly_coeffs is None:
