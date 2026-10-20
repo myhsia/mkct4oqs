@@ -9,12 +9,12 @@ import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from qutils import Pauli, basis, qubit, get_expval_ABrho0
-from fsutils import (load_config, save_time, load_moments, moments_filename,
+from fsutils import (load_config, save_group, load_moments, moments_filename,
                      load_npz, ensure_dir)
 from pltools import GridPlt, parse_xlims
 from matplotlib.ticker import FuncFormatter
 from mkct_pade.mkct_solver import MKCT_solver
-from mkct_pade.pade_scan import matrix_panel, log_range
+from mkct_pade.pade_scan import matrix_panel, log_range, pade_key
 
 
 # Padé-convergence figure for the reference scenario (quantum harmonic case).
@@ -23,7 +23,8 @@ from mkct_pade.pade_scan import matrix_panel, log_range
 # two others spanning the bounded error range.  ``pade@<prefix>.pdf`` has page 1
 # the 16:1 legend bar and page 2 the 16:9 body: the auto-/cross-correlation Re/Im
 # grid beside the reference-scenario error matrix with the selected orders
-# marked.  Results are stored as ``{corr,xorr}_pade<m>-<n>.npz`` following ``FIG3@robustness.py``.
+# marked.  Results are stored as ``{corr,xorr}_pade.npz``, one ``(t, y)`` pair
+# per Padé order under the key ``"m/n"`` (the axis as ``t_m/n``).
 PREFIX    = "A-base_line"
 CASE      = "qhm"
 SCAN_JSON = "./output/pade_scan_results.json"
@@ -43,10 +44,6 @@ rho0  = {"0": basis(2, 0, kind = "ketbra"),
          "x": qubit(theta = 2 * np.pi/3, kind = "ketbra")}
 A     = {"corr": X, "xorr": X}
 Brho0 = {"corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
-
-
-def tag(m, n):
-    return f"pade{m}-{n}"
 
 
 def label(m, n):
@@ -75,7 +72,7 @@ def select_orders(rows):
 
 
 def compute(prefix = PREFIX, case = CASE, picks = None):
-    """Solve the GQME at each selected Padé order and save pop/corr/xorr."""
+    """Solve the GQME at each selected Padé order and save the correlations."""
     picks        = picks or select_orders(load_scan(prefix))
     params       = load_config(prefix)
     rescale      = params["scale"]
@@ -85,6 +82,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None):
     solver       = MKCT_solver.init(moments, rescale = rescale)
     d            = "./output/data/" + prefix + "/"
     series       = []
+    corr, xorr   = {}, {}
     for m, n, err in picks:
         t, Ct = solver.solve_pade(
             tf           = 20 * xlims[0][1],
@@ -100,14 +98,16 @@ def compute(prefix = PREFIX, case = CASE, picks = None):
         C_mu  = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
         C_mu /= C_mu[0]
         C_x   = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
-        # Save to npz
-        save_time(t, C_mu, d, "corr_" + tag(m, n) + ".npz",
-                  identifier = "⟨μ(t)μ(0)⟩", compress = True)
-        save_time(t, C_x,  d, "xorr_" + tag(m, n) + ".npz",
-                  identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
+        key   = pade_key(m, n)
+        corr[key], xorr[key] = (t, C_mu), (t, C_x)
         series.append((label(m, n), t, C_mu, C_x))
         print(f"selected ([{m}/{n}]): mean relative error {err:.4f}%",
               flush = True)
+    # One archive per quantity, keyed by the Padé order "m/n"
+    save_group(corr, d, "corr_pade.npz", identifier = "⟨μ(t)μ(0)⟩",
+               compress = True)
+    save_group(xorr, d, "xorr_pade.npz", identifier = "⟨Sx(t)Sy(0)⟩",
+               compress = True)
     return xlims, series
 
 

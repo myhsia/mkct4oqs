@@ -15,7 +15,7 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from mkct_pade.mkct_solver import MKCT_solver
 from qutils import Pauli, basis, qubit, get_expval_ABrho0
 from pltools import parse_xlims
-from fsutils import load_config, save_time, load_moments, moments_filename
+from fsutils import load_config, save_group, load_moments, moments_filename
 
 
 # 2. Common configurations
@@ -80,13 +80,16 @@ def resolve_mode(prefix: str, cases) -> str:
 
 
 def run(prefix: str, names: list, params: dict, T: float, projection: str):
-    """Solve each case and save its observables.
+    """Solve each case and save its observables in the per-prefix group files.
 
-    Both projections save the autocorrelation as ``corr_<case>.npz``; the matrix
-    projection additionally saves the populations, coherence and
-    cross-correlation.
+    Both projections save the autocorrelation in ``corr_mkct.npz``; the matrix
+    projection additionally saves the populations, the two coherences and the
+    cross-correlation in ``pop_mkct.npz``, ``cohe_mkct.npz`` and
+    ``xorr_mkct.npz``.  Each file holds one ``(t, y)`` pair per case under the
+    case name, so every case keeps its own time axis.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
+    corr, pop, cohe, xorr = {}, {}, {}, {}
     for name in names:
         t, C = load_and_solve(params, prefix, name, projection,
                               TF * T, T, DT, **solve)
@@ -94,35 +97,32 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str):
         C_mu = C
         if projection == "matrix":
             # Populations: via autocorrelation C(t)
-            pop = np.zeros((len(t), 2), dtype = np.complex128)
+            P = np.zeros((len(t), 2), dtype = np.complex128)
             for i in range(2):
-                pop[:, i] = get_expval_ABrho0(C, A["pop"][i], Brho0["pop"],
-                                              basis_list)
-            # Coherence
-            cohe = {}
-            cohe["+"] = get_expval_ABrho0(C, A["+"], Brho0["+"], basis_list)
-            cohe["-"] = get_expval_ABrho0(C, A["-"], Brho0["-"], basis_list)
+                P[:, i] = get_expval_ABrho0(C, A["pop"][i], Brho0["pop"],
+                                            basis_list)
+            pop[name] = (t, P.real)
+            # Coherence: the two branches, stacked on the leading axis
+            cohe[name] = (t, np.stack([
+                get_expval_ABrho0(C, A["+"], Brho0["+"], basis_list),
+                get_expval_ABrho0(C, A["-"], Brho0["-"], basis_list)]))
             # Auto correlation (Matrix projection)
             C_mu = get_expval_ABrho0(C, A["corr"], Brho0["corr"], basis_list)
             C_mu = C_mu / C_mu[0]
             # Cross correlation
-            C_x  = get_expval_ABrho0(C, A["xorr"], Brho0["xorr"], basis_list)
-            # Save to npz
-            save_time(t, pop.real,
-                      "./output/data/" + prefix, "pop_" + name + ".npz",
-                      identifier = "P", compress = True)
-            save_time(t, cohe["+"],
-                      "./output/data/" + prefix, "cohe_" + name + ".npz",
-                      identifier = "S+", compress = True)
-            save_time(t, cohe["-"],
-                      "./output/data/" + prefix, "cohem_" + name + ".npz",
-                      identifier = "S-", compress = True)
-            save_time(t, C_x,
-                      "./output/data/" + prefix, "xorr_" + name + ".npz",
-                      identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
-        save_time(t, C_mu,
-                  "./output/data/" + prefix, "corr_" + name + ".npz",
-                  identifier = "⟨μ(t)μ(0)⟩", compress = True)
+            xorr[name] = (t, get_expval_ABrho0(C, A["xorr"], Brho0["xorr"],
+                                               basis_list))
+        corr[name] = (t, C_mu)
+    d = "./output/data/" + prefix
+    save_group(corr, d, "corr_mkct.npz", identifier = "⟨μ(t)μ(0)⟩",
+               compress = True)
+    if projection == "matrix":
+        save_group(pop,  d, "pop_mkct.npz",  identifier = "P",
+                   component = ("P0", "P1"), compress = True)
+        save_group(cohe, d, "cohe_mkct.npz", identifier = "S",
+                   branch = ("+", "-"), compress = True)
+        save_group(xorr, d, "xorr_mkct.npz",
+                   identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
 
 
 def main(prefix: str, variants: np.array):
