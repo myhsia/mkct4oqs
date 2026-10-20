@@ -65,6 +65,11 @@ Brho0 = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
          "corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
 
 
+def pade_key(m, n):
+    """Group-file key of the Padé order ``(m, n)``, e.g. ``"2/3"``."""
+    return f"{m}/{n}"
+
+
 def _rnorm(y):
     return float(np.sqrt(np.sum(np.abs(y) ** 2)))
 
