@@ -14,19 +14,29 @@ tensorial, the four matrix units ``E_ij``):
   strings with Wick expectation values, plus a global scipy CSR matrix for
   ``x <- L x``; the projection is inferred from the shape).
 
+The four cases of each projection (scalar first, then tensorial) run as
+``-nproc`` independent processes (default 4), each using ``-njobs`` inner
+joblib workers (default: share the cores over the group's cases,
+``cpu // min(nproc, #cases)``).
+
 For each prefix the moments go to
 ``output/data/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
 schema) and the bath kernels to ``output/data/<prefix>/bathker.npz``.
 
 Usage:
-    python moments.py [-method {symbolic,block_sp}] [-njobs J] [-inner_max_num_threads T]
+    python moments.py [-method {symbolic,block_sp}] [-nproc N] [-njobs J] [-inner_max_num_threads T]
 """
 # %%
 # 1. Requirements
+import os, sys, argparse, multiprocessing
+from concurrent.futures import ProcessPoolExecutor
+# single-threaded BLAS in the (process-parallel) moment workers
+for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+             "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 import mpmath as mp
 mp.mp.dps = 31
 import numpy as np
-import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import load_config, ensure_dir
@@ -44,14 +54,17 @@ METHOD = "block_sp"  # default engine; override with -method
 parser = argparse.ArgumentParser(
     description = "Parse command-line arguments for job settings.")
 # Define expected arguments
+parser.add_argument("-nproc", type = int, default = 4,
+                    help = "Number of cases to run in parallel (default: %(default)s)")
 parser.add_argument("-njobs", type = int, default = -1,
-                    help = "Number of jobs to run in parallel")
+                    help = "Inner joblib workers per case (-1 shares the cores)")
 parser.add_argument("-inner_max_num_threads", type = int, default = 1,
-                    help = "Max number of threads per job")
+                    help = "Max number of threads per inner job")
 parser.add_argument("-method", type = str, default = METHOD,
                     choices = ["symbolic", "block_sp"],
                     help = "moment engine (default: %(default)s)")
 args = parser.parse_args()
+nproc = args.nproc
 njobs = args.njobs
 inner_max_num_threads = args.inner_max_num_threads
 method = args.method
@@ -70,6 +83,26 @@ basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
 sigma_0_mono = basis(2, 0, kind = "ketbra")
 ## 3.4 Initial system density matrix: spans the entire 2x2 space
 sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
+
+
+## 3.5 Per-case runner (module level so a process pool can pickle it)
+_JOB = {}
+
+
+def _run_case(case):
+    _quantum, _anharmon, _A, _sigma_0 = case
+    theta   = _JOB["theta"]
+    eta     = _JOB["eta"]
+    wrapper = _JOB["expval"]
+    _JOB["solve"](
+        *_JOB["settings"],
+        _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
+        lambda n, fa = 0, fb = 0: theta(n, fa, fb),
+        lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,
+                                      fa = fa, fb = fb),
+        lambda bp_str: wrapper(bp_str, quantum = _quantum),
+        quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"],
+        dir = _JOB["dir"])
 
 
 def main(prefix: str, method: str = METHOD):
@@ -124,10 +157,8 @@ def main(prefix: str, method: str = METHOD):
         # bath-string truncation K_max (default deg*Nmax_Omega)
         kmax       = params.get("depth", (len(poly_coeffs) - 1) * Nmax_Omega)
         solve      = block_moments
-        settings   = (Nmax_Omega, kmax, njobs, inner_max_num_threads)
     else:
         solve      = poly_moments
-        settings   = (Nmax_Omega, njobs, inner_max_num_threads)
     # The projection mode is inferred from the shapes of _A and _sigma_0.
     cases = [
         (True,  0.0,      basis_mono, sigma_0_mono),
@@ -139,16 +170,24 @@ def main(prefix: str, method: str = METHOD):
         (False, 0.0,      basis_list, sigma_0_list),
         (False, anharmon, basis_list, sigma_0_list),
     ]
-    for _quantum, _anharmon, _A, _sigma_0 in cases:
-        solve(
-            *settings,
-            Hs, V, _A, _sigma_0, poly_coeffs,
-            lambda n, fa = 0, fb = 0: theta(n, fa, fb),
-            lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,
-                                          fa = fa, fb = fb),
-            lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
-            quantum = _quantum, anharmon = _anharmon, beta = beta,
-            dir = "./output/data/" + prefix)
+    _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
+                theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
+                beta = beta, dir = "./output/data/" + prefix)
+    # the four scalar cases, then the four tensorial cases, as processes
+    groups = ([c for c in cases if c[2].ndim == 2],
+              [c for c in cases if c[2].ndim == 3])
+    for group in groups:
+        if not group:
+            continue
+        workers = max(1, min(nproc, len(group)))
+        n_inner = njobs \
+                  if njobs > 0 else max(1, (os.cpu_count() or 1) // workers)
+        _JOB["settings"] = ((Nmax_Omega, kmax, n_inner, inner_max_num_threads)
+                            if method == "block_sp"
+                            else (Nmax_Omega, n_inner, inner_max_num_threads))
+        with ProcessPoolExecutor(max_workers = workers,
+                mp_context = multiprocessing.get_context("fork")) as pool:
+            list(pool.map(_run_case, group))
 
 
     # 6. Bath kernels
