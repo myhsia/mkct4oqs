@@ -24,14 +24,14 @@ def poly_moments(
     expval_func: Callable[[str], complex],
     quantum: bool = True,
     anharmon: float = 0.0,
-    beta: float = 1.0,
-    dir: str = "./"
-) -> None:
+    beta: float = 1.0
+) -> np.ndarray:
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
-    This script will return nothing but will always write the file:
-        - moments_<case>.{mat,scl}.npz:
-          Omega moments, matrix (mat) or scalar (scl) projection
+    This script returns the moments without any IO, so the driver writes them
+    in the canonical moments archive:
+        - moments.{mat,scl}.npz: Omega moments, matrix (mat) or scalar (scl)
+          projection, one array per case.
 
     where <case> is qah, qhm, cah, or chm:
         - qah: Quantum   (Anharmonic)
@@ -76,17 +76,8 @@ def poly_moments(
 
     # On-the-fly writer
     do_Omega = Nmax_Omega > 1
-    if quantum and anharmon != 0:
-        case_flag = 'qah'
-    elif quantum:
-        case_flag = 'qhm'
-    elif anharmon != 0:
-        case_flag = 'cah'
-    else:
-        case_flag = 'chm'
     if do_Omega:
-        OmegaWriter = MomentsWriter(dir = dir, case = case_flag,
-            projection = projection)
+        OmegaWriter = MomentsWriter()
         print("Start Computing moments Ω[n]",
               "(Scalar moments)\n" if projection == "scalar" else \
               "(Matrix moments)\n" )
@@ -124,10 +115,10 @@ def poly_moments(
     bottom = "!" + "=" * 78 + "!"
     print(bottom)
 
-    # Close the writer
-    if do_Omega:
-        OmegaWriter.close()
+    # Close the writer: the stacked (n_moments,) or (n_moments, d, d) array
+    moments = OmegaWriter.close() if do_Omega else None
 
     # Total time for the program
     total_time = time.perf_counter() - start_prog
     print(f"Total time elapsed: {total_time:.2f} seconds\n")
+    return moments
