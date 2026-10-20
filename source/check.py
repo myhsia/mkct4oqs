@@ -2,10 +2,11 @@
 """Compare the block-sparse moments with the symbolic (old) method.
 
 For a given prefix (default ``A_base_line``), compare each produced
-``output/data/<prefix>/moments_<case>.{scl,mat}.npz`` (from ``moments.py
+``output/data/<prefix>/moments.{scl,mat}.npz`` (from ``moments.py
 -method block_sp``, the block-sparse Liouvillian) with the corresponding
-file in ``output/data/moments.backup/<prefix>/`` (the symbolic method), for the four
-cases qhm/qah/chm/cah and both projections.
+archive in ``output/data/moments.backup/<prefix>/`` (the symbolic method), for
+the four cases qhm/qah/chm/cah and both projections.  Each archive holds one
+moments array per case under its case name.
 
 The two are independent implementations of the same moments.  Their agreement
 is measured by the scale-invariant (Frobenius) relative error per order,
@@ -26,12 +27,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, "library"))
 
-from fsutils import load_moments  # noqa: E402
+from fsutils import load_moments, moments_filename  # noqa: E402
 
 MOMENTS = os.path.join(HERE, "output", "data")
 BACKUP = os.path.join(HERE, "output", "data", "moments.backup")
 CASES = ["qhm", "qah", "chm", "cah"]
-PROJS = ["scl", "mat"]
+PROJS = ["scalar", "matrix"]
 RTOL = 1.0e-5
 
 
@@ -39,16 +40,7 @@ def _col(a):
     return np.asarray(a, dtype = np.complex128).ravel()
 
 
-def compare(prod_npz, ref_npz, label, rtol):
-    if not os.path.exists(prod_npz):
-        print(f"[{label}] skipped: missing {prod_npz}")
-        return None
-    if not os.path.exists(ref_npz):
-        print(f"[{label}] skipped: missing {ref_npz}")
-        return None
-
-    prod = load_moments(prod_npz)
-    ref = load_moments(ref_npz)
+def compare(prod, ref, label, rtol):
     if prod.shape[1:] != ref.shape[1:]:
         print(f"[{label}] shape mismatch: {prod.shape} vs {ref.shape}")
         return False
@@ -89,12 +81,24 @@ def main():
     new = os.path.join(MOMENTS, args.prefix)
     old = os.path.join(BACKUP, args.prefix)
     print(f"comparing {new}\n      vs  {old}  (rtol={args.rtol:g})")
-    results = [
-        compare(os.path.join(new, f"moments_{case}.{proj}.npz"),
-                os.path.join(old, f"moments_{case}.{proj}.npz"),
-                f"{case}.{proj}", args.rtol)
-        for case in CASES for proj in PROJS
-    ]
+    results = []
+    for proj in PROJS:
+        fname = moments_filename(proj)
+        new_path, old_path = os.path.join(new, fname), os.path.join(old, fname)
+        if not os.path.exists(new_path):
+            print(f"[{proj}] skipped: missing {new_path}")
+            continue
+        if not os.path.exists(old_path):
+            print(f"[{proj}] skipped: missing {old_path}")
+            continue
+        prod, ref = load_moments(new_path), load_moments(old_path)
+        for case in CASES:
+            label = f"{case}.{'scl' if proj == 'scalar' else 'mat'}"
+            if case not in prod or case not in ref:
+                print(f"[{label}] skipped: missing case")
+                results.append(None)
+                continue
+            results.append(compare(prod[case], ref[case], label, args.rtol))
     checked = [r for r in results if r is not None]
     if not checked:
         print("nothing to compare; run `python moments.py -method block_sp` first")

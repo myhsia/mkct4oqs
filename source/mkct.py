@@ -3,8 +3,8 @@
 otherwise the scalar autocorrelation when only the scalar moments exist.
 
 For each prefix the mode is chosen by ``resolve_mode``: the matrix GQME when
-``moments_<case>.mat.npz`` exists for any case (matrix, or both), otherwise the
-scalar path when only ``moments_<case>.scl.npz`` exists.  With neither, the mode
+``moments.mat.npz`` holds any case (matrix, or both), otherwise the scalar
+path when only ``moments.scl.npz`` holds any case.  With neither, the mode
 falls back to matrix so the moment load raises naturally.
 """
 # 1. Requirements
@@ -50,7 +50,7 @@ def load_and_solve(params, prefix, name, projection, tf, tfout, dt, **solve_kwar
     whose engine truncates the returned ``(t, C)`` to ``t <= tfout``.
     """
     moments = load_moments("./output/data/" + prefix + "/" +
-                           moments_filename(name, projection))
+                           moments_filename(projection))[name]
     solver = MKCT_solver.init(moments, rescale = params["scale"])
     t, C = solver.solve_pade(
         tf           = tf,
@@ -66,16 +66,17 @@ def load_and_solve(params, prefix, name, projection, tf, tfout, dt, **solve_kwar
 def resolve_mode(prefix: str, cases) -> str:
     """Return ``"matrix"`` if any matrix moments exist, else ``"scalar"``.
 
-    With neither projection present, return ``"matrix"`` so the moment load
-    raises ``FileNotFoundError``.
+    Both projections live in one archive (``moments.mat.npz`` /
+    ``moments.scl.npz``) keyed by case.  With neither projection present,
+    return ``"matrix"`` so the moment load raises ``FileNotFoundError``.
     """
     dirname = "./output/data/" + prefix
-    if any(os.path.exists(dirname + "/" + moments_filename(c, "matrix"))
-           for c in cases):
-        return "matrix"
-    if any(os.path.exists(dirname + "/" + moments_filename(c, "scalar"))
-           for c in cases):
-        return "scalar"
+    for projection in ("matrix", "scalar"):
+        path = dirname + "/" + moments_filename(projection)
+        if os.path.exists(path):
+            with np.load(path) as f:
+                if any(c in f.files for c in cases):
+                    return projection
     return "matrix"
 
 

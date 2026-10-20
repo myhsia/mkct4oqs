@@ -33,23 +33,24 @@ described there with root-relative links, and the drivers run from `./source`). 
 scripts in `./source`:
 
 - `moments.py` — compute the moments for the four cases in both projections
-  (`moments_<case>.{mat,scl}.npz`) with either engine, selected by `-method`: `block_sp`
+  (`moments.{mat,scl}.npz`, one array per case under its case name) with either engine, selected by `-method`: `block_sp`
   (default; the block-sparse Liouvillian in the truncated bath-string basis) or `symbolic`
   (the symbolic hierarchy).  The four scalar cases then the four tensorial cases run as
   `-nproc` independent processes (default 4; `min(nproc, #cases)` workers per group), each
   using `-njobs` inner joblib workers (default `-1`: share the cores over the cases in
   each group, `cpu // min(nproc, #cases)`; pass `-njobs 1` for the fastest multi-case run,
-  as nested joblib adds overhead).  It also writes
+  as nested joblib adds overhead).  Each worker returns its moments and the driver writes the
+  two archives once, after both groups, so no two processes write the same file.  It also writes
   the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
-- `check.py` — compares the block-sparse `output/data/<prefix>/moments_*.npz` against the symbolic
+- `check.py` — compares the block-sparse `output/data/<prefix>/moments.{scl,mat}.npz` against the symbolic
   method's `output/data/moments.backup/<prefix>/` over the four cases and both projections, using
   the scale-invariant per-order relative error; the backup is a local, gitignored artifact
   made with `python moments.py -method symbolic`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
-  auto-/cross-correlation) when the matrix moments (`moments_<case>.mat.npz`) exist, otherwise the
-  **scalar** path (autocorrelation only) when only the scalar moments
-  (`moments_<case>.scl.npz`) exist; the mode is resolved per prefix by `resolve_mode`.  Both paths solve
+  auto-/cross-correlation) when the matrix moments (`moments.mat.npz`, case-keyed) exist, otherwise
+  the **scalar** path (autocorrelation only) when only the scalar moments (`moments.scl.npz`) exist;
+  the mode is resolved per prefix by `resolve_mode`.  Both paths solve
   via the unified `mkct_pade/mkct_solver.py`.  The results are written as one group archive per
   quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`), each holding one
   `(t, y)` pair per case under the case name, the time axis as `t_<case>` (populations as `(nt, 2)`

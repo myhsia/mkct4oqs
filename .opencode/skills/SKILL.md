@@ -270,7 +270,7 @@ in `convolution.py`; the raw scalar functions live in `scalar_gqme.py` and the T
 legacy algorithm, so results are bit-identical (preserving, e.g., the legacy `C(0) ≈ 0.5` of the FFT
 inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order > 1` (via the symbolic
 `get_K1s`), which the GQME engine does not support. The matrix path is unchanged.
-`moments.py` writes both projections (`moments_<case>.{mat,scl}.npz`).
+`moments.py` writes both projections (`moments.{mat,scl}.npz`, one array per case).
 
 ### 9. Block-sparse moments (second moment engine)
 
@@ -302,7 +302,7 @@ moments through a different representation and is validated against the symbolic
   from `A`/`sigma_0` via `detect_projection`; it iterates `x_{n+1} = L x_n` and projects
   either as a scalar covector `phi . x_n` or onto the operator basis
   (`Omega_n[j,i] = sum_alpha <alpha> Tr(G_alpha^(j) A_i^dagger)`), writing the canonical
-  `moments_<case>.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
+  `moments.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
   default).
 - **Driver and validation**: `moments.py -method block_sp` (the default) uses the Ohmic
   `J`, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
@@ -326,9 +326,10 @@ moments through a different representation and is validated against the symbolic
   per quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`) holding one `(t, y)`
   pair per case under the case name, the time axis as `t_<case>` (coherence `(2, nt)` with
   `branch = ("+", "-")`, populations `(nt, 2)` with `component = ("P0", "P1")`).
-- Moments are stored as native `.npz` under `output/data/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
-  written by `moments.py` in both projections): the
-  matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.
+- Moments are stored as native `.npz` under `output/data/<prefix>/`, one archive per projection
+  (`moments.mat.npz`, `moments.scl.npz`, written by `moments.py`) with one array per case under the
+  case name: the matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the
+  scalar projection `(n_moments,)`.
 - The block-sparse engine (`moments.py -method block_sp`, `moment/block_sp/`) writes the same schema; its projection is
   inferred by `detect_projection` (single `(d,d)` operator vs `(N,d,d)` list), and the bath
   strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
