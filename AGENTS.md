@@ -266,9 +266,8 @@ float (`\legendbar` + pages 2–4), and each `B`–`J` robustness scenario a sin
 (`mkct@` only); all copies live in `context/figures/`. The Padé-convergence figure (`FIG1@pade_conv.py`)
 reuses the same bar + body layout for the reference scenario, overlaying the Padé orders with HEOM, as
 `pade@A-base_line.pdf` (page 1 the bar, page 2 the correlations beside the square reference-scenario
-error matrix, best pair starred and selected orders circled). Floats always use `[htbp]`, never `[tbp]`;
-full-width floats are a `figure` environment inside `\onecolumngrid` … `\twocolumngrid` (RevTeX), never
-`figure*`.
+error matrix, best pair starred and selected orders circled).  Float placement and labels follow the
+workspace `repo-rules` skill.
 
 **Writing style.**
 - Name scenarios by physical descriptions, not config codes; put the real parameter values
