@@ -45,7 +45,11 @@ scripts in `./source`:
   auto-/cross-correlation) when the matrix moments (`moments_<case>.mat.npz`) exist, otherwise the
   **scalar** path (autocorrelation only) when only the scalar moments
   (`moments_<case>.scl.npz`) exist; the mode is resolved per prefix by `resolve_mode`.  Both paths solve
-  via the unified `mkct_pade/mkct_solver.py`.
+  via the unified `mkct_pade/mkct_solver.py`.  The results are written as one group archive per
+  quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`), each holding one
+  `(t, y)` pair per case under the case name, the time axis as `t_<case>` (populations as `(nt, 2)`
+  with `component = ("P0", "P1")`, coherence as `(2, nt)` with `branch = ("+", "-")`), via
+  `fsutils.save_group`; the scalar path writes only `corr_mkct.npz`.
 - `sh.py` — surface-hopping reference dynamics (FSSH; a MASH implementation is retained but disabled by
   default).  Runs the four cases for each config in its `RUNLIST` and writes
   `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz` (`<method>` = `fssh`, `<case>` =
@@ -56,7 +60,7 @@ scripts in `./source`:
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
   `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
   `FIG2@reference.py`).  A **scalar-only** prefix
-  (only `corr_<case>.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
+  (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - `FIG2@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
@@ -69,7 +73,8 @@ scripts in `./source`:
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
   range), solves the QHM GQME at those orders, saves
-  `output/data/<prefix>/{corr,xorr}_pade<m>-<n>.npz` (via `save_time`), and writes
+  `output/data/<prefix>/{corr,xorr}_pade.npz` (one array per displayed order under the key `"m/n"`,
+  via `save_group`), and writes
   `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
   auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
   its colour bar (right; best pair starred, selected orders circled), all overlaying the HEOM
@@ -167,9 +172,11 @@ Library in `./source/library`:
   are pinned by their **baseline** at `GridPlt.LABEL_BASE_PT` (10.3 pt) from the spine, via
   `_pin_ylabel`/`_pin_text` + `set_label_coords` (never measured by ink); matplotlib's
   `fig.align_ylabels` is not used, so a descender (e.g. a subscript `y`) cannot shift the label.
-- **Output schema**: results are written with `fsutils.save_time` as
-  `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`); `<tag>` is `qhm/qah/chm/cah`,
-  `fssh_<case>` or `mash_<case>`.
+- **Output schema**: the per-case results (surface hopping, HEOM) are written with `fsutils.save_time`
+  as `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` =
+  `fssh_<case>`/`mash_<case>` or `heom`.  The MKCT results are grouped by quantity instead
+  (`<quantity>_mkct.npz`, see `mkct.py`), one `(t, y)` pair per case with the time axis as
+  `t_<case>`, written and read with `fsutils.save_group`/`load_group`.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is

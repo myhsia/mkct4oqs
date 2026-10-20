@@ -222,9 +222,11 @@ Conventions
   reported time axis is the physical time.
 - The four dynamics cases are `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM`
   (classical harmonic) and `CAH` (classical anharmonic).
-- The results are saved with `fsutils.save_time` in the schema
+- The per-case results are saved with `fsutils.save_time` in the schema
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` the
-  case (`qhm`/`qah`/`chm`/`cah`) or `<method>_<case>` for the surface-hopping data.
+  surface-hopping method and case (`fssh_<case>`) or `heom` for the reference. The MKCT results are
+  grouped by quantity instead (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`),
+  one `(t, y)` pair per case with the time axis as `t_<case>`, written with `fsutils.save_group`.
 
 Building
 --------
