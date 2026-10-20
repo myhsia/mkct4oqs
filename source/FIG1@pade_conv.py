@@ -78,7 +78,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None):
     rescale      = params["scale"]
     xlims        = parse_xlims(params["xlims"], reorder = True)
     moments      = load_moments("./output/data/" + prefix + "/" +
-                                moments_filename(case, "matrix"))
+                                moments_filename("matrix"))[case]
     solver       = MKCT_solver.init(moments, rescale = rescale)
     d            = "./output/data/" + prefix + "/"
     series       = []

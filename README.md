@@ -86,10 +86,10 @@ Two notes on the moment modules:
   (quantum-system + classical-bath) system–bath coupling, and the thermal-variance
   linearisation of the quartic bath term.
 
-The moments are stored under `output/data/<prefix>/` as native `.npz` arrays
-(`moments_<case>.{mat,scl}.npz`): the matrix projection is a complex `(n_moments, d, d)`
-array and the scalar projection a complex `(n_moments,)` array, replacing the former
-flat-text `.dat` files.
+The moments are stored under `output/data/<prefix>/` in one native `.npz` archive per
+projection (`moments.mat.npz`, `moments.scl.npz`), with one array per case under its case
+name (qhm/qah/chm/cah): the matrix projection is a complex `(n_moments, d, d)` array and the
+scalar projection a complex `(n_moments,)` array, replacing the former flat-text `.dat` files.
 
 Block-sparse moments
 --------------------
@@ -100,13 +100,13 @@ Liouvillian in the basis of normally ordered bath strings truncated at total ord
 assembles it as a scipy CSR matrix, and iterates the state to obtain the moments. It covers
 the same four cases (quantum/classical and harmonic/anharmonic) and both projections, with
 the projection inferred from the shape of the operator(s), and writes the same
-`moments_<case>.{scl,mat}.npz` schema. The bath-string basis is built in parallel
+`moments.{scl,mat}.npz` archive. The bath-string basis is built in parallel
 with joblib; the CSR assembly and iteration remain serial, which bounds the speedup.
 
 The block-sparse engine is selected with `python moments.py -method block_sp` (the
 default) for a prefix (e.g. `A-base_line`; Ohmic density, `nohalf = True`,
 `Nmax_Omega = Pade_m + Pade_n + 2`) and writes
-`output/data/<prefix>/moments_<case>.{scl,mat}.npz`.
+`output/data/<prefix>/moments.{scl,mat}.npz`.
 [`source/check.py`](./source/check.py) compares those against the symbolic method's
 moments, kept under `output/data/moments.backup/<prefix>/`, over all four cases and both
 projections, using the scale-invariant per-order relative error `||new - ref|| / ||ref||`
@@ -270,7 +270,7 @@ available when plotting.
 The moment engine is chosen with `-method` (default `block_sp`; the alternative is
 `symbolic`). The old symbolic moments are kept under `output/data/moments.backup/<prefix>/`
 (a local, gitignored copy made with `python moments.py -method symbolic`), and `check.py`
-compares the block-sparse `output/data/<prefix>/moments_*.npz` against them:
+compares the block-sparse `output/data/<prefix>/moments.{scl,mat}.npz` against them:
 
 ```bash
 cd source

@@ -1,28 +1,20 @@
 import numpy as np
-import os
-from typing import Literal
-from pathlib import Path
-from fsutils import moments_filename, save_moments
 
 
 class MomentsWriter:
-    """Accumulate moments and save them as a native ``.npz`` array on close.
+    """Accumulate moments in memory, one order at a time.
 
-    ``write_line`` appends one order's value without flattening, so a matrix
-    projection yields a ``(n_moments, d, d)`` complex array and a scalar
-    projection a ``(n_moments,)`` array.
+    ``write_line`` appends one order's value without flattening, so ``close``
+    returns a ``(n_moments, d, d)`` complex array for the matrix projection or
+    a ``(n_moments,)`` array for the scalar one; the driver writes it in the
+    canonical moments archive.
     """
 
-    def __init__(
-        self, dir, case,
-        projection: Literal["scalar", "matrix"] = "scalar",
-    ):
-        filename = moments_filename(case, projection)
-        self.filepath = Path(os.path.join(dir, filename))
+    def __init__(self):
         self._rows = []
 
     def write_line(self, val):
         self._rows.append(np.asarray(val))
 
     def close(self):
-        save_moments(self.filepath, np.stack(self._rows))
+        return np.stack(self._rows)

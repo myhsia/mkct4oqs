@@ -20,8 +20,9 @@ joblib workers (default: share the cores over the group's cases,
 ``cpu // min(nproc, #cases)``).
 
 For each prefix the moments go to
-``output/data/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
-schema) and the bath kernels to ``output/data/<prefix>/bathker.npz``.
+``output/data/<prefix>/moments.{scl,mat}.npz`` (the canonical fsutils
+schema, one array per case) and the bath kernels to
+``output/data/<prefix>/bathker.npz``.
 
 Usage:
     python moments.py [-method {symbolic,block_sp}] [-nproc N] [-njobs J] [-inner_max_num_threads T]
@@ -39,7 +40,7 @@ mp.mp.dps = 31
 import numpy as np
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from fsutils import load_config, ensure_dir
+from fsutils import load_config, ensure_dir, save_moments, moments_filename
 from qutils import spin_boson, Pauli, basis, ohmic_J, parse_coeffs
 from moment.symbolic.poly_moments     import poly_moments
 from moment.symbolic.expval_bath_poly import expval_BathPoly as expval_symbolic
@@ -89,20 +90,26 @@ sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
 _JOB = {}
 
 
+def _case_tag(quantum, anharmon):
+    """Case key of the moments archive (qhm/qah/chm/cah)."""
+    if quantum:
+        return "qah" if anharmon else "qhm"
+    return "cah" if anharmon else "chm"
+
+
 def _run_case(case):
     _quantum, _anharmon, _A, _sigma_0 = case
     theta   = _JOB["theta"]
     eta     = _JOB["eta"]
     wrapper = _JOB["expval"]
-    _JOB["solve"](
+    return _JOB["solve"](
         *_JOB["settings"],
         _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
         lambda n, fa = 0, fb = 0: theta(n, fa, fb),
         lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,
                                       fa = fa, fb = fb),
         lambda bp_str: wrapper(bp_str, quantum = _quantum),
-        quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"],
-        dir = _JOB["dir"])
+        quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"])
 
 
 def main(prefix: str, method: str = METHOD):
@@ -172,11 +179,14 @@ def main(prefix: str, method: str = METHOD):
     ]
     _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
                 theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
-                beta = beta, dir = "./output/data/" + prefix)
+                beta = beta)
     # the four scalar cases, then the four tensorial cases, as processes
-    groups = ([c for c in cases if c[2].ndim == 2],
-              [c for c in cases if c[2].ndim == 3])
-    for group in groups:
+    groups = (("scalar", [c for c in cases if c[2].ndim == 2]),
+              ("matrix", [c for c in cases if c[2].ndim == 3]))
+    # The workers return their moments and the parent writes one archive per
+    # projection, so no two processes ever write the same file.
+    series = {"scalar": {}, "matrix": {}}
+    for projection, group in groups:
         if not group:
             continue
         workers = max(1, min(nproc, len(group)))
@@ -187,18 +197,25 @@ def main(prefix: str, method: str = METHOD):
                             else (Nmax_Omega, n_inner, inner_max_num_threads))
         with ProcessPoolExecutor(max_workers = workers,
                 mp_context = multiprocessing.get_context("fork")) as pool:
-            list(pool.map(_run_case, group))
+            for case, moments in zip(group, pool.map(_run_case, group)):
+                series[projection][_case_tag(case[0], case[1])] = moments
+
+    outdir = "./output/data/" + prefix
+    ensure_dir(outdir)
+    # 6. Moments archives: one per projection, one array per case
+    for projection in ("scalar", "matrix"):
+        if series[projection]:
+            save_moments(os.path.join(outdir, moments_filename(projection)),
+                         series[projection])
 
 
-    # 6. Bath kernels
+    # 7. Bath kernels
     ns       = np.arange(Nmax_Omega)
     theta_k  = np.array([theta(n, 0, 0) for n in ns])
     etaq_k   = np.array([eta(n, quantum = True,  fa = 0, fb = 0) for n in ns])
     etaq01_k = np.array([eta(n, quantum = True,  fa = 0, fb = 1)
                          if n >= 1 else np.nan for n in ns])
     etac_k   = np.array([eta(n, quantum = False, fa = 0, fb = 0) for n in ns])
-    outdir   = "./output/data/" + prefix
-    ensure_dir(outdir)
     np.savez(outdir + "/bathker.npz", n = ns, theta = theta_k,
              eta_q = etaq_k, eta_q_01 = etaq01_k, eta_c = etac_k)
 
