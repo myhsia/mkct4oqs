@@ -157,11 +157,10 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          # The two paths share the ancestor source/output, so the artifact holds
-          # moments/<config>/... and data/<config>/... ready to copy back into it.
+          # The moments land next to the results, so the artifact holds
+          # data/<config>/... (moments_*.npz, bathker.npz, the observables).
           name: data-${{ matrix.config }}-${{ matrix.leg }}
           path: |
-            source/output/moments/${{ matrix.config }}
             source/output/data/${{ matrix.config }}
           if-no-files-found: ignore
           retention-days: 30

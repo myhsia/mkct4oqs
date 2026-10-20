@@ -37,8 +37,8 @@ scripts in `./source`:
   (default; the block-sparse Liouvillian in the truncated bath-string basis) or `symbolic`
   (the symbolic hierarchy).  It also writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
-- `check.py` — compares the block-sparse `output/moments/<prefix>/` against the symbolic
-  method's `output/moments.backup/<prefix>/` over the four cases and both projections, using
+- `check.py` — compares the block-sparse `output/data/<prefix>/moments_*.npz` against the symbolic
+  method's `output/data/moments.backup/<prefix>/` over the four cases and both projections, using
   the scale-invariant per-order relative error; the backup is a local, gitignored artifact
   made with `python moments.py -method symbolic`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
@@ -153,8 +153,8 @@ Library in `./source/library`:
   The bath-string BFS is parallelized with joblib (`njobs`/`innermax`, chunked and
   order-preserving); the scipy CSR assembly and matvec stay serial, which bounds the speedup
   (~1.4x on this 8-core machine).
-  `check.py` compares `output/moments/<prefix>` (block) with
-  `output/moments.backup/<prefix>` (symbolic) by `||new-ref||/||ref||` per order.
+  `check.py` compares `output/data/<prefix>` (block) with
+  `output/data/moments.backup/<prefix>` (symbolic) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
   factors of the papers are doubled — `LSBM` has `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z`; `QSBM`
   (config `K-linear_quad`) has `H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|`. The config keys
@@ -197,8 +197,8 @@ Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --sh --mk
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
 ```bash
-python moments.py -method block_sp    # -> output/moments/<prefix>/
-python check.py --prefix A-base_line      # vs output/moments.backup/<prefix>/
+python moments.py -method block_sp    # -> output/data/<prefix>/
+python check.py --prefix A-base_line  # vs output/data/moments.backup/<prefix>/
 ```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
@@ -328,8 +328,8 @@ and the regression suites); `source/environment.yaml` is the single source of tr
 Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one job per
 `<config> × <leg>` where the legs are `mkct` (which computes the moments first) and `sh`. The
 moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
-Each job uploads a `data-<config>-<leg>` artifact holding `moments/<config>/` and
-`data/<config>/`. The workflow runs:
+Each job uploads a `data-<config>-<leg>` artifact holding
+`data/<config>/` (the moments land there too). The workflow runs:
 
 - manually (`workflow_dispatch`) for a chosen `methods` value and `configs` list (default: the whole
   A–K `RUNLIST`); and

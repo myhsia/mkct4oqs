@@ -15,7 +15,7 @@ tensorial, the four matrix units ``E_ij``):
   ``x <- L x``; the projection is inferred from the shape).
 
 For each prefix the moments go to
-``output/moments/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
+``output/data/<prefix>/moments_<case>.{scl,mat}.npz`` (the canonical fsutils
 schema) and the bath kernels to ``output/data/<prefix>/bathker.npz``.
 
 Usage:
@@ -148,7 +148,7 @@ def main(prefix: str, method: str = METHOD):
                                           fa = fa, fb = fb),
             lambda bp_str: expval_BathPoly_wrapper(bp_str, quantum = _quantum),
             quantum = _quantum, anharmon = _anharmon, beta = beta,
-            dir = "./output/moments/" + prefix)
+            dir = "./output/data/" + prefix)
 
 
     # 6. Bath kernels
