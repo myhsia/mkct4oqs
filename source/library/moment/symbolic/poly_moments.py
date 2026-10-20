@@ -1,6 +1,6 @@
 import numpy as np
 import time
-from typing import List, Callable
+from typing import List, Callable, Optional
 from copy import deepcopy
 from fsutils import tab_str
 from qutils import detect_projection
@@ -24,7 +24,8 @@ def poly_moments(
     expval_func: Callable[[str], complex],
     quantum: bool = True,
     anharmon: float = 0.0,
-    beta: float = 1.0
+    beta: float = 1.0,
+    timing: Optional[list] = None,
 ) -> np.ndarray:
     """Compute the moments of polynomial bath interaction
         H = Hs + Hb + V (a_0 + a_1 x + a_2 x^2 + ... + a_n x^n)
@@ -64,6 +65,8 @@ def poly_moments(
     """
     # Define new Hs' = Hs + a_0 V
     Hsp = Hs + poly_coeffs[-1] * V
+    t_cpu = time.process_time()
+    t_wall = time.perf_counter()
 
     # Infer the projection mode from the shapes of A and sigma_0
     projection = detect_projection(A, sigma_0)
@@ -85,6 +88,9 @@ def poly_moments(
         print("Warning: Calculation of moments has been halted\n")
 
     start_prog = time.perf_counter()
+    if timing is not None:
+        timing.append((0, time.process_time() - t_cpu,
+                       time.perf_counter() - t_wall))
     case_str = {
         (True,  True):  "Quantum-Anharmonic Case"  ,
         (True,  False): "Quantum-Harmonic Case"    ,
@@ -105,6 +111,9 @@ def poly_moments(
                 anharmon = anharmon, beta = beta)
             time_comm_and_project_Omega = time.perf_counter() - start
             OmegaWriter.write_line(Omega_n)
+            if timing is not None:
+                timing.append((order, time.process_time() - t_cpu,
+                               time.perf_counter() - t_wall))
             # logging
             s = "Ω"                                                     \
                 + f"[{order:02d}/{Nmax_Omega:02d}]:"                    \
