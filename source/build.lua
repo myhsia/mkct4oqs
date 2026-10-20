@@ -49,9 +49,11 @@ local start_overall = os.time()
 -- 0. CLEAN DATA
 if clean_data then
   os.execute("rm -rf output/cache/*   " ..
-             "output/moments/* " ..
-             "output/data/*    " ..
              "output/figures/*")
+  -- output/data holds the results together with the moments; keep the symbolic
+  -- moment reference (output/data/moments.backup), a local artifact.
+  os.execute("find output/data -mindepth 1 -maxdepth 1 " ..
+             "! -name moments.backup -exec rm -rf {} +")
 end
 
 -- 1. CALCULATING MOMENTS
