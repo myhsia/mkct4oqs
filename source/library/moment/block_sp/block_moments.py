@@ -90,6 +90,9 @@ def block_moments(
     # orders of magnitude faster than the pure-Python triple loop for large
     # bases (identical operator; to_sparse() is verified against matvec()).
     L_csr = L.to_sparse()
+    # the CSR form is all the iteration needs; drop the (large) triple list to
+    # keep each parallel worker's memory down
+    L.triples = []
 
     if projection == "scalar":
         # --------------------------------------------------------------

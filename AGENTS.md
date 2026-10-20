@@ -35,7 +35,12 @@ scripts in `./source`:
 - `moments.py` — compute the moments for the four cases in both projections
   (`moments_<case>.{mat,scl}.npz`) with either engine, selected by `-method`: `block_sp`
   (default; the block-sparse Liouvillian in the truncated bath-string basis) or `symbolic`
-  (the symbolic hierarchy).  It also writes the four bath-kernel families to
+  (the symbolic hierarchy).  The four scalar cases then the four tensorial cases run as
+  `-nproc` independent processes (default 4; `min(nproc, #cases)` workers per group), each
+  using `-njobs` inner joblib workers (default `-1`: share the cores over the cases in
+  each group, `cpu // min(nproc, #cases)`; pass `-njobs 1` for the fastest multi-case run,
+  as nested joblib adds overhead).  It also writes
+  the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
 - `check.py` — compares the block-sparse `output/data/<prefix>/moments_*.npz` against the symbolic
   method's `output/data/moments.backup/<prefix>/` over the four cases and both projections, using
@@ -155,9 +160,10 @@ Library in `./source/library`:
   Liouvillian in the truncated bath-string basis and iterates it.  The projection is inferred by
   `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
   truncated at `K_max` (default `deg*Nmax_Omega`; exact for the first `Nmax_Omega` moments).
-  The bath-string BFS is parallelized with joblib (`njobs`/`innermax`, chunked and
-  order-preserving); the scipy CSR assembly and matvec stay serial, which bounds the speedup
-  (~1.4x on this 8-core machine).
+  Each case runs in its own process (the four scalar cases, then the four tensorial
+  cases, with `min(nproc, #cases)` workers); the inner engine (BFS included) uses the
+  `-njobs` joblib workers (default: share the cores).  The scipy CSR assembly and matvec
+  stay serial.
   `check.py` compares `output/data/<prefix>` (block) with
   `output/data/moments.backup/<prefix>` (symbolic) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
