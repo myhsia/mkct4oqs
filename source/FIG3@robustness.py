@@ -4,7 +4,7 @@ import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
-from fsutils import load_config, ensure_dir, load_npz
+from fsutils import load_config, ensure_dir, load_npz, load_group
 
 
 # Styling keyed by the four cases + HEOM (shared by all groups)
@@ -16,12 +16,14 @@ VARIANTS = {
     "heom": ("k",  "-", 1.2, 1.0),
 }
 
-# Group name -> {display name: npz file suffix}
-GROUPS = {
-    "mkct": {"qhm": "qhm",      "qah": "qah",
-             "chm": "chm",      "cah": "cah",      "heom": "heom"},
+# Groups drawn per prefix.  MKCT reads the grouped ``<quantity>_mkct.npz``
+# archives (one array per case); FSSH and HEOM keep per-case files, selected by
+# display name -> npz file suffix.
+GROUPS = ["mkct", "fssh"]
+SUFFIX = {
     "fssh": {"qhm": "fssh_qhm", "qah": "fssh_qah",
              "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
+    "heom": {"heom": "heom"},
 }
 
 # Fixed y-limits for the observables (the same for the matrix and scalar rows).
@@ -29,39 +31,63 @@ YLIMS = {"corr": [-1, 1, 2], "xorr": [-1, 1, 2],
          "cohe+": [-.5, .5, 2], "cohe-": [-.5, .5, 2]}
 
 
-def _load(d: str, suffix: dict, names: list) -> dict:
+def _load(d: str, group: str, names: list) -> dict:
     """Load the observables that exist for one group, per case.
 
-    Returns ``{name: {quantity: (t, y, ylim)}}`` (``pop`` as ``(t, y)``),
-    reading only the files that are present (the autocorrelation is
-    ``corr_<case>.npz`` for both projections).
+    Returns ``{name: {quantity: (t, y, ylim)}}`` (``pop`` as ``(t, y)``).
+    The MKCT group reads the four ``<quantity>_mkct.npz`` archives (one
+    ``(t, y)`` pair per case, each with its own ``t``); the HEOM reference
+    (drawn with both groups) and the FSSH data keep one file per case
+    (``<quantity>_heom.npz`` and ``<quantity>_fssh_<case>.npz``).
     """
+    out = {n: {} for n in names}
+    if group == "mkct":
+        series = {}
+        for q in ("pop", "cohe", "corr", "xorr"):
+            path = d + q + "_mkct.npz"
+            if not os.path.exists(path):
+                continue
+            data, _ = load_group(path)
+            for n, pair in data.items():
+                series.setdefault(n, {})[q] = pair
+        for n in names:
+            rec = series.get(n, {})
+            if "xorr" in rec:
+                out[n]["xorr"] = (*rec["xorr"], YLIMS["xorr"])
+            if "cohe" in rec:
+                t, cohe = rec["cohe"]
+                out[n]["cohe+"] = (t, cohe[0], YLIMS["cohe+"])
+                out[n]["cohe-"] = (t, cohe[1], YLIMS["cohe-"])
+            if "corr" in rec:
+                out[n]["corr"] = (*rec["corr"], YLIMS["corr"])
+            if "pop" in rec:
+                out[n]["pop"] = rec["pop"]
+        # The HEOM reference stays one file per quantity.
+        names, group = ["heom"], "heom"
+
+    suffix = SUFFIX[group]
     def path(stem, n):
         return d + stem + "_" + suffix[n] + ".npz"
     def has(stem, n):
         return os.path.exists(path(stem, n))
 
-    out = {}
     for n in names:
-        obs = {}
         for stem, key in (("xorr", "xorr"), ("cohe", "cohe+"), ("cohem", "cohe-")):
             if has(stem, n):
                 t, y = load_npz(path(stem, n))
-                obs[key] = (t, y, YLIMS[key])
+                out[n][key] = (t, y, YLIMS[key])
         if has("corr", n):
             t, y = load_npz(path("corr", n))
-            obs["corr"] = (t, y, YLIMS["corr"])
+            out[n]["corr"] = (t, y, YLIMS["corr"])
         if has("pop", n):
-            obs["pop"] = load_npz(path("pop", n))
-        out[n] = obs
+            out[n]["pop"] = load_npz(path("pop", n))
     return out
 
 
 def main(prefix: str, group: str = "mkct"):
     names  = list(VARIANTS)
     cases  = [n for n in names if n != "heom"]
-    suffix = GROUPS[group]
-    obs    = _load("./output/data/" + prefix + "/", suffix, names)
+    obs    = _load("./output/data/" + prefix + "/", group, names)
 
     # A quantity is drawn when every case has it (HEOM is optional, added when
     # present); each row is built only from the cases that carry the data.

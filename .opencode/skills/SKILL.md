@@ -250,7 +250,8 @@ which the manuscript includes in the appendix.
 orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None, the best-ranked
 pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
 and not ordered by moment count), saves
-`output/data/<prefix>/{corr,xorr}_pade<m>-<n>.npz` through `save_time`, and writes
+`output/data/<prefix>/{corr,xorr}_pade.npz` (one array per displayed order under the key `"m/n"`,
+via `save_group`), and writes
 `output/figures/pade@<prefix>.pdf` (page 1 the 16:1 legend bar, page 2 the 16:9 body: the
 auto-/cross-correlation Re/Im grid on the left, the square reference-scenario error matrix with its
 colour bar on the right, HEOM first, best pair starred and selected orders circled) overlaying the
@@ -318,7 +319,11 @@ moments through a different representation and is validated against the symbolic
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 - A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
-- Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
+- Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`),
+  for the per-case data (surface hopping, HEOM); the MKCT results use `fsutils.save_group`, one archive
+  per quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`) holding one `(t, y)`
+  pair per case under the case name, the time axis as `t_<case>` (coherence `(2, nt)` with
+  `branch = ("+", "-")`, populations `(nt, 2)` with `component = ("P0", "P1")`).
 - Moments are stored as native `.npz` under `output/data/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
   written by `moments.py` in both projections): the
   matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.

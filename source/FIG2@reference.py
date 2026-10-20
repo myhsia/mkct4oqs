@@ -23,7 +23,7 @@ from matplotlib.lines import Line2D
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
-from fsutils import load_config, ensure_dir, load_npz
+from fsutils import load_config, ensure_dir, load_npz, load_group
 
 
 # Case style (colour, linewidth, alpha) and method style (linestyle).  The
@@ -75,15 +75,97 @@ def _suffix(method: str, case: str) -> str:
     raise ValueError(f"unknown method {method!r}")
 
 
-def _load_case(d: str, method: str, case: str):
-    """Load the five observables for one ``(method, case)`` pair."""
+def _load_case(d: str, method: str, case: str) -> dict:
+    """Load the five observables of a per-case pair (FSSH or HEOM).
+
+    Returns ``{quantity: (t, y)}`` with ``pop`` as ``(t, (nt, 2))``.
+    """
     s = _suffix(method, case)
     t, pop    = load_npz(d + "pop_"   + s + ".npz")
     _, cohe_p = load_npz(d + "cohe_"  + s + ".npz")
     _, cohe_m = load_npz(d + "cohem_" + s + ".npz")
-    _, C_mu   = load_npz(d + "corr_"  + s + ".npz")
-    _, C_x    = load_npz(d + "xorr_"  + s + ".npz")
-    return t, pop, {"+": cohe_p, "-": cohe_m}, C_mu, C_x
+    t_c, C_mu = load_npz(d + "corr_"  + s + ".npz")
+    t_x, C_x  = load_npz(d + "xorr_"  + s + ".npz")
+    return {"pop": (t, pop), "cohe+": (t, cohe_p), "cohe-": (t, cohe_m),
+            "corr": (t_c, C_mu), "xorr": (t_x, C_x)}
+
+
+MKCT_QUANTITIES = ("pop", "cohe", "corr", "xorr")
+
+
+def _load_mkct(d: str) -> dict:
+    """Read the MKCT group archives as ``{case: {quantity: (t, y)}}``.
+
+    Each archive holds one ``(t, y)`` pair per case under the case name
+    (``cohe`` as ``(nt,)`` and ``(2, nt)``, ``+`` on the leading row).
+    """
+    out = {}
+    for q in MKCT_QUANTITIES:
+        path = d + q + "_mkct.npz"
+        if not os.path.exists(path):
+            continue
+        series, _ = load_group(path)
+        for case, pair in series.items():
+            out.setdefault(case, {})[q] = pair
+    return out
+
+
+def _has(d: str, method: str, case: str, mkct: dict) -> bool:
+    """Whether one ``(method, case)`` pair carries its five observables."""
+    if method == "mkct":
+        return all(q in mkct.get(case, {}) for q in MKCT_QUANTITIES)
+    return all(os.path.exists(d + q + "_" + _suffix(method, case) + ".npz")
+               for q in ("pop", "cohe", "cohem", "corr", "xorr"))
+
+
+def _autocorr(mkct: dict, case: str):
+    """``(t, C)`` of a case's MKCT autocorrelation, if present."""
+    return mkct.get(case, {}).get("corr")
+
+
+def main(prefix: str = "A-base_line"):
+    """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
+    d = "./output/data/" + prefix + "/"
+    entries = [e for _, es in COMPARE_GROUPS for e in es]
+    mkct    = _load_mkct(d)
+    params  = load_config(prefix)
+    xlims   = parse_xlims(params["xlims"], reorder = True)
+    ensure_dir("./output/figures")
+    if not all(_has(d, m, c, mkct) for m, c in entries):
+        # No full comparison: a scalar-only prefix carries just the MKCT
+        # autocorrelation (``corr_mkct.npz``) for the four cases.
+        lines = []
+        for case in ("qhm", "qah", "chm", "cah"):
+            got = _autocorr(mkct, case)
+            if got is None:
+                continue
+            t, C = got
+            color, lw, alpha = CASE_STYLE[case]
+            lines.append((t, C, color, METHOD_LS["mkct"], lw, alpha,
+                          [-1, 1, 2], r"\ttfamily " + case.upper()))
+        if lines:
+            with PdfPages("./output/figures/compare@" + prefix + ".pdf") as pdf:
+                GridPlt.reim4gridplt(
+                    biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$"],
+                    supxlabel = "Time",
+                    xlims     = xlims,
+                    plot_data = [lines],
+                    pdf = pdf, close_fig = True,
+                )
+        return
+    results = {}
+    for m, c in entries:
+        if m == "mkct":
+            rec      = mkct[c]
+            t_c, coh = rec["cohe"]
+            results[(m, c)] = {"pop":   rec["pop"],
+                               "corr":  rec["corr"],
+                               "xorr":  rec["xorr"],
+                               "cohe+": (t_c, coh[0]),
+                               "cohe-": (t_c, coh[1])}
+        else:
+            results[(m, c)] = _load_case(d, m, c)
+    _draw(prefix, d, xlims, results)
 
 
 def _bar(entries):
@@ -121,65 +203,28 @@ def _bath_kernel_page(pdf, kfile):
         legend_kwargs = {"ncol": 4}, decorate = decorate)
 
 
-def _autocorr_path(d: str, method: str, case: str):
-    """Path to a case's autocorrelation (``corr_<suffix>.npz``)."""
-    path = d + "corr_" + _suffix(method, case) + ".npz"
-    return path if os.path.exists(path) else None
-
-
-def main(prefix: str = "A-base_line"):
-    """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
-    d = "./output/data/" + prefix + "/"
-    entries = [e for _, es in COMPARE_GROUPS for e in es]
-    needed  = [d + q + "_" + _suffix(m, c) + ".npz"
-               for m, c in entries
-               for q in ("pop", "cohe", "cohem", "corr", "xorr")]
-    params  = load_config(prefix)
-    xlims   = parse_xlims(params["xlims"], reorder = True)
-    ensure_dir("./output/figures")
-    if not all(os.path.exists(f) for f in needed):
-        # No full comparison: a scalar-only prefix carries just the MKCT
-        # autocorrelation (``corr_``) for the four cases.
-        lines = []
-        for case in ("qhm", "qah", "chm", "cah"):
-            path = _autocorr_path(d, "mkct", case)
-            if path is None:
-                continue
-            t, C = load_npz(path)
-            color, lw, alpha = CASE_STYLE[case]
-            lines.append((t, C, color, METHOD_LS["mkct"], lw, alpha,
-                          [-1, 1, 2], r"\ttfamily " + case.upper()))
-        if lines:
-            with PdfPages("./output/figures/compare@" + prefix + ".pdf") as pdf:
-                GridPlt.reim4gridplt(
-                    biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$"],
-                    supxlabel = "Time",
-                    xlims     = xlims,
-                    plot_data = [lines],
-                    pdf = pdf, close_fig = True,
-                )
-        return
-    results = {(m, c): _load_case(d, m, c) for m, c in entries}
+def _draw(prefix: str, d: str, xlims, results: dict):
+    """Render the seven pages of ``compare@<prefix>.pdf``."""
 
     def lines(grp, which):
         out = []
         for method, case in grp:
-            t, pop, cohe, C_mu, C_x = results[(method, case)]
+            t, y = results[(method, case)][which]
             color, lw, alpha = CASE_STYLE[case]
             ls    = METHOD_LS[method]
             label = r"\ttfamily " + case.upper()
             if which == "pop":
-                out.append((t, pop[:, 0], color, ls, lw, alpha, label))
-                out.append((t, pop[:, 1], color, ls, lw, alpha / 2, ""))
+                out.append((t, y[:, 0], color, ls, lw, alpha, label))
+                out.append((t, y[:, 1], color, ls, lw, alpha / 2, ""))
             elif which == "corr":
-                out.append((t, C_mu, color, ls, lw, alpha, [-1, 1, 2], label))
+                out.append((t, y, color, ls, lw, alpha, [-1, 1, 2], label))
             elif which == "xorr":
-                out.append((t, C_x, color, ls, lw, alpha, [-1, 1, 2], label))
+                out.append((t, y, color, ls, lw, alpha, [-1, 1, 2], label))
             elif which == "cohe+":
-                out.append((t, cohe["+"], color, ls, lw, alpha,
+                out.append((t, y, color, ls, lw, alpha,
                             [-.5, .5, 2], label))
             elif which == "cohe-":
-                out.append((t, cohe["-"], color, ls, lw, alpha,
+                out.append((t, y, color, ls, lw, alpha,
                             [-.5, .5, 2], label))
         return out
 
