@@ -85,7 +85,7 @@ def scan_config(prefix):
     rescale = params["scale"]
     tf = parse_xlims(params["xlims"], reorder = True)[0][1]
     mom = load_moments(os.path.join(SOURCE_DIR, "output", "data",
-                                    prefix, moments_filename("qhm", "matrix")))
+                                    prefix, moments_filename("matrix")))["qhm"]
     N = mom.shape[0]
     Mmax = N - 2
     d = os.path.join(SOURCE_DIR, "output", "data", prefix) + os.sep

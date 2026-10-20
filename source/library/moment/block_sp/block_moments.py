@@ -1,26 +1,12 @@
-import os
-
 import numpy as np
 
 from qutils import detect_projection
-from fsutils import moments_filename, save_moments
 from moment.block_sp.bath_basis import BathStringBasis, key_order, key_to_str
 from moment.block_sp.block_L import BlockLiouvillian
 from moment.block_sp.expval_bath_poly import expval_BathPoly
 
 from tqdm import tqdm
 from typing import Callable, List, Optional
-
-
-def _case_tag(quantum: bool, anharmon: float) -> str:
-    """Case tag (qhm/qah/chm/cah), as in moments.py."""
-    if quantum and anharmon != 0:
-        return "qah"
-    if quantum:
-        return "qhm"
-    if anharmon != 0:
-        return "cah"
-    return "chm"
 
 
 def block_moments(
@@ -39,7 +25,6 @@ def block_moments(
     quantum: bool = True,
     anharmon: float = 0.0,
     beta: float = 1.0,
-    dir: str = "./",
     verbose: bool = True,
 ) -> List[complex]:
     """Moments Omega_n from the block-sparse Liouvillian (both projections).
@@ -51,15 +36,14 @@ def block_moments(
 
     - scalar, ``A = mu`` (d, d) with ``sigma_0`` (d, d): the projection covector
       is ``Tr(G_alpha mu sigma_0) / Tr(mu mu sigma_0) * <alpha>`` and
-      ``Omega_n = phi . x_n``; writes ``moments_<case>.scl.npz``.
+      ``Omega_n = phi . x_n``;
     - matrix, ``A = A_list`` (N, d, d): the state carries one extra stack column
       per operator and each order is projected onto the basis,
-      ``Omega_n[j, i] = sum_alpha <alpha> Tr(G_alpha^{(j)} A_i^dagger)``;
-      writes ``moments_<case>.mat.npz``.
+      ``Omega_n[j, i] = sum_alpha <alpha> Tr(G_alpha^{(j)} A_i^dagger)``.
 
     Returns ``[Omega_1, ..., Omega_Nmax_Omega]`` (complex scalars for the scalar
-    projection, ``(d, d)`` matrices for the matrix one) and writes it under
-    ``dir`` in the canonical ``fsutils`` schema (key ``moments``, native shape).
+    projection, ``(d, d)`` matrices for the matrix one) without any IO; the
+    driver writes it in the canonical ``fsutils`` moments archive.
     """
     projection = detect_projection(A, sigma_0)
     A = np.asarray(A)
@@ -125,9 +109,6 @@ def block_moments(
             x = L_csr @ x
             moments.append(complex(np.dot(phi, x)))
 
-        save_moments(os.path.join(
-            dir, moments_filename(_case_tag(quantum, anharmon), "scalar")),
-            moments)
         return moments
 
     # --------------------------------------------------------------
@@ -159,6 +140,4 @@ def block_moments(
         Y = np.einsum('b,bjdq->jdq', ev, blocks)
         moments.append(np.einsum('jdq,idq->ji', Y, conjA))
 
-    save_moments(os.path.join(
-        dir, moments_filename(_case_tag(quantum, anharmon), "matrix")), moments)
     return moments
