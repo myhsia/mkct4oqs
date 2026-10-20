@@ -151,7 +151,11 @@ relevant in molecular and condensed-phase settings
 This produces four cases: quantum harmonic (QHM), quantum anharmonic (QAH),
 classical harmonic (CHM), and classical anharmonic (CAH). All are obtained
 from the same moment machinery, with only the Liouvillian action and the
-thermal bath averages changed. The four cases are benchmarked against
+thermal bath averages changed. The moments themselves, previously obtained
+symbolically \cite{bi2025universal,bi2026gqme}, are here computed from a
+block-sparse representation of the Liouvillian, which lowers the cost of the
+moment calculation and grows more slowly with the moment order
+(Sec.~\zref{subsec:methods}). The four cases are benchmarked against
 hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
 where available for linear coupling, and against an independent classical-nuclei
 reference, fewest-switches surface hopping (FSSH) \cite{tully90fssh}.
@@ -845,11 +849,53 @@ $\hat A = \hat \sigma_x$, $\hat B = \hat \sigma_y$ with
 $\hat \sigma_0 = \kbproj\psi$, where
 $\ket|\psi> = \frac12\ket|0> + \frac{\sqrt3}2\ket|1>$.
 
-The moments $\{\bm\Omega_n\}$ are evaluated symbolically by recursively
-applying the Liouvillian to the generator and projecting onto the operator
-basis, so that only Gaussian thermal averages of the bath, namely the
-$\theta_n$ and $\eta_n$ integrals including the anharmonic weight families,
-are required.
+The moments $\{\bm\Omega_n\}$ of Eq.~\eqref{eqn:moments} were originally
+obtained by applying the Liouvillian term by term to the Gaussian generating
+function of Eq.~\eqref{eq:genfunc} and projecting each resulting bath
+polynomial \cite{bi2025universal,bi2026gqme}. Here they are instead evaluated
+from a block-sparse representation of the same Liouvillian. The bath is
+described by normally ordered strings of the collective modes $\hat Q_n$ and
+$\hat P_n$, labelled by the sorted powers of the position and momentum modes
+and truncated at a maximum string length $K$ (the number of mode operators).
+One application of $\iu\mathcal L$ is propagated symbolically through the
+system-operator slots $\identity$, $\hat H_\text{sys}$, and $\hat V$, so that
+the system operator is never materialised while the basis is built; the
+resulting sparse matrix is then applied to the initial vector, and each order
+is projected onto the basis of Eq.~\eqref{eq:basis}. The same operator yields
+both the scalar and the matrix moments, and only Gaussian thermal averages of
+the bath, namely the $\theta_n$ and $\eta_n$ integrals including the
+anharmonic weight families, are required.
+
+The string truncation is not an additional approximation at the chosen $K$.
+With $d \equiv \deg U(\hat q)$ the degree of the coupling polynomial, one
+application of $\iu\mathcal L$ raises the string length by at most $d$, so the
+$n$th moment is exact once $K \ge nd$. The default $K = Nd$, with $N$ the
+highest required moment, therefore leaves the length truncation inactive; a
+smaller $K$ first truncates the hierarchy at the order
+$\lfloor K/d\rfloor + 1$, which we have confirmed numerically. The block-sparse
+evaluation advances the state by one sparse matrix--vector product per order,
+so the accumulated iteration cost grows linearly with the number of moments,
+while the one-time basis construction is dominated by the basis at the
+requested order. For the no-bias scenario the accumulated iteration cost is
+shown in Fig.~\zref{fig:cputime} (the basis construction excluded; it is
+reported separately), and including it the total for $N = 14$ is about four
+times below the symbolic evaluation. The symbolic implementation is retained
+as an independent check of the moment data.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width = \linewidth, page = 1]{cpu@C-no_bias.pdf}\\
+  \includegraphics[width = \linewidth, page = 2]{cpu@C-no_bias.pdf}
+  \caption{Accumulated CPU time of the moment iterations against the number of
+    moments $N$ for the four cases of the no-bias scenario (matrix projection);
+    the one-time basis construction is excluded. Colour
+    distinguishes the four cases, and marker and linestyle distinguish the
+    symbolic (dashed, squares) from the block-sparse (solid, circles)
+    evaluations. The block-sparse iteration grows linearly with $N$, whereas
+    the symbolic cost grows faster.}
+  \zlabel{fig:cputime}
+\end{figure}
+
 The kernel $\bm{\mathcal K}_1(t)$ is then obtained from a Pad\'e approximant of
 its Taylor series, and $\bm{\mathcal C}(t)$ follows by integrating the GQME in
 the time domain.
@@ -1141,6 +1187,10 @@ Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as 
 
 Memory kernel coupling theory has been extended to quantum and classical baths
 with harmonic and quartic-anharmonic potentials.
+The moment calculation itself now uses a block-sparse representation of the
+Liouvillian that reduces the cost (by a factor of a few at the largest order)
+and grows more slowly with the moment order, while reproducing the symbolic
+evaluation of Refs.~\cite{bi2025universal,bi2026gqme}.
 The four cases share the same operator algebra and differ only in the bath
 Liouvillian and in the thermal bath average: the quartic residual is linearised
 with the first moment of the bath coordinate, whose quantum zero-point weight
@@ -1490,14 +1540,26 @@ shift proportional to $a^2$ that is built from the family-weighted bath
 averages of Eqs.~\eqref{eq:eta_fam_q} (the $g = \coth(\beta\omega/2)$ family, QAH)
 and~\eqref{eq:eta_fam_cl} (the bare family, CAH).
 
-An arbitrary moment follows by repeating this step. Writing
-$(\iu\mathcal L)^n\hat\phi_i$ as a sum of terms
-$\hat O\prod_m\hat Q_m\prod_n\hat P_n$, one applies $\iu\mathcal L$ once more
-through Eq.~\eqref{eq:app:Liouv} together with the product rules of
-Eq.~\eqref{eq:app:phi_products}, and averages each resulting bath polynomial
-with the Gaussian moments of Eq.~\eqref{eq:app:bathavg}, and with the ordering
-moments $\theta$ where present. The coefficient of $\hat\phi_j$ is
-$\Omega_{n+1,ij}$, so the moments are generated order by order.
+\subsection{Block-sparse evaluation of the moments}
+
+The recursion above is the symbolic algorithm of
+Refs.~\cite{bi2025universal,bi2026gqme}: it carries the full list of terms
+$\hat O\prod_m\hat Q_m\prod_n\hat P_n$, whose number grows with the moment
+order. The block-sparse implementation represents the same operator once in a
+truncated basis of normally ordered bath strings. A string is labelled by the
+sorted powers of its position and momentum modes, and the basis collects the
+strings reachable from the empty one by repeated application of
+$\iu\mathcal L$ up to a total length $K$ and up to $N$ applications. One
+application of $\iu\mathcal L$ is stored as a set of coefficients acting as
+$\hat O \to \hat A\hat O\hat B$ with
+$\hat A,\hat B \in \{\identity,\hat H_\text{sys},\hat V\}$, so the system
+operator is never materialised. Iterating the resulting sparse matrix from the
+empty string and projecting each order onto the basis of Eq.~\eqref{eq:basis}
+reproduces Eqs.~\eqref{eq:app:omega1}--\eqref{eq:app:omega4}. Because one
+application raises the string length by at most $d = \deg U(\hat q)$, the
+$n$th moment is exact once $K \ge nd$; the choice $K = Nd$ leaves the length
+truncation inactive, and each order requires one sparse matrix--vector
+product.
 
 \subsection{Bath averages and observables}
 
