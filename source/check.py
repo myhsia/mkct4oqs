@@ -2,9 +2,9 @@
 """Compare the block-sparse moments with the symbolic (old) method.
 
 For a given prefix (default ``A_base_line``), compare each produced
-``output/moments/<prefix>/moments_<case>.{scl,mat}.npz`` (from ``moments.py
+``output/data/<prefix>/moments_<case>.{scl,mat}.npz`` (from ``moments.py
 -method block_sp``, the block-sparse Liouvillian) with the corresponding
-file in ``output/moments.backup/<prefix>/`` (the symbolic method), for the four
+file in ``output/data/moments.backup/<prefix>/`` (the symbolic method), for the four
 cases qhm/qah/chm/cah and both projections.
 
 The two are independent implementations of the same moments.  Their agreement
@@ -28,8 +28,8 @@ sys.path.append(os.path.join(HERE, "library"))
 
 from fsutils import load_moments  # noqa: E402
 
-MOMENTS = os.path.join(HERE, "output", "moments")
-BACKUP = os.path.join(HERE, "output", "moments.backup")
+MOMENTS = os.path.join(HERE, "output", "data")
+BACKUP = os.path.join(HERE, "output", "data", "moments.backup")
 CASES = ["qhm", "qah", "chm", "cah"]
 PROJS = ["scl", "mat"]
 RTOL = 1.0e-5

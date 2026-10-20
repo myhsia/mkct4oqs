@@ -306,7 +306,7 @@ moments through a different representation and is validated against the symbolic
   default).
 - **Driver and validation**: `moments.py -method block_sp` (the default) uses the Ohmic
   `J`, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`; `check.py` compares
-  `output/moments/<prefix>` (block) with `output/moments.backup/<prefix>` (symbolic)
+  `output/data/<prefix>` (block) with `output/data/moments.backup/<prefix>` (symbolic)
   over the four cases and both projections, using `||new-ref||/||ref||` per order. The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
 
@@ -319,7 +319,7 @@ moments through a different representation and is validated against the symbolic
 - A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`).
-- Moments are stored as native `.npz` under `output/moments/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
+- Moments are stored as native `.npz` under `output/data/<prefix>/` (`moments_<case>.{mat,scl}.npz`,
   written by `moments.py` in both projections): the
   matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the scalar projection `(n_moments,)`.
 - The block-sparse engine (`moments.py -method block_sp`, `moment/block_sp/`) writes the same schema; its projection is
@@ -327,8 +327,8 @@ moments through a different representation and is validated against the symbolic
   strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
   `Nmax_Omega` moments).  The BFS runs in parallel with joblib
   (`-njobs`/`-inner_max_num_threads`); the CSR phases are serial.  `check.py` compares
-  `output/moments/<prefix>` (block) with
-  `output/moments.backup/<prefix>` (symbolic, a local gitignored artifact) by
+  `output/data/<prefix>` (block) with
+  `output/data/moments.backup/<prefix>` (symbolic, a local gitignored artifact) by
   `||new-ref||/||ref||` per order.
 - **Coding style**: see the workspace `repo-rules` skill.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,

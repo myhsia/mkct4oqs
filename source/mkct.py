@@ -49,7 +49,7 @@ def load_and_solve(params, prefix, name, projection, tf, tfout, dt, **solve_kwar
     settle) and ``tfout`` the output end; both are handed to ``solve_pade``,
     whose engine truncates the returned ``(t, C)`` to ``t <= tfout``.
     """
-    moments = load_moments("./output/moments/" + prefix + "/" +
+    moments = load_moments("./output/data/" + prefix + "/" +
                            moments_filename(name, projection))
     solver = MKCT_solver.init(moments, rescale = params["scale"])
     t, C = solver.solve_pade(
@@ -69,7 +69,7 @@ def resolve_mode(prefix: str, cases) -> str:
     With neither projection present, return ``"matrix"`` so the moment load
     raises ``FileNotFoundError``.
     """
-    dirname = "./output/moments/" + prefix
+    dirname = "./output/data/" + prefix
     if any(os.path.exists(dirname + "/" + moments_filename(c, "matrix"))
            for c in cases):
         return "matrix"
