@@ -47,6 +47,16 @@ scripts in `./source`:
   method's `output/data/moments.backup/<prefix>/` over the four cases and both projections, using
   the scale-invariant per-order relative error; the backup is a local, gitignored artifact
   made with `python moments.py -method symbolic`.
+- `cpu_time.py` — measure the CPU time of the moment calculation for `C-no_bias`
+  (matrix projection, four cases, both engines), writing
+  `output/data/C-no_bias/cpu_time.txt` in three sections: `setup` (the one-time basis
+  construction per method/case), `accumulated` (the per-order costs summed over one run,
+  setup excluded; the figure uses these) and `orders` (the raw cumulative per-order
+  timestamps). The bath kernels are warmed first so the timing is that of the moment
+  calculation.
+- `FIG0@cpu_time.py` — plot that table as `output/figures/cpu@C-no_bias.pdf` (page 1 the
+  16:1 legend bar, page 2 the 16:9 log-log body; colour = case, marker/linestyle = engine),
+  the source of `fig:cputime`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.mat.npz`, case-keyed) exist, otherwise
   the **scalar** path (autocorrelation only) when only the scalar moments (`moments.scl.npz`) exist;
@@ -161,6 +171,10 @@ Library in `./source/library`:
   Liouvillian in the truncated bath-string basis and iterates it.  The projection is inferred by
   `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
   truncated at `K_max` (default `deg*Nmax_Omega`; exact for the first `Nmax_Omega` moments).
+  Since one `iLv` application raises the string length by at most
+  `d = deg(poly_coeffs) - 1`, `Ω_n` is exact iff `K_max >= d*n`; the default
+  `K_max = d*Nmax_Omega` makes the length cap inactive, and a smaller `K_max`
+  first truncates order `K_max//d + 1`.
   Each case runs in its own process (the four scalar cases, then the four tensorial
   cases, with `min(nproc, #cases)` workers); the inner engine (BFS included) uses the
   `-njobs` joblib workers (default: share the cores).  The scipy CSR assembly and matvec

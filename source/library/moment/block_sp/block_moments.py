@@ -1,3 +1,5 @@
+import time
+
 import numpy as np
 
 from qutils import detect_projection
@@ -26,6 +28,7 @@ def block_moments(
     anharmon: float = 0.0,
     beta: float = 1.0,
     verbose: bool = True,
+    timing: Optional[list] = None,
 ) -> List[complex]:
     """Moments Omega_n from the block-sparse Liouvillian (both projections).
 
@@ -47,6 +50,8 @@ def block_moments(
     """
     projection = detect_projection(A, sigma_0)
     A = np.asarray(A)
+    t_cpu = time.process_time()
+    t_wall = time.perf_counter()
 
     if poly_coeffs is None:
         poly_coeffs = [1.0, 0.0]  # H_SB = V q
@@ -101,6 +106,9 @@ def block_moments(
         # --------------------------------------------------------------
         # iterate x_{n+1} = L x_n, Omega_n = phi . x_n
         # --------------------------------------------------------------
+        if timing is not None:
+            timing.append((0, time.process_time() - t_cpu,
+                           time.perf_counter() - t_wall))
         x = np.zeros(nb * m, dtype = np.complex128)
         x[i_empty * m:(i_empty + 1) * m] = A.astype(np.complex128).reshape(-1, order = 'F')
 
@@ -108,6 +116,9 @@ def block_moments(
         for order in range(1, Nmax_Omega + 1):
             x = L_csr @ x
             moments.append(complex(np.dot(phi, x)))
+            if timing is not None:
+                timing.append((order, time.process_time() - t_cpu,
+                               time.perf_counter() - t_wall))
 
         return moments
 
@@ -129,6 +140,9 @@ def block_moments(
     # carry the state as a dense (nb*m, dim) matrix: the `dim` Liouville-space
     # stacks are just extra columns, which scipy multiplies in C; the state is
     # only mapped back to block form for the projection.
+    if timing is not None:
+        timing.append((0, time.process_time() - t_cpu,
+                       time.perf_counter() - t_wall))
     X = np.zeros((nb * m, dim), dtype = np.complex128)
     X[i_empty * m:(i_empty + 1) * m] = A.transpose(0, 2, 1).reshape(m, dim)
 
@@ -139,5 +153,8 @@ def block_moments(
             [L.vec_to_blocks(X[:, j]) for j in range(dim)], axis = 1)
         Y = np.einsum('b,bjdq->jdq', ev, blocks)
         moments.append(np.einsum('jdq,idq->ji', Y, conjA))
+        if timing is not None:
+            timing.append((order, time.process_time() - t_cpu,
+                           time.perf_counter() - t_wall))
 
     return moments

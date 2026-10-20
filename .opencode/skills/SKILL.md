@@ -284,7 +284,10 @@ moments through a different representation and is validated against the symbolic
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
   ordered strings reachable by repeated `iLv` up to total order `K_max` (`closure=True`
   instead iterates to a fixed point, for propagation). Family 1 is the `coth` thermal weight
-  of the quantum anharmonic correction. The inner engine (BFS included) is serial in each
+  of the quantum anharmonic correction. Each `iLv` application raises the string
+  length by at most `d = deg(poly_coeffs) - 1`, so `Ω_n` is exact once
+  `K_max >= d*n`; the driver's `K_max = d*Nmax_Omega` makes the cap inactive, and a
+  smaller `K_max` first truncates order `K_max//d + 1`. The inner engine (BFS included) is serial in each
   case process. The CSR assembly/matvec are serial.
 - **Structured `iLv`** (`apply_iLv_blocks.py`): one application maps `G x poly` to
   `(new_key, A, B) -> c` with the system-operator slots `A, B in {I, Hs, V}` (so
@@ -312,6 +315,10 @@ moments through a different representation and is validated against the symbolic
   `output/data/<prefix>` (block) with `output/data/moments.backup/<prefix>` (symbolic)
   over the four cases and both projections, using `||new-ref||/||ref||` per order. The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
+  Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
+  one-time construction) and then `(order, cpu, wall)` after each order; `cpu_time.py`
+  uses it for the log-log figure of `C-no_bias`, which accumulates the per-order costs
+  (setup excluded; the setup is reported separately).
 
 ## Conventions
 
@@ -371,6 +378,13 @@ Block-sparse moments (the default engine) and their comparison with the symbolic
 
 ```bash
 python moments.py -method block_sp && python check.py    # 4 cases in parallel (default)
+```
+
+CPU-time comparison (`C-no_bias`, matrix projection; writes
+`output/data/C-no_bias/cpu_time.txt` and `output/figures/cpu@C-no_bias.pdf`):
+
+```bash
+python cpu_time.py && python FIG0@cpu_time.py
 ```
 
 CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one
