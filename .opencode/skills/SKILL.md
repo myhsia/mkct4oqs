@@ -284,9 +284,8 @@ moments through a different representation and is validated against the symbolic
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
   ordered strings reachable by repeated `iLv` up to total order `K_max` (`closure=True`
   instead iterates to a fixed point, for propagation). Family 1 is the `coth` thermal weight
-  of the quantum anharmonic correction. The BFS is parallelized with joblib
-  (`njobs`/`innermax`, chunked, order-preserving); the CSR assembly/matvec are serial
-  (measured ~1.4x on 8 logical cores).
+  of the quantum anharmonic correction. The inner engine (BFS included) is serial in each
+  case process. The CSR assembly/matvec are serial.
 - **Structured `iLv`** (`apply_iLv_blocks.py`): one application maps `G x poly` to
   `(new_key, A, B) -> c` with the system-operator slots `A, B in {I, Hs, V}` (so
   `op -> A @ op @ B`), without materialising the operators. The quantum `iLSB` is
@@ -306,7 +305,10 @@ moments through a different representation and is validated against the symbolic
   `moments_<case>.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
   default).
 - **Driver and validation**: `moments.py -method block_sp` (the default) uses the Ohmic
-  `J`, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`; `check.py` compares
+  `J`, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
+  four tensorial cases as `-nproc` processes (default 4, `min(nproc, #cases)` workers per
+  group; inner `-njobs` workers, default share the cores over the group's cases
+  (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `check.py` compares
   `output/data/<prefix>` (block) with `output/data/moments.backup/<prefix>` (symbolic)
   over the four cases and both projections, using `||new-ref||/||ref||` per order. The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
@@ -330,8 +332,11 @@ moments through a different representation and is validated against the symbolic
 - The block-sparse engine (`moments.py -method block_sp`, `moment/block_sp/`) writes the same schema; its projection is
   inferred by `detect_projection` (single `(d,d)` operator vs `(N,d,d)` list), and the bath
   strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
-  `Nmax_Omega` moments).  The BFS runs in parallel with joblib
-  (`-njobs`/`-inner_max_num_threads`); the CSR phases are serial.  `check.py` compares
+  `Nmax_Omega` moments).  The four cases of each projection run as `-nproc` processes
+  (default 4, `min(nproc, #cases)` workers per group); the inner engine uses the `-njobs`
+  joblib workers (default share the cores over the group's cases,
+  `cpu // min(nproc, #cases)`; `-njobs 1` avoids the nested-loky overhead), and
+  the CSR phases are always serial.  `check.py` compares
   `output/data/<prefix>` (block) with
   `output/data/moments.backup/<prefix>` (symbolic, a local gitignored artifact) by
   `||new-ref||/||ref||` per order.
@@ -364,7 +369,7 @@ python library/surface_hopping/validation.py              # SH regression suite
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
 ```bash
-python moments.py -method block_sp && python check.py
+python moments.py -method block_sp && python check.py    # 4 cases in parallel (default)
 ```
 
 CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one

@@ -21,6 +21,7 @@ def memory_cache(J_mp, rescale, beta, expval_BathPoly,
     """
     memory = Memory(location = cache_dir, verbose = 0)
     memory.clear(warn = False)
+    dps = mp.mp.dps  # carry the precision into the (possibly joblib) workers
     def J_mp_rescaled(w):
         return J_mp(w) / rescale**2 if quadratic else J_mp(w)
 
@@ -32,7 +33,8 @@ def memory_cache(J_mp, rescale, beta, expval_BathPoly,
         def integrand(w):
             return 2 / mp.pi * J_mp_rescaled(w) * w**n * g_w(w, fa) * g_w(w, fb)
 
-        val_mp = mp.quad(integrand, [0, mp.inf])
+        with mp.workdps(dps):
+            val_mp = mp.quad(integrand, [0, mp.inf])
         return float(val_mp)
 
     @memory.cache
@@ -45,7 +47,8 @@ def memory_cache(J_mp, rescale, beta, expval_BathPoly,
             else:
                 return 2.0 / (mp.pi * beta) * J_mp_rescaled(w) * w**(n - 1) * weight
 
-        val_mp = mp.quad(integrand, [0, mp.inf])
+        with mp.workdps(dps):
+            val_mp = mp.quad(integrand, [0, mp.inf])
         return float(val_mp)
 
     @memory.cache
