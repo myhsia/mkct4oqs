@@ -67,8 +67,8 @@ def main():
     ax.yaxis.set_label_position("right")
     ax.yaxis.set_major_formatter(
         FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
-    ax.set_xticks([1, 4, 7, 10, 13, 16])
-    ax.set_xlim(1, nmax)
+    ax.set_xticks(range(0, nmax + 2, 3))
+    ax.set_xlim(0, nmax + 1)
 
     # page 1: separate legend bar (case colours + engine styles)
     handles = [Line2D([], [], color = COLOR[c], lw = 1.5) for c in CASES]
