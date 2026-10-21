@@ -16,6 +16,7 @@ import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
@@ -30,6 +31,7 @@ COLOR  = {"qhm": "C3", "qah": "C0", "chm": "C4", "cah": "C2"}
 METHOD = {"block_sp": ("-", "o", "block-sparse"),
           "symbolic": ("--", "s", "symbolic")}
 CASES  = ["qhm", "qah", "chm", "cah"]
+FS = 13                                # table font size
 
 
 def load(path):
@@ -52,6 +54,12 @@ def main():
     data = load("./output/data/" + PREFIX + "/cpu_time.txt")
     nmax = max(n for pts in data.values() for n, _ in pts)
 
+    def slope(method, case):
+        pts = [(n, y) for n, y in data[(method, case)] if n >= 5]
+        n = np.array([p[0] for p in pts])
+        y = np.array([p[1] for p in pts])
+        return float(np.polyfit(np.log(n), np.log(y), 1)[0])
+
     fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
     ax = fig.add_subplot(111)
     fig.subplots_adjust(left = 0.08, right = 0.92, bottom = 0.17, top = 0.97)
@@ -70,22 +78,76 @@ def main():
     ax.set_xticks(range(1, nmax + 1, 4))
     ax.set_xlim(1, nmax)
 
+    # north-west table: header text, then a case-colour dot + case row
+    def _column(method, x_col):
+        _, marker, name = METHOD[method]
+        dots = []
+        texts = [ax.text(x_col, 0.975, rf"\ttfamily {name}",
+                         transform = ax.transAxes, va = "center", ha = "left",
+                         fontsize = FS, zorder = 3)]
+        for i, case in enumerate(CASES):
+            y = 0.975 - 0.095 * (i + 1)
+            dots.append(ax.add_line(Line2D(
+                [x_col + 0.004], [y], transform = ax.transAxes,
+                color = COLOR[case], ls = "none", marker = marker, ms = 4,
+                zorder = 3)))
+            p = slope(method, case)
+            texts.append(ax.text(
+                x_col + 0.020, y, rf"\ttfamily {case.upper()} $N^{{{p:.1f}}}$",
+                transform = ax.transAxes, va = "center", ha = "left",
+                fontsize = FS, color = COLOR[case], zorder = 3))
+        return dots, texts
+
+    x_left = 0.02
+    left_dots, left_texts = _column("block_sp", x_left)
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    inv = ax.transAxes.inverted()
+    bbs = [t.get_window_extent(rend).transformed(inv) for t in left_texts]
+    x_text0 = min(b.x0 for b in bbs)
+    x_text1 = max(b.x1 for b in bbs)
+    y_text0 = min(b.y0 for b in bbs)
+    y_text1 = max(b.y1 for b in bbs)
+    mx, my = 0.008, 0.012
+    bx = min(x_text0, x_left - 0.004) - mx     # box left
+    sep = x_text1 + mx                          # tight after the 1st column
+    cell = sep - bx                             # both cells this wide
+    by, bh = y_text0 - my, (y_text1 - y_text0) + 2 * my
+
+    right_dots, right_texts = _column("symbolic", sep + (x_left - bx))
+
+    # leave the same top margin as the left frame margin (physical distance)
+    w_ax = fig.get_size_inches()[0] * ax.get_position().width
+    h_ax = fig.get_size_inches()[1] * ax.get_position().height
+    top_margin = bx * w_ax / h_ax
+    sh = max(0.0, (by + bh) - (1.0 - top_margin))
+    if sh > 0:
+        for t in left_texts + right_texts:
+            x, y = t.get_position()
+            t.set_position((x, y - sh))
+        for ln in left_dots + right_dots:
+            ln.set_ydata(np.asarray(ln.get_ydata()) - sh)
+        by -= sh
+
+    GridPlt.round_box(
+        ax, (bx, by), 2 * cell, bh, rounding_size = 0.015,
+        facecolor = to_rgba(GridPlt.TAG_BBOX["facecolor"],
+                            GridPlt.TAG_BBOX["alpha"] / 2),
+        edgecolor = to_rgba("k", GridPlt.TAG_BBOX["alpha"]),
+        lw = 0.7, zorder = 2.5)
+    ax.add_line(Line2D([sep, sep], [by + my, by + bh - my],
+                       transform = ax.transAxes,
+                       color = to_rgba("k", GridPlt.TAG_BBOX["alpha"]),
+                       lw = 0.5, zorder = 2.6))
+
     # page 1: separate legend bar (case colours + engine styles)
     handles = [Line2D([], [], color = COLOR[c], lw = 1.5) for c in CASES]
     labels = [rf"\ttfamily {c.upper()}" for c in CASES]
-    for method in ("block_sp", "symbolic"):
-        ls, marker, name = METHOD[method]
-        handles.append(Line2D([], [], color = "k", ls = ls, marker = marker,
-                              ms = 5, lw = 1.5))
-        labels.append(rf"\ttfamily {name}")
     ensure_dir("./output/figures")
     GridPlt._pin_ylabel(ax, "right")
     with PdfPages("./output/figures/cpu@" + PREFIX + ".pdf") as pdf:
         x0, x1 = GridPlt._legend_xy([ax])
-        GridPlt._legend_bar(handles, labels, x0, x1, pdf,
-                            legend_kwargs = {"fontsize": 11,
-                                             "handlelength": 2.2,
-                                             "columnspacing": 1.0})
+        GridPlt._legend_bar(handles, labels, x0, x1, pdf)
         pdf.savefig(fig)
     print("wrote ./output/figures/cpu@" + PREFIX + ".pdf")
 
