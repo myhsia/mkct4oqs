@@ -69,13 +69,9 @@ scripts in `./source`:
   `(t, y)` pair per case under the case name, the time axis as `t_<case>` (populations as `(nt, 2)`
   with `component = ("P0", "P1")`, coherence as `(2, nt)` with `branch = ("+", "-")`), via
   `fsutils.save_group`; the scalar path writes only `corr_mkct.npz`.
-- `sh.py` — surface-hopping reference dynamics (FSSH; a MASH implementation is retained but disabled by
-  default).  Runs the four cases for each config in its `RUNLIST` and writes
-  `output/data/<prefix>/{pop,cohe,cohem,corr,xorr}_<method>_<case>.npz` (`<method>` = `fssh`, `<case>` =
-  `qhm/qah/chm/cah`); supports the linear (`V = sigma_z`) and quadratic (`V = |1><1|`, `K-linear_quad`)
-  couplings.  Selection is by the `METHODS`/`CASES` lists (comment out entries); flags
-  `-method -n_traj -N -wmax_factor -dt -seed`, with `-n_traj` defaulting to the per-method `N_TRAJ`
-  budget.  Long-running; runs all configs when no prefix is given.
+- Surface-hopping reference: implemented and documented in the companion `sh-oqs`
+  repository; its `*_fssh_*.npz` data is linked into `source/output/data/<prefix>/` by
+  `source/tools/link_sh.sh` for the comparison figures.
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
   `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
   `FIG2@reference.py`).  A **scalar-only** prefix
@@ -126,8 +122,6 @@ Library in `./source/library`:
 - `pade_mkct/` — **removed**; the scalar solver is merged into the unified `mkct_pade/mkct_solver.py`
   (scalar engine functions in `mkct_pade/scalar_gqme.py`), sharing the matrix-core moment algebra.
 - `contfrac_mkct_legacy/` — legacy scalar continued-fraction solver (reference only).
-- `surface_hopping/` — FSSH implementation (`fssh.py`; `mash.py` retained unused) and `validation.py`; the
-  bath primitives (Ohmic modes, thermal sampling) come from `qutils`.
 - `qutils.py` — shared quantum primitives used by every sub-library: operators/states (`Pauli`, `basis`,
   `qubit`, `ladder_ops`) and `comm`, the projection-shape detector (`detect_projection`), the spin-boson
   model (`spin_boson`) and the coupling-coefficient
@@ -138,7 +132,7 @@ Library in `./source/library`:
   `eta0`), and `get_expval_ABrho0`/`do_fft`.  The sub-libraries import these directly (adding
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
-  helpers) stays explicit in the drivers and the surface-hopping modules.
+  helpers) stays explicit in the drivers and the surface-hopping modules of `sh-oqs`.
 - `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.
 
 ## Conventions and pitfalls
@@ -147,7 +141,7 @@ Library in `./source/library`:
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
 - **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
-  `xlims[0][1]` is the calculation/output time `tfout` used by `sh.py` and `mkct.py`, so
+  `xlims[0][1]` is the calculation/output time `tfout` used by `mkct.py`, so
   **enlarging** a window requires re-running those drivers, whereas **shrinking** it only requires
   re-running `FIG3@robustness.py`.
 - **`mkct.py` time settings.** `DT = 1e-3` and `TF = 20` are shared by both paths; the solver runs to
@@ -207,7 +201,6 @@ Library in `./source/library`:
   linearised with the quantum thermal variance: `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` with
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j/2) q_j`; the classical (`CAH`) branch keeps `-(3a^2/beta) Q_n`
   (i.e. `1/(beta*w)` variance).
-- `surface_hopping/validation.py` is the regression suite for the SH solvers (run directly).
 - Set `sys.pycache_prefix = os.path.abspath("./output/pycache")` **after** third-party imports and **before**
   the first project import in every run script.
 
@@ -217,13 +210,12 @@ Standard pipeline (order matters so references exist before plotting):
 
 ```bash
 python moments.py          # 1. moments
-python sh.py               # 2. surface-hopping reference (long-running)
-python mkct.py             # 3. MKCT solve (matrix, else scalar)
-python FIG3@robustness.py  # 4. per-method figures (mkct@ / fssh@)
+python mkct.py             # 2. MKCT solve (matrix, else scalar)
+python FIG3@robustness.py  # 3. per-method figures (mkct@ / fssh@)
 python FIG2@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
 ```
 
-Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --sh --mkct --push`).
+Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct --push`).
 
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
@@ -317,9 +309,8 @@ stubbed with the TeX Live demo `example-image.pdf` while its real plot is pendin
 
 ## Validation
 
-```bash
-python source/library/surface_hopping/validation.py     # SH regression suite (bare, harmonic, quartic, QSBM)
-```
+The surface-hopping regression suite lives in `sh-oqs` (`python library/surface_hopping/validation.py`,
+run from its `source/`).
 
 ## Continuous integration
 
@@ -330,14 +321,12 @@ so only the affected suites run, and they run in parallel:
 - `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`python -m compileall -q -x
   'output' source`, skipping the joblib `output/` cache, which holds non-module snippet files).
 - `build_env` creates or restores the cached `mkct` environment once (composite action
-  `.github/actions/mkct-env`); `config` and `surface_hopping` each restore that environment and run
-  one check: the `config/*.yaml` resolution through `load_config` + `parse_xlims` with the required
-  keys, and the surface-hopping suite respectively.
+  `.github/actions/mkct-env`); `config` restores that environment and checks the `config/*.yaml`
+  resolution through `load_config` + `parse_xlims` with the required keys.
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
-`fsutils.py`/`pltools.py` to `config`; `library/surface_hopping/**` plus `qutils.py` to
-`surface_hopping`; any `environment.yaml`, `requirements.txt`, or `.github/` change re-runs
-everything. A new method is added the same way: a
+`fsutils.py`/`pltools.py` to `config`; any `environment.yaml`, `requirements.txt`, or `.github/`
+change re-runs everything. A new method is added the same way: a
 filter and a job (e.g. `moments`/`mkct`). The composite action caches the conda package dir, pip, and
 the built environment (`$CONDA/envs`, refreshed weekly), following setup-miniconda's documented
 caching pattern.
