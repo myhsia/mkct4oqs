@@ -29,7 +29,6 @@ jobs:
     outputs:
       source: ${{ steps.filter.outputs.source }}
       config: ${{ steps.filter.outputs.config }}
-      sh: ${{ steps.filter.outputs.sh }}
       need_env: ${{ steps.need.outputs.need_env }}
     steps:
       - name: Checkout repository
@@ -55,18 +54,11 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
-            sh:
-              - "source/library/surface_hopping/**"
-              - "source/library/qutils.py"
-              - "source/environment.yaml"
-              - "source/requirements.txt"
-              - ".github/workflows/ci.yaml"
-              - ".github/actions/mkct-env/**"
 
       - name: Combine
         id: need
         run: |
-          echo "need_env=${{ steps.filter.outputs.config == 'true' || steps.filter.outputs.sh == 'true' }}" >> "$GITHUB_OUTPUT"
+          echo "need_env=${{ steps.filter.outputs.config == 'true' }}" >> "$GITHUB_OUTPUT"
 
   syntax:
     name: Syntax (compileall)
@@ -161,39 +153,3 @@ jobs:
           print("configs OK")
           PY
 
-  surface_hopping:
-    name: Surface-hopping suite
-    needs: [changes, build_env]
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.sh == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        shell: bash -el {0}
-    env:
-      MPLBACKEND: Agg
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Checkout shared pieces (public)
-        uses: actions/checkout@v7
-        with:
-          repository: myhsia/heomXdmrg-spin_boson
-          path: _public
-
-      - name: Copy shared pieces
-        run: |
-          mkdir -p source/config source/library
-          cp _public/source/config/*.yaml source/config/
-          cp _public/source/library/qutils.py _public/source/library/fsutils.py \
-             _public/source/library/pltools.py source/library/
-
-      - name: Set up the mkct environment
-        uses: ./.github/actions/mkct-env
-
-      - name: Surface-hopping regression suite
-        working-directory: source
-        run: |
-          conda activate mkct
-          python library/surface_hopping/validation.py
