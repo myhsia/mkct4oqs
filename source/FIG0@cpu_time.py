@@ -1,12 +1,12 @@
 #!/usr/bin/env python
-"""CPU time of the moment calculation for C-no_bias (matrix projection).
+"""CPU time of the moment calculation for A-base_line (matrix projection).
 
-Reads the ``# SECTION accumulated`` block of ``output/data/C-no_bias/cpu_time.txt``
+Reads the ``# SECTION accumulated`` block of ``output/data/A-base_line/cpu_time.txt``
 (written by ``cpu_time.py``; the per-order cost accumulated over one run, with the
 one-time basis construction excluded) and draws it against the number of moments
 for the four cases and the two engines.  Colour encodes the case, marker/linestyle the engine.  Like
 the other figures, page 1 is the 16:1 legend bar and page 2 the 16:9 body;
-the PDF is ``output/figures/cpu@C-no_bias.pdf``.
+the PDF is ``output/figures/cpu@A-base_line.pdf``.
 
 Usage:
     python FIG0@cpu_time.py
@@ -25,7 +25,7 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import ensure_dir          # noqa: E402
 from pltools import GridPlt             # noqa: E402
 
-PREFIX = "C-no_bias"
+PREFIX = "A-base_line"
 COLOR  = {"qhm": "C3", "qah": "C0", "chm": "C4", "cah": "C2"}
 METHOD = {"block_sp": ("-", "o", "block-sparse"),
           "symbolic": ("--", "s", "symbolic")}
@@ -67,8 +67,8 @@ def main():
     ax.yaxis.set_label_position("right")
     ax.yaxis.set_major_formatter(
         FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
-    ax.set_xticks(range(0, nmax + 2, 3))
-    ax.set_xlim(0, nmax + 1)
+    ax.set_xticks(range(1, nmax + 1, 4))
+    ax.set_xlim(1, nmax)
 
     # page 1: separate legend bar (case colours + engine styles)
     handles = [Line2D([], [], color = COLOR[c], lw = 1.5) for c in CASES]

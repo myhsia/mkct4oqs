@@ -317,7 +317,7 @@ moments through a different representation and is validated against the symbolic
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
   Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
   one-time construction) and then `(order, cpu, wall)` after each order; `cpu_time.py`
-  uses it for the log-log figure of `C-no_bias`, which accumulates the per-order costs
+  uses it for the semilog figure of `A-base_line`, which accumulates the per-order costs
   (setup excluded; the setup is reported separately).
 
 ## Conventions
@@ -380,8 +380,8 @@ Block-sparse moments (the default engine) and their comparison with the symbolic
 python moments.py -method block_sp && python check.py    # 4 cases in parallel (default)
 ```
 
-CPU-time comparison (`C-no_bias`, matrix projection; writes
-`output/data/C-no_bias/cpu_time.txt` and `output/figures/cpu@C-no_bias.pdf`):
+CPU-time comparison (`A-base_line`, matrix projection, four cases in parallel; writes
+`output/data/A-base_line/cpu_time.txt` and `output/figures/cpu@A-base_line.pdf`):
 
 ```bash
 python cpu_time.py && python FIG0@cpu_time.py
