@@ -876,18 +876,18 @@ $\lfloor K/d\rfloor + 1$, which we have confirmed numerically. The block-sparse
 evaluation advances the state by one sparse matrix--vector product per order,
 so the accumulated iteration cost grows linearly with the number of moments,
 while the one-time basis construction is dominated by the basis at the
-requested order. For the no-bias scenario the accumulated iteration cost is
+requested order. For the reference scenario the accumulated iteration cost is
 shown in Fig.~\zref{fig:cputime} (the basis construction excluded; it is
-reported separately), and including it the total for $N = 14$ is about four
-times below the symbolic evaluation. The symbolic implementation is retained
+reported separately), and including it the total for $N = 25$ is about an
+order of magnitude below the symbolic evaluation. The symbolic implementation is retained
 as an independent check of the moment data.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width = \linewidth, page = 1]{cpu@C-no_bias.pdf}\\
-  \includegraphics[width = \linewidth, page = 2]{cpu@C-no_bias.pdf}
+  \includegraphics[width = \linewidth, page = 1]{cpu@A-base_line.pdf}\\
+  \includegraphics[width = \linewidth, page = 2]{cpu@A-base_line.pdf}
   \caption{Accumulated CPU time of the moment iterations against the number of
-    moments $N$ for the four cases of the no-bias scenario (matrix projection);
+    moments $N$ for the four cases of the reference scenario (matrix projection);
     the one-time basis construction is excluded. Colour
     distinguishes the four cases, and marker and linestyle distinguish the
     symbolic (dashed, squares) from the block-sparse (solid, circles)
@@ -1188,7 +1188,7 @@ Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as 
 Memory kernel coupling theory has been extended to quantum and classical baths
 with harmonic and quartic-anharmonic potentials.
 The moment calculation itself now uses a block-sparse representation of the
-Liouvillian that reduces the cost (by a factor of a few at the largest order)
+Liouvillian that reduces the cost (by about an order of magnitude at the largest order)
 and grows more slowly with the moment order, while reproducing the symbolic
 evaluation of Refs.~\cite{bi2025universal,bi2026gqme}.
 The four cases share the same operator algebra and differ only in the bath

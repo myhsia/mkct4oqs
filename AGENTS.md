@@ -47,15 +47,18 @@ scripts in `./source`:
   method's `output/data/moments.backup/<prefix>/` over the four cases and both projections, using
   the scale-invariant per-order relative error; the backup is a local, gitignored artifact
   made with `python moments.py -method symbolic`.
-- `cpu_time.py` — measure the CPU time of the moment calculation for `C-no_bias`
+- `cpu_time.py` — measure the CPU time of the moment calculation for `A-base_line`
   (matrix projection, four cases, both engines), writing
-  `output/data/C-no_bias/cpu_time.txt` in three sections: `setup` (the one-time basis
+  `output/data/A-base_line/cpu_time.txt` in three sections: `setup` (the one-time basis
   construction per method/case), `accumulated` (the per-order costs summed over one run,
   setup excluded; the figure uses these) and `orders` (the raw cumulative per-order
-  timestamps). The bath kernels are warmed first so the timing is that of the moment
-  calculation.
-- `FIG0@cpu_time.py` — plot that table as `output/figures/cpu@C-no_bias.pdf` (page 1 the
-  16:1 legend bar, page 2 the 16:9 log-log body; colour = case, marker/linestyle = engine),
+  timestamps). The four cases of each engine run as **parallel processes** (fork) with the
+  engine serial (`njobs = 1`, no joblib), so each case's CPU time is its own and the wall
+  time is that of the slowest case; the table is rewritten after each case and `--resume`
+  skips finished ones. The bath kernels are warmed first so the timing is that of the
+  moment calculation.
+- `FIG0@cpu_time.py` — plot that table as `output/figures/cpu@A-base_line.pdf` (page 1 the
+  16:1 legend bar, page 2 the 16:9 semilog body; colour = case, marker/linestyle = engine),
   the source of `fig:cputime`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.mat.npz`, case-keyed) exist, otherwise
