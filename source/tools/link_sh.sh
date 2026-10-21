@@ -4,7 +4,13 @@
 # sources are skipped, so existing data stays usable.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct-oqs/source
-src="$here/../sh-oqs/source/output/data"
+# The sibling sh-oqs checkout: ../sh-oqs in a plain layout, ../../sh-oqs inside
+# the oqs workspace (where mkct-oqs and sh-oqs are siblings).
+src=""
+for cand in "$here/../sh-oqs/source/output/data" \
+            "$here/../../sh-oqs/source/output/data"; do
+  if [ -d "$cand" ]; then src="$cand"; break; fi
+done
 dst="$here/output/data"
 [ -d "$src" ] || { echo "no surface-hopping data at $src"; exit 0; }
 n=0
