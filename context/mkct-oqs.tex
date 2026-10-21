@@ -155,7 +155,7 @@ thermal bath averages changed. The moments themselves, previously obtained
 symbolically \cite{bi2025universal,bi2026gqme}, are here computed from a
 block-sparse representation of the Liouvillian, which lowers the cost of the
 moment calculation and grows more slowly with the moment order
-(Sec.~\zref{subsec:methods}). The four cases are benchmarked against
+(Appendix~\ref{app:cost}). The four cases are benchmarked against
 hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
 where available for linear coupling, and against an independent classical-nuclei
 reference, fewest-switches surface hopping (FSSH) \cite{tully90fssh}.
@@ -872,29 +872,10 @@ application of $\iu\mathcal L$ raises the string length by at most $d$, so the
 $n$th moment is exact once $K \ge nd$. The default $K = Nd$, with $N$ the
 highest required moment, therefore leaves the length truncation inactive; a
 smaller $K$ first truncates the hierarchy at the order
-$\lfloor K/d\rfloor + 1$, which we have confirmed numerically. The block-sparse
-evaluation advances the state by one sparse matrix--vector product per order,
-so the accumulated iteration cost grows linearly with the number of moments,
-while the one-time basis construction is dominated by the basis at the
-requested order. For the reference scenario the accumulated iteration cost is
-shown in Fig.~\zref{fig:cputime} (the basis construction excluded; it is
-reported separately), and including it the total for $N = 25$ is about an
-order of magnitude below the symbolic evaluation. The symbolic implementation is retained
-as an independent check of the moment data.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width = \linewidth, page = 1]{cpu@A-base_line.pdf}\\
-  \includegraphics[width = \linewidth, page = 2]{cpu@A-base_line.pdf}
-  \caption{Accumulated CPU time of the moment iterations against the number of
-    moments $N$ for the four cases of the reference scenario (matrix projection);
-    the one-time basis construction is excluded. Colour
-    distinguishes the four cases, and marker and linestyle distinguish the
-    symbolic (dashed, squares) from the block-sparse (solid, circles)
-    evaluations. The block-sparse iteration grows linearly with $N$, whereas
-    the symbolic cost grows faster.}
-  \zlabel{fig:cputime}
-\end{figure}
+$\lfloor K/d\rfloor + 1$, which we have confirmed numerically. The cost of the
+block-sparse evaluation, compared with the symbolic recursion, is reported in
+Appendix~\ref{app:cost}; the symbolic implementation is retained as an
+independent check of the moment data.
 
 The kernel $\bm{\mathcal K}_1(t)$ is then obtained from a Pad\'e approximant of
 its Taylor series, and $\bm{\mathcal C}(t)$ follows by integrating the GQME in
@@ -1189,7 +1170,8 @@ Memory kernel coupling theory has been extended to quantum and classical baths
 with harmonic and quartic-anharmonic potentials.
 The moment calculation itself now uses a block-sparse representation of the
 Liouvillian that reduces the cost (by about an order of magnitude at the largest order)
-and grows more slowly with the moment order, while reproducing the symbolic
+and grows more slowly with the moment order (Appendix~\ref{app:cost}), while
+reproducing the symbolic
 evaluation of Refs.~\cite{bi2025universal,bi2026gqme}.
 The four cases share the same operator algebra and differ only in the bath
 Liouvillian and in the thermal bath average: the quartic residual is linearised
@@ -1559,7 +1541,8 @@ reproduces Eqs.~\eqref{eq:app:omega1}--\eqref{eq:app:omega4}. Because one
 application raises the string length by at most $d = \deg U(\hat q)$, the
 $n$th moment is exact once $K \ge nd$; the choice $K = Nd$ leaves the length
 truncation inactive, and each order requires one sparse matrix--vector
-product.
+product. The cost of this evaluation against the symbolic recursion is
+reported in Appendix~\ref{app:cost}.
 
 \subsection{Bath averages and observables}
 
@@ -1691,6 +1674,37 @@ needs these additional formulas: the classical kernel is a single elementary
 integral, whereas the quantum one expands $\coth(\beta\omega/2)$ and its
 anharmonic family-$(0,1)$ kernel carries an extra $\coth^2(\beta\omega/2)$. The
 closed forms are collected in Eq.~\eqref{eq:ohmic_kernels}.
+
+\section{Computational cost}
+\label{app:cost}
+
+The cost of the two moment evaluations is measured on the reference scenario
+(matrix projection, four cases, each engine in turn). Every calculation records
+its CPU time after each order, and a fresh run is timed per case on a single
+core; the accumulated per-order CPU time of the iterations is shown in
+Fig.~\zref{fig:cputime}, with the one-time basis construction excluded (it is
+reported separately).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width = \linewidth, page = 1]{cpu@A-base_line.pdf}\\
+  \includegraphics[width = \linewidth, page = 2]{cpu@A-base_line.pdf}
+  \caption{Accumulated CPU time of the moment iterations against the number of
+    moments $N$ for the four cases of the reference scenario (matrix
+    projection); the one-time basis construction is excluded. Colour
+    distinguishes the four cases, and marker and linestyle distinguish the
+    symbolic (dashed, squares) from the block-sparse (solid, circles)
+    evaluations. The block-sparse iteration grows linearly with $N$, whereas
+    the symbolic cost grows faster; the fitted exponents of the individual
+    cases are annotated in the figure.}
+  \zlabel{fig:cputime}
+\end{figure}
+
+The block-sparse iteration advances the state by one sparse matrix--vector
+product per order, so its accumulated cost grows linearly with the number of
+moments, whereas the symbolic term list expands with the order and grows
+faster. Including the one-time basis construction, the total cost at
+$N = 25$ is about an order of magnitude below the symbolic evaluation.
 
 \bibliography{reference}
 
