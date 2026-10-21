@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Link the FSSH surface-hopping data produced in ../sh-oqs into ./output/data.
-# The files are *_fssh_*.npz; the links are local (output/ is gitignored).  Missing
-# sources are skipped, so existing data stays usable.
+# Link the surface-hopping data produced in ../sh-oqs into ./output/data.
+# The files are *_fssh_*.npz and *_mash_*.npz; the links are local (output/ is
+# gitignored).  Missing sources are skipped, so existing data stays usable.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct-oqs/source
 # The sibling sh-oqs checkout: ../sh-oqs in a plain layout, ../../sh-oqs inside
@@ -17,10 +17,10 @@ n=0
 for dir in "$src"/*/; do
   p="$(basename "$dir")"
   mkdir -p "$dst/$p"
-  for f in "$dir"*_fssh_*.npz; do
+  for f in "$dir"*_fssh_*.npz "$dir"*_mash_*.npz; do
     [ -e "$f" ] || continue
     ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/$(basename "$f")"
     n=$((n + 1))
   done
 done
-echo "linked $n *_fssh_*.npz files from $src"
+echo "linked $n surface-hopping (*_fssh_*/*_mash_*) files from $src"
