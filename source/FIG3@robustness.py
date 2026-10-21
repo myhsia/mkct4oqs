@@ -17,12 +17,14 @@ VARIANTS = {
 }
 
 # Groups drawn per prefix.  MKCT reads the grouped ``<quantity>_mkct.npz``
-# archives (one array per case); FSSH and HEOM keep per-case files, selected by
-# display name -> npz file suffix.
-GROUPS = ["mkct", "fssh"]
+# archives (one array per case); FSSH, MASH and HEOM keep per-case files,
+# selected by display name -> npz file suffix.
+GROUPS = ["mkct", "fssh", "mash"]
 SUFFIX = {
     "fssh": {"qhm": "fssh_qhm", "qah": "fssh_qah",
              "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
+    "mash": {"qhm": "mash_qhm", "qah": "mash_qah",
+             "chm": "mash_chm", "cah": "mash_cah", "heom": "heom"},
     "heom": {"heom": "heom"},
 }
 
@@ -195,5 +197,8 @@ if __name__ == "__main__":
     for group in GROUPS:
         for prefix in [p for p in RUNLIST if p != "A-base_line"]:
             main(prefix = prefix, group = group)
+    # MASH is drawn as its own PDF for the reference scenario for now (HEOM
+    # overlaid), instead of entering the consolidated compare@ figure.
+    main(prefix = "A-base_line", group = "mash")
 
 # %%
