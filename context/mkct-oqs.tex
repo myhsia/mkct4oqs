@@ -591,7 +591,7 @@ and the fluctuation operator
 \[
   \hat f_i(t) = \upe^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i,
   \quad
-  \mathcal Q = \bm 1 - \mathcal P.
+  \mathcal Q = \identity - \mathcal P.
 \]
 
 Equation~\eqref{eqn:mori_gqme} follows from the Dyson identity of
@@ -1632,15 +1632,17 @@ $\Gamma$ function~\cite{DLMF},
 \]
 
 The commutator moments of Eq.~\eqref{eq:theta} are then elementary,
-\begin{equation}\label{eq:app:theta}
-  \theta_n = \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n
+\begin{align}
+    \theta_n &
+  = \frac2\pi \int_0^\infty \d\omega J(\omega)\omega^n
   = 2\lambda\omega_C^{n+1}\Gamma(n + 2),
-\end{equation}
-and so is the classical kernel of Eq.~\eqref{eq:eta_classical},
-\begin{equation}\label{eq:app:eta_c}
-  \eta_n^{\text{(c)}} = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{n-1}
+  \label{eq:app:theta}\\
+\intertext{and so is the classical kernel of Eq.~\eqref{eq:eta_classical},}
+    \eta_n^{\text{(c)}} &
+  = \frac2{\pi\beta} \int_0^\infty \d\omega J(\omega)\omega^{n-1}
   = \frac{2\lambda}{\beta}\omega_C^{n}\Gamma(n + 1),
-\end{equation}
+  \label{eq:app:eta_c}
+\end{align}
 which involves no infinite series.
 
 The quantum kernel of Eq.~\eqref{eq:eta_quantum} carries the thermal weight
@@ -1667,10 +1669,17 @@ Inserting this expansion with the substitution $x = \omega/\omega_C$,
          \psi_1 \ab(1 + \frac1{\beta\omega_C})],
   \end{split}
 \end{align}
-with the trigamma function $\psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2}$, is the
-first of these. The family-$(0,1)$ quantum kernel used by the anharmonic correction is
-Eq.~\eqref{eq:eta_fam_q} with $g^{f_a}g^{f_b} = g = \coth(\beta\omega/2)$, so
-that its integrand carries $\coth^2(\beta\omega/2)$; expanding this as
+with the trigamma function
+\[
+  \psi_1(z) \equiv \sum_{k\ge0}(k + z)^{-2},
+\]
+is the first of these.
+The family-$(0,1)$ quantum kernel used by the anharmonic correction is
+Eq.~\eqref{eq:eta_fam_q} with
+\[
+  g^{f_a}g^{f_b} = g = \coth(\beta\omega/2),
+\]
+so that its integrand carries $\coth^2(\beta\omega/2)$; expanding this as
 $\coth^2(\beta\omega/2) = 1 + 4\sum_{k\ge1}k \upe^{-k\beta\omega}$,
 \begin{multline}\label{eq:eta01_series}
     \eta^{\text{(q)}}(n;0,1) = \lambda(n+1)!\\
