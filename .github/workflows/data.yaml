@@ -10,7 +10,6 @@ on:
           - all
           - moments
           - mkct
-          - sh
         default: moments
       configs:
         description: "Space-separated config prefixes (default: the whole RUNLIST, A to K)."
@@ -73,7 +72,7 @@ jobs:
           fi
 
           case "${methods}" in
-            all)     legs='["mkct","sh"]' ;;  # mkct runs moments first
+            all)     legs='["mkct"]' ;;  # mkct runs moments first
             moments) legs='["moments"]' ;;
             *)       legs='["'"${methods}"'"]' ;;
           esac
@@ -151,7 +150,6 @@ jobs:
               python -c "import moments; moments.main('$C')"
               python -c "import mkct; mkct.main('$C', mkct.VARIANTS)"
               ;;
-            sh)   python -c "import sh; sh.run('$C')" ;;
           esac
 
       - name: Upload artifacts
