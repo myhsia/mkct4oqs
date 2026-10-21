@@ -161,7 +161,7 @@ def main(prefix: str, method: str = METHOD):
 
     # 5. Calculation Cases
     if method == "block_sp":
-        # bath-string truncation K_max (default deg*Nmax_Omega)
+        # Default bath-string truncation K_max
         kmax       = params.get("depth", (len(poly_coeffs) - 1) * Nmax_Omega)
         solve      = block_moments
     else:
@@ -193,8 +193,8 @@ def main(prefix: str, method: str = METHOD):
         n_inner = njobs \
                   if njobs > 0 else max(1, (os.cpu_count() or 1) // workers)
         _JOB["settings"] = ((Nmax_Omega, kmax, n_inner, inner_max_num_threads)
-                            if method == "block_sp"
-                            else (Nmax_Omega, n_inner, inner_max_num_threads))
+                            if method == "block_sp" else
+                            (Nmax_Omega, n_inner, inner_max_num_threads))
         with ProcessPoolExecutor(max_workers = workers,
                 mp_context = multiprocessing.get_context("fork")) as pool:
             for case, moments in zip(group, pool.map(_run_case, group)):
