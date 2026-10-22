@@ -1,4 +1,8 @@
-"""Pade-order scan for MKCT: score every admissible (m, n) for QHM vs HEOM.
+"""Mean relative error of MKCT against HEOM, and the Padé-order scan core.
+
+Shared tool (parallel to ``pltools.py``): the definition of the error, the
+per-order scan, and the markdown/JSON reports.  The figure helpers
+(``matrix_panel``, ``log_range``) live in ``pltools.GridPlt``.
 
 For each config, scan all Pade orders (m, n) with m, n >= 2 and m + n <= N - 2
 (N = number of moments), reconstruct the QHM observables with
@@ -17,62 +21,26 @@ Im C_xy}``.  Every pair is ranked, and the script writes
     output/pade_scan.md             the worst-to-best ranking per config, above
                                     ``MAX_ERR_PCT`` (the JSON keeps all pairs)
 
-reporting the mean relative error ``(E / N_OBS) * 100 %``.
+reporting the mean relative error ``(E / n_obs) * 100 %``.
 
-Run from anywhere::
+The driver (``source/pade_scan.py``) owns the run list, the observables and the
+output paths::
 
-    python source/library/mkct_pade/pade_scan.py            # scan (or reuse cache)
-    python source/library/mkct_pade/pade_scan.py --rescan   # force a fresh scan
+    python pade_scan.py            # scan (or reuse cache)
+    python pade_scan.py --rescan   # force a fresh scan
 """
 
-import contextlib, io, json, os, sys, time, warnings
+import contextlib, io, json, os, time, warnings
 import numpy as np
-import matplotlib.pyplot as plt
 
-SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(SOURCE_DIR, "library"))
-
-from qutils import Pauli, basis, qubit, get_expval_ABrho0          # noqa: E402
-from fsutils import load_config, load_npz, load_moments, ensure_dir, moments_filename  # noqa: E402
-from pltools import parse_xlims                                    # noqa: E402
-from mkct_pade.mkct_solver import MKCT_solver               # noqa: E402
+from qutils import get_expval_ABrho0
+from fsutils import load_config, load_npz, load_moments, ensure_dir, moments_filename
+from pltools import parse_xlims
+from mkct_pade.mkct_solver import MKCT_solver
 
 
-RUNLIST = [
-    "A-base_line",
-    "B-slow_system",
-    "C-no_bias",
-    "D-strong_tunneling",
-    "E-fast_bath",
-    "F-slow_bath",
-    "G-lowT",
-    "H-highT",
-    "I-weak_coupling",
-    "J-strong_coupling",
-    "K-linear_quad",
-]
-
-N_OBS = 6            # Re P0, Re P1, Re C_xx, Re C_xy, Im C_xx, Im C_xy
-MAX_ERR_PCT = 1e3    # omit markdown rows whose mean relative error exceeds this (%)
-DECADES = 3.0        # colour-bar span (decades of the mean relative error)
-OUT_DIR = os.path.join(SOURCE_DIR, "output")
-MD_PATH = os.path.join(OUT_DIR, "pade_scan.md")
-JSON_PATH = os.path.join(OUT_DIR, "pade_scan_results.json")
-
-X, Y = Pauli("x"), Pauli("y")
-P_list = [basis(2, 0, kind="ketbra"), basis(2, 1, kind="ketbra")]
-basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                       basis(2, (1, 0)), basis(2, (1, 1))])
-rho0 = {"0": basis(2, 0, kind="ketbra"),
-        "x": qubit(theta=2 * np.pi / 3, kind="ketbra")}
-A = {"pop": P_list, "+": Pauli("+"), "-": Pauli("-"), "corr": X, "xorr": X}
-Brho0 = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
-         "corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
-
-
-def pade_key(m, n):
-    """Group-file key of the Padé order ``(m, n)``, e.g. ``"2/3"``."""
-    return f"{m}/{n}"
+N_OBS = 6            # default observable count of the metric
+MAX_ERR_PCT = 1e3    # default cutoff for the markdown tables (%)
 
 
 def _rnorm(y):
@@ -90,16 +58,24 @@ def _interp(yh, th, t):
     return np.interp(t, th, yh.real) + 1j * np.interp(t, th, yh.imag)
 
 
-def scan_config(prefix):
-    """Return ``[{'m','n','Nmax','E'}]`` over all admissible Pade orders."""
+def scan_config(prefix, observables, dt=1e-2, tf_factor=20.0, solve=None,
+                data_dir="./output/data"):
+    """Return ``[{'m','n','Nmax','E','tf'}]`` over all admissible Pade orders.
+
+    ``observables`` supplies the ``A``/``Brho0`` operator tables and the
+    ``basis_list`` used to evaluate the QHM series; ``solve`` holds the
+    ``solve_pade`` keyword arguments other than ``tf``/``tfout``/``dt``.
+    """
+    solve = dict(solve or {})
+    A, Brho0 = observables["A"], observables["Brho0"]
+    basis_list = observables["basis_list"]
     params = load_config(prefix)
     rescale = params["scale"]
     tf = parse_xlims(params["xlims"], reorder=True)[0][1]
-    mom = load_moments(os.path.join(SOURCE_DIR, "output", "data",
-                                    prefix, moments_filename("matrix")))["qhm"]
+    d = os.path.join(data_dir, prefix) + os.sep
+    mom = load_moments(d + moments_filename("matrix"))["qhm"]
     N = mom.shape[0]
     Mmax = N - 2
-    d = os.path.join(SOURCE_DIR, "output", "data", prefix) + os.sep
     th, ph = load_npz(d + "pop_heom.npz")
     _, Cmuh = load_npz(d + "corr_heom.npz")
     _, Cxh = load_npz(d + "xorr_heom.npz")
@@ -120,9 +96,8 @@ def scan_config(prefix):
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     t, Ct = solver.solve_pade(
-                        tf=20 * tf, tfout=tf, dt=0.01, kernel_order=1,
-                        pade_order=(m, n), conv_domain="time",
-                        pade_backend="scipy", rtol=1e-8)
+                        tf=tf_factor * tf, tfout=tf, dt=dt, kernel_order=1,
+                        pade_order=(m, n), **solve)
                 pop = np.zeros((len(t), 2), complex)
                 for i in range(2):
                     pop[:, i] = get_expval_ABrho0(
@@ -153,98 +128,43 @@ def scan_config(prefix):
     return res
 
 
-def write_markdown(raw, path=MD_PATH):
+def write_markdown(raw, path, n_obs=N_OBS, max_pct=MAX_ERR_PCT, runlist=None):
     """Worst-to-best ranking of the feasible pairs, above the error cutoff."""
+    runlist = list(runlist if runlist is not None else raw)
     lines = [
         "# Pade-order scan (QHM vs HEOM)", "",
         "Error metric: `E = sum_obs ||y_obs - y'_obs||_2 / ||y_obs||_2` over the "
         "full `[0, tf]` (the config's window from `xlims`, listed per config), "
         "QHM vs HEOM; the tables report the **mean relative "
-        f"error** `(E/{N_OBS})*100%` over the six observables (the real parts of "
+        f"error** `(E/{n_obs})*100%` over the six observables (the real parts of "
         "P0, P1, C_xx, C_xy and the imaginary parts of C_xx, C_xy).",
         "`Nmax = m + n + 2`; pairs satisfy `m, n >= 2` and singular/infeasible "
-        f"pairs are excluded. Pairs with a mean error above `{MAX_ERR_PCT:g}%` are "
+        f"pairs are excluded. Pairs with a mean error above `{max_pct:g}%` are "
         "omitted from the tables (the JSON keeps them); each config lists the "
         "remaining pairs ordered from **largest (#1)** to **smallest** error.", "",
         "| config | best (m, n) | Nmax | mean error (%) | tf | feasible pairs |",
         "|---|---|---:|---:|---:|---:|",
     ]
-    for prefix in RUNLIST:
+    for prefix in runlist:
         feas = sorted([r for r in raw[prefix] if np.isfinite(r["E"])],
                       key=lambda r: r["E"])
         b = feas[0]
         lines.append(f"| {prefix} | ({b['m']}, {b['n']}) | {b['Nmax']} | "
-                     f"{b['E'] / N_OBS * 100:.4g} | {b['tf']:g} | {len(feas)} |")
-    for prefix in RUNLIST:
+                     f"{b['E'] / n_obs * 100:.4g} | {b['tf']:g} | {len(feas)} |")
+    for prefix in runlist:
         feas = sorted([r for r in raw[prefix] if np.isfinite(r["E"])],
                       key=lambda r: r["E"])
-        shown = [r for r in feas if r["E"] / N_OBS * 100 <= MAX_ERR_PCT]
+        shown = [r for r in feas if r["E"] / n_obs * 100 <= max_pct]
         lines += ["", f"## {prefix} ({len(shown)} of {len(feas)} shown)", "",
                   "| # | m | n | Nmax | mean error (%) |",
                   "|---:|---:|---:|---:|---:|"]
         for i, r in enumerate(reversed(shown), start=1):
             lines.append(f"| {i} | {r['m']} | {r['n']} | {r['Nmax']} | "
-                         f"{r['E'] / N_OBS * 100:.4g} |")
+                         f"{r['E'] / n_obs * 100:.4g} |")
     ensure_dir(os.path.dirname(path))
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
     print("WROTE", path, flush=True)
-
-
-def _matrix_values(rows):
-    """Dense ``[n, m]`` mean-error array (%) and its ``m``/``n`` maxima."""
-    mmax = max(r["m"] for r in rows)
-    nmax = max(r["n"] for r in rows)
-    Er = np.full((nmax + 1, mmax + 1), np.nan)
-    for r in rows:
-        if np.isfinite(r["E"]):
-            Er[r["n"], r["m"]] = r["E"] / N_OBS * 100.0
-    return Er, mmax, nmax
-
-
-def log_range(rows):
-    """Colour limits ``(vmin, vmax)`` for the ``log10`` mean error (%).
-
-    The window starts at the smallest finite error and spans ``DECADES``
-    decades; larger (divergent) errors saturate at the top of the scale.
-    """
-    vals = [np.log10(r["E"] / N_OBS * 100.0) for r in rows
-            if np.isfinite(r["E"]) and r["E"] > 0]
-    vmin = float(min(vals))
-    return vmin, vmin + DECADES
-
-
-def matrix_panel(ax, rows, vmin, vmax, marks=(), xmax=None):
-    """Draw the ``E(m, n)`` matrix on ``ax`` (the axes are the two orders).
-
-    The best pair is starred (sized to the grid cell) and each pair in ``marks``
-    (other than the best) is ringed; returns the mappable for a shared colour
-    bar.  ``xmax`` overrides the right x-limit (to crop saturated columns).
-    """
-    Er, mmax, nmax = _matrix_values(rows)
-    Z = np.clip(np.log10(Er), vmin, vmax)
-    pcm = ax.pcolormesh(np.arange(mmax + 2) - 0.5, np.arange(nmax + 2) - 0.5,
-                        Z, cmap="viridis", vmin=vmin, vmax=vmax, shading="flat")
-    # Admissible orders have m, n >= 2; crop the empty 0/1 columns and mark
-    # only the end orders (2 and the maximum).
-    xhi = xmax if xmax is not None else mmax + 0.5
-    ax.set_xlim(1.5, xhi)
-    ax.set_ylim(1.5, nmax + 0.5)
-    ax.set_xticks([2, xhi - 0.5])
-    ax.set_yticks([2, nmax])
-    best = min((r for r in rows if np.isfinite(r["E"])), key=lambda r: r["E"])
-    # Star sized to the grid cell (one data unit in x/y, in points); with a
-    # fixed aspect this is the smaller dimension of the cell.
-    p0 = ax.transData.transform((0.5, 0.5))
-    ux = abs(ax.transData.transform((1.5, 0.5))[0] - p0[0])
-    uy = abs(ax.transData.transform((0.5, 1.5))[1] - p0[1])
-    ms = 0.9 * min(ux, uy) * 72.0 / ax.figure.dpi
-    ax.plot(best["m"], best["n"], marker="*", ms=ms,
-            mfc=plt.cm.viridis(1.0), mec="none")
-    for (m, n) in marks:
-        if (m, n) != (best["m"], best["n"]):
-            ax.plot(m, n, marker="o", ms=9, mfc="none", mec="white", mew=1.6)
-    return pcm
 
 
 def _to_jsonable(raw):
@@ -269,20 +189,19 @@ def _from_jsonable(raw):
     return raw
 
 
-def main(rescan: bool = False):
-    ensure_dir(OUT_DIR)
-    if rescan or not os.path.exists(JSON_PATH):
-        raw = {p: scan_config(p) for p in RUNLIST}
-        print("scanned", len(RUNLIST), "configs", flush=True)
+def run(runlist, observables, json_path, md_path, *, n_obs=N_OBS,
+        max_pct=MAX_ERR_PCT, rescan=False, **scan_kwargs):
+    """Scan ``runlist`` (or load the JSON cache), then write both artifacts."""
+    ensure_dir(os.path.dirname(json_path))
+    if rescan or not os.path.exists(json_path):
+        raw = {p: scan_config(p, observables, **scan_kwargs) for p in runlist}
+        print("scanned", len(runlist), "configs", flush=True)
     else:
-        with open(JSON_PATH) as f:
+        with open(json_path) as f:
             raw = _from_jsonable(json.load(f))
-        print("loaded", JSON_PATH, flush=True)
-    with open(JSON_PATH, "w") as f:
+        print("loaded", json_path, flush=True)
+    with open(json_path, "w") as f:
         json.dump(_to_jsonable(raw), f, indent=2)
-    print("WROTE", JSON_PATH, flush=True)
-    write_markdown(raw)
-
-
-if __name__ == "__main__":
-    main(rescan="--rescan" in sys.argv)
+    print("WROTE", json_path, flush=True)
+    write_markdown(raw, md_path, n_obs=n_obs, max_pct=max_pct, runlist=runlist)
+    return raw
