@@ -20,7 +20,9 @@ JSON = "../../sh4oqs/source/output/sh_error.json"
 PREFIX = "A-base_line"
 SETTINGS = [("base", "base"), ("wf8", "cut 8"), ("wf14", "cut 14"),
             ("N400", "N 400"), ("N800", "N 800"), ("dt0025", "dt/2"),
-            ("traj160k", "traj $\\times 4$"), ("best", "all")]
+            ("traj160k", "traj $\\times 4$"), ("best", "all"),
+            ("maxA", "max A"), ("maxB", "max B"),
+            ("maxC", "max C"), ("maxD", "max D"), ("maxE", "max E")]
 
 
 def main():
@@ -32,7 +34,8 @@ def main():
         if key not in raw:
             continue
         x.append(len(x))
-        vals.append(raw[key]["E"])
+        row = raw[key]
+        vals.append(row.get("cases", {}).get("qhm", row["E"]))
         names.append(name)
     if not vals:
         return
@@ -46,7 +49,7 @@ def main():
         ax.set_xticklabels(names, fontsize = 7)
         ax.set_ylabel("mean relative error (\\%)")
         ax.set_ylim(0, vals.max() * 1.25)
-        ax.set_title("Reference scenario, MASH: parameter sweep")
+        ax.set_title("Reference scenario, MASH: parameter sweep (QHM)")
         ax.grid(axis = "y", lw = 0.4, alpha = 0.4)
         ax.legend(frameon = False, fontsize = 7)
         fig.tight_layout()
