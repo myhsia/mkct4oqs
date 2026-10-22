@@ -36,7 +36,6 @@ import numpy as np
 from qutils import get_expval_ABrho0
 from fsutils import load_config, load_npz, load_moments, ensure_dir, moments_filename
 from pltools import parse_xlims
-from mkct_pade.mkct_solver import MKCT_solver
 
 
 N_OBS = 6            # default observable count of the metric
@@ -66,6 +65,9 @@ def scan_config(prefix, observables, dt = 1e-2, tf_factor = 20.0, solve = None,
     ``basis_list`` used to evaluate the QHM series; ``solve`` holds the
     ``solve_pade`` keyword arguments other than ``tf``/``tfout``/``dt``.
     """
+    # Imported lazily: the error functions also serve repositories that do
+    # not ship the MKCT solver (e.g. the surface-hopping reference).
+    from mkct_pade.mkct_solver import MKCT_solver
     solve = dict(solve or {})
     A, Brho0 = observables["A"], observables["Brho0"]
     basis_list = observables["basis_list"]

@@ -1,78 +1,58 @@
 # %%
-"""Parameter sweep of MASH against HEOM on the reference scenario.
+"""MASH parameter sweep of the reference scenario (mean relative error).
 
-The runs are produced by ``sh4oqs``'s ``Data`` workflow with a ``label`` input,
-so the files are ``<quantity>_mash_<case>_<label>.npz`` in
-``output/data/A_base_line/``.  The panel shows ``max_t |P0 - P0_HEOM|``
-(mean over the four cases, whisker: spread) for each setting, so the flatness
-of the curve documents that the residual is not a convergence artefact.
-
-Settings (label -> description): baseline N=200, wmax=10, dt=5e-3, 40k.
+Reads ``../../sh4oqs/source/output/sh_error.json`` (runner ``sh_error.py``,
+metric from ``library/mre.py``): ``mash[<label>]`` entries give the mean
+relative error over ``[0, tf]`` of the six curves.  The first eight settings
+are the mean over the four cases.  The two maximal runs (``maxA``/``maxB``,
+QHM only) are tabulated in ``sh_error.md`` instead, since they are not
+comparable with a four-case mean.
 """
-import os, sys
+import json, os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import ensure_dir
-from shmre import mre
 
+JSON = "../../sh4oqs/source/output/sh_error.json"
 PREFIX = "A-base_line"
-CASES = ("qhm", "qah", "chm", "cah")
-# The QHM case is shown for every setting (it is the case of interest and the
-# only one produced by the maximal runs).
-SETTINGS = [("base",     "base"),
-            ("wf8",      "cut 8"),
-            ("wf14",     "cut 14"),
-            ("N400",     "N 400"),
-            ("N800",     "N 800"),
-            ("dt0025",   "dt/2"),
-            ("traj160k", "traj $\\times 4$"),
-            ("best",     "all"),
-            ("maxA",     "max A"),
-            ("maxB",     "max B")]
-D = "./output/data/" + PREFIX + "/"
-
-
-def _error(label, case):
-    """MRE (percent) for one labelled run; None if it was not produced."""
-    import os
-    if not os.path.exists(D + f"pop_mash_{case}_{label}.npz"):
-        return None
-    return 100.0 * mre(PREFIX, "mash", case, tag = f"mash_{case}_{label}")
+SETTINGS = [("base", "base"), ("wf8", "cut 8"), ("wf14", "cut 14"),
+            ("N400", "N 400"), ("N800", "N 800"), ("dt0025", "dt/2"),
+            ("traj160k", "traj $\\times 4$"), ("best", "all")]
 
 
 def main():
-    rows, names = [], []
+    with open(JSON) as f:
+        raw = json.load(f)[PREFIX]
+    x, vals, names = [], [], []
     for label, name in SETTINGS:
-        if not os.path.exists(D + f"pop_mash_qhm_{label}.npz"):
+        key = f"mash[{label}]"
+        if key not in raw:
             continue
-        val = _error(label, "qhm")
-        if val is None:
-            continue
-        rows.append(val)
+        x.append(len(x))
+        vals.append(raw[key]["E"])
         names.append(name)
-        print(f"{label:10s} qhm MRE={val:.3f}%")
-    if not rows:
+    if not vals:
         return
     ensure_dir("./output/figures")
-    vals = np.array(rows)
     with PdfPages("./output/figures/sweep.pdf") as pdf:
         fig, ax = plt.subplots(figsize = (7.2, 2.8))
-        x = np.arange(len(rows))
-        ax.bar(x, vals, 0.6, color = "C3", label = "MASH, QHM")
-        ax.axhline(vals[0], color = "k", ls = "--", lw = 0.8,
-                   label = "baseline")
+        vals = np.array(vals)
+        ax.bar(x, vals, 0.6, color = "C3", label = "MASH")
+        ax.axhline(vals[0], color = "k", ls = "--", lw = 0.8, label = "baseline")
         ax.set_xticks(x)
         ax.set_xticklabels(names, fontsize = 7)
-        ax.set_ylabel("MRE (\\%)")
-        ax.set_title("Reference scenario, MASH, QHM: parameter sweep")
+        ax.set_ylabel("mean relative error (\\%)")
+        ax.set_ylim(0, vals.max() * 1.25)
+        ax.set_title("Reference scenario, MASH: parameter sweep")
         ax.grid(axis = "y", lw = 0.4, alpha = 0.4)
         ax.legend(frameon = False, fontsize = 7)
         fig.tight_layout()
         pdf.savefig(fig)
         plt.close(fig)
+        print(" ".join(f"{n}:{v:.1f}" for n, v in zip(names, vals)))
 
 
 if __name__ == "__main__":
