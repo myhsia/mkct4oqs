@@ -885,22 +885,23 @@ observables,
 \begin{equation}\label{eq:pade_error}
   E(m,n) = \sum_{o} \frac{\|y_o - y_o'\|_2}{\|y_o\|_2},
 \end{equation}
-summed over the five observables $o$, namely the populations, the two
-coherences, and the auto- and cross-correlation functions, each compared as a
-complex series over the displayed window; the scan reports the mean relative
-error $E/5$ as a
-percentage. The displayed orders are taken from this scan: the most accurate
-pair $[6/8]$ reproduces the reference, while the lower-ranked pairs $[2/8]$,
-$[3/5]$, and $[2/3]$ deviate progressively, and the resulting error matrix is
-shown beside the curves.
+summed over the six observables $o$, namely the real parts of the two
+populations and of the auto- and cross-correlation functions, together with
+the imaginary parts of the latter two, each compared as a real series over the
+displayed window; the scan reports the mean relative error $E/6$ as a
+percentage. The displayed orders are taken from this scan: the order $[2/5]$
+deviates from the reference, with $[2/4]$ and $[2/3]$ deviating progressively
+more, whereas the scan's most accurate pair, starred in the error matrix beside
+the curves, reproduces the reference.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width = \linewidth, page = 1]{pade@A-base_line.pdf}\\
   \includegraphics[width = \linewidth, page = 2]{pade@A-base_line.pdf}
   \caption{Convergence of the reference-scenario dynamics with respect to the
-    Pad\'e order: the auto- and cross-correlation functions (left) for four
-    scan-selected orders with mean relative errors $1.3\%$, $5.8\%$, $8.1\%$, and $12\%$ compared with the HEOM reference (black) respectively.
+    Pad\'e order: the auto- and cross-correlation functions (left) for three
+    scan-selected orders, the accuracy improving with increasing order,
+    compared with the HEOM reference (black).
     On the right, the mean relative error of Eq.~\eqref{eq:pade_error} over the
     admissible $(m,n)$ grid, with the best pair starred and the selected pairs
     boxed. The parameters are those of the reference scenario of Fig.~\zref{fig:A}.}
