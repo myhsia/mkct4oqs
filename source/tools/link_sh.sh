@@ -17,10 +17,11 @@ n=0
 for dir in "$src"/*/; do
   p="$(basename "$dir")"
   mkdir -p "$dst/$p"
-  for f in "$dir"*_fssh_*.npz "$dir"*_mash_*.npz; do
+  for f in "$dir"*_fssh_*.npz "$dir"*_mash_*.npz \
+           "$dir"*_ehrenfest_*.npz "$dir"*_lsc_*.npz; do
     [ -e "$f" ] || continue
     ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/$(basename "$f")"
     n=$((n + 1))
   done
 done
-echo "linked $n surface-hopping (*_fssh_*/*_mash_*) files from $src"
+echo "linked $n surface-hopping files from $src"
