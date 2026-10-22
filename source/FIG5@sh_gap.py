@@ -2,7 +2,7 @@
 """Mean relative error of each method against HEOM for every demo (A to K).
 
 One bar per scenario and method, using the metric of the Padé-order scan: the
-relative ``L2`` error of each of the five observables over the calculation
+relative ``L2`` error of each of the six observables over the calculation
 window, averaged over the observables (``shmre.mre``), in percent.
 
 The scenarios are the ``RUNLIST`` demos; the x tick is the scenario letter and
@@ -43,7 +43,7 @@ def main():
         ax.set_xticklabels(letters)
         ax.set_xlabel("scenario")
         ax.set_ylabel("mean relative error (\\%)")
-        ax.set_title("Accuracy against HEOM (five observables)")
+        ax.set_title("Accuracy against HEOM (six observables)")
         ax.grid(axis = "y", lw = 0.4, alpha = 0.4)
         ax.legend(frameon = False, fontsize = 8)
         fig.tight_layout()
