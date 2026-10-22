@@ -27,7 +27,9 @@ SETTINGS = [("base",     "baseline\n200 / 10 / 5e-3 / 40k"),
             ("N800",     "N = 800"),
             ("dt0025",   "dt = 2.5e-3"),
             ("traj160k", "160k trajectories"),
-            ("best",     "all combined")]
+            ("best",     "all combined"),
+            ("maxA",     "max: 800/14/2.5e-3/320k"),
+            ("maxB",     "max: 400/10/1e-3/320k")]
 D = "./output/data/" + PREFIX + "/"
 
 
