@@ -79,7 +79,7 @@ scripts in `./source`:
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - `FIG5@sh_gap.py` — `output/figures/shgap.pdf`: mean relative error of MKCT, MASH and FSSH
   against HEOM, one bar per demo (A to K), using the Padé-scan metric from `library/shmre.py`
-  (relative `L2` of each of the five observables over the window, averaged over observables, in %).
+  (relative `L2` of each of the six observables over the window, averaged over observables, in %).
 - `FIG7@sweep.py` — `output/figures/sweep.pdf`: the MASH parameter sweep of the reference scenario
   (`N`, spectral cutoff, `dt`, statistics, and all combined), from the labelled runs
   `pop_mash_<case>_<label>.npz`; the flat curve documents that the residual is not a convergence
@@ -144,6 +144,19 @@ Library in `./source/library`:
 
 ## Conventions and pitfalls
 
+- **Error-metric window.**  `pade_scan.py` and `library/shmre.py` score only `[0, tf]` with
+  `tf = parse_xlims(xlims, reorder = True)[0][1]` --- the displayed maximum time (for a cut config the
+  later window's right edge, so the unplotted gap is included).  MKCT is truncated with `tfout = tf`
+  and the HEOM reference is interpolated onto the same grid, so numerator *and* denominator live on
+  `[0, tf]`.  The reference `*_heom.npz` may be longer than `tf` (legacy longer windows: `A` 81 vs
+  12, `K` 162 vs 36, `B` 16 vs 8) and is deliberately clipped; both metric modules now warn when
+  this happens.  Each JSON row records its window as `tf`, and the markdown summary carries a `tf`
+  column.  The `*_fssh_*.npz` match the current windows, and neither `dmrg4oqs` nor `sh4oqs`
+  computes this metric (it lives only here).
+- **Stale data symlinks after a workspace rename.**  `output/data/<prefix>/*_heom.npz` and
+  `*_fssh_*.npz` are symlinks into `dmrg4oqs`/`sh4oqs`; renaming a checkout leaves them dangling and
+  `load_npz` raises `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` and
+  `source/tools/link_sh.sh` to relink.
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
 - **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
@@ -232,7 +245,9 @@ python check.py --prefix A-base_line  # vs output/data/moments.backup/<prefix>/
 ```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
-markdown lists the full worst-to-best ranking per config.
+markdown lists the full worst-to-best ranking per config. Both use the mean relative error
+`(E/6)*100 %` over six observables: the real parts of the two populations and of the
+auto-/cross-correlation functions, and the imaginary parts of the latter two.
 
 ```bash
 python library/mkct_pade/pade_scan.py            # reuse cached JSON
