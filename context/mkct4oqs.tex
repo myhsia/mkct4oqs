@@ -411,20 +411,17 @@ classical anharmonic cases resides in the thermal variance}:
 \end{equation}
 
 From the harmonic modes of Eq.~\eqref{eq:bath_modes},
-the thermal variance entering $\hat R_m$ is
-\[
-  \expval*{\hat q_j^2}
-= \expval*{\hat b^\dagger \hat b} + \frac12 = n_B(\omega_j) + \frac12.
-\]
-
+the thermal variance entering $\hat R_m$ is $\expval*{\hat q_j^2}
+= n_B(\omega_j) + \frac12$.
 The momentum operator $\hat p_j$ has the same variance, so that
 \begin{equation}\label{eq:variance}
   \expval*{\hat p_j^2} = \expval*{\hat q_j^2}
   = \frac12 \coth\ab(\frac{\beta\omega_j}2),
 \end{equation}
-where $n_B(\omega) = (\upe^{\beta\omega} - 1)^{-1}$ is the Bose-Einstein
-occupation. With this thermal variance of Eq.~\eqref{eq:variance}, the
-thermal-weight mode is
+where $n_B(\omega) = \expval*{\hat b^\dagger \hat b}
+= (\upe^{\beta\omega} - 1)^{-1}$ is the Bose-Einstein occupation.
+With this thermal variance of Eq.~\eqref{eq:variance},
+the thermal-weight mode is
 \begin{equation}\label{eq:Rm}
   \hat R_m \equiv \sum_j c_j\omega_j^m \coth\ab(\frac{\beta\omega_j}2) \hat q_j.
 \end{equation}

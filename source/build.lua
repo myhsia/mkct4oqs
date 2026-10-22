@@ -60,7 +60,7 @@ if run_moments then
         format_time(os.difftime(os.time(), start_moments)))
 end
 
--- 2. REFERENCE DATA (produced in the companion heomXdmrg-spin_boson / sh-oqs repos)
+-- 2. REFERENCE DATA (produced in the companion dmrg4oqs / sh4oqs repos)
 local start_ref = os.time()
 print("[2/3] Linking the reference data (HEOM, surface hopping)")
 os.execute("bash tools/link_heom.sh")
