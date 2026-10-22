@@ -4,7 +4,13 @@
 # (output/ is gitignored).  Missing sources are skipped, so existing data stays usable.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct-oqs/source
-src="$here/../heomXdmrg-spin_boson/source/output/data"
+# The sibling reference checkout: ../heomXdmrg-spin_boson in a plain layout,
+# ../../heomXdmrg-spin_boson inside the oqs workspace.
+src=""
+for cand in "$here/../heomXdmrg-spin_boson/source/output/data" \
+            "$here/../../heomXdmrg-spin_boson/source/output/data"; do
+  if [ -d "$cand" ]; then src="$cand"; break; fi
+done
 dst="$here/output/data"
 [ -d "$src" ] || { echo "no HEOM data at $src"; exit 0; }
 n=0
