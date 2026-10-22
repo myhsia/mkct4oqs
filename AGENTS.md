@@ -69,6 +69,9 @@ scripts in `./source`:
   `(t, y)` pair per case under the case name, the time axis as `t_<case>` (populations as `(nt, 2)`
   with `component = ("P0", "P1")`, coherence as `(2, nt)` with `branch = ("+", "-")`), via
   `fsutils.save_group`; the scalar path writes only `corr_mkct.npz`.
+- `pade_scan.py` — Padé-order scan driver (QHM vs HEOM): owns the `RUNLIST`, the operator
+  tables, the solver settings and the output paths, and calls `mre.py::run` to score
+  every admissible order and write `output/pade_scan.{md,json}`.
 - Surface-hopping reference: implemented and documented in the companion `sh4oqs`
   repository; its `*_fssh_*.npz` data is linked into `source/output/data/<prefix>/` by
   `source/tools/link_sh.sh` for the comparison figures.
@@ -125,7 +128,7 @@ Library in `./source/library`:
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
-  (`scalar_gqme.py`), and `pade_scan.py` (Padé-order scan vs HEOM: full ranking).
+  (`scalar_gqme.py`).
 - `pade_mkct/` — **removed**; the scalar solver is merged into the unified `mkct_pade/mkct_solver.py`
   (scalar engine functions in `mkct_pade/scalar_gqme.py`), sharing the matrix-core moment algebra.
 - `contfrac_mkct_legacy/` — legacy scalar continued-fraction solver (reference only).
@@ -140,6 +143,9 @@ Library in `./source/library`:
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
   helpers) stays explicit in the drivers and the surface-hopping modules of `sh4oqs`.
+- `mre.py` — shared mean relative error against HEOM (the six-observable metric of the Padé-order
+  scan) and the scan/report core; the driver is `source/pade_scan.py`. Kept alongside the other
+  shared tools so that the `dmrg4oqs`/`sh4oqs` checkouts can reuse the error definition.
 - `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.
 
 ## Conventions and pitfalls
@@ -251,8 +257,8 @@ keeps the omitted ones). Both use the mean relative error
 auto-/cross-correlation functions, and the imaginary parts of the latter two.
 
 ```bash
-python library/mkct_pade/pade_scan.py            # reuse cached JSON
-python library/mkct_pade/pade_scan.py --rescan   # fresh scan
+python pade_scan.py            # reuse cached JSON
+python pade_scan.py --rescan   # fresh scan
 ```
 
 Padé-convergence figure for the reference scenario (QHM at three scan-selected orders + HEOM),

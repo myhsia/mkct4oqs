@@ -42,6 +42,7 @@ Repository layout
 │   ├── moments.py           # compute the moments (-method symbolic or block_sp)
 │   ├── check.py             # compare block_sp (output/data) vs symbolic (data/moments.backup)
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
+│   ├── pade_scan.py         # Padé-order scan driver against HEOM
 │   ├── sh.py                # surface-hopping reference dynamics (FSSH)
 │   ├── FIG1@pade_conv.py    # Padé-convergence figure
 │   ├── FIG2@reference.py    # consolidated reference-scenario figure
@@ -120,11 +121,11 @@ The remaining modules in [`source/library`](./source/library) are:
 library
 ├── moment                # moment engines: shared bath modules + symbolic/ and block_sp/
 ├── mkct_pade             # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
-│   │                     #   shared algebra (core), matrix GQME (matrix_gqme),
-│   │                     #   legacy scalar functions (scalar_gqme)
-│   └── pade_scan.py      # Padé-order scan against HEOM (writes output/pade_scan.*)
+│                         #   shared algebra (core), matrix GQME (matrix_gqme),
+│                         #   legacy scalar functions (scalar_gqme)
 ├── surface_hopping       # surface-hopping reference dynamics (bath, fssh, validation; mash retained unused)
 ├── contfrac_mkct_legacy  # legacy continued-fraction MKCT solver (reference only)
+├── mre.py                # shared mean relative error against HEOM + Padé-scan core (driver: source/pade_scan.py)
 ├── qutils.py             # quantum utilities: Pauli/basis/qubit, commutator, spin-boson model, expectation values, FFT
 ├── fsutils.py            # filesystem/IO: config loading, output writers and loaders
 └── pltools.py            # plotting utilities and xlims parsing
@@ -136,6 +137,7 @@ The running scripts at the top level are:
 moments.py         # compute the moments (-method symbolic or block_sp)
 check.py           # compare block_sp (output/data) with symbolic (data/moments.backup)
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
+pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
 sh.py              # surface-hopping reference dynamics (FSSH)
 FIG3@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
 FIG2@reference.py  # consolidated reference-scenario comparison figure
@@ -197,16 +199,17 @@ for fast/quantum baths.
 Padé-order scan
 ---------------
 
-MKCT is sensitive to the Padé order `(m, n)` of the memory kernel. The helper
-[`source/library/mkct_pade/pade_scan.py`](./source/library/mkct_pade/pade_scan.py) scans
+MKCT is sensitive to the Padé order `(m, n)` of the memory kernel. The driver
+[`source/pade_scan.py`](./source/pade_scan.py) (core in
+[`source/library/mre.py`](./source/library/mre.py)) scans
 every admissible pair (`m, n >= 2`, `m + n <= N - 2`), scores the reconstructed QHM
 observables against HEOM with the relative error
 `E = sum_obs ||y - y'||_2 / ||y||_2`, and reports the best pairs per config:
 
 ```bash
 cd source
-python library/mkct_pade/pade_scan.py            # reuse cached results
-python library/mkct_pade/pade_scan.py --rescan   # fresh scan
+python pade_scan.py            # reuse cached results
+python pade_scan.py --rescan   # fresh scan
 ```
 
 Results are cached to `output/pade_scan_results.json` and a markdown summary is written to
