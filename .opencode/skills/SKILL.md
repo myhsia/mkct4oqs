@@ -219,12 +219,23 @@ scenario is consolidated by `FIG2@reference.py` (see the figure layout note abov
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
 [`./source/library/mkct_pade/pade_scan.py`](./source/library/mkct_pade/pade_scan.py) scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
-`E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/5)*100 %`), writing
+`E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/6)*100 %`), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
 markdown gives the full worst-to-best ranking per config; the JSON keeps every pair, recording
 infeasible (singular) ones as `null`. The reference-scenario error matrix is drawn in `fig:pade` by
-`FIG1@pade_conv.py`. The five observables are the population, the two coherences, the autocorrelation, and
-the cross-correlation, compared as complex series over the full `[0, tf]`.
+`FIG1@pade_conv.py`. The six observables are the real parts of the two populations and of the
+autocorrelation and cross-correlation functions, plus the imaginary parts of the latter two, each
+compared as a real series over the full `[0, tf]`.
+
+The metric window is strictly the config's `xlims`: `tf = parse_xlims(xlims, reorder = True)[0][1]`
+(the displayed maximum; for a cut config the later window's right edge, gap included). MKCT is
+truncated with `tfout = tf` and the HEOM reference is interpolated onto that grid, so numerator and
+denominator share `[0, tf]`. The reference `*_heom.npz` may be longer than `tf` (legacy windows:
+`A` 81 vs 12, `K` 162 vs 36, `B` 16 vs 8) and is deliberately clipped; both `pade_scan.py` and
+`shmre.py` warn when that happens. Each JSON row records its window as `tf`, and the markdown
+summary carries a `tf` column. The `*_fssh_*.npz` match the current windows, and neither
+`dmrg4oqs` nor `sh4oqs` computes this metric. Data symlinks into those repos dangle after a
+workspace rename (`FileNotFoundError`); re-run `source/tools/link_heom.sh` and `link_sh.sh`.
 
 ### 6. Bath kernels
 
