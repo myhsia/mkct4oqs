@@ -15,8 +15,8 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from fsutils import load_config, ensure_dir, load_npz
-from pltools import parse_xlims
+from fsutils import ensure_dir
+from shmre import mre
 
 PREFIX = "A-base_line"
 CASES = ("qhm", "qah", "chm", "cah")
@@ -36,16 +36,11 @@ D = "./output/data/" + PREFIX + "/"
 
 
 def _error(label, case):
-    """``max_t |P0 - P0_HEOM|`` for one (label, case); None if not produced."""
-    path = D + f"pop_mash_{case}_{label}.npz"
-    if not os.path.exists(path):
+    """MRE (percent) for one labelled run; None if it was not produced."""
+    import os
+    if not os.path.exists(D + f"pop_mash_{case}_{label}.npz"):
         return None
-    tf = parse_xlims(load_config(PREFIX)["xlims"], reorder = True)[0][1]
-    th, ph = load_npz(D + "pop_heom.npz")
-    m = th <= tf
-    t = th[m]
-    ts, ps = load_npz(path)
-    return float(np.max(np.abs(np.interp(t, ts, ps[:, 0].real) - ph[m, 0])))
+    return 100.0 * mre(PREFIX, "mash", case, tag = f"mash_{case}_{label}")
 
 
 def main():
@@ -58,7 +53,7 @@ def main():
             continue
         rows.append(val)
         names.append(name)
-        print(f"{label:10s} qhm={val:.4f}")
+        print(f"{label:10s} qhm MRE={val:.3f}%")
     if not rows:
         return
     ensure_dir("./output/figures")
@@ -71,7 +66,7 @@ def main():
                    label = "baseline")
         ax.set_xticks(x)
         ax.set_xticklabels(names, fontsize = 7)
-        ax.set_ylabel(r"$\max_t |P_0 - P_0^\text{HEOM}|$")
+        ax.set_ylabel("MRE (\\%)")
         ax.set_title("Reference scenario, MASH, QHM: parameter sweep")
         ax.grid(axis = "y", lw = 0.4, alpha = 0.4)
         ax.legend(frameon = False, fontsize = 7)
