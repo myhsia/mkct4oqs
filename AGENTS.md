@@ -102,13 +102,13 @@ scripts in `./source`:
   its colour bar (right; best pair starred, selected orders circled), all overlaying the HEOM
   reference.
 
-Shared, **non-sensitive** pieces are owned by the public companion repository
-[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson) and symlinked here (gitignored):
-`source/config/` and `source/library/{qutils,fsutils,pltools}.py`.  Locally the links resolve through
-the sibling checkout; the CI checks that public repository out anonymously and copies the files into
-`source/` before running (no token).  The HEOM and MPS/tDMRG code, and their documentation, live in
-that repository; its `*_heom.npz` reference data is linked into `source/output/data/<prefix>/` by
-`source/tools/link_heom.sh`.
+**Canonical shared pieces.**  `source/heom.py`, `source/config/`, and
+`source/library/{qutils,fsutils,pltools,extended_heom}.py` are versioned **here**.  The public
+`heomXdmrg-spin_boson` and `sh-oqs` repositories keep **synced copies** (they need a public clone and
+CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
+commit.  The HEOM/MPS method documentation lives in `heomXdmrg-spin_boson`; the `*_heom.npz` and
+`*_fssh_*.npz` reference data are linked into `source/output/data/<prefix>/` by
+`source/tools/link_heom.sh` and `source/tools/link_sh.sh`.
 
 Library in `./source/library`:
 
