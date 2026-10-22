@@ -7,10 +7,13 @@ relative L2 error
 
     E(m, n) = sum_obs || y_obs - y'_obs ||_2 / || y_obs ||_2
 
-over ``obs = {population, cohe+, cohe-, C_mu, C_x}`` on the full ``[0, tf]``
-grid.  Every pair is ranked, and the script writes
+over six observables on the full ``[0, tf]`` grid: the real parts of the two
+populations and of the auto-/cross-correlation functions, and the imaginary
+parts of the latter two, i.e. ``{Re P0, Re P1, Re C_xx, Re C_xy, Im C_xx,
+Im C_xy}``.  Every pair is ranked, and the script writes
 
-    output/pade_scan_results.json   all pairs (infeasible pairs as ``null``)
+    output/pade_scan_results.json   all pairs (infeasible pairs as ``null``),
+                                    each row carrying its metric window ``tf``
     output/pade_scan.md             the full worst-to-best ranking per config
 
 reporting the mean relative error ``(E / N_OBS) * 100 %``.
@@ -21,7 +24,7 @@ Run from anywhere::
     python source/library/mkct_pade/pade_scan.py --rescan   # force a fresh scan
 """
 
-import contextlib, io, json, os, sys, time
+import contextlib, io, json, os, sys, time, warnings
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -48,7 +51,7 @@ RUNLIST = [
     "K-linear_quad",
 ]
 
-N_OBS = 5            # population, cohe+, cohe-, C_mu, C_x
+N_OBS = 6            # Re P0, Re P1, Re C_xx, Re C_xy, Im C_xx, Im C_xy
 DECADES = 3.0        # colour-bar span (decades of the mean relative error)
 OUT_DIR = os.path.join(SOURCE_DIR, "output")
 MD_PATH = os.path.join(OUT_DIR, "pade_scan.md")
@@ -74,6 +77,12 @@ def _rnorm(y):
     return float(np.sqrt(np.sum(np.abs(y) ** 2)))
 
 
+def _rel(a, b):
+    """Relative ``L2`` error ``||a - b||_2 / ||b||_2`` (0 if ``b`` vanishes)."""
+    den = _rnorm(b)
+    return _rnorm(a - b) / den if den > 0 else 0.0
+
+
 def _interp(yh, th, t):
     """Resample the HEOM reference ``yh(th)`` onto the MKCT times ``t``."""
     return np.interp(t, th, yh.real) + 1j * np.interp(t, th, yh.imag)
@@ -90,10 +99,16 @@ def scan_config(prefix):
     Mmax = N - 2
     d = os.path.join(SOURCE_DIR, "output", "data", prefix) + os.sep
     th, ph = load_npz(d + "pop_heom.npz")
-    _, cph = load_npz(d + "cohe_heom.npz")
-    _, cmh = load_npz(d + "cohem_heom.npz")
     _, Cmuh = load_npz(d + "corr_heom.npz")
     _, Cxh = load_npz(d + "xorr_heom.npz")
+    if th[-1] > tf * (1.0 + 1e-6):
+        warnings.warn(
+            f"[{prefix}] HEOM reference reaches t={th[-1]:g} but the metric "
+            f"window is [0, {tf:g}] (config xlims); the extra range is ignored.",
+            stacklevel = 2)
+    # Keep only the calculation window: numerator and denominator both use it.
+    win = th <= tf * (1.0 + 1e-9)
+    thw, phw, Cmw, Cxw = th[win], ph[win], Cmuh[win], Cxh[win]
 
     solver = MKCT_solver.init(mom, rescale = rescale)
     res = []
@@ -110,23 +125,25 @@ def scan_config(prefix):
                 for i in range(2):
                     pop[:, i] = get_expval_ABrho0(
                         Ct, A["pop"][i], Brho0["pop"], basis_list)
-                cp = get_expval_ABrho0(Ct, A["+"], Brho0["+"], basis_list)
-                cm = get_expval_ABrho0(Ct, A["-"], Brho0["-"], basis_list)
                 Cmu = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
                 Cmu = Cmu / Cmu[0]
                 Cx = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
-                phi = np.stack([np.interp(t, th, ph[:, i]) for i in range(2)], axis = 1)
-                E = (_rnorm(pop.real - phi) / _rnorm(ph)
-                     + _rnorm(cp - _interp(cph, th, t)) / _rnorm(cph)
-                     + _rnorm(cm - _interp(cmh, th, t)) / _rnorm(cmh)
-                     + _rnorm(Cmu - _interp(Cmuh, th, t)) / _rnorm(Cmuh)
-                     + _rnorm(Cx - _interp(Cxh, th, t)) / _rnorm(Cxh))
+                phi = np.stack([np.interp(t, thw, phw[:, i]) for i in range(2)], axis = 1)
+                Cmu_i = _interp(Cmw, thw, t)
+                Cx_i = _interp(Cxw, thw, t)
+                E = (_rel(pop[:, 0].real, phi[:, 0])
+                     + _rel(pop[:, 1].real, phi[:, 1])
+                     + _rel(Cmu.real, Cmu_i.real)
+                     + _rel(Cx.real, Cx_i.real)
+                     + _rel(Cmu.imag, Cmu_i.imag)
+                     + _rel(Cx.imag, Cx_i.imag))
                 E = float(E)
                 if not np.isfinite(E):
                     E = np.inf
             except Exception:
                 E = np.inf
-            res.append({"m": m, "n": n, "Nmax": m + n + 2, "E": E})
+            res.append({"m": m, "n": n, "Nmax": m + n + 2, "E": E,
+                        "tf": float(tf)})
     feas = sorted([r for r in res if np.isfinite(r["E"])], key = lambda r: r["E"])
     print(f"[{prefix}] N={N} pairs={len(res)} feasible={len(feas)} "
           f"time={time.time()-t0:.0f}s argmin=({feas[0]['m']},{feas[0]['n']}) "
@@ -139,21 +156,22 @@ def write_markdown(raw, path = MD_PATH):
     lines = [
         "# Pade-order scan (QHM vs HEOM)", "",
         "Error metric: `E = sum_obs ||y_obs - y'_obs||_2 / ||y_obs||_2` over the "
-        "full `[0, tf]` (complex), QHM vs HEOM; the tables report the **mean "
-        "relative error** `(E/5)*100%` (obs: population, cohe+, cohe-, C_mu, "
-        "C_x).",
+        "full `[0, tf]` (the config's window from `xlims`, listed per config), "
+        "QHM vs HEOM; the tables report the **mean relative "
+        f"error** `(E/{N_OBS})*100%` over the six observables (the real parts of "
+        "P0, P1, C_xx, C_xy and the imaginary parts of C_xx, C_xy).",
         "`Nmax = m + n + 2`; pairs satisfy `m, n >= 2` and singular/infeasible "
         "pairs are excluded. Each config lists **every feasible pair**, ordered "
         "from **largest (#1)** to **smallest** error.", "",
-        "| config | best (m, n) | Nmax | mean error (%) | feasible pairs |",
-        "|---|---|---:|---:|---:|",
+        "| config | best (m, n) | Nmax | mean error (%) | tf | feasible pairs |",
+        "|---|---|---:|---:|---:|---:|",
     ]
     for prefix in RUNLIST:
         feas = sorted([r for r in raw[prefix] if np.isfinite(r["E"])],
                       key = lambda r: r["E"])
         b = feas[0]
         lines.append(f"| {prefix} | ({b['m']}, {b['n']}) | {b['Nmax']} | "
-                     f"{b['E'] / N_OBS * 100:.4g} | {len(feas)} |")
+                     f"{b['E'] / N_OBS * 100:.4g} | {b['tf']:g} | {len(feas)} |")
     for prefix in RUNLIST:
         feas = sorted([r for r in raw[prefix] if np.isfinite(r["E"])],
                       key = lambda r: r["E"])
