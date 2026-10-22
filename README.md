@@ -1,7 +1,7 @@
-[![Actions Status](https://github.com/myhsia/mkct-oqs/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/myhsia/mkct-oqs/actions)
-[![License](https://img.shields.io/github/license/myhsia/mkct-oqs)](LICENSE)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/myhsia/mkct-oqs)](https://github.com/myhsia/mkct-oqs/commits)
-[![GitHub Repo stars](https://img.shields.io/github/stars/myhsia/mkct-oqs)](https://github.com/myhsia/mkct-oqs)
+[![Actions Status](https://github.com/myhsia/mkct4oqs/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/myhsia/mkct4oqs/actions)
+[![License](https://img.shields.io/github/license/myhsia/mkct4oqs)](LICENSE)
+[![GitHub Last Commit](https://img.shields.io/github/last-commit/myhsia/mkct4oqs)](https://github.com/myhsia/mkct4oqs/commits)
+[![GitHub Repo stars](https://img.shields.io/github/stars/myhsia/mkct4oqs)](https://github.com/myhsia/mkct4oqs)
 
 Memory Kernel Coupling Theory for Spin-Boson Dynamics
 =====================================================
@@ -143,7 +143,7 @@ FIG1@pade_conv.py  # Padé-convergence figure for the reference scenario
 ```
 
 The temporary MPS/tDMRG reference is not part of this workspace; it lives in the separate
-public repository [heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson).
+public repository [dmrg4oqs](https://github.com/myhsia/dmrg4oqs).
 
 Workspaces for the figures in the paper
 ---------------------------------------
@@ -165,7 +165,7 @@ written by the authors is available on
 
 The HEOM reference dynamics (qutip's `HEOMSolver` for linear coupling, the extended
 HEOM/DEOM for quadratic coupling) are implemented and documented in the public companion
-repository [`heomXdmrg-spin_boson`](https://github.com/myhsia/heomXdmrg-spin_boson); run it
+repository [`dmrg4oqs`](https://github.com/myhsia/dmrg4oqs); run it
 there and link its `*_heom.npz` into `source/output/data/<prefix>/` with
 `bash tools/link_heom.sh` before plotting.  Earlier results used the DEOM approach, whose
 code was developed by our collaborators and is available at the GitLab repository
@@ -291,7 +291,7 @@ surface-hopping regression suite. The `data` workflow
 (moments, HEOM, MKCT, FSSH) for chosen configs and uploads per-config artifacts.
 
 _Current build status:_
-![build status](https://github.com/myhsia/mkct-oqs/actions/workflows/ci.yaml/badge.svg?branch=main)
+![build status](https://github.com/myhsia/mkct4oqs/actions/workflows/ci.yaml/badge.svg?branch=main)
 
 Copyright and License
 ---------------------

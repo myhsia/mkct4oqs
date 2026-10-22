@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Link the surface-hopping data produced in ../sh-oqs into ./output/data.
+# Link the surface-hopping data produced in ../sh4oqs into ./output/data.
 # The files are *_fssh_*.npz and *_mash_*.npz; the links are local (output/ is
 # gitignored).  Missing sources are skipped, so existing data stays usable.
 set -euo pipefail
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct-oqs/source
-# The sibling sh-oqs checkout: ../sh-oqs in a plain layout, ../../sh-oqs inside
-# the oqs workspace (where mkct-oqs and sh-oqs are siblings).
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct4oqs/source
+# The sibling sh4oqs checkout: ../sh4oqs in a plain layout, ../../sh4oqs inside
+# the oqs workspace (where mkct4oqs and sh4oqs are siblings).
 src=""
-for cand in "$here/../sh-oqs/source/output/data" \
-            "$here/../../sh-oqs/source/output/data"; do
+for cand in "$here/../sh4oqs/source/output/data" \
+            "$here/../../sh4oqs/source/output/data"; do
   if [ -d "$cand" ]; then src="$cand"; break; fi
 done
 dst="$here/output/data"
