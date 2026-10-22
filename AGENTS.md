@@ -77,6 +77,16 @@ scripts in `./source`:
   `FIG2@reference.py`).  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
+- `FIG5@sh_gap.py` — `output/figures/shgap.pdf`: mean relative error of MKCT, MASH and FSSH
+  against HEOM, one bar per demo (A to K), using the Padé-scan metric from `library/shmre.py`
+  (relative `L2` of each of the five observables over the window, averaged over observables, in %).
+- `FIG6@t_scan.py` — `output/figures/tscan.pdf`: the temperature scan (β = 0.15, 0.3, 0.6, 1.2, 2.4,
+  configs `T0-beta015`/`T1-beta03`/`A-base_line`/`T2-beta12`/`T3-beta24`): population and
+  autocorrelation error plus the equilibrium `P0(t_end)`, MKCT/MASH/FSSH against HEOM.
+- `FIG7@sweep.py` — `output/figures/sweep.pdf`: the MASH parameter sweep of the reference scenario
+  (`N`, spectral cutoff, `dt`, statistics, and all combined), from the labelled runs
+  `pop_mash_<case>_<label>.npz`; the flat curve documents that the residual is not a convergence
+  artefact.
 - `FIG2@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
   page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
