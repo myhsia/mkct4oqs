@@ -22,7 +22,8 @@ SETTINGS = [("base", "base"), ("wf8", "cut 8"), ("wf14", "cut 14"),
             ("N400", "N 400"), ("N800", "N 800"), ("dt0025", "dt/2"),
             ("traj160k", "traj $\\times 4$"), ("best", "all"),
             ("maxA", "max A"), ("maxB", "max B"),
-            ("maxC", "max C"), ("maxD", "max D"), ("maxE", "max E")]
+            ("maxC", "max C"), ("maxD", "max D"), ("maxE", "max E"),
+            ("maxF", "max F"), ("maxG", "max G")]
 
 
 def main():
