@@ -221,8 +221,8 @@ MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + 
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/6)*100 %`), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
-markdown gives the full worst-to-best ranking per config; the JSON keeps every pair, recording
-infeasible (singular) ones as `null`. The reference-scenario error matrix is drawn in `fig:pade` by
+markdown gives the worst-to-best ranking per config above a `1e3 %` mean-error cutoff (the JSON keeps
+every pair, recording infeasible (singular) ones as `null`). The reference-scenario error matrix is drawn in `fig:pade` by
 `FIG1@pade_conv.py`. The six observables are the real parts of the two populations and of the
 autocorrelation and cross-correlation functions, plus the imaginary parts of the latter two, each
 compared as a real series over the full `[0, tf]`.
