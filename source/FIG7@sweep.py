@@ -20,25 +20,31 @@ from pltools import parse_xlims
 
 PREFIX = "A-base_line"
 CASES = ("qhm", "qah", "chm", "cah")
-SETTINGS = [("base",     "baseline\n200 / 10 / 5e-3 / 40k"),
-            ("wf8",      "cutoff 8"),
-            ("wf14",     "cutoff 14"),
-            ("N400",     "N = 400"),
-            ("N800",     "N = 800"),
-            ("dt0025",   "dt = 2.5e-3"),
-            ("traj160k", "160k trajectories"),
-            ("best",     "all combined"),
-            ("maxA",     "max: 800/14/2.5e-3/320k"),
-            ("maxB",     "max: 400/10/1e-3/320k")]
+# The QHM case is shown for every setting (it is the case of interest and the
+# only one produced by the maximal runs).
+SETTINGS = [("base",     "base"),
+            ("wf8",      "cut 8"),
+            ("wf14",     "cut 14"),
+            ("N400",     "N 400"),
+            ("N800",     "N 800"),
+            ("dt0025",   "dt/2"),
+            ("traj160k", "traj $\\times 4$"),
+            ("best",     "all"),
+            ("maxA",     "max A"),
+            ("maxB",     "max B")]
 D = "./output/data/" + PREFIX + "/"
 
 
 def _error(label, case):
+    """``max_t |P0 - P0_HEOM|`` for one (label, case); None if not produced."""
+    path = D + f"pop_mash_{case}_{label}.npz"
+    if not os.path.exists(path):
+        return None
     tf = parse_xlims(load_config(PREFIX)["xlims"], reorder = True)[0][1]
     th, ph = load_npz(D + "pop_heom.npz")
     m = th <= tf
     t = th[m]
-    ts, ps = load_npz(D + f"pop_mash_{case}_{label}.npz")
+    ts, ps = load_npz(path)
     return float(np.max(np.abs(np.interp(t, ts, ps[:, 0].real) - ph[m, 0])))
 
 
@@ -47,30 +53,26 @@ def main():
     for label, name in SETTINGS:
         if not os.path.exists(D + f"pop_mash_qhm_{label}.npz"):
             continue
-        e = [_error(label, c) for c in CASES]
-        rows.append(e)
+        val = _error(label, "qhm")
+        if val is None:
+            continue
+        rows.append(val)
         names.append(name)
-        print(f"{label:10s} mean={np.mean(e):.4f}  " +
-              " ".join(f"{x:.3f}" for x in e))
+        print(f"{label:10s} qhm={val:.4f}")
     if not rows:
         return
     ensure_dir("./output/figures")
-    vals = np.array([np.mean(r) for r in rows])
-    lo = np.array([np.min(r) for r in rows])
-    hi = np.array([np.max(r) for r in rows])
+    vals = np.array(rows)
     with PdfPages("./output/figures/sweep.pdf") as pdf:
         fig, ax = plt.subplots(figsize = (7.2, 2.8))
         x = np.arange(len(rows))
-        ax.bar(x, vals, 0.6, color = "C3",
-               yerr = [vals - lo, hi - vals], capsize = 2,
-               error_kw = dict(lw = 0.8),
-               label = "MASH (whisker: spread over cases)")
+        ax.bar(x, vals, 0.6, color = "C3", label = "MASH, QHM")
         ax.axhline(vals[0], color = "k", ls = "--", lw = 0.8,
                    label = "baseline")
         ax.set_xticks(x)
         ax.set_xticklabels(names, fontsize = 7)
         ax.set_ylabel(r"$\max_t |P_0 - P_0^\text{HEOM}|$")
-        ax.set_title("Reference scenario, MASH: parameter sweep")
+        ax.set_title("Reference scenario, MASH, QHM: parameter sweep")
         ax.grid(axis = "y", lw = 0.4, alpha = 0.4)
         ax.legend(frameon = False, fontsize = 7)
         fig.tight_layout()
