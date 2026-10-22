@@ -33,8 +33,3 @@
 /**/output/
 /**/*_legacy/
 /**/drafts/
-# Shared non-sensitive pieces owned by the public heomXdmrg-spin_boson repo
-/source/config
-/source/library/qutils.py
-/source/library/fsutils.py
-/source/library/pltools.py
