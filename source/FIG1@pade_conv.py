@@ -29,8 +29,8 @@ PREFIX    = "A-base_line"
 CASE      = "qhm"
 SCAN_JSON = "./output/pade_scan_results.json"
 # Explicit Padé orders to display (set to None to use the scan rule below).
-PICKS     = [(6, 8), (2, 8), (3, 5), (2, 3)]
-N_OBS     = 5                       # observables in the scan metric
+PICKS     = [(2, 5), (2, 4), (2, 3)]
+N_OBS     = 6                       # observables in the scan metric
 CAP       = 100.0                   # keep pairs within 100x the best error
 # Colours assigned by accuracy, from most to least accurate.
 COLORS    = ["C2", "C3", "C0", "C4"]
@@ -123,7 +123,7 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     styles  = {HEOM_LABEL: ("k", "-", 1.2, 1.0)}
     for (lbl, t, cm, cx), color in zip(series, COLORS):
         results[lbl] = (t, cm, cx)
-        styles[lbl]  = (color, "-", 1.5, 1.0)
+        styles[lbl]  = (color, "-", 1.5, 0.6)
     labels = list(results)
 
     def lines(q):
