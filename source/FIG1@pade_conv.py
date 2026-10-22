@@ -14,7 +14,6 @@ from fsutils import (load_config, save_group, load_moments, moments_filename,
 from pltools import GridPlt, parse_xlims
 from matplotlib.ticker import FuncFormatter
 from mkct_pade.mkct_solver import MKCT_solver
-from mkct_pade.pade_scan import matrix_panel, log_range, pade_key
 
 
 # Padé-convergence figure for the reference scenario (quantum harmonic case).
@@ -98,7 +97,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None):
         C_mu  = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
         C_mu /= C_mu[0]
         C_x   = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
-        key   = pade_key(m, n)
+        key   = f"{m}/{n}"
         corr[key], xorr[key] = (t, C_mu), (t, C_x)
         series.append((label(m, n), t, C_mu, C_x))
         print(f"selected ([{m}/{n}]): mean relative error {err:.4f}%",
@@ -178,14 +177,15 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         for sp in ax_h.spines.values():
             sp.set_zorder(10)
         cax  = fig.add_subplot(gs_r[1])
-        vmin, vmax = log_range(rows)
+        vmin, vmax = GridPlt.log_range(rows, N_OBS)
         # The scan saturates (pure colormap-top) beyond keep_m; crop those
         # columns (plus two) so the colour scale resolves the informative region.
         sat = 10.0 ** vmax
         keep_m = max(r["m"] for r in rows
                      if np.isfinite(r["E"])
                      and r["E"] / N_OBS * 100.0 <= sat)
-        pcm = matrix_panel(ax_h, rows, vmin, vmax, xmax = keep_m + 3.5)
+        pcm = GridPlt.matrix_panel(ax_h, rows, vmin, vmax, N_OBS,
+                                   xmax = keep_m + 3.5)
         ax_h.set_aspect("equal")
         ax_h.set_anchor("N")
         # Mark each selected order with a cell-sized rectangle in the matching
