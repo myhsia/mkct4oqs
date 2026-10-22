@@ -217,7 +217,10 @@ scenario is consolidated by `FIG2@reference.py` (see the figure layout note abov
 ### 5. Padé-order optimization
 
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
-[`./source/library/mkct_pade/pade_scan.py`](./source/library/mkct_pade/pade_scan.py) scans every
+[`./source/pade_scan.py`](./source/pade_scan.py) is the driver (it owns `RUNLIST`, the operator
+tables, the solver settings and the output paths); its core is
+[`./source/library/mre.py`](./source/library/mre.py) (the shared mean-relative-error definition). It
+scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/6)*100 %`), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
@@ -373,7 +376,7 @@ moments through a different representation and is validated against the symbolic
 python moments.py && python mkct.py
 python FIG3@robustness.py && python FIG2@reference.py     # per-method + reference-scenario figures
 python FIG1@pade_conv.py                                  # Padé-convergence figure (QHM)
-python library/mkct_pade/pade_scan.py --rescan     # Padé-order scan
+python pade_scan.py --rescan                              # Padé-order scan
 ```
 
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
