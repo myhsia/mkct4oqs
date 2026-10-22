@@ -14,7 +14,8 @@ Im C_xy}``.  Every pair is ranked, and the script writes
 
     output/pade_scan_results.json   all pairs (infeasible pairs as ``null``),
                                     each row carrying its metric window ``tf``
-    output/pade_scan.md             the full worst-to-best ranking per config
+    output/pade_scan.md             the worst-to-best ranking per config, above
+                                    ``MAX_ERR_PCT`` (the JSON keeps all pairs)
 
 reporting the mean relative error ``(E / N_OBS) * 100 %``.
 
@@ -52,6 +53,7 @@ RUNLIST = [
 ]
 
 N_OBS = 6            # Re P0, Re P1, Re C_xx, Re C_xy, Im C_xx, Im C_xy
+MAX_ERR_PCT = 1e3    # omit markdown rows whose mean relative error exceeds this (%)
 DECADES = 3.0        # colour-bar span (decades of the mean relative error)
 OUT_DIR = os.path.join(SOURCE_DIR, "output")
 MD_PATH = os.path.join(OUT_DIR, "pade_scan.md")
@@ -152,7 +154,7 @@ def scan_config(prefix):
 
 
 def write_markdown(raw, path=MD_PATH):
-    """Full worst-to-best ranking of every feasible pair, per config."""
+    """Worst-to-best ranking of the feasible pairs, above the error cutoff."""
     lines = [
         "# Pade-order scan (QHM vs HEOM)", "",
         "Error metric: `E = sum_obs ||y_obs - y'_obs||_2 / ||y_obs||_2` over the "
@@ -161,8 +163,9 @@ def write_markdown(raw, path=MD_PATH):
         f"error** `(E/{N_OBS})*100%` over the six observables (the real parts of "
         "P0, P1, C_xx, C_xy and the imaginary parts of C_xx, C_xy).",
         "`Nmax = m + n + 2`; pairs satisfy `m, n >= 2` and singular/infeasible "
-        "pairs are excluded. Each config lists **every feasible pair**, ordered "
-        "from **largest (#1)** to **smallest** error.", "",
+        f"pairs are excluded. Pairs with a mean error above `{MAX_ERR_PCT:g}%` are "
+        "omitted from the tables (the JSON keeps them); each config lists the "
+        "remaining pairs ordered from **largest (#1)** to **smallest** error.", "",
         "| config | best (m, n) | Nmax | mean error (%) | tf | feasible pairs |",
         "|---|---|---:|---:|---:|---:|",
     ]
@@ -175,10 +178,11 @@ def write_markdown(raw, path=MD_PATH):
     for prefix in RUNLIST:
         feas = sorted([r for r in raw[prefix] if np.isfinite(r["E"])],
                       key=lambda r: r["E"])
-        lines += ["", f"## {prefix}", "",
+        shown = [r for r in feas if r["E"] / N_OBS * 100 <= MAX_ERR_PCT]
+        lines += ["", f"## {prefix} ({len(shown)} of {len(feas)} shown)", "",
                   "| # | m | n | Nmax | mean error (%) |",
                   "|---:|---:|---:|---:|---:|"]
-        for i, r in enumerate(reversed(feas), start=1):
+        for i, r in enumerate(reversed(shown), start=1):
             lines.append(f"| {i} | {r['m']} | {r['n']} | {r['Nmax']} | "
                          f"{r['E'] / N_OBS * 100:.4g} |")
     ensure_dir(os.path.dirname(path))
