@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Link the HEOM reference data produced in ../heomXdmrg-spin_boson into ./output/data.
+# Link the HEOM reference data produced in ../dmrg4oqs into ./output/data.
 # The files are *_heom.npz and follow the shared save_time schema; the links are local
 # (output/ is gitignored).  Missing sources are skipped, so existing data stays usable.
 set -euo pipefail
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct-oqs/source
-# The sibling reference checkout: ../heomXdmrg-spin_boson in a plain layout,
-# ../../heomXdmrg-spin_boson inside the oqs workspace.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct4oqs/source
+# The sibling reference checkout: ../dmrg4oqs in a plain layout,
+# ../../dmrg4oqs inside the oqs workspace.
 src=""
-for cand in "$here/../heomXdmrg-spin_boson/source/output/data" \
-            "$here/../../heomXdmrg-spin_boson/source/output/data"; do
+for cand in "$here/../dmrg4oqs/source/output/data" \
+            "$here/../../dmrg4oqs/source/output/data"; do
   if [ -d "$cand" ]; then src="$cand"; break; fi
 done
 dst="$here/output/data"

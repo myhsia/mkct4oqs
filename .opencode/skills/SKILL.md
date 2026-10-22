@@ -119,7 +119,7 @@ configurations in [`./source/config`](./source/config):
 - `K-linear_quad`: the combined linear and quadratic coupling case.
 
 The numerical references (HEOM and MPS/tDMRG) live in the companion repository
-[heomXdmrg-spin_boson](https://github.com/myhsia/heomXdmrg-spin_boson); its `*_heom.npz` reference data
+[dmrg4oqs](https://github.com/myhsia/dmrg4oqs); its `*_heom.npz` reference data
 is linked into `source/output/data/<prefix>/` by `source/tools/link_heom.sh` for the pipeline.
 
 **Contribution.** Following the scalar MKCT of [2](#mkct_2) and the tensorial MKCT of [3](#tensor_mkct), the
@@ -209,7 +209,7 @@ Building on the four cases above, the moment library now supports:
 ### 4. Surface-hopping reference (companion repository)
 
 The FSSH reference is implemented and documented in the separate public
-[`sh-oqs`](https://github.com/myhsia/sh-oqs) repository; its `*_fssh_*.npz` data is linked into
+[`sh4oqs`](https://github.com/myhsia/sh4oqs) repository; its `*_fssh_*.npz` data is linked into
 `source/output/data/<prefix>/` by `source/tools/link_sh.sh`.  The comparison figures stay here:
 `FIG3@robustness.py` overlays `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM), and the reference
 scenario is consolidated by `FIG2@reference.py` (see the figure layout note above, `compare@`).

@@ -69,7 +69,7 @@ scripts in `./source`:
   `(t, y)` pair per case under the case name, the time axis as `t_<case>` (populations as `(nt, 2)`
   with `component = ("P0", "P1")`, coherence as `(2, nt)` with `branch = ("+", "-")`), via
   `fsutils.save_group`; the scalar path writes only `corr_mkct.npz`.
-- Surface-hopping reference: implemented and documented in the companion `sh-oqs`
+- Surface-hopping reference: implemented and documented in the companion `sh4oqs`
   repository; its `*_fssh_*.npz` data is linked into `source/output/data/<prefix>/` by
   `source/tools/link_sh.sh` for the comparison figures.
 - `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
@@ -104,9 +104,9 @@ scripts in `./source`:
 
 **Canonical shared pieces.**  `source/heom.py`, `source/config/`, and
 `source/library/{qutils,fsutils,pltools,extended_heom}.py` are versioned **here**.  The public
-`heomXdmrg-spin_boson` and `sh-oqs` repositories keep **synced copies** (they need a public clone and
+`dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
 CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
-commit.  The HEOM/MPS method documentation lives in `heomXdmrg-spin_boson`; the `*_heom.npz` and
+commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `*_heom.npz` and
 `*_fssh_*.npz` reference data are linked into `source/output/data/<prefix>/` by
 `source/tools/link_heom.sh` and `source/tools/link_sh.sh`.
 
@@ -139,7 +139,7 @@ Library in `./source/library`:
   `eta0`), and `get_expval_ABrho0`/`do_fft`.  The sub-libraries import these directly (adding
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
-  helpers) stays explicit in the drivers and the surface-hopping modules of `sh-oqs`.
+  helpers) stays explicit in the drivers and the surface-hopping modules of `sh4oqs`.
 - `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.
 
 ## Conventions and pitfalls
@@ -248,11 +248,11 @@ python FIG1@pade_conv.py
 
 ## Manuscript (`./context`)
 
-The draft `context/mkct-oqs.tex` (RevTeX; bibliography in `context/reference.bib`)
+The draft `context/mkct4oqs.tex` (RevTeX; bibliography in `context/reference.bib`)
 is compiled with `latexmk`, which runs the bibtex passes automatically. Run from `./context`:
 
 ```bash
-latexmk -pdf -synctex=1 mkct-oqs.tex
+latexmk -pdf -synctex=1 mkct4oqs.tex
 ```
 
 **Contribution.** Following the scalar MKCT of `10.1063/5.0273707` and the tensorial MKCT of
@@ -316,7 +316,7 @@ stubbed with the TeX Live demo `example-image.pdf` while its real plot is pendin
 
 ## Validation
 
-The surface-hopping regression suite lives in `sh-oqs` (`python library/surface_hopping/validation.py`,
+The surface-hopping regression suite lives in `sh4oqs` (`python library/surface_hopping/validation.py`,
 run from its `source/`).
 
 ## Continuous integration

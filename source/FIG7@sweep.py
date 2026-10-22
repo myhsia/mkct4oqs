@@ -1,7 +1,7 @@
 # %%
 """Parameter sweep of MASH against HEOM on the reference scenario.
 
-The runs are produced by ``sh-oqs``'s ``Data`` workflow with a ``label`` input,
+The runs are produced by ``sh4oqs``'s ``Data`` workflow with a ``label`` input,
 so the files are ``<quantity>_mash_<case>_<label>.npz`` in
 ``output/data/A_base_line/``.  The panel shows ``max_t |P0 - P0_HEOM|``
 (mean over the four cases, whisker: spread) for each setting, so the flatness
