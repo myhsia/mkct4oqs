@@ -245,7 +245,8 @@ python check.py --prefix A-base_line  # vs output/data/moments.backup/<prefix>/
 ```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
-markdown lists the full worst-to-best ranking per config. Both use the mean relative error
+markdown lists the worst-to-best ranking per config above a `1e3 %` mean-error cutoff (the JSON
+keeps the omitted ones). Both use the mean relative error
 `(E/6)*100 %` over six observables: the real parts of the two populations and of the
 auto-/cross-correlation functions, and the imaginary parts of the latter two.
 
