@@ -12,7 +12,7 @@ page 1 is the 16:1 legend bar and page 2 the 16:9 body; the PDF is
 Usage:
     python FIG0@cpu_time.py
 """
-import os, sys
+import os, sys, platform, subprocess
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -34,6 +34,47 @@ METHOD = {"block_sp": ("-", "o", "block-sparse"),
           "symbolic": ("--", "s", "symbolic")}
 CASES  = ["qhm", "qah", "chm", "cah"]
 FS = 13                                # table font size
+
+
+def _sysctl(key):
+    try:
+        out = subprocess.run(["sysctl", "-n", key], capture_output = True,
+                             text = True, check = True).stdout
+        return " ".join(out.split())
+    except Exception:
+        return ""
+
+
+def cpu_model():
+    """Chip and logical core count of the current machine, e.g.
+    ``Apple M1, 8 cores``."""
+    cores = os.cpu_count() or 1
+    try:
+        if sys.platform == "darwin":
+            chip = _sysctl("machdep.cpu.brand_string") or _sysctl("hw.model")
+        elif sys.platform.startswith("linux"):
+            chip = ""
+            with open("/proc/cpuinfo") as f:
+                for line in f:
+                    if line.lower().startswith("model name"):
+                        chip = line.split(":", 1)[1].strip()
+                        break
+            chip = " ".join(chip.split()) or platform.processor()
+        else:
+            chip = platform.processor() or platform.machine()
+    except Exception:
+        chip = platform.machine()
+    return f"{chip or platform.machine()}, {cores} cores"
+
+
+def _tex(s):
+    """Escape the LaTeX special characters (text.usetex is active)."""
+    for ch in "&%$#_{}":
+        s = s.replace(ch, "\\" + ch)
+    return s.replace("~", r"\textasciitilde{}").replace("^", r"\textasciicircum{}")
+
+
+MODEL = _tex(cpu_model())
 
 
 def load(data_dir = DATA):
@@ -92,7 +133,8 @@ def main():
             ax.semilogy(nt, trend(nt), color = COLOR[case], ls = ls,
                         lw = 1.5, alpha = 0.6)
     ax.set_xlabel("Number of moments")
-    ax.set_ylabel(r"CPU time ($\lg$)", rotation = 270, labelpad = 15)
+    ax.set_ylabel(rf"CPU time ($\lg$) on \ttfamily {MODEL}",
+                  rotation = 270, labelpad = 15, fontsize = 13)
     ax.yaxis.set_label_position("right")
     ax.yaxis.set_major_formatter(
         FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
