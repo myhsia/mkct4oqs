@@ -908,14 +908,17 @@ the curves, reproduces the reference.
   \zlabel{fig:pade}
 \end{figure}
 
-The MKCT results are compared against HEOM
-\cite{tanimura1989heom,wang2022DEOM} and, for the quadratic coupling, its
-extended nonlinear variant \cite{Xu2018Nonlinear,Chen2023Quad}, which
-together serve as the numerical reference for the quantum harmonic case, shown
-as black solid lines, and against FSSH surface hopping \cite{tully90fssh},
-which uses classical nuclei and therefore provides an independent
-semi-classical cross-check that is most reliable for slow baths and high
-temperatures.
+The MKCT results are compared against the hierarchical equations of motion
+(HEOM) \cite{tanimura1989heom,wang2022DEOM} and, for the quadratic coupling,
+its dissipaton extension, the extended dissipaton equation of motion (extended
+DEOM) \cite{Xu2018Nonlinear,Chen2023Quad}, which together serve as the
+numerical reference for the quantum harmonic case, shown as black solid lines,
+and against FSSH surface hopping \cite{tully90fssh}, which uses classical
+nuclei and therefore provides an independent semi-classical cross-check that is
+most reliable for slow baths and high temperatures.  The two reference
+formalisms differ only in the truncation and the decomposition of the bath
+correlation function; they coincide in the $\alpha_2 \to 0$ limit, where the
+extended DEOM reduces to the standard hierarchy.
 
 \subsection{Reference scenario}
 
@@ -981,9 +984,8 @@ The quadratic coupling introduces no linear bias and opens a much weaker
 dissipation channel than the linear coupling, so the resulting dynamics is
 highly oscillatory and decays slowly. For the same reason the reference
 dynamics is no longer accessible to the standard HEOM, which assumes linear
-coupling, and is instead obtained from the extended nonlinear HEOM
-\cite{Xu2018Nonlinear,Chen2023Quad}, which reduces to the standard hierarchy
-when $\alpha_2 = 0$.
+coupling, and is instead obtained from the extended DEOM
+\cite{Xu2018Nonlinear,Chen2023Quad}.
 
 \begin{figure}[htbp]
   \centering

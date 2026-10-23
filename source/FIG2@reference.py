@@ -36,8 +36,10 @@ CASE_STYLE = {
     "heom": ("k",  1.2, 1.0),
 }
 METHOD_LS = {"mkct": "-", "fssh": "--", "heom": "-"}
-# Each body overlays one bath family across the available methods; HEOM exists
-# for the quantum harmonic case only, so it enters the quantum body alone.
+# Each body overlays one bath family across the available methods; the reference
+# exists for the quantum harmonic case only, so it enters the quantum body alone.
+# (This figure covers the linear reference scenario, so its reference is the
+# standard HEOM; the quadratic K panel legend is built by ``FIG3@robustness.py``.)
 COMPARE_GROUPS = [
     ("quantum",   [("heom", "qhm"),
                    ("mkct", "qhm"), ("mkct", "qah"),
