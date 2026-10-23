@@ -85,11 +85,12 @@ def main():
             ls, marker, _ = METHOD[method]
             # markers: the measured points; lines: the per-method trend
             ax.semilogy(n, y, color = COLOR[case], ls = "none",
-                        marker = marker, ms = 5)
+                        marker = marker, ms = 5, alpha = 0.6)
             trend, label = fit(method, case)
             trends[(method, case)] = label
             nt = np.arange(1, nmax + 1)
-            ax.semilogy(nt, trend(nt), color = COLOR[case], ls = ls, lw = 1.5)
+            ax.semilogy(nt, trend(nt), color = COLOR[case], ls = ls,
+                        lw = 1.5, alpha = 0.6)
     ax.set_xlabel("Number of moments")
     ax.set_ylabel(r"CPU time ($\lg$)", rotation = 270, labelpad = 15)
     ax.yaxis.set_label_position("right")
