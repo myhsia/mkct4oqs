@@ -1693,8 +1693,12 @@ reported separately).
     distinguishes the four cases, and marker and linestyle distinguish the
     symbolic (dashed, squares) from the block-sparse (solid, circles)
     evaluations. The block-sparse iteration grows linearly with $N$, whereas
-    the symbolic cost grows faster; the fitted exponents of the individual
-    cases are annotated in the figure.}
+    the symbolic cost grows faster. The lines are trends fitted from $N = 2$
+    for the harmonic cases and from $N = 4$ for the anharmonic ones (the
+    anharmonic correction first enters at the fourth moment) and drawn over
+    $N = 1$ -- $25$: a power law
+    $N^p$ for the block-sparse engine and an exponential $\upe^{bN}$ for the
+    symbolic one, whose per-case values are listed in the corner table.}
   \zlabel{fig:cputime}
 \end{figure}
 
