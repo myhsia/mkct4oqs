@@ -1,12 +1,13 @@
 #!/usr/bin/env python
 """CPU time of the moment calculation for A-base_line (matrix projection).
 
-Reads the ``# SECTION accumulated`` block of ``output/data/A-base_line/cpu_time.txt``
-(written by ``cpu_time.py``; the per-order cost accumulated over one run, with the
-one-time basis construction excluded) and draws it against the number of moments
-for the four cases and the two engines.  Colour encodes the case, marker/linestyle the engine.  Like
-the other figures, page 1 is the 16:1 legend bar and page 2 the 16:9 body;
-the PDF is ``output/figures/cpu@A-base_line.pdf``.
+Reads the ``timing_<case>`` arrays stored by ``moments.py -time`` in
+``output/data/A-base_line/moments.<method>.mat.npz`` (per-order CPU/wall time,
+order 0 the setup) and draws the accumulated iteration cost (setup excluded)
+against the number of moments for the four cases and the two engines.
+Colour encodes the case, marker/linestyle the engine.  Like the other figures,
+page 1 is the 16:1 legend bar and page 2 the 16:9 body; the PDF is
+``output/figures/cpu@A-base_line.pdf``.
 
 Usage:
     python FIG0@cpu_time.py
@@ -23,10 +24,11 @@ from matplotlib.ticker import FuncFormatter
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 
-from fsutils import ensure_dir          # noqa: E402
+from fsutils import ensure_dir, moments_filename, load_timing   # noqa: E402
 from pltools import GridPlt             # noqa: E402
 
 PREFIX = "A-base_line"
+DATA   = "./output/data/" + PREFIX + "/"
 COLOR  = {"qhm": "C3", "qah": "C0", "chm": "C4", "cah": "C2"}
 METHOD = {"block_sp": ("-", "o", "block-sparse"),
           "symbolic": ("--", "s", "symbolic")}
@@ -34,24 +36,25 @@ CASES  = ["qhm", "qah", "chm", "cah"]
 FS = 13                                # table font size
 
 
-def load(path):
-    """Per-N totals: {(method, case): [(N, cpu), ...]}."""
-    data, section = {}, None
-    with open(path) as f:
-        for line in f:
-            line = line.strip()
-            if line.startswith("# SECTION"):
-                section = line.split()[-1]
-                continue
-            if not line or line.startswith("#") or section != "accumulated":
-                continue
-            method, case, n, cpu, wall, t0, t1 = line.split()
-            data.setdefault((method, case), []).append((int(n), float(cpu)))
+def load(data_dir = DATA):
+    """Accumulated iteration CPU time: {(method, case): [(N, cpu), ...]}.
+
+    ``timing_<case>`` is ``[order, cpu_s, wall_s]`` with order 0 the one-time
+    setup, so the plotted value at N is ``cpu(N) - cpu(0)``.
+    """
+    data = {}
+    for method in METHOD:
+        for case, arr in load_timing(
+                data_dir + moments_filename(method, "matrix")).items():
+            arr = np.asarray(arr, dtype = float)
+            body = arr[arr[:, 0] >= 1]
+            cpu = body[:, 1] - arr[0, 1]
+            data[(method, case)] = list(zip(body[:, 0].astype(int), cpu))
     return data
 
 
 def main():
-    data = load("./output/data/" + PREFIX + "/cpu_time.txt")
+    data = load()
     nmax = max(n for pts in data.values() for n, _ in pts)
 
     def fit(method, case):
