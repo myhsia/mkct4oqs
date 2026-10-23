@@ -7,7 +7,9 @@ from pltools import GridPlt, parse_xlims
 from fsutils import load_config, ensure_dir, load_npz, load_group
 
 
-# Styling keyed by the four cases + HEOM (shared by all groups)
+# Styling keyed by the four cases + the reference (shared by all groups).  The
+# reference is the standard HEOM for linear coupling and the extended DEOM for
+# polynomial coupling, so its label depends on the config (see ``labels``).
 VARIANTS = {
     "qhm":  ("C3", "-", 1.5, 1.0),
     "qah":  ("C0", ":", 1.5, 1.0),
@@ -122,6 +124,12 @@ def main(prefix: str, group: str = "mkct"):
     two_windows = len(xlims) == 4
     std_xlims   = [[0, 24], 4] if two_windows else xlims
 
+    # Linear coupling is compared against the standard HEOM; the quadratic case
+    # against the extended DEOM (dissipaton) hierarchy.
+    ref_label = r"\ttfamily EXTDEOM" if params["quadratic"] else r"\ttfamily HEOM"
+    labels = {n: (ref_label if n == "heom" else r"\ttfamily " + n.upper())
+              for n in names}
+
     def row(key):
         out = []
         for n in names:
@@ -130,7 +138,7 @@ def main(prefix: str, group: str = "mkct"):
             t, y, ylim = obs[n][key]
             spec = (t, y, *VARIANTS[n])
             spec += (ylim,) if ylim is not None else ()
-            out.append(spec + (r"\ttfamily " + n.upper(),))
+            out.append(spec + (labels[n],))
         return out
 
     # Population lines (P0 labelled, P1 unlabelled)
@@ -144,14 +152,14 @@ def main(prefix: str, group: str = "mkct"):
             if n == "heom":
                 color, ls, lw, alpha = VARIANTS[n]
                 pop_lines.append((t, P[:, 0], color, ls, lw, alpha,
-                                  r"\ttfamily " + n.upper()))
+                                  labels[n]))
                 pop_lines.append((t, P[:, 1], color, ls, lw, alpha / 2, ""))
                 continue
             p, q = cases[cases.index(n) % 2], cases[2 + cases.index(n) % 2]
             color, ls = VARIANTS[n][0], VARIANTS[n][1]
             pop_lines.append((t, P[:, 0], color, ls,
                               VARIANTS[p][2], VARIANTS[p][3],
-                              r"\ttfamily " + n.upper()))
+                              labels[n]))
             pop_lines.append((t, P[:, 1], color, ls,
                               VARIANTS[q][2], VARIANTS[q][3], ""))
 

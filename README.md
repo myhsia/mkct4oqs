@@ -167,12 +167,14 @@ The paper uses MKCT to post-process the moments computed by the code. A helper r
 written by the authors is available on
 [GitHub](https://github.com/ruihao99/mkct_kit).
 
-The HEOM reference dynamics (qutip's `HEOMSolver` for linear coupling, the extended
-HEOM/DEOM for quadratic coupling) are implemented and documented in the public companion
+The reference dynamics (qutip's `HEOMSolver` for linear coupling, the extended DEOM
+for quadratic coupling) are implemented and documented in the public companion
 repository [`dmrg4oqs`](https://github.com/myhsia/dmrg4oqs); run it
 there and link its `*_heom.npz` into `source/output/data/<prefix>/` with
-`bash tools/link_heom.sh` before plotting.  Earlier results used the DEOM approach, whose
-code was developed by our collaborators and is available at the GitLab repository
+`bash tools/link_heom.sh` before plotting.  Linear coupling uses the standard
+hierarchical equations of motion; polynomial coupling uses the dissipaton
+extension, the extended DEOM of Xu *et al.* and Chen *et al.*  The upstream C++
+reference implementation of that hierarchy is the GitLab repository
 [`moscal2.0`](https://git.lug.ustc.edu.cn/czh123/moscal2.0.git).
 
 Surface-hopping reference dynamics
