@@ -104,8 +104,22 @@ scripts in `./source`:
   its colour bar (right; best pair starred, selected orders circled), all overlaying the HEOM
   reference.
 
-**Canonical shared pieces.**  `source/heom.py`, `source/config/`, and
-`source/library/{qutils,fsutils,pltools,extended_heom}.py` are versioned **here**.  The public
+**Reference solver (`source/reference.py`).**  Linear coupling is compared against
+qutip's `HEOMSolver`; polynomial (quadratic) coupling against the extended DEOM
+(`source/library/extended_deom.py`), i.e. the extended dissipaton equation of motion of
+Xu *et al.*, JCP 148, 114103 (2018), and Chen *et al.*, JCP 158, 074102 (2023).  It is
+*not* the "extended nonlinear HEOM": the HEOM-side method of that paper is the
+core-system hierarchy (BSM-HQME), which is not implemented here.  The hierarchy is built
+in the dissipaton (square-root ladder) normalisation `Y_n = rho_n / sqrt(prod_k n_k! eta_k^n_k)`
+so that a single absolute threshold `ferr` can prune negligible DDOs; the generator is
+assembled from compressed edge lists (no `kron` block temporaries), and
+`ExtendedDEOMSolver.run` marches adaptively in chunks of output points.  For `a2 = 0` the
+hierarchy reduces to the standard linear HEOM.  Validated against qutip at `a2 = 0`
+(1e-10) and against an exact single-oscillator `mesolve` (5.3e-4 -> 2.9e-6 for
+`nmax = 6 -> 22`).
+
+**Canonical shared pieces.**  `source/reference.py`, `source/config/`, and
+`source/library/{qutils,fsutils,pltools,extended_deom}.py` are versioned **here**.  The public
 `dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
 CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
 commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `*_heom.npz` and
