@@ -80,12 +80,23 @@ def _load_case(d: str, method: str, case: str) -> dict:
 
     Returns ``{quantity: (t, y)}`` with ``pop`` as ``(t, (nt, 2))``.
     """
-    s = _suffix(method, case)
-    t, pop    = load_npz(d + "pop_"   + s + ".npz")
-    _, cohe_p = load_npz(d + "cohe_"  + s + ".npz")
-    _, cohe_m = load_npz(d + "cohem_" + s + ".npz")
-    t_c, C_mu = load_npz(d + "corr_"  + s + ".npz")
-    t_x, C_x  = load_npz(d + "xorr_"  + s + ".npz")
+    if method == "heom":
+        t, pop = load_npz(d + "pop_heom.npz")
+        _, cohe_p = load_npz(d + "cohe_heom.npz")
+        _, cohe_m = load_npz(d + "cohem_heom.npz")
+        t_c, C_mu = load_npz(d + "corr_heom.npz")
+        t_x, C_x = load_npz(d + "xorr_heom.npz")
+    else:
+        # Merged archives: one file per quantity and method (keys = cases).
+        pop_s, _ = load_group(d + "pop_" + method + ".npz")
+        co_s, _ = load_group(d + "cohe_" + method + ".npz")
+        c_s, _ = load_group(d + "corr_" + method + ".npz")
+        x_s, _ = load_group(d + "xorr_" + method + ".npz")
+        t, pop = pop_s[case]
+        _, co = co_s[case]
+        cohe_p, cohe_m = co[0], co[1]
+        t_c, C_mu = c_s[case]
+        t_x, C_x = x_s[case]
     return {"pop": (t, pop), "cohe+": (t, cohe_p), "cohe-": (t, cohe_m),
             "corr": (t_c, C_mu), "xorr": (t_x, C_x)}
 
@@ -114,8 +125,11 @@ def _has(d: str, method: str, case: str, mkct: dict) -> bool:
     """Whether one ``(method, case)`` pair carries its five observables."""
     if method == "mkct":
         return all(q in mkct.get(case, {}) for q in MKCT_QUANTITIES)
-    return all(os.path.exists(d + q + "_" + _suffix(method, case) + ".npz")
-               for q in ("pop", "cohe", "cohem", "corr", "xorr"))
+    if method == "heom":
+        return all(os.path.exists(d + q + "_heom.npz")
+                   for q in ("pop", "cohe", "cohem", "corr", "xorr"))
+    return all(os.path.exists(d + q + "_" + method + ".npz")
+               for q in ("pop", "cohe", "corr", "xorr"))
 
 
 def _autocorr(mkct: dict, case: str):

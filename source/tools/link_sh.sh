@@ -17,11 +17,9 @@ n=0
 for dir in "$src"/*/; do
   p="$(basename "$dir")"
   mkdir -p "$dst/$p"
-  # Merged archives first (one file per quantity and method), then any
-  # remaining per-case files so partially merged data stay usable.
+  # One merged archive per quantity and method.
   for f in "$dir"*_fssh.npz "$dir"*_mash.npz "$dir"*_ehrenfest.npz \
-           "$dir"*_lsc.npz "$dir"*_fssh_*.npz "$dir"*_mash_*.npz \
-           "$dir"*_ehrenfest_*.npz "$dir"*_lsc_*.npz; do
+           "$dir"*_lsc.npz; do
     [ -e "$f" ] || continue
     ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/$(basename "$f")"
     n=$((n + 1))
