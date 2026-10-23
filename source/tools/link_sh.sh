@@ -17,6 +17,20 @@ n=0
 for dir in "$src"/*/; do
   p="$(basename "$dir")"
   mkdir -p "$dst/$p"
+  # Prune the retired per-case links (their targets were removed by
+  # sh_merge.py --clean) and anything else left dangling.  The labelled
+  # snapshots (``..._base``, ``..._maxG``) are live and are kept.
+  for q in pop cohe cohem corr xorr; do
+    for m in fssh mash ehrenfest lsc; do
+      for c in qhm qah chm cah; do
+        f="$dst/$p/${q}_${m}_${c}.npz"
+        [ -L "$f" ] && rm -f "$f"
+      done
+    done
+  done
+  for f in "$dst/$p"/*.npz; do
+    [ -L "$f" ] && [ ! -e "$f" ] && rm -f "$f"
+  done
   # One merged archive per quantity and method.
   for f in "$dir"*_fssh.npz "$dir"*_mash.npz "$dir"*_ehrenfest.npz \
            "$dir"*_lsc.npz; do

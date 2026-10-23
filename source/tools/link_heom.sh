@@ -17,6 +17,10 @@ n=0
 for dir in "$src"/*/; do
   p="$(basename "$dir")"
   mkdir -p "$dst/$p"
+  # prune links whose target is gone (e.g. a retired prefix)
+  for f in "$dst/$p"/*.npz; do
+    [ -L "$f" ] && [ ! -e "$f" ] && rm -f "$f"
+  done
   for f in "$dir"*_heom.npz; do
     [ -e "$f" ] || continue
     ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/$(basename "$f")"
