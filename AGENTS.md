@@ -33,37 +33,36 @@ described there with root-relative links, and the drivers run from `./source`). 
 scripts in `./source`:
 
 - `moments.py` — compute the moments for the four cases in both projections
-  (`moments.{mat,scl}.npz`, one array per case under its case name) with either engine, selected by `-method`: `block_sp`
-  (default; the block-sparse Liouvillian in the truncated bath-string basis) or `symbolic`
-  (the symbolic hierarchy).  The four scalar cases then the four tensorial cases run as
+  (`moments.<method>.{mat,scl}.npz`, one array per case under its case name) with either
+  engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
+  truncated bath-string basis) or `symbolic` (the symbolic hierarchy); both engines write
+  into the same `output/data/<prefix>/` directory.  `-prefix NAME` runs a single config.
+  The four scalar cases then the four tensorial cases run as
   `-nproc` independent processes (default 4; `min(nproc, #cases)` workers per group), each
   using `-njobs` inner joblib workers (default `-1`: share the cores over the cases in
   each group, `cpu // min(nproc, #cases)`; pass `-njobs 1` for the fastest multi-case run,
   as nested joblib adds overhead).  Each worker returns its moments and the driver writes the
-  two archives once, after both groups, so no two processes write the same file.  It also writes
-  the four bath-kernel families to
+  two archives once, after both groups, so no two processes write the same file.  `-time`
+  (benchmark mode) forces a serial engine and stores the per-order timing as
+  `timing_<case>` `(n_orders+1, 3)` = `[order, cpu_s, wall_s]` (order 0 the setup).  It also
+  writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
-- `check.py` — compares the block-sparse `output/data/<prefix>/moments.{scl,mat}.npz` against the symbolic
-  method's `output/data/moments.backup/<prefix>/` over the four cases and both projections, using
-  the scale-invariant per-order relative error; the backup is a local, gitignored artifact
-  made with `python moments.py -method symbolic`.
-- `cpu_time.py` — measure the CPU time of the moment calculation for `A-base_line`
-  (matrix projection, four cases, both engines), writing
-  `output/data/A-base_line/cpu_time.txt` in three sections: `setup` (the one-time basis
-  construction per method/case), `accumulated` (the per-order costs summed over one run,
-  setup excluded; the figure uses these) and `orders` (the raw cumulative per-order
-  timestamps). The four cases of each engine run as **parallel processes** (fork) with the
-  engine serial (`njobs = 1`, no joblib), so each case's CPU time is its own and the wall
-  time is that of the slowest case; the table is rewritten after each case and `--resume`
-  skips finished ones. The bath kernels are warmed first so the timing is that of the
-  moment calculation.
-- `FIG0@cpu_time.py` — plot that table as `output/figures/cpu@A-base_line.pdf` (page 1 the
-  16:1 legend bar, page 2 the 16:9 semilog body; colour = case, marker/linestyle = engine),
-  the source of `fig:cputime`.
+- `check.py` — compares `output/data/<prefix>/moments.block_sp.{scl,mat}.npz` against
+  `moments.symbolic.{scl,mat}.npz` in the same directory, over the four cases and both
+  projections, using the scale-invariant per-order relative error; both archives are made
+  with `python moments.py -prefix <p>` (one per `-method`).
+- `FIG0@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
+  (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
+  body; colour = case, marker = engine).  It reads the `timing_<case>` arrays of
+  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz`, produced by
+  `python moments.py -prefix A-base_line -time` (one per `-method`), and plots the
+  accumulated iteration cost with the basis construction excluded.  The source of
+  `fig:cputime`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
-  auto-/cross-correlation) when the matrix moments (`moments.mat.npz`, case-keyed) exist, otherwise
-  the **scalar** path (autocorrelation only) when only the scalar moments (`moments.scl.npz`) exist;
-  the mode is resolved per prefix by `resolve_mode`.  Both paths solve
+  auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
+  otherwise the **scalar** path (autocorrelation only) when only the scalar moments
+  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic}` selects the engine
+  (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  Both paths solve
   via the unified `mkct_pade/mkct_solver.py`.  The results are written as one group archive per
   quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`), each holding one
   `(t, y)` pair per case under the case name, the time axis as `t_<case>` (populations as `(nt, 2)`
@@ -202,8 +201,8 @@ Library in `./source/library`:
   cases, with `min(nproc, #cases)` workers); the inner engine (BFS included) uses the
   `-njobs` joblib workers (default: share the cores).  The scipy CSR assembly and matvec
   stay serial.
-  `check.py` compares `output/data/<prefix>` (block) with
-  `output/data/moments.backup/<prefix>` (symbolic) by `||new-ref||/||ref||` per order.
+  `check.py` compares `output/data/<prefix>/moments.block_sp.*` with
+  `moments.symbolic.*` (same directory) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
   factors of the papers are doubled — `LSBM` has `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z`; `QSBM`
   (config `K-linear_quad`) has `H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|`. The config keys
@@ -246,8 +245,17 @@ Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct --
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
 ```bash
-python moments.py -method block_sp    # -> output/data/<prefix>/
-python check.py --prefix A-base_line  # vs output/data/moments.backup/<prefix>/
+python moments.py -prefix A-base_line -method block_sp     # -> output/data/A-base_line/
+python moments.py -prefix A-base_line -method symbolic     # -> same directory
+python check.py --prefix A-base_line                       # block_sp vs symbolic
+```
+
+CPU-time benchmark of the two engines (same archives, `-time`):
+
+```bash
+python moments.py -prefix A-base_line -time
+python moments.py -prefix A-base_line -method symbolic -time
+python FIG0@cpu_time.py            # -> output/figures/cpu@A-base_line.pdf
 ```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
