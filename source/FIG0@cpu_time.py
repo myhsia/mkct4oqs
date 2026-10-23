@@ -54,22 +54,39 @@ def main():
     data = load("./output/data/" + PREFIX + "/cpu_time.txt")
     nmax = max(n for pts in data.values() for n, _ in pts)
 
-    def slope(method, case):
-        pts = [(n, y) for n, y in data[(method, case)] if n >= 5]
+    def fit(method, case):
+        """Trend (block c*N^p, symbolic A*exp(bN)) fitted from N=2 for the
+        harmonic cases and from N=4 for the anharmonic ones."""
+        n0 = 4 if case in ("qah", "cah") else 2
+        pts = [(n, y) for n, y in data[(method, case)] if n >= n0]
         n = np.array([p[0] for p in pts])
         y = np.array([p[1] for p in pts])
-        return float(np.polyfit(np.log(n), np.log(y), 1)[0])
+        if method == "block_sp":
+            p, lnc = np.polyfit(np.log(n), np.log(y), 1)
+            return (lambda t: np.exp(lnc) * np.asarray(t, float) ** p,
+                    rf"N^{{{p:.1f}}}")
+        b, lna = np.polyfit(n, np.log(y), 1)
+        return (lambda t: np.exp(lna) * np.exp(b * np.asarray(t, float)),
+                rf"\upe^{{{b:.2f}N}}")
 
     fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
     ax = fig.add_subplot(111)
     fig.subplots_adjust(left = 0.08, right = 0.92, bottom = 0.17, top = 0.97)
-    for (method, case), pts in sorted(data.items()):
-        pts.sort()
-        n = np.array([p[0] for p in pts])
-        y = np.array([p[1] for p in pts])
-        ls, marker, _ = METHOD[method]
-        ax.semilogy(n, y, color = COLOR[case], ls = ls, marker = marker,
-                    ms = 5, lw = 1.5)
+    trends = {}
+    # symbolic first, block-sparse on top
+    for method in ("symbolic", "block_sp"):
+        for case in CASES:
+            pts = sorted(data[(method, case)])
+            n = np.array([p[0] for p in pts])
+            y = np.array([p[1] for p in pts])
+            ls, marker, _ = METHOD[method]
+            # markers: the measured points; lines: the per-method trend
+            ax.semilogy(n, y, color = COLOR[case], ls = "none",
+                        marker = marker, ms = 5)
+            trend, label = fit(method, case)
+            trends[(method, case)] = label
+            nt = np.arange(1, nmax + 1)
+            ax.semilogy(nt, trend(nt), color = COLOR[case], ls = ls, lw = 1.5)
     ax.set_xlabel("Number of moments")
     ax.set_ylabel(r"CPU time ($\lg$)", rotation = 270, labelpad = 15)
     ax.yaxis.set_label_position("right")
@@ -91,9 +108,10 @@ def main():
                 [x_col + 0.004], [y], transform = ax.transAxes,
                 color = COLOR[case], ls = "none", marker = marker, ms = 4,
                 zorder = 3)))
-            p = slope(method, case)
+            label = trends[(method, case)]
             texts.append(ax.text(
-                x_col + 0.020, y, rf"\ttfamily {case.upper()} $N^{{{p:.1f}}}$",
+                x_col + 0.020, y,
+                rf"\ttfamily {case.upper()} ${label}$",
                 transform = ax.transAxes, va = "center", ha = "left",
                 fontsize = FS, color = COLOR[case], zorder = 3))
         return dots, texts
