@@ -2,11 +2,11 @@
 """Compare the block-sparse moments with the symbolic (old) method.
 
 For a given prefix (default ``A_base_line``), compare each produced
-``output/data/<prefix>/moments.{scl,mat}.npz`` (from ``moments.py
--method block_sp``, the block-sparse Liouvillian) with the corresponding
-archive in ``output/data/moments.backup/<prefix>/`` (the symbolic method), for
-the four cases qhm/qah/chm/cah and both projections.  Each archive holds one
-moments array per case under its case name.
+``output/data/<prefix>/moments.block_sp.{scl,mat}.npz`` (the block-sparse
+Liouvillian) with the corresponding ``moments.symbolic.{scl,mat}.npz`` (the
+symbolic method) in the same directory, for the four cases qhm/qah/chm/cah and
+both projections.  Each archive holds one moments array per case under its case
+name (plus the optional ``timing_*`` arrays, ignored here).
 
 The two are independent implementations of the same moments.  Their agreement
 is measured by the scale-invariant (Frobenius) relative error per order,
@@ -30,7 +30,6 @@ sys.path.append(os.path.join(HERE, "library"))
 from fsutils import load_moments, moments_filename  # noqa: E402
 
 MOMENTS = os.path.join(HERE, "output", "data")
-BACKUP = os.path.join(HERE, "output", "data", "moments.backup")
 CASES = ["qhm", "qah", "chm", "cah"]
 PROJS = ["scalar", "matrix"]
 RTOL = 1.0e-5
@@ -78,13 +77,13 @@ def main():
                     help = f"relative tolerance on ||new-ref||/||ref|| (default {RTOL:g})")
     args = ap.parse_args()
 
-    new = os.path.join(MOMENTS, args.prefix)
-    old = os.path.join(BACKUP, args.prefix)
-    print(f"comparing {new}\n      vs  {old}  (rtol={args.rtol:g})")
+    d = os.path.join(MOMENTS, args.prefix)
+    print(f"comparing {d}/moments.block_sp.*  vs  {d}/moments.symbolic.*  "
+          f"(rtol={args.rtol:g})")
     results = []
     for proj in PROJS:
-        fname = moments_filename(proj)
-        new_path, old_path = os.path.join(new, fname), os.path.join(old, fname)
+        new_path = os.path.join(d, moments_filename("block_sp", proj))
+        old_path = os.path.join(d, moments_filename("symbolic", proj))
         if not os.path.exists(new_path):
             print(f"[{proj}] skipped: missing {new_path}")
             continue

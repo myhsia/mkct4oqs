@@ -20,12 +20,13 @@ joblib workers (default: share the cores over the group's cases,
 ``cpu // min(nproc, #cases)``).
 
 For each prefix the moments go to
-``output/data/<prefix>/moments.{scl,mat}.npz`` (the canonical fsutils
-schema, one array per case) and the bath kernels to
-``output/data/<prefix>/bathker.npz``.
+``output/data/<prefix>/moments.<method>.{scl,mat}.npz`` (one array per case;
+with ``-time`` the per-order CPU/wall time is stored as ``timing_<case>``) and
+the bath kernels to ``output/data/<prefix>/bathker.npz``.
 
 Usage:
-    python moments.py [-method {symbolic,block_sp}] [-nproc N] [-njobs J] [-inner_max_num_threads T]
+    python moments.py [-method {symbolic,block_sp}] [-prefix NAME] [-time]
+                      [-nproc N] [-njobs J] [-inner_max_num_threads T]
 """
 # %%
 # 1. Requirements
@@ -64,6 +65,11 @@ parser.add_argument("-inner_max_num_threads", type = int, default = 1,
 parser.add_argument("-method", type = str, default = METHOD,
                     choices = ["symbolic", "block_sp"],
                     help = "moment engine (default: %(default)s)")
+parser.add_argument("-time", action = "store_true",
+                    help = "record the per-order CPU/wall time in the archive "
+                           "(forces a serial engine; benchmark mode)")
+parser.add_argument("-prefix", type = str, default = None,
+                    help = "run a single config (default: the whole RUNLIST)")
 args = parser.parse_args()
 nproc = args.nproc
 njobs = args.njobs
@@ -102,14 +108,17 @@ def _run_case(case):
     theta   = _JOB["theta"]
     eta     = _JOB["eta"]
     wrapper = _JOB["expval"]
-    return _JOB["solve"](
+    timing  = []
+    moments = _JOB["solve"](
         *_JOB["settings"],
         _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
         lambda n, fa = 0, fb = 0: theta(n, fa, fb),
         lambda n, fa = 0, fb = 0: eta(n, quantum = _quantum,
                                       fa = fa, fb = fb),
         lambda bp_str: wrapper(bp_str, quantum = _quantum),
-        quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"])
+        quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"],
+        timing = timing)
+    return moments, timing
 
 
 def main(prefix: str, method: str = METHOD):
@@ -186,27 +195,38 @@ def main(prefix: str, method: str = METHOD):
     # The workers return their moments and the parent writes one archive per
     # projection, so no two processes ever write the same file.
     series = {"scalar": {}, "matrix": {}}
+    timings = {"scalar": {}, "matrix": {}}
     for projection, group in groups:
         if not group:
             continue
         workers = max(1, min(nproc, len(group)))
-        n_inner = njobs \
-                  if njobs > 0 else max(1, (os.cpu_count() or 1) // workers)
-        _JOB["settings"] = ((Nmax_Omega, kmax, n_inner, inner_max_num_threads)
+        # benchmark mode: a serial engine, so process_time is the true CPU
+        n_inner = 1 if args.time else (
+            njobs if njobs > 0 else max(1, (os.cpu_count() or 1) // workers))
+        t_inner = 1 if args.time else inner_max_num_threads
+        _JOB["settings"] = ((Nmax_Omega, kmax, n_inner, t_inner)
                             if method == "block_sp" else
-                            (Nmax_Omega, n_inner, inner_max_num_threads))
+                            (Nmax_Omega, n_inner, t_inner))
         with ProcessPoolExecutor(max_workers = workers,
                 mp_context = multiprocessing.get_context("fork")) as pool:
-            for case, moments in zip(group, pool.map(_run_case, group)):
-                series[projection][_case_tag(case[0], case[1])] = moments
+            for case, (moments, timing) in zip(
+                    group, pool.map(_run_case, group)):
+                tag = _case_tag(case[0], case[1])
+                series[projection][tag] = moments
+                if args.time:
+                    timings[projection][tag] = \
+                        np.asarray(timing, dtype = float).reshape(-1, 3)
 
     outdir = "./output/data/" + prefix
     ensure_dir(outdir)
-    # 6. Moments archives: one per projection, one array per case
+    # 6. Moments archives: one per (method, projection), one array per case
     for projection in ("scalar", "matrix"):
         if series[projection]:
-            save_moments(os.path.join(outdir, moments_filename(projection)),
-                         series[projection])
+            save_moments(
+                os.path.join(outdir,
+                             moments_filename(method, projection)),
+                series[projection],
+                timing = timings[projection] if args.time else None)
 
 
     # 7. Bath kernels
@@ -235,7 +255,7 @@ RUNLIST = [
     "K-linear_quad",
 ]
 if __name__ == "__main__":
-    for prefix in RUNLIST:
+    for prefix in ([args.prefix] if args.prefix else RUNLIST):
         main(prefix = prefix, method = method)
 
 # %%

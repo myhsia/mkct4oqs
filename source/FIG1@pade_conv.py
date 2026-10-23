@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
 from matplotlib import patheffects
-import os, sys
+import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from qutils import Pauli, basis, qubit, get_expval_ABrho0
@@ -70,14 +70,14 @@ def select_orders(rows):
              bounded[i]["E"] / N_OBS * 100.0) for i in idx]
 
 
-def compute(prefix = PREFIX, case = CASE, picks = None):
+def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
     """Solve the GQME at each selected Padé order and save the correlations."""
     picks        = picks or select_orders(load_scan(prefix))
     params       = load_config(prefix)
     rescale      = params["scale"]
     xlims        = parse_xlims(params["xlims"], reorder = True)
     moments      = load_moments("./output/data/" + prefix + "/" +
-                                moments_filename("matrix"))[case]
+                                moments_filename(method, "matrix"))[case]
     solver       = MKCT_solver.init(moments, rescale = rescale)
     d            = "./output/data/" + prefix + "/"
     series       = []
@@ -250,19 +250,24 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         plt.close(fig)
 
 
-def main(prefix = PREFIX, case = CASE):
+def main(prefix = PREFIX, case = CASE, method = "block_sp"):
     rows = load_scan(prefix)
     if PICKS is None:
         picks = select_orders(rows)
     else:
         err = {(r["m"], r["n"]): r["E"] / N_OBS * 100.0 for r in rows}
         picks = [(m, n, err[(m, n)]) for m, n in PICKS]
-    xlims, series = compute(prefix, case, picks)
+    xlims, series = compute(prefix, case, picks, method)
     plot(prefix, xlims, series, picks, rows,
          "./output/figures/pade@" + prefix + ".pdf")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description = "Pade-convergence figure.")
+    ap.add_argument("-method", type = str, default = "block_sp",
+                    choices = ["symbolic", "block_sp"],
+                    help = "moment engine to read (default: %(default)s)")
+    args = ap.parse_args()
+    main(method = args.method)
 
 # %%
