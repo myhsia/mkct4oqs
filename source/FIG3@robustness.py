@@ -67,22 +67,38 @@ def _load(d: str, group: str, names: list) -> dict:
         # The HEOM reference stays one file per quantity.
         names, group = ["heom"], "heom"
 
-    suffix = SUFFIX[group]
-    def path(stem, n):
-        return d + stem + "_" + suffix[n] + ".npz"
-    def has(stem, n):
-        return os.path.exists(path(stem, n))
-
+    # Merged archives: one file per quantity and method, one array per case
+    # (HEOM keeps its per-quantity file).
     for n in names:
-        for stem, key in (("xorr", "xorr"), ("cohe", "cohe+"), ("cohem", "cohe-")):
-            if has(stem, n):
-                t, y = load_npz(path(stem, n))
+        if n == "heom":
+            for stem, key in (("xorr", "xorr"), ("cohe", "cohe+"),
+                              ("cohem", "cohe-"), ("corr", "corr"), ("pop", "pop")):
+                q = d + stem + "_heom.npz"
+                if not os.path.exists(q):
+                    continue
+                t, y = load_npz(q)
+                out[n][key] = (t, y) if key == "pop" else (t, y, YLIMS[key])
+            continue
+        for q, key in (("xorr", "xorr"), ("corr", "corr")):
+            path = d + q + "_" + group + ".npz"
+            if not os.path.exists(path):
+                continue
+            series, _ = load_group(path)
+            if n in series:
+                t, y = series[n]
                 out[n][key] = (t, y, YLIMS[key])
-        if has("corr", n):
-            t, y = load_npz(path("corr", n))
-            out[n]["corr"] = (t, y, YLIMS["corr"])
-        if has("pop", n):
-            out[n]["pop"] = load_npz(path("pop", n))
+        path = d + "cohe_" + group + ".npz"
+        if os.path.exists(path):
+            series, _ = load_group(path)
+            if n in series:
+                t, y = series[n]
+                out[n]["cohe+"] = (t, y[0], YLIMS["cohe+"])
+                out[n]["cohe-"] = (t, y[1], YLIMS["cohe-"])
+        path = d + "pop_" + group + ".npz"
+        if os.path.exists(path):
+            series, _ = load_group(path)
+            if n in series:
+                out[n]["pop"] = series[n]
     return out
 
 
