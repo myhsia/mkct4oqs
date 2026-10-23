@@ -318,13 +318,14 @@ moments through a different representation and is validated against the symbolic
   four tensorial cases as `-nproc` processes (default 4, `min(nproc, #cases)` workers per
   group; inner `-njobs` workers, default share the cores over the group's cases
   (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `check.py` compares
-  `output/data/<prefix>` (block) with `output/data/moments.backup/<prefix>` (symbolic)
+  `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory)
   over the four cases and both projections, using `||new-ref||/||ref||` per order. The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
   Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
-  one-time construction) and then `(order, cpu, wall)` after each order; `cpu_time.py`
-  uses it for the semilog figure of `A-base_line`, which accumulates the per-order costs
-  (setup excluded; the setup is reported separately).
+  one-time construction) and then `(order, cpu, wall)` after each order; `moments.py -time`
+  (which forces a serial engine) stores it as `timing_<case>` in the archive, and
+  `FIG0@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
+  the per-order costs (setup excluded; the setup is reported separately).
 
 ## Conventions
 
@@ -339,10 +340,12 @@ moments through a different representation and is validated against the symbolic
   per quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`) holding one `(t, y)`
   pair per case under the case name, the time axis as `t_<case>` (coherence `(2, nt)` with
   `branch = ("+", "-")`, populations `(nt, 2)` with `component = ("P0", "P1")`).
-- Moments are stored as native `.npz` under `output/data/<prefix>/`, one archive per projection
-  (`moments.mat.npz`, `moments.scl.npz`, written by `moments.py`) with one array per case under the
+- Moments are stored as native `.npz` under `output/data/<prefix>/`, one archive per
+  (`method`, projection): `moments.<method>.{mat,scl}.npz` (written by `moments.py`, with
+  `method` = `block_sp`/`symbolic`) with one array per case under the
   case name: the matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the
-  scalar projection `(n_moments,)`.
+  scalar projection `(n_moments,)`.  `-time` adds `timing_<case>`: `(n_orders+1, 3)` =
+  `[order, cpu_s, wall_s]`, order 0 the setup.
 - The block-sparse engine (`moments.py -method block_sp`, `moment/block_sp/`) writes the same schema; its projection is
   inferred by `detect_projection` (single `(d,d)` operator vs `(N,d,d)` list), and the bath
   strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
@@ -351,8 +354,7 @@ moments through a different representation and is validated against the symbolic
   joblib workers (default share the cores over the group's cases,
   `cpu // min(nproc, #cases)`; `-njobs 1` avoids the nested-loky overhead), and
   the CSR phases are always serial.  `check.py` compares
-  `output/data/<prefix>` (block) with
-  `output/data/moments.backup/<prefix>` (symbolic, a local gitignored artifact) by
+  `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory) by
   `||new-ref||/||ref||` per order.
 - **Coding style**: see the workspace `repo-rules` skill.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
@@ -382,14 +384,16 @@ python pade_scan.py --rescan                              # Padé-order scan
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
 ```bash
-python moments.py -method block_sp && python check.py    # 4 cases in parallel (default)
+python moments.py -prefix A-base_line -method block_sp && python check.py
 ```
 
-CPU-time comparison (`A-base_line`, matrix projection, four cases in parallel; writes
-`output/data/A-base_line/cpu_time.txt` and `output/figures/cpu@A-base_line.pdf`):
+CPU-time comparison of the two engines (`A-base_line`, matrix projection; `-time` stores
+the timing in the archives, then writes `output/figures/cpu@A-base_line.pdf`):
 
 ```bash
-python cpu_time.py && python FIG0@cpu_time.py
+python moments.py -prefix A-base_line -time
+python moments.py -prefix A-base_line -method symbolic -time
+python FIG0@cpu_time.py
 ```
 
 CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one

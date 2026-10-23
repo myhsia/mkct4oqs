@@ -13,7 +13,7 @@ Writes ``output/pade_scan.md`` (ranked pairs above ``MAX_ERR_PCT``) and
 """
 # 1. Requirements
 import numpy as np
-import os, sys
+import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 import mre as core
@@ -47,10 +47,10 @@ JSON  = "./output/pade_scan_results.json"
 MD    = "./output/pade_scan.md"
 
 
-def main(rescan = False):
+def main(rescan = False, method = "block_sp"):
     core.run(RUNLIST, OBSERVABLES, JSON, MD,
              n_obs = N_OBS, max_pct = MAX_ERR_PCT, rescan = rescan,
-             dt = DT, tf_factor = TF, solve = SOLVE)
+             dt = DT, tf_factor = TF, solve = SOLVE, method = method)
 
 
 # Define the running demo list
@@ -68,6 +68,13 @@ RUNLIST = [
     "K-linear_quad",
 ]
 if __name__ == "__main__":
-    main(rescan = "--rescan" in sys.argv)
+    ap = argparse.ArgumentParser(description = "Pade-order scan (QHM vs HEOM).")
+    ap.add_argument("--rescan", action = "store_true",
+                    help = "rescan instead of reusing the JSON cache")
+    ap.add_argument("-method", type = str, default = "block_sp",
+                    choices = ["symbolic", "block_sp"],
+                    help = "moment engine to read (default: %(default)s)")
+    args = ap.parse_args()
+    main(rescan = args.rescan, method = args.method)
 
 # %%

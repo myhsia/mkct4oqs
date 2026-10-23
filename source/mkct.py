@@ -3,13 +3,14 @@
 otherwise the scalar autocorrelation when only the scalar moments exist.
 
 For each prefix the mode is chosen by ``resolve_mode``: the matrix GQME when
-``moments.mat.npz`` holds any case (matrix, or both), otherwise the scalar
-path when only ``moments.scl.npz`` holds any case.  With neither, the mode
-falls back to matrix so the moment load raises naturally.
+``moments.<method>.mat.npz`` holds any case (matrix, or both), otherwise the
+scalar path when only ``moments.<method>.scl.npz`` holds any case.  With
+neither, the mode falls back to matrix so the moment load raises naturally.
+``-method`` selects the moment engine (default ``block_sp``).
 """
 # 1. Requirements
 import numpy as np
-import os, sys
+import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from mkct_pade.mkct_solver import MKCT_solver
@@ -38,11 +39,13 @@ Brho0 = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
 ## per-projection engine kwargs.
 DT = 1e-3
 TF = 20
+METHOD = "block_sp"    # moment engine read by default; -method overrides
 MATRIX_SOLVE = dict(conv_domain = "time", pade_backend = "scipy", rtol = 1e-8)
 SCALAR_SOLVE = dict(conv_domain = "frequency")
 
 
-def load_and_solve(params, prefix, name, projection, tf, tfout, dt, **solve_kwargs):
+def load_and_solve(params, prefix, name, projection, tf, tfout, dt, method,
+                   **solve_kwargs):
     """Load the ``projection`` moments for ``name`` and solve the MKCT GQME.
 
     ``tf`` is the calculation end (the solver runs through it so the result can
@@ -50,7 +53,7 @@ def load_and_solve(params, prefix, name, projection, tf, tfout, dt, **solve_kwar
     whose engine truncates the returned ``(t, C)`` to ``t <= tfout``.
     """
     moments = load_moments("./output/data/" + prefix + "/" +
-                           moments_filename(projection))[name]
+                           moments_filename(method, projection))[name]
     solver = MKCT_solver.init(moments, rescale = params["scale"])
     t, C = solver.solve_pade(
         tf           = tf,
@@ -63,16 +66,16 @@ def load_and_solve(params, prefix, name, projection, tf, tfout, dt, **solve_kwar
     return t, C
 
 
-def resolve_mode(prefix: str, cases) -> str:
+def resolve_mode(prefix: str, cases, method: str = METHOD) -> str:
     """Return ``"matrix"`` if any matrix moments exist, else ``"scalar"``.
 
-    Both projections live in one archive (``moments.mat.npz`` /
-    ``moments.scl.npz``) keyed by case.  With neither projection present,
-    return ``"matrix"`` so the moment load raises ``FileNotFoundError``.
+    Both projections of ``method`` live in ``moments.<method>.mat.npz`` /
+    ``moments.<method>.scl.npz`` keyed by case.  With neither projection
+    present, return ``"matrix"`` so the moment load raises ``FileNotFoundError``.
     """
     dirname = "./output/data/" + prefix
     for projection in ("matrix", "scalar"):
-        path = dirname + "/" + moments_filename(projection)
+        path = dirname + "/" + moments_filename(method, projection)
         if os.path.exists(path):
             with np.load(path) as f:
                 if any(c in f.files for c in cases):
@@ -80,7 +83,8 @@ def resolve_mode(prefix: str, cases) -> str:
     return "matrix"
 
 
-def run(prefix: str, names: list, params: dict, T: float, projection: str):
+def run(prefix: str, names: list, params: dict, T: float, projection: str,
+        method: str = METHOD):
     """Solve each case and save its observables in the per-prefix group files.
 
     Both projections save the autocorrelation in ``corr_mkct.npz``; the matrix
@@ -93,7 +97,7 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str):
     corr, pop, cohe, xorr = {}, {}, {}, {}
     for name in names:
         t, C = load_and_solve(params, prefix, name, projection,
-                              TF * T, T, DT, **solve)
+                              TF * T, T, DT, method, **solve)
         # Auto correlation (scalar projection: C is the autocorrelation)
         C_mu = C
         if projection == "matrix":
@@ -126,11 +130,11 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str):
                    identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
 
 
-def main(prefix: str, variants: np.array):
+def main(prefix: str, variants: np.array, method: str = METHOD):
     names  = list(variants)
     params = load_config(prefix)
     T      = parse_xlims(params["xlims"], reorder = True)[0][1]
-    run(prefix, names, params, T, resolve_mode(prefix, names))
+    run(prefix, names, params, T, resolve_mode(prefix, names, method), method)
 
 
 # Define the running demo list
@@ -154,7 +158,12 @@ RUNLIST = [
     "K-linear_quad",
 ]
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description = "MKCT solver.")
+    ap.add_argument("-method", type = str, default = METHOD,
+                    choices = ["symbolic", "block_sp"],
+                    help = "moment engine to read (default: %(default)s)")
+    args = ap.parse_args()
     for prefix in RUNLIST:
-        main(prefix = prefix, variants = VARIANTS)
+        main(prefix = prefix, variants = VARIANTS, method = args.method)
 
 # %%

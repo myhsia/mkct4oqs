@@ -40,7 +40,7 @@ Repository layout
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
 │   ├── moments.py           # compute the moments (-method symbolic or block_sp)
-│   ├── check.py             # compare block_sp (output/data) vs symbolic (data/moments.backup)
+│   ├── check.py             # compare moments.block_sp.* vs moments.symbolic.*
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
 │   ├── sh.py                # surface-hopping reference dynamics (FSSH)
@@ -88,9 +88,11 @@ Two notes on the moment modules:
   linearisation of the quartic bath term.
 
 The moments are stored under `output/data/<prefix>/` in one native `.npz` archive per
-projection (`moments.mat.npz`, `moments.scl.npz`), with one array per case under its case
+engine and projection (`moments.<method>.mat.npz`, `moments.<method>.scl.npz`, with
+`method` = `block_sp`/`symbolic`), with one array per case under its case
 name (qhm/qah/chm/cah): the matrix projection is a complex `(n_moments, d, d)` array and the
 scalar projection a complex `(n_moments,)` array, replacing the former flat-text `.dat` files.
+`moments.py -time` additionally stores `timing_<case>`, the per-order CPU/wall time.
 
 Block-sparse moments
 --------------------
@@ -107,9 +109,9 @@ with joblib; the CSR assembly and iteration remain serial, which bounds the spee
 The block-sparse engine is selected with `python moments.py -method block_sp` (the
 default) for a prefix (e.g. `A-base_line`; Ohmic density, `nohalf = True`,
 `Nmax_Omega = Pade_m + Pade_n + 2`) and writes
-`output/data/<prefix>/moments.{scl,mat}.npz`.
-[`source/check.py`](./source/check.py) compares those against the symbolic method's
-moments, kept under `output/data/moments.backup/<prefix>/`, over all four cases and both
+`output/data/<prefix>/moments.<method>.{scl,mat}.npz`.
+[`source/check.py`](./source/check.py) compares the block-sparse archive with the symbolic
+one in the same directory, over all four cases and both
 projections, using the scale-invariant per-order relative error `||new - ref|| / ||ref||`
 (the meaningful metric for matrix moments, whose entries can be dominated by cancellation).
 The two methods agree to `~1e-7` (harmonic cases) and `~1e-11`–`1e-13`
@@ -135,7 +137,7 @@ The running scripts at the top level are:
 
 ```text
 moments.py         # compute the moments (-method symbolic or block_sp)
-check.py           # compare block_sp (output/data) with symbolic (data/moments.backup)
+check.py           # compare moments.block_sp.* vs moments.symbolic.*
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
 sh.py              # surface-hopping reference dynamics (FSSH)
@@ -259,7 +261,7 @@ lua build.lua --all
 
 `build.lua` accepts the following flags:
 
-- `--clean`:   clean the cached and output files (keeping the symbolic moment reference `output/data/moments.backup/`).
+- `--clean`:   clean the cached and output files.
 - `--moments`: compute the moments (`python moments.py`).
 - `--sh`:      compute the surface-hopping reference dynamics (`python sh.py`; long-running).
 - `--mkct`:    compute populations, coherence, correlations, and plots (`mkct.py`, `FIG3@robustness.py`, `FIG2@reference.py`).
@@ -271,14 +273,15 @@ reference data from the companion repository (`tools/link_heom.sh`), so that the
 available when plotting.
 
 The moment engine is chosen with `-method` (default `block_sp`; the alternative is
-`symbolic`). The old symbolic moments are kept under `output/data/moments.backup/<prefix>/`
-(a local, gitignored copy made with `python moments.py -method symbolic`), and `check.py`
-compares the block-sparse `output/data/<prefix>/moments.{scl,mat}.npz` against them:
+`symbolic`), for a single prefix with `-prefix`. Both engines write into
+`output/data/<prefix>/` (`moments.block_sp.*` and `moments.symbolic.*`), and `check.py`
+compares the two:
 
 ```bash
 cd source
-python moments.py -method block_sp  # block-sparse moments -> output/data/<prefix>/
-python check.py                     # vs output/data/moments.backup/<prefix>/
+python moments.py -prefix A-base_line                  # block-sparse (default)
+python moments.py -prefix A-base_line -method symbolic # symbolic
+python check.py --prefix A-base_line                   # block_sp vs symbolic
 ```
 
 Continuous integration
