@@ -114,9 +114,14 @@ in the dissipaton (square-root ladder) normalisation `Y_n = rho_n / sqrt(prod_k 
 so that a single absolute threshold `ferr` can prune negligible DDOs; the generator is
 assembled from compressed edge lists (no `kron` block temporaries), and
 `ExtendedDEOMSolver.run` marches adaptively in chunks of output points.  For `a2 = 0` the
-hierarchy reduces to the standard linear HEOM.  Validated against qutip at `a2 = 0`
-(1e-10) and against an exact single-oscillator `mesolve` (5.3e-4 -> 2.9e-6 for
-`nmax = 6 -> 22`).
+hierarchy reduces to the standard linear HEOM.  `build_ohmic_bath` keeps qutip's
+conjugate-closed exponents but **refits the amplitudes** (complex least squares) to the
+full correlation function: qutip's `separate=False` coefficients reproduce only the real
+part of `C(t)`, which would drop the dissipative part of the kernel.  The refit recovers
+the full complex `C(t)` (max error ~2e-3 for both the reference and the quadratic bath)
+and leaves no zero-amplitude dissipatons.  Validated against qutip at `a2 = 0`
+(1.9e-5, fit limited) and against an exact single-oscillator `mesolve` (5.3e-4 -> 2.9e-6
+for `nmax = 6 -> 22`).
 
 **Canonical shared pieces.**  `source/reference.py`, `source/config/`, and
 `source/library/{qutils,fsutils,pltools,extended_deom}.py` are versioned **here**.  The public
