@@ -129,6 +129,7 @@ library
 ├── surface_hopping       # surface-hopping reference dynamics (bath, fssh, validation; mash retained unused)
 ├── contfrac_mkct_legacy  # legacy continued-fraction MKCT solver (reference only)
 ├── mre.py                # shared mean relative error against HEOM + Padé-scan core (driver: source/pade_scan.py)
+├── corrmat.py            # basis correlation matrix -> the five observables
 ├── qutils.py             # quantum utilities: Pauli/basis/qubit, commutator, spin-boson model, expectation values, FFT
 ├── fsutils.py            # filesystem/IO: config loading, output writers and loaders
 └── pltools.py            # plotting utilities and xlims parsing
@@ -172,17 +173,18 @@ written by the authors is available on
 The reference dynamics (qutip's `HEOMSolver` for linear coupling, the extended DEOM
 for quadratic coupling) are implemented and documented in the public companion
 repository [`dmrg4oqs`](https://github.com/myhsia/dmrg4oqs); run it
-there and link its `*_heom.npz` into `source/output/data/<prefix>/` with
+there and link its `corrmat_heom.npz` into `source/output/data/<prefix>/` with
 `bash tools/link_heom.sh` before plotting.  Linear coupling uses the standard
 hierarchical equations of motion; polynomial coupling uses the dissipaton
 extension, the extended DEOM of Xu *et al.* and Chen *et al.*  The upstream C++
 reference implementation of that hierarchy is the GitLab repository
 [`moscal2.0`](https://git.lug.ustc.edu.cn/czh123/moscal2.0.git).
 
-The basis correlation matrix of the harmonic (`qhm`) case for the correlation-matrix figures is
-written by the same reference solver: `python reference.py -corrmat` (all prefixes) or
-`-prefix NAME` writes `output/data/<prefix>/corrmat_heom.npz`, which `FIG0@corrmat.py` overlays
-on the first page in dashed black.
+The reference solver writes only the basis correlation matrix of the harmonic case
+(`output/data/<prefix>/corrmat_heom.npz`): `python reference.py` (all prefixes) or
+`-prefix NAME` for one.  The five reported observables are contractions of that matrix, rebuilt by
+the plotting scripts from `source/library/corrmat.py`; `FIG0@corrmat.py` overlays the matrix on its
+first page in dashed black.
 
 Surface-hopping reference dynamics
 ----------------------------------
@@ -214,8 +216,10 @@ MKCT is sensitive to the Padé order `(m, n)` of the memory kernel. The driver
 [`source/pade_scan.py`](./source/pade_scan.py) (core in
 [`source/library/mre.py`](./source/library/mre.py)) scans
 every admissible pair (`m, n >= 2`, `m + n <= N - 2`), scores the reconstructed QHM
-observables against HEOM with the relative error
-`E = sum_obs ||y - y'||_2 / ||y||_2`, and reports the best pairs per config:
+correlation matrix against HEOM with the relative error over its 32 real series (real and
+imaginary parts of the 16 elements, each weighted equally,
+`E = sum_ij [||Re C_ij - Re C'_ij||_2 / ||Re C'_ij||_2 + Im ...]`), and reports the best
+pairs per config:
 
 ```bash
 cd source
@@ -238,11 +242,11 @@ Conventions
   (classical harmonic) and `CAH` (classical anharmonic).
 - The per-case results are saved with `fsutils.save_time` in the schema
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` the
-  surface-hopping method and case (`fssh_<case>`) or `heom` for the reference. The MKCT results are
-  grouped by quantity instead (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`,
-  `corrmat_mkct.npz`), one `(t, y)` pair per case with the time axis as `t_<case>`, written with
-  `fsutils.save_group`; the reference basis correlation matrix is `corrmat_heom.npz` (`qhm` only,
-  from `reference.py -corrmat`).
+  surface-hopping method and case (`fssh_<case>`) or `dmrg_<case>`. The MKCT results are the
+  basis correlation matrix `corrmat_mkct.npz` (matrix path) or the scalar autocorrelation
+  `corr_mkct.npz` (scalar path), one `(t, y)` pair per case with the time axis as `t_<case>`,
+  written with `fsutils.save_group`; the reference matrix is `corrmat_heom.npz` (`qhm`, from
+  `reference.py`).
 
 Building
 --------
@@ -275,7 +279,7 @@ lua build.lua --all
 - `--clean`:   clean the cached and output files.
 - `--moments`: compute the moments (`python moments.py`).
 - `--sh`:      compute the surface-hopping reference dynamics (`python sh.py`; long-running).
-- `--mkct`:    compute populations, coherence, correlations, their reference, and plots (`mkct.py`, `reference.py -corrmat`, `FIG0@corrmat.py`, `FIG4@robustness.py`, `FIG3@reference.py`).
+- `--mkct`:    compute the basis correlation matrix, its reference, and plots (`mkct.py`, `reference.py`, `FIG0@corrmat.py`, `FIG4@robustness.py`, `FIG3@reference.py`).
 - `--push`:    copy the generated figures into `../context/figures/`.
 - `--all`:     run everything (also the default when no flag is given).
 

@@ -8,11 +8,12 @@ from matplotlib import patheffects
 import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from qutils import Pauli, basis, qubit, get_expval_ABrho0
+from corrmat import observables
 from fsutils import (load_config, save_group, load_moments, moments_filename,
-                     load_npz, ensure_dir)
+                     load_group, ensure_dir)
 from pltools import GridPlt, parse_xlims
 from matplotlib.ticker import FuncFormatter
+from mre import N_CORRMAT
 from mkct_pade.mkct_solver import MKCT_solver
 
 
@@ -29,20 +30,10 @@ CASE      = "qhm"
 SCAN_JSON = "./output/pade_scan_results.json"
 # Explicit Padé orders to display (set to None to use the scan rule below).
 PICKS     = [(2, 5), (2, 4), (2, 3)]
-N_OBS     = 6                       # observables in the scan metric
 CAP       = 100.0                   # keep pairs within 100x the best error
 # Colours assigned by accuracy, from most to least accurate.
 COLORS    = ["C2", "C3", "C0", "C4"]
 HEOM_LABEL = r"\ttfamily HEOM"      # legend label for the reference
-
-# Operators and time-zero states (shared with mkct.py).
-X, Y       = Pauli("x"), Pauli("y")
-basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                       basis(2, (1, 0)), basis(2, (1, 1))])
-rho0  = {"0": basis(2, 0, kind = "ketbra"),
-         "x": qubit(theta = 2 * np.pi/3, kind = "ketbra")}
-A     = {"corr": X, "xorr": X}
-Brho0 = {"corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
 
 
 def label(m, n):
@@ -67,7 +58,7 @@ def select_orders(rows):
     bounded = [r for r in rows if r["E"] <= CAP * rows[0]["E"]]
     idx = sorted({0, len(bounded) // 2, len(bounded) - 1})
     return [(bounded[i]["m"], bounded[i]["n"],
-             bounded[i]["E"] / N_OBS * 100.0) for i in idx]
+             bounded[i]["E"] / N_CORRMAT * 100.0) for i in idx]
 
 
 def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
@@ -94,9 +85,8 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
             rtol         = 1e-8
         )
         # Auto correlation (normalised at t = 0) and cross correlation
-        C_mu  = get_expval_ABrho0(Ct, A["corr"], Brho0["corr"], basis_list)
-        C_mu /= C_mu[0]
-        C_x   = get_expval_ABrho0(Ct, A["xorr"], Brho0["xorr"], basis_list)
+        obs   = observables(Ct)
+        C_mu, C_x = obs["corr"], obs["xorr"]
         key   = f"{m}/{n}"
         corr[key], xorr[key] = (t, C_mu), (t, C_x)
         series.append((label(m, n), t, C_mu, C_x))
@@ -115,8 +105,9 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     grid (left) beside the reference-scenario error matrix and its colour bar
     (right, square on top with the colour map beneath)."""
     d = "./output/data/" + prefix + "/"
-    th, Cmuh = load_npz(d + "corr_heom.npz")
-    _, Cxh   = load_npz(d + "xorr_heom.npz")
+    th, Ch   = load_group(d + "corrmat_heom.npz")[0]["qhm"]
+    obs      = observables(Ch)
+    Cmuh, Cxh = obs["corr"], obs["xorr"]
     # HEOM first so it is drawn underneath, then the coloured Padé orders.
     results = {HEOM_LABEL: (th, Cmuh, Cxh)}
     styles  = {HEOM_LABEL: ("k", "-", 1.2, 1.0)}
@@ -177,14 +168,14 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         for sp in ax_h.spines.values():
             sp.set_zorder(10)
         cax  = fig.add_subplot(gs_r[1])
-        vmin, vmax = GridPlt.log_range(rows, N_OBS)
+        vmin, vmax = GridPlt.log_range(rows, N_CORRMAT)
         # The scan saturates (pure colormap-top) beyond keep_m; crop those
         # columns (plus two) so the colour scale resolves the informative region.
         sat = 10.0 ** vmax
         keep_m = max(r["m"] for r in rows
                      if np.isfinite(r["E"])
-                     and r["E"] / N_OBS * 100.0 <= sat)
-        pcm = GridPlt.matrix_panel(ax_h, rows, vmin, vmax, N_OBS,
+                     and r["E"] / N_CORRMAT * 100.0 <= sat)
+        pcm = GridPlt.matrix_panel(ax_h, rows, vmin, vmax, N_CORRMAT,
                                    xmax = keep_m + 3.5)
         ax_h.set_aspect("equal")
         ax_h.set_anchor("N")
@@ -255,7 +246,7 @@ def main(prefix = PREFIX, case = CASE, method = "block_sp"):
     if PICKS is None:
         picks = select_orders(rows)
     else:
-        err = {(r["m"], r["n"]): r["E"] / N_OBS * 100.0 for r in rows}
+        err = {(r["m"], r["n"]): r["E"] / N_CORRMAT * 100.0 for r in rows}
         picks = [(m, n, err[(m, n)]) for m, n in PICKS]
     xlims, series = compute(prefix, case, picks, method)
     plot(prefix, xlims, series, picks, rows,
