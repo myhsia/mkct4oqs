@@ -137,7 +137,7 @@ def main(prefix: str):
     if os.path.exists(ref_path):
         ref_series, _ = load_group(ref_path)
         ref = ref_series.get("qhm")
-        ref_label = r"\ttfamily EXTDEOM" if params["quadratic"] \
+        ref_label = r"\ttfamily extDEOM" if params["quadratic"] \
             else r"\ttfamily HEOM"
     ensure_dir("./output/figures")
     with PdfPages("./output/figures/corrmat@" + prefix + ".pdf") as pdf:
