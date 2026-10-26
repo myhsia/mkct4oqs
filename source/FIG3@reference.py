@@ -1,7 +1,7 @@
 # %%
 """Consolidated reference-scenario comparison figure.
 
-Unlike the per-method PDFs of ``FIG3@robustness.py``, the reference scenario is drawn
+Unlike the per-method PDFs of ``FIG4@robustness.py``, the reference scenario is drawn
 as one figure comparing the methods within each bath family:
 
   page 1  the quantum-bath legend bar  (QHM/QAH for MKCT and FSSH, plus HEOM);
@@ -27,7 +27,7 @@ from fsutils import load_config, ensure_dir, load_npz, load_group
 
 
 # Case style (colour, linewidth, alpha) and method style (linestyle).  The
-# four case colours mirror ``FIG3@robustness.py``'s VARIANTS; the linestyle is the method.
+# four case colours mirror ``FIG4@robustness.py``'s VARIANTS; the linestyle is the method.
 CASE_STYLE = {
     "qhm":  ("C3", 1.5, 1.0),
     "qah":  ("C0", 1.5, 1.0),
@@ -39,7 +39,7 @@ METHOD_LS = {"mkct": "-", "fssh": "--", "heom": "-"}
 # Each body overlays one bath family across the available methods; the reference
 # exists for the quantum harmonic case only, so it enters the quantum body alone.
 # (This figure covers the linear reference scenario, so its reference is the
-# standard HEOM; the quadratic K panel legend is built by ``FIG3@robustness.py``.)
+# standard HEOM; the quadratic K panel legend is built by ``FIG4@robustness.py``.)
 COMPARE_GROUPS = [
     ("quantum",   [("heom", "qhm"),
                    ("mkct", "qhm"), ("mkct", "qah"),

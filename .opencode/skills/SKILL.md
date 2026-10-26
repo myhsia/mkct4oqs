@@ -20,7 +20,12 @@ Project-specific figure layout:
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
   A cut (two-window) config is analogous: page 1 the bar and pages 2–6 the legend-free bodies
   (population; auto; cross; coherence+; coherence−).
-  The reference scenario (`A-base_line`) is instead consolidated by `FIG2@reference.py` into the single
+  The basis correlation matrix of the matrix path is drawn separately by `FIG0@corrmat.py`
+  (`corrmat@<prefix>.pdf`, one page per case: the 4x4 elements `C_ij(t)` with real blue and
+  imaginary red, full calculated window `[0, tf]`, common y-range -1/0/1 a hair beyond, no
+  legend bar); the `qhm` page overlays the HEOM/extDEOM reference in dashed black
+  (`corrmat_heom.npz`, from `python reference.py -corrmat`, harmonic bath only).
+  The reference scenario (`A-base_line`) is instead consolidated by `FIG3@reference.py` into the single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
   quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
   for CHM/CAH), pages 5–6 the two coherence bodies, page 7 the bath kernels (colour = case, linestyle =
@@ -214,8 +219,8 @@ Building on the four cases above, the moment library now supports:
 The FSSH reference is implemented and documented in the separate public
 [`sh4oqs`](https://github.com/myhsia/sh4oqs) repository; its `*_fssh_*.npz` data is linked into
 `source/output/data/<prefix>/` by `source/tools/link_sh.sh`.  The comparison figures stay here:
-`FIG3@robustness.py` overlays `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM), and the reference
-scenario is consolidated by `FIG2@reference.py` (see the figure layout note above, `compare@`).
+`FIG4@robustness.py` overlays `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM), and the reference
+scenario is consolidated by `FIG3@reference.py` (see the figure layout note above, `compare@`).
 
 ### 5. Padé-order optimization
 
@@ -229,7 +234,7 @@ admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
 markdown gives the worst-to-best ranking per config above a `1e3 %` mean-error cutoff (the JSON keeps
 every pair, recording infeasible (singular) ones as `null`). The reference-scenario error matrix is drawn in `fig:pade` by
-`FIG1@pade_conv.py`. The six observables are the real parts of the two populations and of the
+`FIG2@pade_conv.py`. The six observables are the real parts of the two populations and of the
 autocorrelation and cross-correlation functions, plus the imaginary parts of the latter two, each
 compared as a real series over the full `[0, tf]`.
 
@@ -250,12 +255,12 @@ $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$, $\eta_n^\text c(0
 $n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`,
 `eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). The generic `GridPlt.semilog_page`
 (`pltools.py`) draws a semilog page, with the values (including the $n{=}0$ divergence
-arrow) supplied by the caller; `FIG2@reference.py` renders it as page 7 of `compare@A-base_line.pdf`,
+arrow) supplied by the caller; `FIG3@reference.py` renders it as page 7 of `compare@A-base_line.pdf`,
 which the manuscript includes in the appendix.
 
 ### 7. Padé-convergence figure
 
-[`./source/FIG1@pade_conv.py`](./source/FIG1@pade_conv.py) solves the QHM GQME for the reference scenario at
+[`./source/FIG2@pade_conv.py`](./source/FIG2@pade_conv.py) solves the QHM GQME for the reference scenario at
 orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None, the best-ranked
 pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
 and not ordered by moment count), saves
@@ -327,7 +332,7 @@ moments through a different representation and is validated against the symbolic
   Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
   one-time construction) and then `(order, cpu, wall)` after each order; `moments.py -time`
   (which forces a serial engine) stores it as `timing_<case>` in the archive, and
-  `FIG0@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
+  `FIG1@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
   the per-order costs (setup excluded; the setup is reported separately).
 
 ## Conventions
@@ -340,9 +345,11 @@ moments through a different representation and is validated against the symbolic
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`),
   for the per-case data (surface hopping, HEOM); the MKCT results use `fsutils.save_group`, one archive
-  per quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`) holding one `(t, y)`
-  pair per case under the case name, the time axis as `t_<case>` (coherence `(2, nt)` with
-  `branch = ("+", "-")`, populations `(nt, 2)` with `component = ("P0", "P1")`).
+  per quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`,
+  `corrmat_mkct.npz`) holding one `(t, y)` pair per case under the case name, the time axis as
+  `t_<case>` (coherence `(2, nt)` with
+  `branch = ("+", "-")`, populations `(nt, 2)` with `component = ("P0", "P1")`, the basis
+  correlation matrix `(nt, 4, 4)` with `branch = component = ("00", "01", "10", "11")`).
 - Moments are stored as native `.npz` under `output/data/<prefix>/`, one archive per
   (`method`, projection): `moments.<method>.{mat,scl}.npz` (written by `moments.py`, with
   `method` = `block_sp`/`symbolic`) with one array per case under the
@@ -363,8 +370,8 @@ moments through a different representation and is validated against the symbolic
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified
-  `mkct_pade/mkct_solver.py`.  A **scalar-only** prefix is drawn by `FIG3@robustness.py` /
-  `FIG2@reference.py` as a reduced one-page autocorrelation figure (one full-height Re/Im row), dropping the
+  `mkct_pade/mkct_solver.py`.  A **scalar-only** prefix is drawn by `FIG4@robustness.py` /
+  `FIG3@reference.py` as a reduced one-page autocorrelation figure (one full-height Re/Im row), dropping the
   population/coherence/cross pages that lack data.
 - `mkct.py` uses a shared `DT = 1e-3` and `TF = 20`: it solves to `tf = TF * xlims[0][1]` and outputs
   `[0, xlims[0][1]]`; both engines truncate the result to `tfout` (the scalar engine runs the convolution to
@@ -373,14 +380,16 @@ moments through a different representation and is validated against the symbolic
 - **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
   `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims[0][1]` is the calculation/output time `tfout`
   (`mkct.py`), so enlarging a window needs re-running those drivers, shrinking
-  only needs the plotting scripts (`FIG3@robustness.py` / `FIG2@reference.py`).
+  only needs the plotting scripts (`FIG4@robustness.py` / `FIG3@reference.py`).
 
 ## Workflows and validation
 
 ```bash
 python moments.py && python mkct.py
-python FIG3@robustness.py && python FIG2@reference.py     # per-method + reference-scenario figures
-python FIG1@pade_conv.py                                  # Padé-convergence figure (QHM)
+python reference.py -corrmat                              # reference C(t) for the qhm overlay
+python FIG0@corrmat.py                                    # basis correlation matrix C_ij(t)
+python FIG4@robustness.py && python FIG3@reference.py     # per-method + reference-scenario figures
+python FIG2@pade_conv.py                                  # Padé-convergence figure (QHM)
 python pade_scan.py --rescan                              # Padé-order scan
 ```
 
@@ -396,7 +405,7 @@ the timing in the archives, then writes `output/figures/cpu@A-base_line.pdf`):
 ```bash
 python moments.py -prefix A-base_line -time
 python moments.py -prefix A-base_line -method symbolic -time
-python FIG0@cpu_time.py
+python FIG1@cpu_time.py
 ```
 
 CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one

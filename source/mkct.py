@@ -27,14 +27,15 @@ P_list     = [basis(2, 0, kind = "ketbra"),
 # Basis: |0><0|, |0><1|, |1><0|, |1><1|
 basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
                        basis(2, (1, 0)), basis(2, (1, 1))])
+BASIS      = ("00", "01", "10", "11")   # labels of basis_list, both axes of C_ij
 ## 2.2 Matrix path: initial system density matrices
-rho0  = {"0": basis(2, 0, kind = "ketbra"),
-         "x": qubit(theta = 2 * np.pi/3, kind = "ketbra")}
+rho0       = {"0": basis(2, 0, kind = "ketbra"),
+              "x": qubit(theta = 2 * np.pi/3, kind = "ketbra")}
 ## 2.3 Matrix path: measured operator A and time-zero state Brho0  ->  <A(t) B(0)>
-A     = {"pop": P_list, "+": Pauli("+"), "-": Pauli("-"),
-         "corr": X,     "xorr": X}
-Brho0 = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
-         "corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
+A          = {"pop": P_list, "+": Pauli("+"), "-": Pauli("-"),
+              "corr": X,     "xorr": X}
+Brho0      = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
+              "corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
 ## 2.4 Solver settings: a shared time step and calculation-time factor, plus the
 ## per-projection engine kwargs.
 DT = 1e-3
@@ -88,19 +89,22 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
     """Solve each case and save its observables in the per-prefix group files.
 
     Both projections save the autocorrelation in ``corr_mkct.npz``; the matrix
-    projection additionally saves the populations, the two coherences and the
-    cross-correlation in ``pop_mkct.npz``, ``cohe_mkct.npz`` and
-    ``xorr_mkct.npz``.  Each file holds one ``(t, y)`` pair per case under the
-    case name, so every case keeps its own time axis.
+    projection additionally saves the populations, the two coherences, the
+    cross-correlation, and the full basis correlation matrix in ``pop_mkct.npz``,
+    ``cohe_mkct.npz``, ``xorr_mkct.npz`` and ``corrmat_mkct.npz``.  Each file
+    holds one ``(t, y)`` pair per case under the case name, so every case keeps
+    its own time axis.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
-    corr, pop, cohe, xorr = {}, {}, {}, {}
+    corr, pop, cohe, xorr, cmat = {}, {}, {}, {}, {}
     for name in names:
         t, C = load_and_solve(params, prefix, name, projection,
                               TF * T, T, DT, method, **solve)
         # Auto correlation (scalar projection: C is the autocorrelation)
         C_mu = C
         if projection == "matrix":
+            # Full basis correlation matrix C_ij(t) in the basis_list order
+            cmat[name] = (t, C)
             # Populations: via autocorrelation C(t)
             P = np.zeros((len(t), 2), dtype = np.complex128)
             for i in range(2):
@@ -128,6 +132,9 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
                    branch = ("+", "-"), compress = True)
         save_group(xorr, d, "xorr_mkct.npz",
                    identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
+        save_group(cmat, d, "corrmat_mkct.npz",
+                   identifier = r"$\mathcal{C}(t)$",
+                   branch = BASIS, component = BASIS, compress = True)
 
 
 def main(prefix: str, variants: np.array, method: str = METHOD):

@@ -51,7 +51,21 @@ scripts in `./source`:
   `moments.symbolic.{scl,mat}.npz` in the same directory, over the four cases and both
   projections, using the scale-invariant per-order relative error; both archives are made
   with `python moments.py -prefix <p>` (one per `-method`).
-- `FIG0@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
+- `FIG0@corrmat.py` — the basis correlation matrix of the matrix path: reads
+  `output/data/<prefix>/corrmat_mkct.npz` (written by `mkct.py`) and draws the 4x4 grid of
+  `C_ij(t)` elements, real (blue) and imaginary (red), one page per case, as
+  `output/figures/corrmat@<prefix>.pdf` (the supporting-information figure style of the
+  tensorial MKCT); prefixes without the archive are skipped.  Each panel carries its
+  `C_ij(t)` tag in the same rounded box as the `\Re`/`\Im` tags, at the south-east corner.
+  The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
+  y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
+  y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
+  full computed window `[0, xlims[0][1]]`, not the cut of the dynamics figures.  The `qhm`
+  page (the first) additionally overlays the HEOM/extDEOM reference `C(t)`
+  (`corrmat_heom.npz`, from
+  `reference.py -corrmat`) in dashed black when that archive exists; the other pages stay
+  MKCT-only.  `-prefix NAME` restricts the run to one config.
+- `FIG1@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
   (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
   body; colour = case, marker = engine).  It reads the `timing_<case>` arrays of
   `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz`, produced by
@@ -64,9 +78,11 @@ scripts in `./source`:
   (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic}` selects the engine
   (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  Both paths solve
   via the unified `mkct_pade/mkct_solver.py`.  The results are written as one group archive per
-  quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`), each holding one
-  `(t, y)` pair per case under the case name, the time axis as `t_<case>` (populations as `(nt, 2)`
-  with `component = ("P0", "P1")`, coherence as `(2, nt)` with `branch = ("+", "-")`), via
+  quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`,
+  `corrmat_mkct.npz`), each holding one `(t, y)` pair per case under the case name, the time axis
+  as `t_<case>` (populations as `(nt, 2)` with `component = ("P0", "P1")`, coherence as `(2, nt)`
+  with `branch = ("+", "-")`, the basis correlation matrix as `(nt, 4, 4)` with
+  `branch = component = ("00", "01", "10", "11")` for the two axes), via
   `fsutils.save_group`; the scalar path writes only `corr_mkct.npz`.
 - `pade_scan.py` — Padé-order scan driver (QHM vs HEOM): owns the `RUNLIST`, the operator
   tables, the solver settings and the output paths, and calls `mre.py::run` to score
@@ -74,9 +90,9 @@ scripts in `./source`:
 - Surface-hopping reference: implemented and documented in the companion `sh4oqs`
   repository; its `*_fssh_*.npz` data is linked into `source/output/data/<prefix>/` by
   `source/tools/link_sh.sh` for the comparison figures.
-- `FIG3@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
+- `FIG4@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
   `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
-  `FIG2@reference.py`).  A **scalar-only** prefix
+  `FIG3@reference.py`).  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - `FIG5@sh_gap.py` — `output/figures/shgap.pdf`: mean relative error of MKCT, MASH and FSSH
@@ -86,14 +102,14 @@ scripts in `./source`:
   (`N`, spectral cutoff, `dt`, statistics, and all combined), from the labelled runs
   `pop_mash_<case>_<label>.npz`; the flat curve documents that the residual is not a convergence
   artefact.
-- `FIG2@reference.py` — the consolidated reference-scenario comparison figure
+- `FIG3@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
   page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
   body (MKCT and FSSH for `chm`/`cah`); pages 5–6 the two coherence± bodies; page 7 the bath kernels.
   Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
   legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A scalar-only prefix
   gets a reduced one-page MKCT-autocorrelation figure instead.
-- `FIG1@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
+- `FIG2@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
   range), solves the QHM GQME at those orders, saves
@@ -122,6 +138,14 @@ the full complex `C(t)` (max error ~2e-3 for both the reference and the quadrati
 and leaves no zero-amplitude dissipatons.  Validated against qutip at `a2 = 0`
 (1.9e-5, fit limited) and against an exact single-oscillator `mesolve` (5.3e-4 -> 2.9e-6
 for `nmax = 6 -> 22`).
+
+`reference.py -corrmat` writes only the basis correlation matrix of the harmonic (`qhm`)
+case — `output/data/<prefix>/corrmat_heom.npz`, one `(t, C)` pair under `qhm` with
+`C(0) = I` — by propagating the four basis units `phi_k^dagger` and measuring the four
+`phi_j` (the engine follows the coupling: HEOM, or the extended DEOM when `quadratic`);
+`-prefix NAME` restricts it to one config.  It does **not** rewrite the `*_heom.npz`
+observables, so the linked reference data stay intact.  The other three cases have no
+harmonic reference, which is why only `qhm` is computed.
 
 **Canonical shared pieces.**  `source/reference.py`, `source/config/`, and
 `source/library/{qutils,fsutils,pltools,extended_deom}.py` are versioned **here**.  The public
@@ -187,7 +211,7 @@ Library in `./source/library`:
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
   `xlims[0][1]` is the calculation/output time `tfout` used by `mkct.py`, so
   **enlarging** a window requires re-running those drivers, whereas **shrinking** it only requires
-  re-running `FIG3@robustness.py`.
+  re-running `FIG4@robustness.py`.
 - **`mkct.py` time settings.** `DT = 1e-3` and `TF = 20` are shared by both paths; the solver runs to
   `tf = TF * xlims[0][1]` so the frequency-domain result settles, and the output is truncated to
   `[0, xlims[0][1]]`. `load_and_solve(params, prefix, name, projection, tf, tfout, dt)` passes both ends to
@@ -228,17 +252,24 @@ Library in `./source/library`:
   `epsilon` (bias) and `Delta` (tunnelling) match the paper symbols.
 - **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `I-weak_coupling` uses
   `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
-- **Figure colours** (`FIG3@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
+- **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Figure side labels** (`library/pltools.py`): the left/right y-labels and the K-population split texts
   are pinned by their **baseline** at `GridPlt.LABEL_BASE_PT` (10.3 pt) from the spine, via
   `_pin_ylabel`/`_pin_text` + `set_label_coords` (never measured by ink); matplotlib's
   `fig.align_ylabels` is not used, so a descender (e.g. a subscript `y`) cannot shift the label.
+- **Figure line caps** (`library/pltools.py`): solid caps stay `round`; dashed/dotted caps are
+  also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
+  linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
+  width as a plain butt-cap one instead of being eaten by the protruding caps.
 - **Output schema**: the per-case results (surface hopping, HEOM) are written with `fsutils.save_time`
   as `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` =
   `fssh_<case>`/`mash_<case>` or `heom`.  The MKCT results are grouped by quantity instead
   (`<quantity>_mkct.npz`, see `mkct.py`), one `(t, y)` pair per case with the time axis as
-  `t_<case>`, written and read with `fsutils.save_group`/`load_group`.
+  `t_<case>`, written and read with `fsutils.save_group`/`load_group`; `corrmat_mkct.npz` stores
+  the matrix-valued `y = C(t)` of shape `(nt, 4, 4)` with `branch`/`component` labelling its two
+  axes, and the reference `corrmat_heom.npz` (`reference.py -corrmat`) stores the same object for
+  the `qhm` case only.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
@@ -255,8 +286,10 @@ Standard pipeline (order matters so references exist before plotting):
 ```bash
 python moments.py          # 1. moments
 python mkct.py             # 2. MKCT solve (matrix, else scalar)
-python FIG3@robustness.py  # 3. per-method figures (mkct@ / fssh@)
-python FIG2@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
+python reference.py -corrmat  # 3. reference C(t) for the qhm overlay
+python FIG0@corrmat.py     #    basis correlation matrix C_ij(t) (corrmat@)
+python FIG4@robustness.py  #    per-method figures (mkct@ / fssh@)
+python FIG3@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct --push`).
@@ -274,7 +307,7 @@ CPU-time benchmark of the two engines (same archives, `-time`):
 ```bash
 python moments.py -prefix A-base_line -time
 python moments.py -prefix A-base_line -method symbolic -time
-python FIG0@cpu_time.py            # -> output/figures/cpu@A-base_line.pdf
+python FIG1@cpu_time.py            # -> output/figures/cpu@A-base_line.pdf
 ```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
@@ -292,7 +325,7 @@ Padé-convergence figure for the reference scenario (QHM at three scan-selected 
 writes `output/figures/pade@A-base_line.pdf`:
 
 ```bash
-python FIG1@pade_conv.py
+python FIG2@pade_conv.py
 ```
 
 ## Manuscript (`./context`)
@@ -332,7 +365,7 @@ on the left and the autocorrelation/cross-correlation Re/Im 2×2 grid on the rig
 no legend; plain `reim4gridplt` without `pop_lines`). A cut (two-window) PDF is analogous: page 1 the
 legend bar and pages 2–6 the legend-free bodies (population; auto; cross; coherence+; coherence−). The
 reference scenario (`A-base_line`) is instead consolidated by
-`FIG2@reference.py` into the single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
+`FIG3@reference.py` into the single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
 the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus MKCT and FSSH for QHM/QAH),
 page 4 the **classical-family body** (MKCT and FSSH for CHM/CAH), pages 5–6 the two **coherence±
 bodies**, page 7 the **bath kernels**. Colour encodes the case and linestyle the method (MKCT solid,
@@ -342,11 +375,13 @@ legend-free body (page 2); the reference scenario is included via `\comparepage{
 quantum body (page 3), classical body (page 4), legend (page 2), and the appendix bath-kernel figure
 reads page 7 of `compare@A-base_line.pdf`; the quadratic coupling (`K`, cut) is a single-column
 float (`\legendbar` + pages 2–4), and each `B`–`J` robustness scenario a single-column `\benchfig`
-(`mkct@` only); all copies live in `context/figures/`. The Padé-convergence figure (`FIG1@pade_conv.py`)
+(`mkct@` only); all copies live in `context/figures/`. The Padé-convergence figure (`FIG2@pade_conv.py`)
 reuses the same bar + body layout for the reference scenario, overlaying the Padé orders with HEOM, as
 `pade@A-base_line.pdf` (page 1 the bar, page 2 the correlations beside the square reference-scenario
-error matrix, best pair starred and selected orders circled).  Float placement and labels follow the
-workspace `repo-rules` skill.
+error matrix, best pair starred and selected orders circled).  The basis-correlation figure
+(`FIG0@corrmat.py`) uses its own `4x4`-element layout (one page per case; `C_ij(t)` real blue,
+imaginary red) and is not part of the method-comparison float family.  Float placement and labels
+follow the workspace `repo-rules` skill.
 
 **Writing style.**
 - Name scenarios by physical descriptions, not config codes; put the real parameter values
