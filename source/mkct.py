@@ -1,5 +1,5 @@
 # %%
-"""MKCT driver: matrix correlations and dynamics when the matrix moments exist,
+"""MKCT driver: the basis correlation matrix when the matrix moments exist,
 otherwise the scalar autocorrelation when only the scalar moments exist.
 
 For each prefix the mode is chosen by ``resolve_mode``: the matrix GQME when
@@ -7,6 +7,12 @@ For each prefix the mode is chosen by ``resolve_mode``: the matrix GQME when
 scalar path when only ``moments.<method>.scl.npz`` holds any case.  With
 neither, the mode falls back to matrix so the moment load raises naturally.
 ``-method`` selects the moment engine (default ``block_sp``).
+
+Only the correlation matrix is stored (``corrmat_mkct.npz``, one ``(t, C)``
+pair per case with ``C(0) = I``); the populations, coherences and
+auto-/cross-correlations are contractions of ``C`` and are rebuilt by the
+plotting and comparison scripts from ``library/corrmat.py``.  A scalar-only
+prefix keeps its single autocorrelation in ``corr_mkct.npz``.
 """
 # 1. Requirements
 import numpy as np
@@ -14,29 +20,13 @@ import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from mkct_pade.mkct_solver import MKCT_solver
-from qutils import Pauli, basis, qubit, get_expval_ABrho0
+from corrmat import BASIS
 from pltools import parse_xlims
 from fsutils import load_config, save_group, load_moments, moments_filename
 
 
 # 2. Common configurations
-## 2.1 Matrix path: basis operators
-X, Y       = Pauli("x"), Pauli("y")
-P_list     = [basis(2, 0, kind = "ketbra"),
-              basis(2, 1, kind = "ketbra")]
-# Basis: |0><0|, |0><1|, |1><0|, |1><1|
-basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                       basis(2, (1, 0)), basis(2, (1, 1))])
-BASIS      = ("00", "01", "10", "11")   # labels of basis_list, both axes of C_ij
-## 2.2 Matrix path: initial system density matrices
-rho0       = {"0": basis(2, 0, kind = "ketbra"),
-              "x": qubit(theta = 2 * np.pi/3, kind = "ketbra")}
-## 2.3 Matrix path: measured operator A and time-zero state Brho0  ->  <A(t) B(0)>
-A          = {"pop": P_list, "+": Pauli("+"), "-": Pauli("-"),
-              "corr": X,     "xorr": X}
-Brho0      = {"pop": rho0["0"], "+": rho0["0"], "-": rho0["0"],
-              "corr": X @ rho0["0"], "xorr": Y @ rho0["x"]}
-## 2.4 Solver settings: a shared time step and calculation-time factor, plus the
+## 2.1 Solver settings: a shared time step and calculation-time factor, plus the
 ## per-projection engine kwargs.
 DT = 1e-3
 TF = 20
@@ -86,55 +76,30 @@ def resolve_mode(prefix: str, cases, method: str = METHOD) -> str:
 
 def run(prefix: str, names: list, params: dict, T: float, projection: str,
         method: str = METHOD):
-    """Solve each case and save its observables in the per-prefix group files.
+    """Solve each case and save its correlation archive.
 
-    Both projections save the autocorrelation in ``corr_mkct.npz``; the matrix
-    projection additionally saves the populations, the two coherences, the
-    cross-correlation, and the full basis correlation matrix in ``pop_mkct.npz``,
-    ``cohe_mkct.npz``, ``xorr_mkct.npz`` and ``corrmat_mkct.npz``.  Each file
-    holds one ``(t, y)`` pair per case under the case name, so every case keeps
-    its own time axis.
+    The matrix projection writes ``corrmat_mkct.npz``: one ``(t, C)`` pair per
+    case under the case name, with ``C`` the ``(nt, 4, 4)`` basis correlation
+    matrix in the ``basis_list`` order and its two axes labelled by ``BASIS``.
+    The scalar projection writes its autocorrelation in ``corr_mkct.npz``.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
-    corr, pop, cohe, xorr, cmat = {}, {}, {}, {}, {}
+    corr, cmat = {}, {}
     for name in names:
         t, C = load_and_solve(params, prefix, name, projection,
                               TF * T, T, DT, method, **solve)
-        # Auto correlation (scalar projection: C is the autocorrelation)
-        C_mu = C
         if projection == "matrix":
-            # Full basis correlation matrix C_ij(t) in the basis_list order
             cmat[name] = (t, C)
-            # Populations: via autocorrelation C(t)
-            P = np.zeros((len(t), 2), dtype = np.complex128)
-            for i in range(2):
-                P[:, i] = get_expval_ABrho0(C, A["pop"][i], Brho0["pop"],
-                                            basis_list)
-            pop[name] = (t, P.real)
-            # Coherence: the two branches, stacked on the leading axis
-            cohe[name] = (t, np.stack([
-                get_expval_ABrho0(C, A["+"], Brho0["+"], basis_list),
-                get_expval_ABrho0(C, A["-"], Brho0["-"], basis_list)]))
-            # Auto correlation (Matrix projection)
-            C_mu = get_expval_ABrho0(C, A["corr"], Brho0["corr"], basis_list)
-            C_mu = C_mu / C_mu[0]
-            # Cross correlation
-            xorr[name] = (t, get_expval_ABrho0(C, A["xorr"], Brho0["xorr"],
-                                               basis_list))
-        corr[name] = (t, C_mu)
+        else:
+            corr[name] = (t, C)
     d = "./output/data/" + prefix
-    save_group(corr, d, "corr_mkct.npz", identifier = "⟨μ(t)μ(0)⟩",
-               compress = True)
     if projection == "matrix":
-        save_group(pop,  d, "pop_mkct.npz",  identifier = "P",
-                   component = ("P0", "P1"), compress = True)
-        save_group(cohe, d, "cohe_mkct.npz", identifier = "S",
-                   branch = ("+", "-"), compress = True)
-        save_group(xorr, d, "xorr_mkct.npz",
-                   identifier = "⟨Sx(t)Sy(0)⟩", compress = True)
         save_group(cmat, d, "corrmat_mkct.npz",
                    identifier = r"$\mathcal{C}(t)$",
                    branch = BASIS, component = BASIS, compress = True)
+    else:
+        save_group(corr, d, "corr_mkct.npz", identifier = "⟨μ(t)μ(0)⟩",
+                   compress = True)
 
 
 def main(prefix: str, variants: np.array, method: str = METHOD):

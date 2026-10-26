@@ -4,6 +4,7 @@ import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
+from corrmat import observables
 from fsutils import load_config, ensure_dir, load_npz, load_group
 
 
@@ -18,9 +19,9 @@ VARIANTS = {
     "heom": ("k",  "-", 1.2, 1.0),
 }
 
-# Groups drawn per prefix.  MKCT reads the grouped ``<quantity>_mkct.npz``
-# archives (one array per case); FSSH, MASH and HEOM keep per-case files,
-# selected by display name -> npz file suffix.
+# Groups drawn per prefix.  MKCT and HEOM are rebuilt from their ``corrmat_*``
+# archives; FSSH and MASH keep per-quantity group archives, selected by display
+# name -> npz file suffix.
 GROUPS = ["mkct", "fssh", "mash"]
 SUFFIX = {
     "fssh": {"qhm": "fssh_qhm", "qah": "fssh_qah",
@@ -39,47 +40,38 @@ def _load(d: str, group: str, names: list) -> dict:
     """Load the observables that exist for one group, per case.
 
     Returns ``{name: {quantity: (t, y, ylim)}}`` (``pop`` as ``(t, y)``).
-    The MKCT group reads the four ``<quantity>_mkct.npz`` archives (one
-    ``(t, y)`` pair per case, each with its own ``t``); the HEOM reference
-    (drawn with both groups) and the FSSH data keep one file per case
-    (``<quantity>_heom.npz`` and ``<quantity>_fssh_<case>.npz``).
+    The MKCT group reads ``corrmat_mkct.npz`` and the HEOM reference
+    ``corrmat_heom.npz`` (one physical reference, drawn for every case), both
+    contracted to the five observables with ``corrmat.observables``; the FSSH
+    and MASH data keep one archive per quantity (``<quantity>_<group>.npz``).
     """
     out = {n: {} for n in names}
     if group == "mkct":
-        series = {}
-        for q in ("pop", "cohe", "corr", "xorr"):
-            path = d + q + "_mkct.npz"
-            if not os.path.exists(path):
-                continue
-            data, _ = load_group(path)
-            for n, pair in data.items():
-                series.setdefault(n, {})[q] = pair
-        for n in names:
-            rec = series.get(n, {})
-            if "xorr" in rec:
-                out[n]["xorr"] = (*rec["xorr"], YLIMS["xorr"])
-            if "cohe" in rec:
-                t, cohe = rec["cohe"]
-                out[n]["cohe+"] = (t, cohe[0], YLIMS["cohe+"])
-                out[n]["cohe-"] = (t, cohe[1], YLIMS["cohe-"])
-            if "corr" in rec:
-                out[n]["corr"] = (*rec["corr"], YLIMS["corr"])
-            if "pop" in rec:
-                out[n]["pop"] = rec["pop"]
-        # The HEOM reference stays one file per quantity.
+        path = d + "corrmat_mkct.npz"
+        if os.path.exists(path):
+            series, _ = load_group(path)
+            for n, (t, C) in series.items():
+                obs = observables(C)
+                out[n]["xorr"] = (t, obs["xorr"], YLIMS["xorr"])
+                out[n]["cohe+"] = (t, obs["cohe+"], YLIMS["cohe+"])
+                out[n]["cohe-"] = (t, obs["cohe-"], YLIMS["cohe-"])
+                out[n]["corr"] = (t, obs["corr"], YLIMS["corr"])
+                out[n]["pop"] = (t, obs["pop"].real)
+        # The HEOM reference stays one archive of the shared reference.
         names, group = ["heom"], "heom"
 
-    # Merged archives: one file per quantity and method, one array per case
-    # (HEOM keeps its per-quantity file).
     for n in names:
         if n == "heom":
-            for stem, key in (("xorr", "xorr"), ("cohe", "cohe+"),
-                              ("cohem", "cohe-"), ("corr", "corr"), ("pop", "pop")):
-                q = d + stem + "_heom.npz"
-                if not os.path.exists(q):
-                    continue
-                t, y = load_npz(q)
-                out[n][key] = (t, y) if key == "pop" else (t, y, YLIMS[key])
+            path = d + "corrmat_heom.npz"
+            if not os.path.exists(path):
+                continue
+            th, Ch = load_group(path)[0]["qhm"]
+            obs = observables(Ch)
+            out[n]["xorr"] = (th, obs["xorr"], YLIMS["xorr"])
+            out[n]["cohe+"] = (th, obs["cohe+"], YLIMS["cohe+"])
+            out[n]["cohe-"] = (th, obs["cohe-"], YLIMS["cohe-"])
+            out[n]["corr"] = (th, obs["corr"], YLIMS["corr"])
+            out[n]["pop"] = (th, obs["pop"].real)
             continue
         for q, key in (("xorr", "xorr"), ("corr", "corr")):
             path = d + q + "_" + group + ".npz"

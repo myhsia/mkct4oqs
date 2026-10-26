@@ -13,8 +13,8 @@ Usage (from ``./source``, with the ``mkct`` environment active):
     python FIG0@corrmat.py -prefix A-base_line
 Writes ``output/figures/corrmat@<prefix>.pdf`` for every prefix of ``RUNLIST``
 (from ``mkct.py``, matrix projection).  When ``corrmat_heom.npz`` exists (from
-``python reference.py -corrmat``), the ``qhm`` page overlays the HEOM/extDEOM
-reference ``C(t)`` in dashed black (the harmonic-bath reference); the other
+``python reference.py``), the ``qhm`` page overlays the HEOM/extDEOM
+reference ``C(t)`` in dashed black (the shared harmonic reference); the other
 cases have no such reference and stay MKCT-only.
 """
 import os, sys, argparse

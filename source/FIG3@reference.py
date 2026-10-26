@@ -24,6 +24,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
 from fsutils import load_config, ensure_dir, load_npz, load_group
+from corrmat import observables
 
 
 # Case style (colour, linewidth, alpha) and method style (linestyle).  The
@@ -80,46 +81,50 @@ def _suffix(method: str, case: str) -> str:
 def _load_case(d: str, method: str, case: str) -> dict:
     """Load the five observables of a per-case pair (FSSH or HEOM).
 
-    Returns ``{quantity: (t, y)}`` with ``pop`` as ``(t, (nt, 2))``.
+    Returns ``{quantity: (t, y)}`` with ``pop`` as ``(t, (nt, 2))``.  The
+    HEOM reference is one physical object for every case and is rebuilt from
+    ``corrmat_heom.npz``; FSSH keeps one group archive per quantity.
     """
     if method == "heom":
-        t, pop = load_npz(d + "pop_heom.npz")
-        _, cohe_p = load_npz(d + "cohe_heom.npz")
-        _, cohe_m = load_npz(d + "cohem_heom.npz")
-        t_c, C_mu = load_npz(d + "corr_heom.npz")
-        t_x, C_x = load_npz(d + "xorr_heom.npz")
-    else:
-        # Merged archives: one file per quantity and method (keys = cases).
-        pop_s, _ = load_group(d + "pop_" + method + ".npz")
-        co_s, _ = load_group(d + "cohe_" + method + ".npz")
-        c_s, _ = load_group(d + "corr_" + method + ".npz")
-        x_s, _ = load_group(d + "xorr_" + method + ".npz")
-        t, pop = pop_s[case]
-        _, co = co_s[case]
-        cohe_p, cohe_m = co[0], co[1]
-        t_c, C_mu = c_s[case]
-        t_x, C_x = x_s[case]
+        t, C = load_group(d + "corrmat_heom.npz")[0]["qhm"]
+        obs = observables(C)
+        return {"pop": (t, obs["pop"].real), "cohe+": (t, obs["cohe+"]),
+                "cohe-": (t, obs["cohe-"]), "corr": (t, obs["corr"]),
+                "xorr": (t, obs["xorr"])}
+    # Merged archives: one file per quantity and method (keys = cases).
+    pop_s, _ = load_group(d + "pop_" + method + ".npz")
+    co_s, _ = load_group(d + "cohe_" + method + ".npz")
+    c_s, _ = load_group(d + "corr_" + method + ".npz")
+    x_s, _ = load_group(d + "xorr_" + method + ".npz")
+    t, pop = pop_s[case]
+    _, co = co_s[case]
+    cohe_p, cohe_m = co[0], co[1]
+    t_c, C_mu = c_s[case]
+    t_x, C_x = x_s[case]
     return {"pop": (t, pop), "cohe+": (t, cohe_p), "cohe-": (t, cohe_m),
             "corr": (t_c, C_mu), "xorr": (t_x, C_x)}
 
 
-MKCT_QUANTITIES = ("pop", "cohe", "corr", "xorr")
+MKCT_QUANTITIES = ("pop", "cohe+", "cohe-", "corr", "xorr")
 
 
 def _load_mkct(d: str) -> dict:
-    """Read the MKCT group archives as ``{case: {quantity: (t, y)}}``.
+    """Rebuild the MKCT observables from ``corrmat_mkct.npz``.
 
-    Each archive holds one ``(t, y)`` pair per case under the case name
-    (``cohe`` as ``(nt,)`` and ``(2, nt)``, ``+`` on the leading row).
+    Returns ``{case: {quantity: (t, y)}}`` with each case's own ``t``.
     """
     out = {}
-    for q in MKCT_QUANTITIES:
-        path = d + q + "_mkct.npz"
-        if not os.path.exists(path):
-            continue
-        series, _ = load_group(path)
-        for case, pair in series.items():
-            out.setdefault(case, {})[q] = pair
+    path = d + "corrmat_mkct.npz"
+    if not os.path.exists(path):
+        return out
+    series, _ = load_group(path)
+    for case, (t, C) in series.items():
+        obs = observables(C)
+        out[case] = {"pop": (t, obs["pop"].real),
+                     "cohe+": (t, obs["cohe+"]),
+                     "cohe-": (t, obs["cohe-"]),
+                     "corr": (t, obs["corr"]),
+                     "xorr": (t, obs["xorr"])}
     return out
 
 
@@ -128,8 +133,7 @@ def _has(d: str, method: str, case: str, mkct: dict) -> bool:
     if method == "mkct":
         return all(q in mkct.get(case, {}) for q in MKCT_QUANTITIES)
     if method == "heom":
-        return all(os.path.exists(d + q + "_heom.npz")
-                   for q in ("pop", "cohe", "cohem", "corr", "xorr"))
+        return os.path.exists(d + "corrmat_heom.npz")
     return all(os.path.exists(d + q + "_" + method + ".npz")
                for q in ("pop", "cohe", "corr", "xorr"))
 
@@ -172,13 +176,7 @@ def main(prefix: str = "A-base_line"):
     results = {}
     for m, c in entries:
         if m == "mkct":
-            rec      = mkct[c]
-            t_c, coh = rec["cohe"]
-            results[(m, c)] = {"pop":   rec["pop"],
-                               "corr":  rec["corr"],
-                               "xorr":  rec["xorr"],
-                               "cohe+": (t_c, coh[0]),
-                               "cohe-": (t_c, coh[1])}
+            results[(m, c)] = dict(mkct[c])
         else:
             results[(m, c)] = _load_case(d, m, c)
     _draw(prefix, d, xlims, results)

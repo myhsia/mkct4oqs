@@ -24,7 +24,7 @@ Project-specific figure layout:
   (`corrmat@<prefix>.pdf`, one page per case: the 4x4 elements `C_ij(t)` with real blue and
   imaginary red, full calculated window `[0, tf]`, common y-range -1/0/1 a hair beyond, no
   legend bar); the `qhm` page overlays the HEOM/extDEOM reference in dashed black
-  (`corrmat_heom.npz`, from `python reference.py -corrmat`, harmonic bath only).
+  (`corrmat_heom.npz`, from `python reference.py`, one shared harmonic reference).
   The reference scenario (`A-base_line`) is instead consolidated by `FIG3@reference.py` into the single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
   quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
@@ -125,7 +125,7 @@ configurations in [`./source/config`](./source/config):
 
 The numerical references (HEOM for linear coupling, the extended DEOM for
 polynomial coupling, and MPS/tDMRG) live in the companion repository
-[dmrg4oqs](https://github.com/myhsia/dmrg4oqs) as `source/reference.py`; its `*_heom.npz`
+[dmrg4oqs](https://github.com/myhsia/dmrg4oqs) as `source/reference.py`; its `corrmat_heom.npz`
 reference data is linked into `source/output/data/<prefix>/` by
 `source/tools/link_heom.sh` for the pipeline.  The figure label follows the
 config: `HEOM` on the linear panels, `extDEOM` on the `K-linear_quad` panel.
@@ -163,6 +163,8 @@ Additionally, for convenient, I created the [qutils.py](./source/library/qutils.
 coupling-coefficient parser, the Ohmic coupling and spectral density, Gauss-Legendre bath modes, and
 thermal statistics, expectation values, and FFT),
 the [fsutils.py](./source/library/fsutils.py) script for filesystem/output IO,
+the [corrmat.py](./source/library/corrmat.py) module for the basis correlation matrix and its
+contraction to the five observables,
 and the [pltools.py](./source/library/pltools.py) script for plotting and xlims parsing quickly.
 The sub-libraries import the shared primitives from `qutils` (adding `source/library` to `sys.path`),
 so the operators/states and the bath construction live in one place rather than being repeated in the
@@ -225,28 +227,28 @@ scenario is consolidated by `FIG3@reference.py` (see the figure layout note abov
 ### 5. Padé-order optimization
 
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
-[`./source/pade_scan.py`](./source/pade_scan.py) is the driver (it owns `RUNLIST`, the operator
-tables, the solver settings and the output paths); its core is
+[`./source/pade_scan.py`](./source/pade_scan.py) is the driver (it owns `RUNLIST`, the solver
+settings and the output paths); its core is
 [`./source/library/mre.py`](./source/library/mre.py) (the shared mean-relative-error definition). It
 scans every
-admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores QHM against HEOM by
-`E = sum_obs ||y - y'||_2 / ||y||_2` (reported as the mean relative error `(E/6)*100 %`), writing
+admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores the reconstructed QHM correlation
+matrix against HEOM element by element,
+`E = sum_ij [||Re C_ij - Re C'_ij||_2 / ||Re C'_ij||_2 + (Im)]` over the 32 real series
+(16 elements x Re/Im, each weighted equally; a series whose reference vanishes contributes zero),
+reported as the mean relative error `(E/32)*100 %` (`mre.N_CORRMAT`), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
 markdown gives the worst-to-best ranking per config above a `1e3 %` mean-error cutoff (the JSON keeps
 every pair, recording infeasible (singular) ones as `null`). The reference-scenario error matrix is drawn in `fig:pade` by
-`FIG2@pade_conv.py`. The six observables are the real parts of the two populations and of the
-autocorrelation and cross-correlation functions, plus the imaginary parts of the latter two, each
-compared as a real series over the full `[0, tf]`.
+`FIG2@pade_conv.py`.
 
 The metric window is strictly the config's `xlims`: `tf = parse_xlims(xlims, reorder = True)[0][1]`
 (the displayed maximum; for a cut config the later window's right edge, gap included). MKCT is
 truncated with `tfout = tf` and the HEOM reference is interpolated onto that grid, so numerator and
-denominator share `[0, tf]`. The reference `*_heom.npz` may be longer than `tf` (legacy windows:
-`A` 81 vs 12, `K` 162 vs 36, `B` 16 vs 8) and is deliberately clipped; both `pade_scan.py` and
-`shmre.py` warn when that happens. Each JSON row records its window as `tf`, and the markdown
-summary carries a `tf` column. The `*_fssh_*.npz` match the current windows, and neither
-`dmrg4oqs` nor `sh4oqs` computes this metric. Data symlinks into those repos dangle after a
-workspace rename (`FileNotFoundError`); re-run `source/tools/link_heom.sh` and `link_sh.sh`.
+denominator share `[0, tf]`. The reference `corrmat_heom.npz` normally already ends at the config
+window; a longer archive is clipped and the metric modules warn. Each JSON row records its window
+as `tf`, and the markdown summary carries a `tf` column. The `*_fssh_*.npz` match the current
+windows. Data symlinks into those repos dangle after a workspace rename (`FileNotFoundError`);
+re-run `source/tools/link_heom.sh` and `link_sh.sh`.
 
 ### 6. Bath kernels
 
@@ -343,13 +345,13 @@ moments through a different representation and is validated against the symbolic
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 - A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
-- Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`),
-  for the per-case data (surface hopping, HEOM); the MKCT results use `fsutils.save_group`, one archive
-  per quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`,
-  `corrmat_mkct.npz`) holding one `(t, y)` pair per case under the case name, the time axis as
-  `t_<case>` (coherence `(2, nt)` with
-  `branch = ("+", "-")`, populations `(nt, 2)` with `component = ("P0", "P1")`, the basis
-  correlation matrix `(nt, 4, 4)` with `branch = component = ("00", "01", "10", "11")`).
+- Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`,
+  `identifier`), for the per-case data (surface hopping, DMRG); the MKCT results use
+  `fsutils.save_group`: `corrmat_mkct.npz` (matrix path, `(nt, 4, 4)` per case with
+  `branch = component = ("00", "01", "10", "11")`) or `corr_mkct.npz` (scalar path), holding one
+  `(t, y)` pair per case under the case name, the time axis as `t_<case>`.  The reference is
+  `corrmat_heom.npz` (`qhm`).  The observables are contractions of the correlation matrix
+  (`library/corrmat.py`), not separate archives.
 - Moments are stored as native `.npz` under `output/data/<prefix>/`, one archive per
   (`method`, projection): `moments.<method>.{mat,scl}.npz` (written by `moments.py`, with
   `method` = `block_sp`/`symbolic`) with one array per case under the
@@ -386,7 +388,7 @@ moments through a different representation and is validated against the symbolic
 
 ```bash
 python moments.py && python mkct.py
-python reference.py -corrmat                              # reference C(t) for the qhm overlay
+python reference.py                                       # reference C(t) (shared by the four cases)
 python FIG0@corrmat.py                                    # basis correlation matrix C_ij(t)
 python FIG4@robustness.py && python FIG3@reference.py     # per-method + reference-scenario figures
 python FIG2@pade_conv.py                                  # Padé-convergence figure (QHM)
