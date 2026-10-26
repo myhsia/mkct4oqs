@@ -100,9 +100,10 @@ scripts in `./source`:
   against HEOM, one bar per demo (A to K), using the 32-series correlation-matrix metric of
   `library/mre.py` (`E/32`, every element of `C` equally weighted, in %).
 - `FIG7@sweep.py` — `output/figures/sweep.pdf`: the MASH parameter sweep of the reference scenario
-  (`N`, spectral cutoff, `dt`, statistics, and all combined), from the labelled runs
-  `pop_mash_<case>_<label>.npz`; the flat curve documents that the residual is not a convergence
-  artefact.
+  from the labelled runs `corrmat_mash_<case>_<label>.npz` (A-base_line, `mash`, `dt = 0.01`):
+  `base` (N=200, 40k trajectories, cut 10), `N400`/`N800` (bath modes), `wf8`/`wf14`
+  (quadrature cutoff), `traj160k` (160k trajectories), and `all` (N=800, cut 14, 160k); the flat
+  curve documents that the residual is not a convergence artefact.
 - `FIG3@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
   page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
