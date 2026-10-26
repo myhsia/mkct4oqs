@@ -44,9 +44,10 @@ Repository layout
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
 │   ├── sh.py                # surface-hopping reference dynamics (FSSH)
-│   ├── FIG1@pade_conv.py    # Padé-convergence figure
-│   ├── FIG2@reference.py    # consolidated reference-scenario figure
-│   ├── FIG3@robustness.py   # per-method figures
+│   ├── FIG0@corrmat.py      # basis correlation matrix C_ij(t) of the matrix path
+│   ├── FIG2@pade_conv.py    # Padé-convergence figure
+│   ├── FIG3@reference.py    # consolidated reference-scenario figure
+│   ├── FIG4@robustness.py   # per-method figures
 │   └── library/             # the libraries (see below)
 ├── AGENTS.md                # maintainer notes and conventions
 ├── LICENSE
@@ -141,9 +142,10 @@ check.py           # compare moments.block_sp.* vs moments.symbolic.*
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
 sh.py              # surface-hopping reference dynamics (FSSH)
-FIG3@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
-FIG2@reference.py  # consolidated reference-scenario comparison figure
-FIG1@pade_conv.py  # Padé-convergence figure for the reference scenario
+FIG0@corrmat.py    # basis correlation matrix C_ij(t), one page per case
+FIG4@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
+FIG3@reference.py  # consolidated reference-scenario comparison figure
+FIG2@pade_conv.py  # Padé-convergence figure for the reference scenario
 ```
 
 The temporary MPS/tDMRG reference is not part of this workspace; it lives in the separate
@@ -176,6 +178,11 @@ hierarchical equations of motion; polynomial coupling uses the dissipaton
 extension, the extended DEOM of Xu *et al.* and Chen *et al.*  The upstream C++
 reference implementation of that hierarchy is the GitLab repository
 [`moscal2.0`](https://git.lug.ustc.edu.cn/czh123/moscal2.0.git).
+
+The basis correlation matrix of the harmonic (`qhm`) case for the correlation-matrix figures is
+written by the same reference solver: `python reference.py -corrmat` (all prefixes) or
+`-prefix NAME` writes `output/data/<prefix>/corrmat_heom.npz`, which `FIG0@corrmat.py` overlays
+on the first page in dashed black.
 
 Surface-hopping reference dynamics
 ----------------------------------
@@ -232,8 +239,10 @@ Conventions
 - The per-case results are saved with `fsutils.save_time` in the schema
   `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` the
   surface-hopping method and case (`fssh_<case>`) or `heom` for the reference. The MKCT results are
-  grouped by quantity instead (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`),
-  one `(t, y)` pair per case with the time axis as `t_<case>`, written with `fsutils.save_group`.
+  grouped by quantity instead (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`,
+  `corrmat_mkct.npz`), one `(t, y)` pair per case with the time axis as `t_<case>`, written with
+  `fsutils.save_group`; the reference basis correlation matrix is `corrmat_heom.npz` (`qhm` only,
+  from `reference.py -corrmat`).
 
 Building
 --------
@@ -266,7 +275,7 @@ lua build.lua --all
 - `--clean`:   clean the cached and output files.
 - `--moments`: compute the moments (`python moments.py`).
 - `--sh`:      compute the surface-hopping reference dynamics (`python sh.py`; long-running).
-- `--mkct`:    compute populations, coherence, correlations, and plots (`mkct.py`, `FIG3@robustness.py`, `FIG2@reference.py`).
+- `--mkct`:    compute populations, coherence, correlations, their reference, and plots (`mkct.py`, `reference.py -corrmat`, `FIG0@corrmat.py`, `FIG4@robustness.py`, `FIG3@reference.py`).
 - `--push`:    copy the generated figures into `../context/figures/`.
 - `--all`:     run everything (also the default when no flag is given).
 
