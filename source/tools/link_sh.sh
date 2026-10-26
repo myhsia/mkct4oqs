@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Link the surface-hopping data produced in ../sh4oqs into ./output/data.
-# The files are *_fssh_*.npz and *_mash_*.npz; the links are local (output/ is
-# gitignored).  Missing sources are skipped, so existing data stays usable.
+# The data are the merged basis correlation matrices ``corrmat_<method>.npz``
+# produced by ``sh_merge.py``; the links are local (output/ is gitignored).
+# Missing sources are skipped, so existing data stays usable.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct4oqs/source
-# The sibling sh4oqs checkout: ../sh4oqs in a plain layout, ../../sh4oqs inside
-# the oqs workspace (where mkct4oqs and sh4oqs are siblings).
+# The sibling sh4oqs checkout: ../sh4oqs in a plain layout,
+# ../../sh4oqs inside the oqs workspace (where mkct4oqs and sh4oqs are siblings).
 src=""
 for cand in "$here/../sh4oqs/source/output/data" \
             "$here/../../sh4oqs/source/output/data"; do
@@ -17,11 +18,11 @@ n=0
 for dir in "$src"/*/; do
   p="$(basename "$dir")"
   mkdir -p "$dst/$p"
-  # Prune the retired per-case links (their targets were removed by
-  # sh_merge.py --clean) and anything else left dangling.  The labelled
-  # snapshots (``..._base``, ``..._maxG``) are live and are kept.
+  # Prune the retired per-quantity links of the pre-corrmat layout
+  # (<quantity>_<method>[_<case>].npz, targets removed by sh_merge.py --clean).
   for q in pop cohe cohem corr xorr; do
     for m in fssh mash ehrenfest lsc; do
+      [ -L "$dst/$p/${q}_${m}.npz" ] && rm -f "$dst/$p/${q}_${m}.npz"
       for c in qhm qah chm cah; do
         f="$dst/$p/${q}_${m}_${c}.npz"
         [ -L "$f" ] && rm -f "$f"
@@ -31,12 +32,12 @@ for dir in "$src"/*/; do
   for f in "$dst/$p"/*.npz; do
     [ -L "$f" ] && [ ! -e "$f" ] && rm -f "$f"
   done
-  # One merged archive per quantity and method.
-  for f in "$dir"*_fssh.npz "$dir"*_mash.npz "$dir"*_ehrenfest.npz \
-           "$dir"*_lsc.npz; do
+  # One merged correlation-matrix archive per method.
+  for m in fssh mash ehrenfest lsc; do
+    f="$dir/corrmat_$m.npz"
     [ -e "$f" ] || continue
-    ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/$(basename "$f")"
+    ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/corrmat_$m.npz"
     n=$((n + 1))
   done
 done
-echo "linked $n surface-hopping files from $src"
+echo "linked $n corrmat_<method>.npz files from $src"

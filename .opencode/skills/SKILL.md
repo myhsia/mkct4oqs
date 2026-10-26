@@ -219,7 +219,7 @@ Building on the four cases above, the moment library now supports:
 ### 4. Surface-hopping reference (companion repository)
 
 The FSSH reference is implemented and documented in the separate public
-[`sh4oqs`](https://github.com/myhsia/sh4oqs) repository; its `*_fssh_*.npz` data is linked into
+[`sh4oqs`](https://github.com/myhsia/sh4oqs) repository; its `corrmat_<method>.npz` data is linked into
 `source/output/data/<prefix>/` by `source/tools/link_sh.sh`.  The comparison figures stay here:
 `FIG4@robustness.py` overlays `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM), and the reference
 scenario is consolidated by `FIG3@reference.py` (see the figure layout note above, `compare@`).
@@ -246,7 +246,7 @@ The metric window is strictly the config's `xlims`: `tf = parse_xlims(xlims, reo
 truncated with `tfout = tf` and the HEOM reference is interpolated onto that grid, so numerator and
 denominator share `[0, tf]`. The reference `corrmat_heom.npz` normally already ends at the config
 window; a longer archive is clipped and the metric modules warn. Each JSON row records its window
-as `tf`, and the markdown summary carries a `tf` column. The `*_fssh_*.npz` match the current
+as `tf`, and the markdown summary carries a `tf` column. The surface-hopping matrices match the current
 windows. Data symlinks into those repos dangle after a workspace rename (`FileNotFoundError`);
 re-run `source/tools/link_heom.sh` and `link_sh.sh`.
 
