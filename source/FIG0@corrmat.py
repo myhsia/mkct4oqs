@@ -1,21 +1,22 @@
 # %%
-"""Basis correlation matrix C_ij(t) of the matrix MKCT, one page per case.
+"""Basis correlation matrix C_ij(t) of one method, one page per case.
 
-The matrix projection of ``mkct.py`` evolves the correlation matrix in the
-Liouville basis ``|0><0|, |0><1|, |1><0|, |1><1|`` (with ``C(0) = I``) and
-stores it per case in ``output/data/<prefix>/corrmat_mkct.npz``.  This runner
-draws the real (blue) and imaginary (red) parts of every matrix element as a
-4x4 grid of panels, one page per case, in the style of the tensorial-MKCT
-supporting information (the basis autocorrelation function).
+Every method stores the same 4x4 matrix in the Liouville basis
+``|0><0|, |0><1|, |1><0|, |1><1|`` (with ``C(0) = I``):
+``corrmat_mkct.npz`` (matrix MKCT), ``corrmat_fssh.npz`` and
+``corrmat_mash.npz`` (merged surface-hopping archives), one matrix per case
+under the case name.  This runner draws the real (blue) and imaginary (red)
+parts of every element as a 4x4 grid of panels, one page per case, in the
+style of the tensorial-MKCT supporting information (the basis autocorrelation
+function), and writes ``corrmat-<method>@<prefix>.pdf``.
 
 Usage (from ``./source``, with the ``mkct`` environment active):
-    python FIG0@corrmat.py             # every prefix, MKCT only
+    python FIG0@corrmat.py                 # every method and prefix
+    python FIG0@corrmat.py -method mash
     python FIG0@corrmat.py -prefix A-base_line
-Writes ``output/figures/corrmat@<prefix>.pdf`` for every prefix of ``RUNLIST``
-(from ``mkct.py``, matrix projection).  When ``corrmat_heom.npz`` exists (from
-``python reference.py``), the ``qhm`` page overlays the HEOM/extDEOM
-reference ``C(t)`` in dashed black (the shared harmonic reference); the other
-cases have no such reference and stay MKCT-only.
+When ``corrmat_heom.npz`` exists (from ``python reference.py``), the ``qhm``
+page of every method overlays the HEOM/extDEOM reference ``C(t)`` in dashed
+black (the shared harmonic reference); the other cases stay method-only.
 """
 import os, sys, argparse
 import numpy as np
@@ -31,6 +32,7 @@ from fsutils import ensure_dir, load_config, load_group
 # ``mkct.py`` basis_list: |0><0|, |0><1|, |1><0|, |1><1| (both axes of C_ij).
 BASIS = ("00", "01", "10", "11")
 CASES = ("qhm", "qah", "chm", "cah")
+METHODS = ("mkct", "fssh", "mash")
 # The SI draws Re blue and Im red, both solid; the reference is dashed black.
 RE_COLOR, IM_COLOR = "C0", "C3"
 REF_COLOR = "k"
@@ -117,39 +119,43 @@ def _page(case: str, t: np.ndarray, C: np.ndarray, tf: float,
     return fig
 
 
-def main(prefix: str):
-    """Draw ``corrmat@<prefix>.pdf``: one 4x4 page per case with the data.
+def main(prefix: str, methods = METHODS):
+    """Draw ``corrmat-<method>@<prefix>.pdf``: one 4x4 page per case.
 
     The ``qhm`` page also overlays ``corrmat_heom.npz`` (the HEOM/extDEOM
-    reference, when present) in dashed black.
+    reference, when present) in dashed black; a method without its archive is
+    skipped.
     """
-    path = "./output/data/" + prefix + "/corrmat_mkct.npz"
-    if not os.path.exists(path):
-        print("skip " + prefix + ": no corrmat_mkct.npz")
-        return
-    series, _ = load_group(path)
+    d = "./output/data/" + prefix + "/"
     params = load_config(prefix)
     # The full computed window [0, tf] (not the cut of the dynamics figures).
     tf = parse_xlims(params["xlims"], reorder = True)[0][1]
-    # Optional reference C(t) for the qhm page (harmonic bath only).
+    # Shared reference C(t) for the qhm page (harmonic bath only).
     ref, ref_label = None, ""
-    ref_path = "./output/data/" + prefix + "/corrmat_heom.npz"
+    ref_path = d + "corrmat_heom.npz"
     if os.path.exists(ref_path):
         ref_series, _ = load_group(ref_path)
         ref = ref_series.get("qhm")
         ref_label = r"\ttfamily extDEOM" if params["quadratic"] \
             else r"\ttfamily HEOM"
     ensure_dir("./output/figures")
-    with PdfPages("./output/figures/corrmat@" + prefix + ".pdf") as pdf:
-        for case in CASES:
-            if case not in series:
-                continue
-            t, C = series[case]
-            fig = _page(case, t, C, tf,
-                        ref = ref if case == "qhm" else None,
-                        ref_label = ref_label)
-            pdf.savefig(fig)
-            plt.close(fig)
+    for method in methods:
+        path = d + "corrmat_" + method + ".npz"
+        if not os.path.exists(path):
+            print("skip " + prefix + ": no corrmat_" + method + ".npz")
+            continue
+        series, _ = load_group(path)
+        with PdfPages("./output/figures/corrmat-" + method + "@" +
+                      prefix + ".pdf") as pdf:
+            for case in CASES:
+                if case not in series:
+                    continue
+                t, C = series[case]
+                fig = _page(case, t, C, tf,
+                            ref = ref if case == "qhm" else None,
+                            ref_label = ref_label)
+                pdf.savefig(fig)
+                plt.close(fig)
 
 
 # Define the running demo list
@@ -169,10 +175,14 @@ RUNLIST = [
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(
         description = "Basis correlation matrix figures.")
+    ap.add_argument("-method", type = str, default = "all",
+                    choices = ["all"] + list(METHODS),
+                    help = "method to draw (default: %(default)s)")
     ap.add_argument("-prefix", type = str, default = None,
                     help = "single config (default: every prefix of RUNLIST)")
     args = ap.parse_args()
+    methods = METHODS if args.method == "all" else [args.method]
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
-        main(prefix = prefix)
+        main(prefix = prefix, methods = methods)
 
 # %%

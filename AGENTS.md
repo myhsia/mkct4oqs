@@ -51,20 +51,21 @@ scripts in `./source`:
   `moments.symbolic.{scl,mat}.npz` in the same directory, over the four cases and both
   projections, using the scale-invariant per-order relative error; both archives are made
   with `python moments.py -prefix <p>` (one per `-method`).
-- `FIG0@corrmat.py` — the basis correlation matrix of the matrix path: reads
-  `output/data/<prefix>/corrmat_mkct.npz` (written by `mkct.py`) and draws the 4x4 grid of
-  `C_ij(t)` elements, real (blue) and imaginary (red), one page per case, as
-  `output/figures/corrmat@<prefix>.pdf` (the supporting-information figure style of the
-  tensorial MKCT); prefixes without the archive are skipped.  Each panel carries its
-  `C_ij(t)` tag in the same rounded box as the `\Re`/`\Im` tags, at the south-east corner.
+- `FIG0@corrmat.py` — the basis correlation matrix of one method: reads
+  `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the merged FSSH/
+  MASH archives) and draws the 4x4 grid of `C_ij(t)` elements, real (blue) and imaginary (red),
+  one page per case, as `output/figures/corrmat-<method>@<prefix>.pdf` (the supporting-
+  information figure style of the tensorial MKCT); `-method {all,mkct,fssh,mash}` selects the
+  family (default all) and prefixes/methods without the archive are skipped.  Each panel
+  carries its `C_ij(t)` tag in the same rounded box as the `\Re`/`\Im` tags, at the
+  south-east corner.
   The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
   y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
   y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
   full computed window `[0, xlims[0][1]]`, not the cut of the dynamics figures.  The `qhm`
-  page (the first) additionally overlays the HEOM/extDEOM reference `C(t)`
-  (`corrmat_heom.npz`, from
-  `reference.py`) in dashed black when that archive exists; the other pages stay
-  MKCT-only.  `-prefix NAME` restricts the run to one config.
+  page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
+  (`corrmat_heom.npz`, from `reference.py`) in dashed black when that archive exists; the
+  other pages stay method-only.  `-prefix NAME` restricts the run to one config.
 - `FIG1@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
   (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
   body; colour = case, marker = engine).  It reads the `timing_<case>` arrays of
@@ -297,7 +298,7 @@ Standard pipeline (order matters so references exist before plotting):
 python moments.py          # 1. moments
 python mkct.py             # 2. MKCT solve (matrix, else scalar)
 python reference.py        # 3. reference C(t) (shared by the four cases)
-python FIG0@corrmat.py     #    basis correlation matrix C_ij(t) (corrmat@)
+python FIG0@corrmat.py     #    C_ij(t) per method (corrmat-<method>@)
 python FIG4@robustness.py  #    per-method figures (mkct@ / fssh@)
 python FIG3@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
 ```

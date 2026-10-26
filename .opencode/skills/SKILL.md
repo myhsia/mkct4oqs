@@ -20,11 +20,12 @@ Project-specific figure layout:
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
   A cut (two-window) config is analogous: page 1 the bar and pages 2–6 the legend-free bodies
   (population; auto; cross; coherence+; coherence−).
-  The basis correlation matrix of the matrix path is drawn separately by `FIG0@corrmat.py`
-  (`corrmat@<prefix>.pdf`, one page per case: the 4x4 elements `C_ij(t)` with real blue and
-  imaginary red, full calculated window `[0, tf]`, common y-range -1/0/1 a hair beyond, no
-  legend bar); the `qhm` page overlays the HEOM/extDEOM reference in dashed black
-  (`corrmat_heom.npz`, from `python reference.py`, one shared harmonic reference).
+  The basis correlation matrix of each method is drawn separately by `FIG0@corrmat.py`
+  (`corrmat-<method>@<prefix>.pdf` for mkct/fssh/mash, one page per case: the 4x4 elements
+  `C_ij(t)` with real blue and imaginary red, full calculated window `[0, tf]`, common
+  y-range -1/0/1 a hair beyond, no legend bar); the `qhm` page overlays the HEOM/extDEOM
+  reference in dashed black (`corrmat_heom.npz`, from `python reference.py`, one shared
+  harmonic reference).
   The reference scenario (`A-base_line`) is instead consolidated by `FIG3@reference.py` into the single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
   quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
