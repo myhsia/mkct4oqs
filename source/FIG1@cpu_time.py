@@ -10,7 +10,7 @@ page 1 is the 16:1 legend bar and page 2 the 16:9 body; the PDF is
 ``output/figures/cpu@A-base_line.pdf``.
 
 Usage:
-    python FIG0@cpu_time.py
+    python FIG1@cpu_time.py
 """
 import os, sys, platform, subprocess
 
