@@ -63,7 +63,7 @@ scripts in `./source`:
   full computed window `[0, xlims[0][1]]`, not the cut of the dynamics figures.  The `qhm`
   page (the first) additionally overlays the HEOM/extDEOM reference `C(t)`
   (`corrmat_heom.npz`, from
-  `reference.py -corrmat`) in dashed black when that archive exists; the other pages stay
+  `reference.py`) in dashed black when that archive exists; the other pages stay
   MKCT-only.  `-prefix NAME` restricts the run to one config.
 - `FIG1@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
   (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
@@ -77,26 +77,27 @@ scripts in `./source`:
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
   (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic}` selects the engine
   (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  Both paths solve
-  via the unified `mkct_pade/mkct_solver.py`.  The results are written as one group archive per
-  quantity (`corr_mkct.npz`, `pop_mkct.npz`, `cohe_mkct.npz`, `xorr_mkct.npz`,
-  `corrmat_mkct.npz`), each holding one `(t, y)` pair per case under the case name, the time axis
-  as `t_<case>` (populations as `(nt, 2)` with `component = ("P0", "P1")`, coherence as `(2, nt)`
-  with `branch = ("+", "-")`, the basis correlation matrix as `(nt, 4, 4)` with
-  `branch = component = ("00", "01", "10", "11")` for the two axes), via
-  `fsutils.save_group`; the scalar path writes only `corr_mkct.npz`.
-- `pade_scan.py` — Padé-order scan driver (QHM vs HEOM): owns the `RUNLIST`, the operator
-  tables, the solver settings and the output paths, and calls `mre.py::run` to score
+  via the unified `mkct_pade/mkct_solver.py`.  Only the correlation matrix is written, as
+  `corrmat_mkct.npz` (one `(t, C)` pair per case under the case name, the time axis as
+  `t_<case>`, `C` the `(nt, 4, 4)` basis matrix with `branch = component =
+  ("00", "01", "10", "11")` for its two axes), via `fsutils.save_group`.  The scalar path
+  writes its single autocorrelation in `corr_mkct.npz`.  The populations, coherences and
+  auto-/cross-correlations are contractions of `C` and are rebuilt on the fly by the
+  plotting and comparison scripts from `library/corrmat.py`.
+- `pade_scan.py` — Padé-order scan driver (QHM vs HEOM): owns the `RUNLIST`, the solver
+  settings and the output paths, and calls `mre.py::run` to score
   every admissible order and write `output/pade_scan.{md,json}`.
 - Surface-hopping reference: implemented and documented in the companion `sh4oqs`
   repository; its `*_fssh_*.npz` data is linked into `source/output/data/<prefix>/` by
   `source/tools/link_sh.sh` for the comparison figures.
 - `FIG4@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
   `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
-  `FIG3@reference.py`).  A **scalar-only** prefix
+  `FIG3@reference.py`).  Both the MKCT and the HEOM curves are rebuilt from the `corrmat_*.npz`
+  archives with `library/corrmat.py`.  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - `FIG5@sh_gap.py` — `output/figures/shgap.pdf`: mean relative error of MKCT, MASH and FSSH
-  against HEOM, one bar per demo (A to K), using the Padé-scan metric from `library/shmre.py`
+  against HEOM, one bar per demo (A to K), using the six-curve metric of `library/mre.py`
   (relative `L2` of each of the six observables over the window, averaged over observables, in %).
 - `FIG7@sweep.py` — `output/figures/sweep.pdf`: the MASH parameter sweep of the reference scenario
   (`N`, spectral cutoff, `dt`, statistics, and all combined), from the labelled runs
@@ -107,8 +108,9 @@ scripts in `./source`:
   page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
   body (MKCT and FSSH for `chm`/`cah`); pages 5–6 the two coherence± bodies; page 7 the bath kernels.
   Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
-  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A scalar-only prefix
-  gets a reduced one-page MKCT-autocorrelation figure instead.
+  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  The MKCT and
+  reference curves are rebuilt from the `corrmat_*.npz` archives (`library/corrmat.py`).  A
+  scalar-only prefix gets a reduced one-page MKCT-autocorrelation figure instead.
 - `FIG2@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
@@ -139,19 +141,20 @@ and leaves no zero-amplitude dissipatons.  Validated against qutip at `a2 = 0`
 (1.9e-5, fit limited) and against an exact single-oscillator `mesolve` (5.3e-4 -> 2.9e-6
 for `nmax = 6 -> 22`).
 
-`reference.py -corrmat` writes only the basis correlation matrix of the harmonic (`qhm`)
-case — `output/data/<prefix>/corrmat_heom.npz`, one `(t, C)` pair under `qhm` with
-`C(0) = I` — by propagating the four basis units `phi_k^dagger` and measuring the four
-`phi_j` (the engine follows the coupling: HEOM, or the extended DEOM when `quadratic`);
-`-prefix NAME` restricts it to one config.  It does **not** rewrite the `*_heom.npz`
-observables, so the linked reference data stay intact.  The other three cases have no
-harmonic reference, which is why only `qhm` is computed.
+`reference.py` writes only the basis correlation matrix of the harmonic (`qhm`) case —
+`output/data/<prefix>/corrmat_heom.npz`, one `(t, C)` pair under `qhm` with `C(0) = I` — by
+propagating the four basis units `phi_k^dagger` and measuring the four `phi_j` (the engine
+follows the coupling: HEOM, or the extended DEOM when `quadratic`); `-prefix NAME` restricts it
+to one config.  The five reported observables are contractions of that matrix
+(`library/corrmat.py`), so they are no longer written separately.  The one reference serves all
+four bath models, exactly as the shared reference data always did.
 
 **Canonical shared pieces.**  `source/reference.py`, `source/config/`, and
-`source/library/{qutils,fsutils,pltools,extended_deom}.py` are versioned **here**.  The public
+`source/library/{qutils,fsutils,pltools,extended_deom,mre,corrmat}.py` are versioned **here**.
+The public
 `dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
 CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
-commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `*_heom.npz` and
+commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `corrmat_heom.npz` and
 `*_fssh_*.npz` reference data are linked into `source/output/data/<prefix>/` by
 `source/tools/link_heom.sh` and `source/tools/link_sh.sh`.
 
@@ -185,23 +188,28 @@ Library in `./source/library`:
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
   helpers) stays explicit in the drivers and the surface-hopping modules of `sh4oqs`.
-- `mre.py` — shared mean relative error against HEOM (the six-observable metric of the Padé-order
-  scan) and the scan/report core; the driver is `source/pade_scan.py`. Kept alongside the other
-  shared tools so that the `dmrg4oqs`/`sh4oqs` checkouts can reuse the error definition.
+- `mre.py` — shared mean relative error against HEOM (the 32-series correlation-matrix metric of
+  the Padé-order scan) and the scan/report core; the driver is `source/pade_scan.py`.  The
+  six-curve variant (`N_OBS = 6`, the physical observables) is kept for the
+  `dmrg4oqs`/`sh4oqs` comparisons, which do not run the four basis-unit initial states.
+- `corrmat.py` — the canonical basis (`BASIS`, `basis_list`) and the operator tables `A`/`Brho0`
+  of the reported observables, with `observables(C)` contracting a `(nt, 4, 4)` correlation
+  matrix into `pop`/`cohe±`/`corr`/`xorr`.  Every consumer rebuilds the curves from the stored
+  `corrmat_*.npz` with it.
 - `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.
 
 ## Conventions and pitfalls
 
-- **Error-metric window.**  `pade_scan.py` and `library/shmre.py` score only `[0, tf]` with
+- **Error-metric window.**  `pade_scan.py` (32 corrmat series) and the six-curve
+  `dmrg4oqs`/`sh4oqs` comparisons score only `[0, tf]` with
   `tf = parse_xlims(xlims, reorder = True)[0][1]` --- the displayed maximum time (for a cut config the
   later window's right edge, so the unplotted gap is included).  MKCT is truncated with `tfout = tf`
   and the HEOM reference is interpolated onto the same grid, so numerator *and* denominator live on
-  `[0, tf]`.  The reference `*_heom.npz` may be longer than `tf` (legacy longer windows: `A` 81 vs
-  12, `K` 162 vs 36, `B` 16 vs 8) and is deliberately clipped; both metric modules now warn when
-  this happens.  Each JSON row records its window as `tf`, and the markdown summary carries a `tf`
-  column.  The `*_fssh_*.npz` match the current windows, and neither `dmrg4oqs` nor `sh4oqs`
-  computes this metric (it lives only here).
-- **Stale data symlinks after a workspace rename.**  `output/data/<prefix>/*_heom.npz` and
+  `[0, tf]`.  The reference `corrmat_heom.npz` normally already ends at the config window; a
+  longer archive (e.g. produced with a legacy window) is clipped, and every metric module warns
+  when that happens.  Each JSON row records its window as `tf`, and the markdown summary carries a
+  `tf` column.  The `*_fssh_*.npz` match the current windows.
+- **Stale data symlinks after a workspace rename.**  `output/data/<prefix>/corrmat_heom.npz` and
   `*_fssh_*.npz` are symlinks into `dmrg4oqs`/`sh4oqs`; renaming a checkout leaves them dangling and
   `load_npz` raises `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` and
   `source/tools/link_sh.sh` to relink.
@@ -264,12 +272,11 @@ Library in `./source/library`:
   width as a plain butt-cap one instead of being eaten by the protruding caps.
 - **Output schema**: the per-case results (surface hopping, HEOM) are written with `fsutils.save_time`
   as `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` =
-  `fssh_<case>`/`mash_<case>` or `heom`.  The MKCT results are grouped by quantity instead
-  (`<quantity>_mkct.npz`, see `mkct.py`), one `(t, y)` pair per case with the time axis as
-  `t_<case>`, written and read with `fsutils.save_group`/`load_group`; `corrmat_mkct.npz` stores
-  the matrix-valued `y = C(t)` of shape `(nt, 4, 4)` with `branch`/`component` labelling its two
-  axes, and the reference `corrmat_heom.npz` (`reference.py -corrmat`) stores the same object for
-  the `qhm` case only.
+  `fssh_<case>`/`mash_<case>`/`dmrg_<case>`.  The MKCT results are grouped as
+  `corrmat_mkct.npz` (matrix path; `y = C(t)` of shape `(nt, 4, 4)` with `branch`/`component`
+  labelling its two axes) or `corr_mkct.npz` (scalar path), one `(t, y)` pair per case with the
+  time axis as `t_<case>`, written and read with `fsutils.save_group`/`load_group`; the reference
+  `corrmat_heom.npz` (`reference.py`) stores the same matrix for `qhm`.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
@@ -286,7 +293,7 @@ Standard pipeline (order matters so references exist before plotting):
 ```bash
 python moments.py          # 1. moments
 python mkct.py             # 2. MKCT solve (matrix, else scalar)
-python reference.py -corrmat  # 3. reference C(t) for the qhm overlay
+python reference.py        # 3. reference C(t) (shared by the four cases)
 python FIG0@corrmat.py     #    basis correlation matrix C_ij(t) (corrmat@)
 python FIG4@robustness.py  #    per-method figures (mkct@ / fssh@)
 python FIG3@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
@@ -313,8 +320,8 @@ python FIG1@cpu_time.py            # -> output/figures/cpu@A-base_line.pdf
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
 markdown lists the worst-to-best ranking per config above a `1e3 %` mean-error cutoff (the JSON
 keeps the omitted ones). Both use the mean relative error
-`(E/6)*100 %` over six observables: the real parts of the two populations and of the
-auto-/cross-correlation functions, and the imaginary parts of the latter two.
+`(E/32)*100 %` over the 32 real series of the basis correlation matrix (real and imaginary parts
+of its 16 elements), each weighted equally.
 
 ```bash
 python pade_scan.py            # reuse cached JSON
