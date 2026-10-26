@@ -3,10 +3,11 @@
 
 Reads ``../../sh4oqs/source/output/sh_error.json`` (runner ``sh_error.py``,
 metric from ``library/mre.py``): ``mash[<label>]`` entries give the mean
-relative error over ``[0, tf]`` of the six curves.  The first eight settings
-are the mean over the four cases.  The two maximal runs (``maxA``/``maxB``,
-QHM only) are tabulated in ``sh_error.md`` instead, since they are not
-comparable with a four-case mean.
+relative error over ``[0, tf]`` of the 32 correlation-matrix series.  Each
+setting is the mean over the four cases (``base`` the defaults; ``N400``/
+``N800`` the bath mode count, ``wf8``/``wf14`` the quadrature cutoff,
+``traj160k`` four times the trajectories, and ``all`` the maximal N, cutoff
+and trajectory budget together).
 """
 import json, os, sys
 import numpy as np
@@ -18,12 +19,9 @@ from fsutils import ensure_dir
 
 JSON = "../../sh4oqs/source/output/sh_error.json"
 PREFIX = "A-base_line"
-SETTINGS = [("base", "base"), ("wf8", "cut 8"), ("wf14", "cut 14"),
-            ("N400", "N 400"), ("N800", "N 800"), ("dt0025", "dt/2"),
-            ("traj160k", "traj $\\times 4$"), ("best", "all"),
-            ("maxA", "max A"), ("maxB", "max B"),
-            ("maxC", "max C"), ("maxD", "max D"), ("maxE", "max E"),
-            ("maxF", "max F"), ("maxG", "max G")]
+SETTINGS = [("base", "base"), ("N400", "N 400"), ("N800", "N 800"),
+            ("wf8", "cut 8"), ("wf14", "cut 14"),
+            ("traj160k", "traj $\\times 4$"), ("all", "all")]
 
 
 def main():
