@@ -126,7 +126,7 @@ def main(prefix: str, group: str = "mkct"):
 
     # Linear coupling is compared against the standard HEOM; the quadratic case
     # against the extended DEOM (dissipaton) hierarchy.
-    ref_label = r"\ttfamily EXTDEOM" if params["quadratic"] else r"\ttfamily HEOM"
+    ref_label = r"\ttfamily extDEOM" if params["quadratic"] else r"\ttfamily HEOM"
     labels = {n: (ref_label if n == "heom" else r"\ttfamily " + n.upper())
               for n in names}
 

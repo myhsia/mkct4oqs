@@ -128,7 +128,7 @@ polynomial coupling, and MPS/tDMRG) live in the companion repository
 [dmrg4oqs](https://github.com/myhsia/dmrg4oqs) as `source/reference.py`; its `*_heom.npz`
 reference data is linked into `source/output/data/<prefix>/` by
 `source/tools/link_heom.sh` for the pipeline.  The figure label follows the
-config: `HEOM` on the linear panels, `EXTDEOM` on the `K-linear_quad` panel.
+config: `HEOM` on the linear panels, `extDEOM` on the `K-linear_quad` panel.
 
 **Contribution.** Following the scalar MKCT of [2](#mkct_2) and the tensorial MKCT of [3](#tensor_mkct), the
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
