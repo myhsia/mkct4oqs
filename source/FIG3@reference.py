@@ -82,27 +82,18 @@ def _load_case(d: str, method: str, case: str) -> dict:
     """Load the five observables of a per-case pair (FSSH or HEOM).
 
     Returns ``{quantity: (t, y)}`` with ``pop`` as ``(t, (nt, 2))``.  The
-    HEOM reference is one physical object for every case and is rebuilt from
-    ``corrmat_heom.npz``; FSSH keeps one group archive per quantity.
+    HEOM reference is one physical object for every case, rebuilt from
+    ``corrmat_heom.npz``; FSSH keeps one merged matrix archive
+    (``corrmat_<method>.npz``, keyed by case).
     """
     if method == "heom":
         t, C = load_group(d + "corrmat_heom.npz")[0]["qhm"]
-        obs = observables(C)
-        return {"pop": (t, obs["pop"].real), "cohe+": (t, obs["cohe+"]),
-                "cohe-": (t, obs["cohe-"]), "corr": (t, obs["corr"]),
-                "xorr": (t, obs["xorr"])}
-    # Merged archives: one file per quantity and method (keys = cases).
-    pop_s, _ = load_group(d + "pop_" + method + ".npz")
-    co_s, _ = load_group(d + "cohe_" + method + ".npz")
-    c_s, _ = load_group(d + "corr_" + method + ".npz")
-    x_s, _ = load_group(d + "xorr_" + method + ".npz")
-    t, pop = pop_s[case]
-    _, co = co_s[case]
-    cohe_p, cohe_m = co[0], co[1]
-    t_c, C_mu = c_s[case]
-    t_x, C_x = x_s[case]
-    return {"pop": (t, pop), "cohe+": (t, cohe_p), "cohe-": (t, cohe_m),
-            "corr": (t_c, C_mu), "xorr": (t_x, C_x)}
+    else:
+        t, C = load_group(d + "corrmat_" + method + ".npz")[0][case]
+    obs = observables(C)
+    return {"pop": (t, obs["pop"].real), "cohe+": (t, obs["cohe+"]),
+            "cohe-": (t, obs["cohe-"]), "corr": (t, obs["corr"]),
+            "xorr": (t, obs["xorr"])}
 
 
 MKCT_QUANTITIES = ("pop", "cohe+", "cohe-", "corr", "xorr")
@@ -134,8 +125,10 @@ def _has(d: str, method: str, case: str, mkct: dict) -> bool:
         return all(q in mkct.get(case, {}) for q in MKCT_QUANTITIES)
     if method == "heom":
         return os.path.exists(d + "corrmat_heom.npz")
-    return all(os.path.exists(d + q + "_" + method + ".npz")
-               for q in ("pop", "cohe", "corr", "xorr"))
+    path = d + "corrmat_" + method + ".npz"
+    if not os.path.exists(path):
+        return False
+    return case in load_group(path)[0]
 
 
 def _autocorr(mkct: dict, case: str):

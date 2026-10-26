@@ -240,9 +240,10 @@ Conventions
   reported time axis is the physical time.
 - The four dynamics cases are `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM`
   (classical harmonic) and `CAH` (classical anharmonic).
-- The per-case results are saved with `fsutils.save_time` in the schema
-  `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`), with `<tag>` the
-  surface-hopping method and case (`fssh_<case>`) or `dmrg_<case>`. The MKCT results are the
+- Each method stores its basis correlation matrix: surface hopping as
+  `corrmat_<method>_<case>.npz` (merged to `corrmat_<method>.npz` by `sh_merge.py`) and tDMRG as
+  `corrmat_dmrg_<case>.npz`, all with `C(0) = I`; the five observables are contractions of `C`
+  (`library/corrmat.py`). The MKCT results are the
   basis correlation matrix `corrmat_mkct.npz` (matrix path) or the scalar autocorrelation
   `corr_mkct.npz` (scalar path), one `(t, y)` pair per case with the time axis as `t_<case>`,
   written with `fsutils.save_group`; the reference matrix is `corrmat_heom.npz` (`qhm`, from
