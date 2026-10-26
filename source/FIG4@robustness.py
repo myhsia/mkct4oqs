@@ -40,59 +40,33 @@ def _load(d: str, group: str, names: list) -> dict:
     """Load the observables that exist for one group, per case.
 
     Returns ``{name: {quantity: (t, y, ylim)}}`` (``pop`` as ``(t, y)``).
-    The MKCT group reads ``corrmat_mkct.npz`` and the HEOM reference
-    ``corrmat_heom.npz`` (one physical reference, drawn for every case), both
-    contracted to the five observables with ``corrmat.observables``; the FSSH
-    and MASH data keep one archive per quantity (``<quantity>_<group>.npz``).
+    Every group stores the same basis correlation matrix: MKCT in
+    ``corrmat_mkct.npz``, FSSH/MASH in ``corrmat_<group>.npz`` (one matrix per
+    case) and the HEOM reference in ``corrmat_heom.npz`` (one physical
+    reference, drawn for every case).  ``corrmat.observables`` contracts each
+    matrix to the five curves.
     """
     out = {n: {} for n in names}
-    if group == "mkct":
-        path = d + "corrmat_mkct.npz"
+
+    def _fill(name, t, C):
+        obs = observables(C)
+        out[name]["xorr"] = (t, obs["xorr"], YLIMS["xorr"])
+        out[name]["cohe+"] = (t, obs["cohe+"], YLIMS["cohe+"])
+        out[name]["cohe-"] = (t, obs["cohe-"], YLIMS["cohe-"])
+        out[name]["corr"] = (t, obs["corr"], YLIMS["corr"])
+        out[name]["pop"] = (t, obs["pop"].real)
+
+    if group != "heom":
+        path = d + "corrmat_" + group + ".npz"
         if os.path.exists(path):
             series, _ = load_group(path)
             for n, (t, C) in series.items():
-                obs = observables(C)
-                out[n]["xorr"] = (t, obs["xorr"], YLIMS["xorr"])
-                out[n]["cohe+"] = (t, obs["cohe+"], YLIMS["cohe+"])
-                out[n]["cohe-"] = (t, obs["cohe-"], YLIMS["cohe-"])
-                out[n]["corr"] = (t, obs["corr"], YLIMS["corr"])
-                out[n]["pop"] = (t, obs["pop"].real)
-        # The HEOM reference stays one archive of the shared reference.
-        names, group = ["heom"], "heom"
-
-    for n in names:
-        if n == "heom":
-            path = d + "corrmat_heom.npz"
-            if not os.path.exists(path):
-                continue
+                _fill(n, t, C)
+    if "heom" in names:
+        path = d + "corrmat_heom.npz"
+        if os.path.exists(path):
             th, Ch = load_group(path)[0]["qhm"]
-            obs = observables(Ch)
-            out[n]["xorr"] = (th, obs["xorr"], YLIMS["xorr"])
-            out[n]["cohe+"] = (th, obs["cohe+"], YLIMS["cohe+"])
-            out[n]["cohe-"] = (th, obs["cohe-"], YLIMS["cohe-"])
-            out[n]["corr"] = (th, obs["corr"], YLIMS["corr"])
-            out[n]["pop"] = (th, obs["pop"].real)
-            continue
-        for q, key in (("xorr", "xorr"), ("corr", "corr")):
-            path = d + q + "_" + group + ".npz"
-            if not os.path.exists(path):
-                continue
-            series, _ = load_group(path)
-            if n in series:
-                t, y = series[n]
-                out[n][key] = (t, y, YLIMS[key])
-        path = d + "cohe_" + group + ".npz"
-        if os.path.exists(path):
-            series, _ = load_group(path)
-            if n in series:
-                t, y = series[n]
-                out[n]["cohe+"] = (t, y[0], YLIMS["cohe+"])
-                out[n]["cohe-"] = (t, y[1], YLIMS["cohe-"])
-        path = d + "pop_" + group + ".npz"
-        if os.path.exists(path):
-            series, _ = load_group(path)
-            if n in series:
-                out[n]["pop"] = series[n]
+            _fill("heom", th, Ch)
     return out
 
 
