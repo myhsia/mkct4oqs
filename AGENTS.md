@@ -193,8 +193,7 @@ Library in `./source/library`:
   helpers) stays explicit in the drivers and the surface-hopping modules of `sh4oqs`.
 - `mre.py` — shared mean relative error against HEOM (the 32-series correlation-matrix metric of
   the Padé-order scan, and now of the `dmrg4oqs`/`sh4oqs` comparisons) and the scan/report core;
-  the driver is `source/pade_scan.py`.  `N_OBS = 6` remains only as the size of the retired
-  six-observable variant.
+  the driver is `source/pade_scan.py`.
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`) and the operator tables `A`/`Brho0`
   of the reported observables, with `observables(C)` contracting a `(nt, 4, 4)` correlation
   matrix into `pop`/`cohe±`/`corr`/`xorr`.  Every consumer rebuilds the curves from the stored
