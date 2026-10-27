@@ -12,6 +12,9 @@ on:
       - "context/**"
       - "**/*.md"
   workflow_dispatch:
+  schedule:
+    # Runs at 09:41 UTC daily.
+    - cron: '41 9 * * *'
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -63,7 +66,7 @@ jobs:
   syntax:
     name: Syntax (compileall)
     needs: changes
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.source == 'true'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.source == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -82,7 +85,7 @@ jobs:
   build_env:
     name: Build environment (conda)
     needs: changes
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.need_env == 'true'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.need_env == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -97,7 +100,7 @@ jobs:
   config:
     name: Config resolution
     needs: [changes, build_env]
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.config == 'true'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.config == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
