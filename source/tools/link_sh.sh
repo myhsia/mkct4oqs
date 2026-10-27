@@ -32,12 +32,12 @@ for dir in "$src"/*/; do
   for f in "$dst/$p"/*.npz; do
     [ -L "$f" ] && [ ! -e "$f" ] && rm -f "$f"
   done
-  # One merged correlation-matrix archive per method.
-  for m in fssh mash ehrenfest lsc; do
-    f="$dir/corrmat_$m.npz"
+  # Correlation-matrix archives: one per method and case (plus any labelled
+  # sweep run); the observables are contracted from them at plot time.
+  for f in "$dir"/corrmat_*.npz; do
     [ -e "$f" ] || continue
-    ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/corrmat_$m.npz"
+    ln -sfn "$(cd "$(dirname "$f")" && pwd)/$(basename "$f")" "$dst/$p/$(basename "$f")"
     n=$((n + 1))
   done
 done
-echo "linked $n corrmat_<method>.npz files from $src"
+echo "linked $n corrmat_*.npz files from $src"
