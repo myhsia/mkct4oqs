@@ -2,9 +2,9 @@
 """Pade-order scan driver: score every admissible (m, n) for QHM against HEOM.
 
 For each prefix in ``RUNLIST`` the scan reconstructs the basis correlation
-matrix ``C(t)`` at every Pade order and scores all 32 of its real series (the
-real and imaginary parts of the 16 elements) against the HEOM reference
-matrix, each weighted equally.  The core lives in ``library/mre.py``; the run
+matrix ``C(t)`` at every Pade order and scores it against the HEOM reference
+matrix by the global relative Frobenius error ``||C - C'||_F / ||C'||_F``.
+The core lives in ``library/mre.py``; the run
 list, the solver settings and the output paths are kept explicit here.
 
 Writes ``output/pade_scan.md`` (ranked pairs above ``MAX_ERR_PCT``) and
@@ -18,8 +18,8 @@ import mre as core
 
 
 # 2. Common configurations
-## 2.1 Display cutoff (the metric normaliser is ``core.N_CORRMAT``).
-MAX_ERR_PCT = 1e3               # omit markdown rows above this mean error (%)
+## 2.1 Display cutoff (the error is the relative Frobenius error, in percent).
+MAX_ERR_PCT = 1e3               # omit markdown rows above this error (%)
 ## 2.2 Solver settings and output paths
 DT    = 1e-2                    # output time step
 TF    = 20                      # solve to TF * tfout so the result settles
@@ -29,7 +29,7 @@ MD    = "./output/pade_scan.md"
 
 
 def main(rescan = False, method = "block_sp"):
-    core.run(RUNLIST, JSON, MD, n_obs = core.N_CORRMAT, max_pct = MAX_ERR_PCT,
+    core.run(RUNLIST, JSON, MD, max_pct = MAX_ERR_PCT,
              rescan = rescan, dt = DT, tf_factor = TF, solve = SOLVE,
              method = method)
 
