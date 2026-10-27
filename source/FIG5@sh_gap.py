@@ -7,8 +7,9 @@ The reference is the standard HEOM for linear coupling and the extended DEOM
 Reads ``../sh4oqs/source/output/sh_error.json``, produced by the runner
 ``sh4oqs/source/sh_error.py``, which applies the shared metric of
 ``library/mre.py``: over each config's window ``[0, tf]``, the relative ``L2``
-error of ``{Re P0, Re P1, Re C_xx, Re C_xy, Im C_xx, Im C_xy}`` against the
-reference, averaged over the six (percent).
+error of the 32 real series of the basis correlation matrix (real and imaginary
+parts of its 16 elements, each weighted equally) against the reference,
+averaged over the 32 (percent).
 """
 import json, os, sys
 import numpy as np
