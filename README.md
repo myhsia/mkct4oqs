@@ -128,7 +128,7 @@ library
 │                         #   legacy scalar functions (scalar_gqme)
 ├── surface_hopping       # surface-hopping reference dynamics (bath, fssh, validation; mash retained unused)
 ├── contfrac_mkct_legacy  # legacy continued-fraction MKCT solver (reference only)
-├── mre.py                # shared mean relative error against HEOM + Padé-scan core (driver: source/pade_scan.py)
+├── mre.py                # shared relative error against HEOM + Padé-scan core (driver: source/pade_scan.py)
 ├── corrmat.py            # basis correlation matrix -> the five observables
 ├── qutils.py             # quantum utilities: Pauli/basis/qubit, commutator, spin-boson model, expectation values, FFT
 ├── fsutils.py            # filesystem/IO: config loading, output writers and loaders
@@ -216,9 +216,8 @@ MKCT is sensitive to the Padé order `(m, n)` of the memory kernel. The driver
 [`source/pade_scan.py`](./source/pade_scan.py) (core in
 [`source/library/mre.py`](./source/library/mre.py)) scans
 every admissible pair (`m, n >= 2`, `m + n <= N - 2`), scores the reconstructed QHM
-correlation matrix against HEOM with the relative error over its 32 real series (real and
-imaginary parts of the 16 elements, each weighted equally,
-`E = sum_ij [||Re C_ij - Re C'_ij||_2 / ||Re C'_ij||_2 + Im ...]`), and reports the best
+correlation matrix against HEOM with the global relative Frobenius error
+(`E = ||C - C'||_F / ||C'||_F` over all 16 complex elements), and reports the best
 pairs per config:
 
 ```bash

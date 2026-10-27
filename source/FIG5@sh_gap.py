@@ -6,10 +6,9 @@ The reference is the standard HEOM for linear coupling and the extended DEOM
 
 Reads ``../sh4oqs/source/output/sh_error.json``, produced by the runner
 ``sh4oqs/source/sh_error.py``, which applies the shared metric of
-``library/mre.py``: over each config's window ``[0, tf]``, the relative ``L2``
-error of the 32 real series of the basis correlation matrix (real and imaginary
-parts of its 16 elements, each weighted equally) against the reference,
-averaged over the 32 (percent).
+``library/mre.py``: over each config's window ``[0, tf]``, the global relative
+Frobenius error ``||C - C'||_F / ||C'||_F`` of the basis correlation matrix
+(all 16 complex elements), reported in percent.
 """
 import json, os, sys
 import numpy as np
@@ -45,7 +44,7 @@ def main():
         ax.set_xticks(np.arange(len(RUNLIST)))
         ax.set_xticklabels(letters)
         ax.set_xlabel("scenario")
-        ax.set_ylabel("mean relative error (\\%)")
+        ax.set_ylabel("relative error (\\%)")
         ax.set_yscale("log")
         ax.set_title("Accuracy against the reference (six curves, `[0, tf]`)")
         ax.grid(axis = "y", lw = 0.4, alpha = 0.4, which = "both")

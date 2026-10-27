@@ -97,9 +97,9 @@ scripts in `./source`:
   `corrmat_*.npz` archives with `library/corrmat.py`.  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
-- `FIG5@sh_gap.py` — `output/figures/shgap.pdf`: mean relative error of MKCT, MASH and FSSH
-  against HEOM, one bar per demo (A to K), using the 32-series correlation-matrix metric of
-  `library/mre.py` (`E/32`, every element of `C` equally weighted, in %).
+- `FIG5@sh_gap.py` — `output/figures/shgap.pdf`: relative error of MKCT, MASH and FSSH
+  against HEOM, one bar per demo (A to K), using the relative Frobenius metric of
+  `library/mre.py` (`||C - C'||_F / ||C'||_F`, in %).
 - `FIG7@sweep.py` — `output/figures/sweep.pdf`: the MASH parameter sweep of the reference scenario
   from the labelled runs `corrmat_mash_<case>_<label>.npz` (A-base_line, `mash`, `dt = 0.01`):
   `base` (N=200, 40k trajectories, cut 10), `N400`/`N800` (bath modes), `wf8`/`wf14`
@@ -191,8 +191,8 @@ Library in `./source/library`:
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
   helpers) stays explicit in the drivers and the surface-hopping modules of `sh4oqs`.
-- `mre.py` — shared mean relative error against HEOM (the 32-series correlation-matrix metric of
-  the Padé-order scan, and now of the `dmrg4oqs`/`sh4oqs` comparisons) and the scan/report core;
+- `mre.py` — shared relative error against HEOM (the relative Frobenius metric of the
+  Padé-order scan, and now of the `dmrg4oqs`/`sh4oqs` comparisons) and the scan/report core;
   the driver is `source/pade_scan.py`.
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`) and the operator tables `A`/`Brho0`
   of the reported observables, with `observables(C)` contracting a `(nt, 4, 4)` correlation
@@ -202,8 +202,8 @@ Library in `./source/library`:
 
 ## Conventions and pitfalls
 
-- **Error-metric window.**  `pade_scan.py` (32 corrmat series) and the six-curve
-  `dmrg4oqs`/`sh4oqs` comparisons score only `[0, tf]` with
+- **Error-metric window.**  `pade_scan.py` and the `dmrg4oqs`/`sh4oqs` comparisons
+  score only `[0, tf]` with
   `tf = parse_xlims(xlims, reorder = True)[0][1]` --- the displayed maximum time (for a cut config the
   later window's right edge, so the unplotted gap is included).  MKCT is truncated with `tfout = tf`
   and the HEOM reference is interpolated onto the same grid, so numerator *and* denominator live on
@@ -321,10 +321,10 @@ python FIG1@cpu_time.py            # -> output/figures/cpu@A-base_line.pdf
 ```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
-markdown lists the worst-to-best ranking per config above a `1e3 %` mean-error cutoff (the JSON
-keeps the omitted ones). Both use the mean relative error
-`(E/32)*100 %` over the 32 real series of the basis correlation matrix (real and imaginary parts
-of its 16 elements), each weighted equally.
+markdown lists the worst-to-best ranking per config above a `1e3 %` error cutoff (the JSON
+keeps the omitted ones). The metric is the global relative Frobenius error
+`E = ||C - C'||_F / ||C'||_F` over all 16 complex elements of the basis correlation matrix,
+reported in percent.
 
 ```bash
 python pade_scan.py            # reuse cached JSON
