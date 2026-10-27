@@ -13,7 +13,6 @@ from fsutils import (load_config, save_group, load_moments, moments_filename,
                      load_group, ensure_dir)
 from pltools import GridPlt, parse_xlims
 from matplotlib.ticker import FuncFormatter
-from mre import N_CORRMAT
 from mkct_pade.mkct_solver import MKCT_solver
 
 
@@ -58,7 +57,7 @@ def select_orders(rows):
     bounded = [r for r in rows if r["E"] <= CAP * rows[0]["E"]]
     idx = sorted({0, len(bounded) // 2, len(bounded) - 1})
     return [(bounded[i]["m"], bounded[i]["n"],
-             bounded[i]["E"] / N_CORRMAT * 100.0) for i in idx]
+             bounded[i]["E"]) for i in idx]
 
 
 def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
@@ -90,7 +89,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
         key   = f"{m}/{n}"
         corr[key], xorr[key] = (t, C_mu), (t, C_x)
         series.append((label(m, n), t, C_mu, C_x))
-        print(f"selected ([{m}/{n}]): mean relative error {err:.4f}%",
+        print(f"selected ([{m}/{n}]): relative error {err:.4f}%",
               flush = True)
     # One archive per quantity, keyed by the Padé order "m/n"
     save_group(corr, d, "corr_pade.npz", identifier = "⟨μ(t)μ(0)⟩",
@@ -168,14 +167,14 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         for sp in ax_h.spines.values():
             sp.set_zorder(10)
         cax  = fig.add_subplot(gs_r[1])
-        vmin, vmax = GridPlt.log_range(rows, N_CORRMAT)
+        vmin, vmax = GridPlt.log_range(rows)
         # The scan saturates (pure colormap-top) beyond keep_m; crop those
         # columns (plus two) so the colour scale resolves the informative region.
         sat = 10.0 ** vmax
         keep_m = max(r["m"] for r in rows
                      if np.isfinite(r["E"])
-                     and r["E"] / N_CORRMAT * 100.0 <= sat)
-        pcm = GridPlt.matrix_panel(ax_h, rows, vmin, vmax, N_CORRMAT,
+                     and r["E"] <= sat)
+        pcm = GridPlt.matrix_panel(ax_h, rows, vmin, vmax,
                                    xmax = keep_m + 3.5)
         ax_h.set_aspect("equal")
         ax_h.set_anchor("N")
@@ -246,7 +245,7 @@ def main(prefix = PREFIX, case = CASE, method = "block_sp"):
     if PICKS is None:
         picks = select_orders(rows)
     else:
-        err = {(r["m"], r["n"]): r["E"] / N_CORRMAT * 100.0 for r in rows}
+        err = {(r["m"], r["n"]): r["E"] for r in rows}
         picks = [(m, n, err[(m, n)]) for m, n in PICKS]
     xlims, series = compute(prefix, case, picks, method)
     plot(prefix, xlims, series, picks, rows,

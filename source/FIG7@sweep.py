@@ -1,9 +1,9 @@
 # %%
-"""MASH parameter sweep of the reference scenario (mean relative error).
+"""MASH parameter sweep of the reference scenario (relative error).
 
 Reads ``../../sh4oqs/source/output/sh_error.json`` (runner ``sh_error.py``,
-metric from ``library/mre.py``): ``mash[<label>]`` entries give the mean
-relative error over ``[0, tf]`` of the 32 correlation-matrix series.  Each
+metric from ``library/mre.py``): ``mash[<label>]`` entries give the relative
+Frobenius error of the correlation matrix over ``[0, tf]``.  Each
 setting is the mean over the four cases (``base`` the defaults; ``N400``/
 ``N800`` the bath mode count, ``wf8``/``wf14`` the quadrature cutoff,
 ``traj160k`` four times the trajectories, and ``all`` the maximal N, cutoff
@@ -46,7 +46,7 @@ def main():
         ax.axhline(vals[0], color = "k", ls = "--", lw = 0.8, label = "baseline")
         ax.set_xticks(x)
         ax.set_xticklabels(names, fontsize = 7)
-        ax.set_ylabel("mean relative error (\\%)")
+        ax.set_ylabel("relative error (\\%)")
         ax.set_ylim(0, vals.max() * 1.25)
         ax.set_title("Reference scenario, MASH: parameter sweep (QHM)")
         ax.grid(axis = "y", lw = 0.4, alpha = 0.4)

@@ -880,17 +880,14 @@ the time domain.
 
 The convergence with respect to the Pad\'e order is checked in
 Fig.~\zref{fig:pade} for the reference parameters. To rank the admissible
-orders $(m,n)$ each is scored against HEOM by the relative error of its basis
-correlation matrix,
+orders $(m,n)$ each is scored against HEOM by the global relative Frobenius
+error\cite{golub2013matrix,higham2002accuracy} of its basis correlation matrix,
 \begin{equation}\label{eq:pade_error}
-  E(m,n) = \sum_{ij}\ \sum_{X\in\{\Re,\Im\}}
-    \frac{\|X(\mathcal C_{ij} - \mathcal C'_{ij})\|_2}
-         {\|X\mathcal C'_{ij}\|_2},
+  E(m,n) = \frac{\|\mathcal C - \mathcal C'\|_F}{\|\mathcal C'\|_F},
 \end{equation}
-summed over the sixteen elements of
-$\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij}, each compared as a real series over
-the displayed window with equal weight; the scan reports the mean relative
-error $E/32$ as a percentage. The displayed orders are taken from this scan:
+the Frobenius norm taken over the sixteen elements of
+$\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij} and over the displayed window; the
+scan reports $E$ as a percentage. The displayed orders are taken from this scan:
 the order $[2/5]$ deviates from the reference, with $[2/4]$ and $[2/3]$
 deviating progressively more, whereas the scan's most accurate pair, starred in
 the error matrix beside the curves, reproduces the reference.
@@ -903,7 +900,7 @@ the error matrix beside the curves, reproduces the reference.
     Pad\'e order: the auto- and cross-correlation functions (left) for three
     scan-selected orders, the accuracy improving with increasing order,
     compared with the HEOM reference (black).
-    On the right, the mean relative error of Eq.~\eqref{eq:pade_error} over the
+    On the right, the relative error of Eq.~\eqref{eq:pade_error} over the
     admissible $(m,n)$ grid, with the best pair starred and the selected pairs
     boxed. The parameters are those of the reference scenario of Fig.~\zref{fig:A}.}
   \zlabel{fig:pade}

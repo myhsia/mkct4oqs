@@ -230,15 +230,13 @@ scenario is consolidated by `FIG3@reference.py` (see the figure layout note abov
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
 [`./source/pade_scan.py`](./source/pade_scan.py) is the driver (it owns `RUNLIST`, the solver
 settings and the output paths); its core is
-[`./source/library/mre.py`](./source/library/mre.py) (the shared mean-relative-error definition). It
+[`./source/library/mre.py`](./source/library/mre.py) (the shared relative-error definition). It
 scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores the reconstructed QHM correlation
-matrix against HEOM element by element,
-`E = sum_ij [||Re C_ij - Re C'_ij||_2 / ||Re C'_ij||_2 + (Im)]` over the 32 real series
-(16 elements x Re/Im, each weighted equally; a series whose reference vanishes contributes zero),
-reported as the mean relative error `(E/32)*100 %` (`mre.N_CORRMAT`), writing
+matrix against HEOM with the global relative Frobenius error
+`E = ||C - C'||_F / ||C'||_F` over all 16 complex elements, reported in percent, writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
-markdown gives the worst-to-best ranking per config above a `1e3 %` mean-error cutoff (the JSON keeps
+markdown gives the worst-to-best ranking per config above a `1e3 %` error cutoff (the JSON keeps
 every pair, recording infeasible (singular) ones as `null`). The reference-scenario error matrix is drawn in `fig:pade` by
 `FIG2@pade_conv.py`.
 
