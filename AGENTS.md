@@ -101,7 +101,7 @@ scripts in `./source`:
   against HEOM, one bar per demo (A to K), using the relative Frobenius metric of
   `library/mre.py` (`||C - C'||_F / ||C'||_F`, in %).
 - `FIG7@sweep.py` — `output/figures/sweep.pdf`: the MASH parameter sweep of the reference scenario
-  from the labelled runs `corrmat_mash_<case>_<label>.npz` (A-base_line, `mash`, `dt = 0.01`):
+  from the labelled archives `corrmat_mash_<label>.npz` (A-base_line, `mash`, `dt = 0.01`):
   `base` (N=200, 40k trajectories, cut 10), `N400`/`N800` (bath modes), `wf8`/`wf14`
   (quadrature cutoff), `traj160k` (160k trajectories), and `all` (N=800, cut 14, 160k); the flat
   curve documents that the residual is not a convergence artefact.
@@ -274,8 +274,8 @@ Library in `./source/library`:
   width as a plain butt-cap one instead of being eaten by the protruding caps.
 - **Output schema**: the per-case results (surface hopping, HEOM) are written with `fsutils.save_time`
   as `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`) for each method's own
-  runs.  The correlation matrices are `corrmat_<method>_<case>.npz` (surface hopping, one file per
-  case) / `corrmat_dmrg_<case>.npz` (tDMRG), merged where noted; the MKCT results are grouped as
+  runs.  The correlation matrices are `corrmat_<method>[_<label>].npz` (surface hopping, one
+  archive per method, keyed by case) / `corrmat_dmrg_<case>.npz` (tDMRG); the MKCT results are grouped as
   `corrmat_mkct.npz` (matrix path; `y = C(t)` of shape `(nt, 4, 4)` with `branch`/`component`
   labelling its two axes) or `corr_mkct.npz` (scalar path), one `(t, y)` pair per case with the
   time axis as `t_<case>`, written and read with `fsutils.save_group`/`load_group`; the reference
