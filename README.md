@@ -240,7 +240,7 @@ Conventions
 - The four dynamics cases are `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM`
   (classical harmonic) and `CAH` (classical anharmonic).
 - Each method stores its basis correlation matrix: surface hopping as
-  `corrmat_<method>_<case>.npz` (merged to `corrmat_<method>.npz` by `sh_merge.py`) and tDMRG as
+  `corrmat_<method>[_<label>].npz` (one archive per method, keyed by case) and tDMRG as
   `corrmat_dmrg_<case>.npz`, all with `C(0) = I`; the five observables are contractions of `C`
   (`library/corrmat.py`). The MKCT results are the
   basis correlation matrix `corrmat_mkct.npz` (matrix path) or the scalar autocorrelation

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Link the surface-hopping data produced in ../sh4oqs into ./output/data.
-# The data are the merged basis correlation matrices ``corrmat_<method>.npz``
-# produced by ``sh_merge.py``; the links are local (output/ is gitignored).
+# The data are the basis correlation matrices ``corrmat_<method>[_<label>].npz``
+# written by ``sh.py`` (one archive per method, keyed by case); the links are
+# local (output/ is gitignored).
 # Missing sources are skipped, so existing data stays usable.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # .../mkct4oqs/source
@@ -19,7 +20,7 @@ for dir in "$src"/*/; do
   p="$(basename "$dir")"
   mkdir -p "$dst/$p"
   # Prune the retired per-quantity links of the pre-corrmat layout
-  # (<quantity>_<method>[_<case>].npz, targets removed by sh_merge.py --clean).
+  # (<quantity>_<method>[_<case>].npz).
   for q in pop cohe cohem corr xorr; do
     for m in fssh mash ehrenfest lsc; do
       [ -L "$dst/$p/${q}_${m}.npz" ] && rm -f "$dst/$p/${q}_${m}.npz"
