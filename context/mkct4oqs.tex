@@ -883,12 +883,11 @@ Fig.~\zref{fig:pade} for the reference parameters. To rank the admissible
 orders $(m,n)$ each is scored against HEOM by the relative error of its basis
 correlation matrix,
 \begin{equation}\label{eq:pade_error}
-  E(m,n) = \sum_{ij} \ab(
-    \frac{\|\Re \mathcal C_{ij} - \Re \mathcal C'_{ij}\|_2}{\|\Re \mathcal C'_{ij}\|_2}
-    + \frac{\|\Im \mathcal C_{ij} - \Im \mathcal C'_{ij}\|_2}{\|\Im \mathcal C'_{ij}\|_2}
-  ),
+  E(m,n) = \sum_{ij}\ \sum_{X\in\{\Re,\Im\}}
+    \frac{\|X(\mathcal C_{ij} - \mathcal C'_{ij})\|_2}
+         {\|X\mathcal C'_{ij}\|_2},
 \end{equation}
-summed over the real and imaginary parts of the sixteen elements of
+summed over the sixteen elements of
 $\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij}, each compared as a real series over
 the displayed window with equal weight; the scan reports the mean relative
 error $E/32$ as a percentage. The displayed orders are taken from this scan:
