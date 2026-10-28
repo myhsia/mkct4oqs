@@ -77,8 +77,8 @@ if run_mkct then
   os.execute("python reference.py")
   -- Only the MKCT figures live here; the surface-hopping and tDMRG figures
   -- are generated in their own repositories from the synced scripts.
-  os.execute("python FIG0@corrmat.py -method mkct")
-  os.execute("python FIG4@robustness.py -group mkct")
+  os.execute("python FIG0@corrmat.py")
+  os.execute("python FIG4@robustness.py")
   os.execute("python FIG3@reference.py")
   print("Finished MKCT. Time used: " ..
         format_time(os.difftime(os.time(), start_mkct)))
