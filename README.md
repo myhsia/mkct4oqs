@@ -144,7 +144,7 @@ mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar 
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
 sh.py              # surface-hopping reference dynamics (FSSH)
 FIG0@corrmat.py    # basis correlation matrix C_ij(t) per method, one page per case
-FIG4@robustness.py # per-method figures: MKCT against the references (HEOM, FSSH)
+FIG4@robustness.py # per-method figures: each method found against the reference
 FIG3@reference.py  # consolidated reference-scenario comparison figure
 FIG2@pade_conv.py  # Padé-convergence figure for the reference scenario
 ```

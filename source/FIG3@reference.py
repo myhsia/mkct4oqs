@@ -24,7 +24,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
 from fsutils import load_config, ensure_dir, load_npz, load_group
-from corrmat import observables
+from corrmat import observables, load_corrmat
 
 
 # Case style (colour, linewidth, alpha) and method style (linestyle).  The
@@ -37,6 +37,9 @@ CASE_STYLE = {
     "heom": ("k",  1.2, 1.0),
 }
 METHOD_LS = {"mkct": "-", "fssh": "--", "heom": "-"}
+# The surface-hopping matrices of this repository's reference scenario live in
+# the sibling ``sh4oqs`` checkout (no links in ``output/data``).
+SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
 # Each body overlays one bath family across the available methods; the reference
 # exists for the quantum harmonic case only, so it enters the quantum body alone.
 # (This figure covers the linear reference scenario, so its reference is the
@@ -83,13 +86,22 @@ def _load_case(d: str, method: str, case: str) -> dict:
 
     Returns ``{quantity: (t, y)}`` with ``pop`` as ``(t, (nt, 2))``.  The
     HEOM reference is one physical object for every case, rebuilt from
-    ``corrmat_heom.npz``; FSSH keeps one merged matrix archive
-    (``corrmat_<method>.npz``, keyed by case).
+    ``corrmat_heom.npz``; the surface-hopping matrices are read from this
+    directory when present and otherwise from the sibling ``sh4oqs`` checkout
+    (``SH_DATA``), grouped or per case (``corrmat.load_corrmat``).
     """
     if method == "heom":
-        t, C = load_group(d + "corrmat_heom.npz")[0]["qhm"]
+        t, C = load_corrmat(d, "heom")["qhm"]
     else:
-        t, C = load_group(d + "corrmat_" + method + ".npz")[0][case]
+        prefix = os.path.basename(d.rstrip("/"))
+        got = load_corrmat(d, method, case).get(case)
+        if got is None:
+            got = load_corrmat(os.path.join(SH_DATA, prefix), method,
+                               case).get(case)
+        if got is None:
+            raise FileNotFoundError(
+                f"no corrmat_{method} for {prefix}/{case} in {d} or {SH_DATA}")
+        t, C = got
     obs = observables(C)
     return {"pop": (t, obs["pop"].real), "cohe+": (t, obs["cohe+"]),
             "cohe-": (t, obs["cohe-"]), "corr": (t, obs["corr"]),
@@ -124,11 +136,10 @@ def _has(d: str, method: str, case: str, mkct: dict) -> bool:
     if method == "mkct":
         return all(q in mkct.get(case, {}) for q in MKCT_QUANTITIES)
     if method == "heom":
-        return os.path.exists(d + "corrmat_heom.npz")
-    path = d + "corrmat_" + method + ".npz"
-    if not os.path.exists(path):
-        return False
-    return case in load_group(path)[0]
+        return bool(load_corrmat(d, "heom"))
+    prefix = os.path.basename(d.rstrip("/"))
+    return (case in load_corrmat(d, method)
+            or case in load_corrmat(os.path.join(SH_DATA, prefix), method))
 
 
 def _autocorr(mkct: dict, case: str):
@@ -271,7 +282,17 @@ def _draw(prefix: str, d: str, xlims, results: dict):
 
 
 if __name__ == "__main__":
-    for prefix in RUNLIST:
+    import argparse
+    ap = argparse.ArgumentParser(
+        description = "Consolidated reference-scenario figure.")
+    ap.add_argument("-sh", type = str, default = SH_DATA,
+                    help = "surface-hopping data directory (default: the "
+                           "sibling sh4oqs checkout)")
+    ap.add_argument("-prefix", type = str, default = None,
+                    help = "single config (default: every prefix of RUNLIST)")
+    args = ap.parse_args()
+    SH_DATA = args.sh
+    for prefix in ([args.prefix] if args.prefix else RUNLIST):
         main(prefix = prefix)
 
 # %%
