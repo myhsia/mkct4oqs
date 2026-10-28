@@ -55,10 +55,11 @@ scripts in `./source`:
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the merged FSSH/
   MASH archives) and draws the 4x4 grid of `C_ij(t)` elements, real (blue) and imaginary (red),
   one page per case, as `output/figures/corrmat-<method>@<prefix>.pdf` (the supporting-
-  information figure style of the tensorial MKCT); `-method` selects the family
-  (`all`, default, or any of `mkct`, `fssh`, `mash`, `dmrg`) and prefixes/methods without
-  the archive are skipped.  This repository keeps the canonical copy and draws `mkct`
-  only; the public repos run their synced copy for their own methods.  Each panel
+  information figure style of the tensorial MKCT); every method whose matrix is present in
+  the data directory is drawn (`mkct`, `fssh`, `mash`, `dmrg`; grouped or per-case), and
+  methods without an archive are skipped.  This repository keeps the canonical copy and
+  draws `mkct` only (the SH/DMRG data are not linked here); the public repos run their
+  synced copy for their own methods.  Each panel
   carries its `C_ij(t)` tag in the same rounded box as the `\Re`/`\Im` tags, at the
   south-east corner.
   The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
@@ -92,12 +93,12 @@ scripts in `./source`:
   settings and the output paths, and calls `mre.py::run` to score
   every admissible order and write `output/pade_scan.{md,json}`.
 - Surface-hopping reference: implemented and documented in the companion `sh4oqs`
-  repository; its correlation matrices `corrmat_<method>.npz` are linked into
-  `source/output/data/<prefix>/` by `source/tools/link_sh.sh`, which `FIG3@reference.py`
-  needs for the reference scenario (its own FSSH/MASH figures are drawn in `sh4oqs`).
+  repository; `FIG3@reference.py` reads the reference scenario's FSSH matrix from that
+  checkout (`-sh`, default `../../sh4oqs/source/output/data`, or `SH_REF_DATA`).  No SH
+  data are linked into this repository (the SH figures are drawn in `sh4oqs`).
 - `FIG4@robustness.py` — per-method comparison figures, one `<group>@<prefix>.pdf` per
-  (`mkct`, `fssh`, `mash`, `dmrg`) group and config.  `-group` selects the groups (default
-  all present) and `-ref DIR` the HEOM/extDEOM reference overlaid on every group.  This
+  (`mkct`, `fssh`, `mash`, `dmrg`) group and config; every group present in the data
+  directory is drawn and `-ref DIR` is the HEOM/extDEOM reference overlaid on each.  This
   repository keeps the canonical copy and draws `mkct` only; the public repos run their
   synced copy for their own method groups.  Every curve is rebuilt from the
   `corrmat_*.npz` archives with `library/corrmat.py`.  A **scalar-only** prefix
@@ -106,7 +107,8 @@ scripts in `./source`:
 - The surface-hopping accuracy is reported as a table, not a figure: the runner
   `..sh4oqs/source/sh_error.py` writes `output/sh_error.json` / `.md` with the relative
   Frobenius error (`||C - C'||_F / ||C'||_F`, %, over `[0, tf]`) of every method against
-  HEOM, per demo.  The per-method figures (`mkct@`, `fssh@`, `mash@`) are unchanged.
+  HEOM, per demo.  The per-method figures (`mkct@`, `fssh@`, `mash@`, `dmrg@`) are drawn
+  from the same metric's inputs in each method's own repository.
 - `FIG3@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
   page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
@@ -160,9 +162,8 @@ four bath models, exactly as the shared reference data always did.
 The public
 `dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
 CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
-commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `corrmat_heom.npz` and
-`*_fssh_*.npz` reference data are linked into `source/output/data/<prefix>/` by
-`source/tools/link_heom.sh` and `source/tools/link_sh.sh`.
+commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `corrmat_heom.npz`
+reference data are linked into `source/output/data/<prefix>/` by `source/tools/link_heom.sh`.
 
 Library in `./source/library`:
 
@@ -214,10 +215,9 @@ Library in `./source/library`:
   longer archive (e.g. produced with a legacy window) is clipped, and every metric module warns
   when that happens.  Each JSON row records its window as `tf`, and the markdown summary carries a
   `tf` column.  The surface-hopping and tDMRG matrices cover the current windows.
-- **Stale data symlinks after a workspace rename.**  `output/data/<prefix>/corrmat_heom.npz` and
-  `corrmat_<method>.npz` are symlinks into `dmrg4oqs`/`sh4oqs`; renaming a checkout leaves them dangling and
-  `load_npz` raises `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` and
-  `source/tools/link_sh.sh` to relink.
+- **Stale data symlinks after a workspace rename.**  `output/data/<prefix>/corrmat_heom.npz`
+  is a symlink into `dmrg4oqs`; renaming a checkout leaves it dangling and `load_npz` raises
+  `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` to relink.
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
 - **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
@@ -301,8 +301,8 @@ Standard pipeline (order matters so references exist before plotting):
 python moments.py          # 1. moments
 python mkct.py             # 2. MKCT solve (matrix, else scalar)
 python reference.py        # 3. reference C(t) (shared by the four cases)
-python FIG0@corrmat.py     #    C_ij(t) per method (corrmat-<method>@)
-python FIG4@robustness.py  #    per-method figures (mkct@ / fssh@)
+python FIG0@corrmat.py     #    C_ij(t) per method found (corrmat-<method>@)
+python FIG4@robustness.py  #    per-method figures (every method found)
 python FIG3@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
 ```
 

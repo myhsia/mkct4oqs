@@ -23,10 +23,10 @@ Project-specific figure layout:
   The basis correlation matrix of each method is drawn separately by the shared
   `FIG0@corrmat.py` (`corrmat-<method>@<prefix>.pdf`, one page per case: the 4x4 elements
   `C_ij(t)` with real blue and imaginary red, full calculated window `[0, tf]`, common
-  y-range -1/0/1 a hair beyond, no legend bar); `-method` selects the families (`mkct`
-  here; `fssh`/`mash` are drawn in `sh4oqs`, `dmrg` in `dmrg4oqs`, each repo from its own
-  data) and `-ref DIR` points at the shared HEOM/extDEOM reference overlaid on the `qhm`
-  page in dashed black.
+  y-range -1/0/1 a hair beyond, no legend bar); every method present in the data directory
+  is drawn (`mkct` here; `fssh`/`mash` in `sh4oqs`, `dmrg` in `dmrg4oqs`, each repo from its
+  own data) and `-ref DIR` points at the shared HEOM/extDEOM reference overlaid on the
+  `qhm` page in dashed black.
   The reference scenario (`A-base_line`) is instead consolidated by `FIG3@reference.py` into the single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
   quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
@@ -221,10 +221,10 @@ Building on the four cases above, the moment library now supports:
 ### 4. Surface-hopping reference (companion repository)
 
 The FSSH reference is implemented and documented in the separate public
-[`sh4oqs`](https://github.com/myhsia/sh4oqs) repository; its `corrmat_<method>.npz` data is linked into
-`source/output/data/<prefix>/` by `source/tools/link_sh.sh`.  The comparison figures stay here:
-`FIG4@robustness.py` overlays `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM), and the reference
-scenario is consolidated by `FIG3@reference.py` (see the figure layout note above, `compare@`).
+[`sh4oqs`](https://github.com/myhsia/sh4oqs) repository, which also draws its own
+`corrmat-<method>@`/`<method>@` figures.  `FIG3@reference.py` reads the reference scenario's FSSH
+matrix directly from that checkout (`-sh`, default `../../sh4oqs/source/output/data`), so no SH
+data are linked here; the reference scenario is consolidated into `compare@A_base_line.pdf`.
 
 ### 5. Padé-order optimization
 
@@ -248,7 +248,7 @@ denominator share `[0, tf]`. The reference `corrmat_heom.npz` normally already e
 window; a longer archive is clipped and the metric modules warn. Each JSON row records its window
 as `tf`, and the markdown summary carries a `tf` column. The surface-hopping matrices match the current
 windows. Data symlinks into those repos dangle after a workspace rename (`FileNotFoundError`);
-re-run `source/tools/link_heom.sh` and `link_sh.sh`.
+re-run `source/tools/link_heom.sh`.
 
 ### 6. Bath kernels
 
@@ -389,8 +389,8 @@ moments through a different representation and is validated against the symbolic
 ```bash
 python moments.py && python mkct.py
 python reference.py                                       # reference C(t) (shared by the four cases)
-python FIG0@corrmat.py -method mkct                       # MKCT corrmat pages
-python FIG4@robustness.py -group mkct && python FIG3@reference.py  # MKCT + reference figures
+python FIG0@corrmat.py                                    # MKCT corrmat pages
+python FIG4@robustness.py && python FIG3@reference.py     # MKCT + reference figures
 python FIG2@pade_conv.py                                  # Padé-convergence figure (QHM)
 python pade_scan.py --rescan                              # Padé-order scan
 ```
