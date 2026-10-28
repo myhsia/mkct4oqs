@@ -241,7 +241,8 @@ Conventions
   (classical harmonic) and `CAH` (classical anharmonic).
 - Each method stores its basis correlation matrix: surface hopping as
   `corrmat_<method>[_<label>].npz` (one archive per method, keyed by case) and tDMRG as
-  `corrmat_dmrg_<case>.npz`, all with `C(0) = I`; the five observables are contractions of `C`
+  `corrmat_dmrg_<case>.npz` plus the grouped `corrmat_dmrg.npz` (full runs), all with
+  `C(0) = I`; the five observables are contractions of `C`
   (`library/corrmat.py`). The MKCT results are the
   basis correlation matrix `corrmat_mkct.npz` (matrix path) or the scalar autocorrelation
   `corr_mkct.npz` (scalar path), one `(t, y)` pair per case with the time axis as `t_<case>`,
