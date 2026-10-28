@@ -97,14 +97,10 @@ scripts in `./source`:
   `corrmat_*.npz` archives with `library/corrmat.py`.  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
-- `FIG5@sh_gap.py` — `output/figures/shgap.pdf`: relative error of MKCT, MASH and FSSH
-  against HEOM, one bar per demo (A to K), using the relative Frobenius metric of
-  `library/mre.py` (`||C - C'||_F / ||C'||_F`, in %).
-- `FIG7@sweep.py` — `output/figures/sweep.pdf`: the MASH parameter sweep of the reference scenario
-  from the labelled archives `corrmat_mash_<label>.npz` (A-base_line, `mash`, `dt = 0.01`):
-  `base` (N=200, 40k trajectories, cut 10), `N400`/`N800` (bath modes), `wf8`/`wf14`
-  (quadrature cutoff), `traj160k` (160k trajectories), and `all` (N=800, cut 14, 160k); the flat
-  curve documents that the residual is not a convergence artefact.
+- The surface-hopping accuracy is reported as a table, not a figure: the runner
+  `..sh4oqs/source/sh_error.py` writes `output/sh_error.json` / `.md` with the relative
+  Frobenius error (`||C - C'||_F / ||C'||_F`, %, over `[0, tf]`) of every method against
+  HEOM, per demo.  The per-method figures (`mkct@`, `fssh@`, `mash@`) are unchanged.
 - `FIG3@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
   page 3 the quantum-family body (HEOM plus MKCT and FSSH for `qhm`/`qah`); page 4 the classical-family
