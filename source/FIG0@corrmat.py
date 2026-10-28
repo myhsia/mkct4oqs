@@ -26,13 +26,14 @@ from matplotlib.lines import Line2D
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
-from fsutils import ensure_dir, load_config, load_group
+from fsutils import ensure_dir, load_config
+from corrmat import load_corrmat
 
 
 # ``mkct.py`` basis_list: |0><0|, |0><1|, |1><0|, |1><1| (both axes of C_ij).
-BASIS = ("00", "01", "10", "11")
-CASES = ("qhm", "qah", "chm", "cah")
-METHODS = ("mkct", "fssh", "mash")
+BASIS   = ("00", "01", "10", "11")
+CASES   = ("qhm", "qah", "chm", "cah")
+METHODS = ("mkct", "fssh", "mash", "dmrg")
 # The SI draws Re blue and Im red, both solid; the reference is dashed black.
 RE_COLOR, IM_COLOR = "C0", "C3"
 REF_COLOR = "k"
@@ -119,12 +120,14 @@ def _page(case: str, t: np.ndarray, C: np.ndarray, tf: float,
     return fig
 
 
-def main(prefix: str, methods = METHODS):
+def main(prefix: str, methods = METHODS, ref_dir: str = ".",
+         label: str = ""):
     """Draw ``corrmat-<method>@<prefix>.pdf``: one 4x4 page per case.
 
-    The ``qhm`` page also overlays ``corrmat_heom.npz`` (the HEOM/extDEOM
-    reference, when present) in dashed black; a method without its archive is
-    skipped.
+    ``ref_dir`` holds the shared reference (``corrmat_heom.npz``), overlaid in
+    dashed black on the ``qhm`` page when present; a method without its matrix
+    is skipped.  Grouped and per-case archives are both accepted
+    (``corrmat.load_corrmat``).
     """
     d = "./output/data/" + prefix + "/"
     params = load_config(prefix)
@@ -132,21 +135,19 @@ def main(prefix: str, methods = METHODS):
     tf = parse_xlims(params["xlims"], reorder = True)[0][1]
     # Shared reference C(t) for the qhm page (harmonic bath only).
     ref, ref_label = None, ""
-    ref_path = d + "corrmat_heom.npz"
-    if os.path.exists(ref_path):
-        ref_series, _ = load_group(ref_path)
+    ref_series = load_corrmat(os.path.join(ref_dir, prefix), "heom")
+    if ref_series:
         ref = ref_series.get("qhm")
         ref_label = r"\ttfamily extDEOM" if params["quadratic"] \
             else r"\ttfamily HEOM"
     ensure_dir("./output/figures")
     for method in methods:
-        path = d + "corrmat_" + method + ".npz"
-        if not os.path.exists(path):
-            print("skip " + prefix + ": no corrmat_" + method + ".npz")
+        series = load_corrmat(d, method, label = label)
+        if not series:
+            print("skip " + prefix + ": no corrmat for " + method)
             continue
-        series, _ = load_group(path)
-        with PdfPages("./output/figures/corrmat-" + method + "@" +
-                      prefix + ".pdf") as pdf:
+        name = "corrmat-" + method + "@" + prefix + ("_" + label if label else "")
+        with PdfPages("./output/figures/" + name + ".pdf") as pdf:
             for case in CASES:
                 if case not in series:
                     continue
@@ -175,14 +176,19 @@ RUNLIST = [
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(
         description = "Basis correlation matrix figures.")
-    ap.add_argument("-method", type = str, default = "all",
+    ap.add_argument("-method", nargs = "+", default = ["all"],
                     choices = ["all"] + list(METHODS),
-                    help = "method to draw (default: %(default)s)")
+                    help = "methods to draw (default: all)")
+    ap.add_argument("-ref", type = str, default = ".",
+                    help = "directory holding the corrmat_heom.npz references")
+    ap.add_argument("-label", type = str, default = "",
+                    help = "tagged run suffix (default: the baseline)")
     ap.add_argument("-prefix", type = str, default = None,
                     help = "single config (default: every prefix of RUNLIST)")
     args = ap.parse_args()
-    methods = METHODS if args.method == "all" else [args.method]
+    methods = METHODS if "all" in args.method else args.method
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
-        main(prefix = prefix, methods = methods)
+        main(prefix = prefix, methods = methods, ref_dir = args.ref,
+             label = args.label)
 
 # %%

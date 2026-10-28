@@ -55,8 +55,10 @@ scripts in `./source`:
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the merged FSSH/
   MASH archives) and draws the 4x4 grid of `C_ij(t)` elements, real (blue) and imaginary (red),
   one page per case, as `output/figures/corrmat-<method>@<prefix>.pdf` (the supporting-
-  information figure style of the tensorial MKCT); `-method {all,mkct,fssh,mash}` selects the
-  family (default all) and prefixes/methods without the archive are skipped.  Each panel
+  information figure style of the tensorial MKCT); `-method` selects the family
+  (`all`, default, or any of `mkct`, `fssh`, `mash`, `dmrg`) and prefixes/methods without
+  the archive are skipped.  This repository keeps the canonical copy and draws `mkct`
+  only; the public repos run their synced copy for their own methods.  Each panel
   carries its `C_ij(t)` tag in the same rounded box as the `\Re`/`\Im` tags, at the
   south-east corner.
   The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
@@ -64,8 +66,9 @@ scripts in `./source`:
   y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
   full computed window `[0, xlims[0][1]]`, not the cut of the dynamics figures.  The `qhm`
   page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
-  (`corrmat_heom.npz`, from `reference.py`) in dashed black when that archive exists; the
-  other pages stay method-only.  `-prefix NAME` restricts the run to one config.
+  read from `-ref DIR` (default `.`, the same data directory) in dashed black when it
+  exists; the other pages stay method-only.  `-prefix NAME` restricts the run to one
+  config.
 - `FIG1@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
   (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
   body; colour = case, marker = engine).  It reads the `timing_<case>` arrays of
@@ -89,11 +92,14 @@ scripts in `./source`:
   settings and the output paths, and calls `mre.py::run` to score
   every admissible order and write `output/pade_scan.{md,json}`.
 - Surface-hopping reference: implemented and documented in the companion `sh4oqs`
-  repository; its merged correlation matrices `corrmat_<method>.npz` are linked into
-  `source/output/data/<prefix>/` by `source/tools/link_sh.sh` for the comparison figures.
-- `FIG4@robustness.py` — per-method figures.  Every config except the reference scenario gets two groups:
-  `mkct@` (MKCT + HEOM) and `fssh@` (FSSH + HEOM).  `A-base_line` is skipped here (handled by
-  `FIG3@reference.py`).  Every curve (MKCT, FSSH, MASH, HEOM) is rebuilt from the
+  repository; its correlation matrices `corrmat_<method>.npz` are linked into
+  `source/output/data/<prefix>/` by `source/tools/link_sh.sh`, which `FIG3@reference.py`
+  needs for the reference scenario (its own FSSH/MASH figures are drawn in `sh4oqs`).
+- `FIG4@robustness.py` — per-method comparison figures, one `<group>@<prefix>.pdf` per
+  (`mkct`, `fssh`, `mash`, `dmrg`) group and config.  `-group` selects the groups (default
+  all present) and `-ref DIR` the HEOM/extDEOM reference overlaid on every group.  This
+  repository keeps the canonical copy and draws `mkct` only; the public repos run their
+  synced copy for their own method groups.  Every curve is rebuilt from the
   `corrmat_*.npz` archives with `library/corrmat.py`.  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
@@ -148,7 +154,8 @@ to one config.  The five reported observables are contractions of that matrix
 (`library/corrmat.py`), so they are no longer written separately.  The one reference serves all
 four bath models, exactly as the shared reference data always did.
 
-**Canonical shared pieces.**  `source/reference.py`, `source/config/`, and
+**Canonical shared pieces.**  `source/reference.py`, `source/FIG0@corrmat.py`,
+`source/FIG4@robustness.py`, `source/config/`, and
 `source/library/{qutils,fsutils,pltools,extended_deom,mre,corrmat}.py` are versioned **here**.
 The public
 `dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
@@ -271,7 +278,8 @@ Library in `./source/library`:
 - **Output schema**: the per-case results (surface hopping, HEOM) are written with `fsutils.save_time`
   as `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`) for each method's own
   runs.  The correlation matrices are `corrmat_<method>[_<label>].npz` (surface hopping, one
-  archive per method, keyed by case) / `corrmat_dmrg_<case>.npz` (tDMRG); the MKCT results are grouped as
+  archive per method, keyed by case) / `corrmat_dmrg_<case>.npz` per case plus the grouped
+  `corrmat_dmrg.npz` (full four-case tDMRG runs); the MKCT results are grouped as
   `corrmat_mkct.npz` (matrix path; `y = C(t)` of shape `(nt, 4, 4)` with `branch`/`component`
   labelling its two axes) or `corr_mkct.npz` (scalar path), one `(t, y)` pair per case with the
   time axis as `t_<case>`, written and read with `fsutils.save_group`/`load_group`; the reference

@@ -20,12 +20,13 @@ Project-specific figure layout:
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
   A cut (two-window) config is analogous: page 1 the bar and pages 2–6 the legend-free bodies
   (population; auto; cross; coherence+; coherence−).
-  The basis correlation matrix of each method is drawn separately by `FIG0@corrmat.py`
-  (`corrmat-<method>@<prefix>.pdf` for mkct/fssh/mash, one page per case: the 4x4 elements
+  The basis correlation matrix of each method is drawn separately by the shared
+  `FIG0@corrmat.py` (`corrmat-<method>@<prefix>.pdf`, one page per case: the 4x4 elements
   `C_ij(t)` with real blue and imaginary red, full calculated window `[0, tf]`, common
-  y-range -1/0/1 a hair beyond, no legend bar); the `qhm` page overlays the HEOM/extDEOM
-  reference in dashed black (`corrmat_heom.npz`, from `python reference.py`, one shared
-  harmonic reference).
+  y-range -1/0/1 a hair beyond, no legend bar); `-method` selects the families (`mkct`
+  here; `fssh`/`mash` are drawn in `sh4oqs`, `dmrg` in `dmrg4oqs`, each repo from its own
+  data) and `-ref DIR` points at the shared HEOM/extDEOM reference overlaid on the `qhm`
+  page in dashed black.
   The reference scenario (`A-base_line`) is instead consolidated by `FIG3@reference.py` into the single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
   quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
@@ -388,8 +389,8 @@ moments through a different representation and is validated against the symbolic
 ```bash
 python moments.py && python mkct.py
 python reference.py                                       # reference C(t) (shared by the four cases)
-python FIG0@corrmat.py                                    # basis correlation matrix C_ij(t)
-python FIG4@robustness.py && python FIG3@reference.py     # per-method + reference-scenario figures
+python FIG0@corrmat.py -method mkct                       # MKCT corrmat pages
+python FIG4@robustness.py -group mkct && python FIG3@reference.py  # MKCT + reference figures
 python FIG2@pade_conv.py                                  # Padé-convergence figure (QHM)
 python pade_scan.py --rescan                              # Padé-order scan
 ```

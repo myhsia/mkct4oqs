@@ -4,8 +4,8 @@ import os, sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from pltools import GridPlt, parse_xlims
-from corrmat import observables
-from fsutils import load_config, ensure_dir, load_npz, load_group
+from corrmat import observables, load_corrmat
+from fsutils import load_config, ensure_dir
 
 
 # Styling keyed by the four cases + the reference (shared by all groups).  The
@@ -19,32 +19,25 @@ VARIANTS = {
     "heom": ("k",  "-", 1.2, 1.0),
 }
 
-# Groups drawn per prefix.  MKCT and HEOM are rebuilt from their ``corrmat_*``
-# archives; FSSH and MASH keep per-quantity group archives, selected by display
-# name -> npz file suffix.
-GROUPS = ["mkct", "fssh", "mash"]
-SUFFIX = {
-    "fssh": {"qhm": "fssh_qhm", "qah": "fssh_qah",
-             "chm": "fssh_chm", "cah": "fssh_cah", "heom": "heom"},
-    "mash": {"qhm": "mash_qhm", "qah": "mash_qah",
-             "chm": "mash_chm", "cah": "mash_cah", "heom": "heom"},
-    "heom": {"heom": "heom"},
-}
+# Groups drawn per prefix: one per method that stores a correlation matrix
+# (``corrmat_<group>[_<label>].npz``, or the per-case archives).  Each repo
+# draws only its own methods; ``-group`` selects them.
+GROUPS = ["mkct", "fssh", "mash", "dmrg"]
 
 # Fixed y-limits for the observables (the same for the matrix and scalar rows).
-YLIMS = {"corr": [-1, 1, 2], "xorr": [-1, 1, 2],
+YLIMS = {"corr":  [-1, 1, 2],   "xorr":  [-1, 1, 2],
          "cohe+": [-.5, .5, 2], "cohe-": [-.5, .5, 2]}
 
 
-def _load(d: str, group: str, names: list) -> dict:
+def _load(d: str, ref_d: str, group: str, names: list,
+          label: str = "") -> dict:
     """Load the observables that exist for one group, per case.
 
     Returns ``{name: {quantity: (t, y, ylim)}}`` (``pop`` as ``(t, y)``).
-    Every group stores the same basis correlation matrix: MKCT in
-    ``corrmat_mkct.npz``, FSSH/MASH in ``corrmat_<group>.npz`` (one matrix per
-    case) and the HEOM reference in ``corrmat_heom.npz`` (one physical
-    reference, drawn for every case).  ``corrmat.observables`` contracts each
-    matrix to the five curves.
+    Every group stores the same basis correlation matrix
+    (``corrmat_<group>[_<label>].npz``); the reference ``corrmat_heom.npz`` is
+    read from ``ref_d`` and drawn with every group.  ``corrmat.observables``
+    contracts each matrix to the five curves.
     """
     out = {n: {} for n in names}
 
@@ -57,23 +50,21 @@ def _load(d: str, group: str, names: list) -> dict:
         out[name]["pop"] = (t, obs["pop"].real)
 
     if group != "heom":
-        path = d + "corrmat_" + group + ".npz"
-        if os.path.exists(path):
-            series, _ = load_group(path)
-            for n, (t, C) in series.items():
-                _fill(n, t, C)
+        for n, (t, C) in load_corrmat(d, group, label = label).items():
+            _fill(n, t, C)
     if "heom" in names:
-        path = d + "corrmat_heom.npz"
-        if os.path.exists(path):
-            th, Ch = load_group(path)[0]["qhm"]
-            _fill("heom", th, Ch)
+        for n, (t, C) in load_corrmat(ref_d, "heom").items():
+            _fill(n, t, C)
     return out
 
 
-def main(prefix: str, group: str = "mkct"):
+def main(prefix: str, group: str = "mkct", ref_dir: str = ".",
+         label: str = ""):
     names  = list(VARIANTS)
     cases  = [n for n in names if n != "heom"]
-    obs    = _load("./output/data/" + prefix + "/", group, names)
+    obs    = _load("./output/data/" + prefix + "/",
+                   os.path.join(ref_dir, prefix) + "/", group, names,
+                   label = label)
 
     # A quantity is drawn when every case has it (HEOM is optional, added when
     # present); each row is built only from the cases that carry the data.
@@ -134,7 +125,8 @@ def main(prefix: str, group: str = "mkct"):
             r"$\expval*{\sigma_x(t) \sigma_y(0)}$"][:len(rows)]
 
     ensure_dir("./output/figures")
-    with PdfPages("./output/figures/" + group + "@" + prefix + ".pdf") as pdf:
+    name = group + "@" + prefix + ("_" + label if label else "")
+    with PdfPages("./output/figures/" + name + ".pdf") as pdf:
         # Figures 1-3. Population (two-window cut) + autocorrelation &
         # cross-correlation (standard single-window 4-grid).
         if two_windows and pop_lines is not None:
@@ -182,13 +174,22 @@ RUNLIST = [
     "K-linear_quad",
 ]
 if __name__ == "__main__":
-    # The reference scenario (A-base_line) is consolidated into the single
-    # compare@ PDF produced by FIG3@reference.py, so it is skipped here.
-    for group in GROUPS:
-        for prefix in [p for p in RUNLIST if p != "A-base_line"]:
-            main(prefix = prefix, group = group)
-    # MASH is drawn as its own PDF for the reference scenario for now (HEOM
-    # overlaid), instead of entering the consolidated compare@ figure.
-    main(prefix = "A-base_line", group = "mash")
+    import argparse
+    ap = argparse.ArgumentParser(description = "Per-method comparison figures.")
+    ap.add_argument("-group", nargs = "+", default = ["all"],
+                    choices = ["all"] + GROUPS,
+                    help = "methods to draw (default: all present)")
+    ap.add_argument("-ref", type = str, default = ".",
+                    help = "directory holding the corrmat_heom.npz references")
+    ap.add_argument("-label", type = str, default = "",
+                    help = "tagged run suffix (default: the baseline)")
+    ap.add_argument("-prefix", type = str, default = None,
+                    help = "single config (default: every prefix of RUNLIST)")
+    args = ap.parse_args()
+    groups = GROUPS if "all" in args.group else args.group
+    for prefix in ([args.prefix] if args.prefix else RUNLIST):
+        for group in groups:
+            main(prefix = prefix, group = group, ref_dir = args.ref,
+                 label = args.label)
 
 # %%
