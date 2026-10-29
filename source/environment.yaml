@@ -5,6 +5,6 @@ channels:
 dependencies:
   # Interpreter pinned to the latest Python; on 3.15 `qutip` has no wheel yet, so
   # pip builds it from source (slower). Dependabot's conda ecosystem bumps it.
-  - python=3.15
+  - python=3.15.2
   - pip:
     - -r requirements.txt   # unpinned: always the latest
