@@ -2,7 +2,6 @@
 
 The following directories, files, and patterns MUST NOT be read or accessed under any circumstances:
 
-- `*.log`
 - `.git/`
 - `**/__pycache__/`
 - `**/*_legacy/`
