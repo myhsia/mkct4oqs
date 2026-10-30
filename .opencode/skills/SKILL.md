@@ -165,8 +165,9 @@ Additionally, for convenient, I created the [qutils.py](./source/library/qutils.
 coupling-coefficient parser, the Ohmic coupling and spectral density, Gauss-Legendre bath modes, and
 thermal statistics, expectation values, and FFT),
 the [fsutils.py](./source/library/fsutils.py) script for filesystem/output IO,
-the [corrmat.py](./source/library/corrmat.py) module for the basis correlation matrix and its
-contraction to the five observables,
+the [corrmat.py](./source/library/corrmat.py) module for the basis correlation matrix, its
+contraction to the five observables, and the archive lookup (`load_corrmat`, plus the
+`available_methods` existence scan that `FIG0`/`FIG4` iterate),
 and the [pltools.py](./source/library/pltools.py) script for plotting and xlims parsing quickly.
 The sub-libraries import the shared primitives from `qutils` (adding `source/library` to `sys.path`),
 so the operators/states and the bath construction live in one place rather than being repeated in the
