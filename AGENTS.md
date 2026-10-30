@@ -197,10 +197,12 @@ Library in `./source/library`:
 - `mre.py` — shared relative error against HEOM (the relative Frobenius metric of the
   Padé-order scan, and now of the `dmrg4oqs`/`sh4oqs` comparisons) and the scan/report core;
   the driver is `source/pade_scan.py`.
-- `corrmat.py` — the canonical basis (`BASIS`, `basis_list`) and the operator tables `A`/`Brho0`
-  of the reported observables, with `observables(C)` contracting a `(nt, 4, 4)` correlation
-  matrix into `pop`/`cohe±`/`corr`/`xorr`.  Every consumer rebuilds the curves from the stored
-  `corrmat_*.npz` with it.
+- `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`) and the
+  operator tables `A`/`Brho0` of the reported observables, with `observables(C)` contracting a
+  `(nt, 4, 4)` correlation matrix into `pop`/`cohe±`/`corr`/`xorr`.  `load_corrmat` reads one
+  method's archives (grouped first, per-case fallback) and `available_methods` applies the same
+  naming rules as a cheap existence scan, so `FIG0`/`FIG4` draw exactly the methods a data
+  directory holds.  Every consumer rebuilds the curves from the stored `corrmat_*.npz` with it.
 - `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.
 
 ## Conventions and pitfalls
