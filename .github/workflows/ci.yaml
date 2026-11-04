@@ -143,3 +143,25 @@ jobs:
           print("configs OK")
           PY
 
+
+  cayley:
+    name: Cayley algebra and dressed hierarchy
+    needs: [changes, build_env]
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.source == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
+
+      - name: Closed-form and engine/dressed checks
+        working-directory: source
+        run: |
+          conda activate mkct
+          python check_cayley.py --unit --engine --dressed --chain --mps

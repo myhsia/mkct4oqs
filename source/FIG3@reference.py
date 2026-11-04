@@ -11,8 +11,10 @@ as one figure comparing the methods within each bath family:
   pages 5-6  the two coherence +/- bodies;
   page 7  the bath kernels.
 
-Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed,
-HEOM black solid).  The manuscript interleaves the pages as
+Colour encodes the case and linestyle the method (MKCT solid, Cayley dash-dot,
+FSSH dashed, HEOM black solid).  The thermally dressed Cayley result is not
+included: it is not converged at the reference coupling and is kept as the
+standalone ``corrmat-cayley_dressed@`` diagnostic (see ``dressed.py``).  The manuscript interleaves the pages as
 legend / quantum body / classical body / legend and includes page 7 in the
 appendix.
 """
@@ -36,7 +38,8 @@ CASE_STYLE = {
     "cah":  ("C2", 1.8, 0.5),
     "heom": ("k",  1.2, 1.0),
 }
-METHOD_LS = {"mkct": "-", "fssh": "--", "heom": "-"}
+METHOD_LS = {"mkct": "-", "cayley": "-.", "cayley_dressed": ":",
+             "fssh": "--", "heom": "-"}
 # The surface-hopping matrices of this repository's reference scenario live in
 # the sibling ``sh4oqs`` checkout (no links in ``output/data``).
 SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
@@ -47,14 +50,18 @@ SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
 COMPARE_GROUPS = [
     ("quantum",   [("heom", "qhm"),
                    ("mkct", "qhm"), ("mkct", "qah"),
+                   ("cayley", "qhm"), ("cayley", "qah"),
                    ("fssh", "qhm"), ("fssh", "qah")]),
     ("classical", [("mkct", "chm"), ("mkct", "cah"),
+                   ("cayley", "chm"), ("cayley", "cah"),
                    ("fssh", "chm"), ("fssh", "cah")]),
 ]
 # Legend entries per family: (colour, linestyle, label).
 LEGEND_QUANTUM = [
     ("C3", "-",  "QHM (MKCT)"),
     ("C0", "-",  "QAH (MKCT)"),
+    ("C3", "-.", "QHM (Cayley)"),
+    ("C0", "-.", "QAH (Cayley)"),
     ("C3", "--", "QHM (FSSH)"),
     ("C0", "--", "QAH (FSSH)"),
     ("k",  "-",  "HEOM"),
@@ -62,6 +69,8 @@ LEGEND_QUANTUM = [
 LEGEND_CLASSICAL = [
     ("C4", "-",  "CHM (MKCT)"),
     ("C2", "-",  "CAH (MKCT)"),
+    ("C4", "-.", "CHM (Cayley)"),
+    ("C2", "-.", "CAH (Cayley)"),
     ("C4", "--", "CHM (FSSH)"),
     ("C2", "--", "CAH (FSSH)"),
 ]
@@ -111,13 +120,14 @@ def _load_case(d: str, method: str, case: str) -> dict:
 MKCT_QUANTITIES = ("pop", "cohe+", "cohe-", "corr", "xorr")
 
 
-def _load_mkct(d: str) -> dict:
-    """Rebuild the MKCT observables from ``corrmat_mkct.npz``.
+def _load_method(d: str, method: str = "mkct") -> dict:
+    """Rebuild a matrix method's observables from ``corrmat_<method>.npz``.
 
-    Returns ``{case: {quantity: (t, y)}}`` with each case's own ``t``.
+    Returns ``{case: {quantity: (t, y)}}`` with each case's own ``t``.  Both
+    ``mkct`` and ``cayley`` store the basis correlation matrix.
     """
     out = {}
-    path = d + "corrmat_mkct.npz"
+    path = d + f"corrmat_{method}.npz"
     if not os.path.exists(path):
         return out
     series, _ = load_group(path)
@@ -131,10 +141,10 @@ def _load_mkct(d: str) -> dict:
     return out
 
 
-def _has(d: str, method: str, case: str, mkct: dict) -> bool:
+def _has(d: str, method: str, case: str, loaded: dict) -> bool:
     """Whether one ``(method, case)`` pair carries its five observables."""
-    if method == "mkct":
-        return all(q in mkct.get(case, {}) for q in MKCT_QUANTITIES)
+    if method in ("mkct", "cayley", "cayley_dressed"):
+        return all(q in loaded[method].get(case, {}) for q in MKCT_QUANTITIES)
     if method == "heom":
         return bool(load_corrmat(d, "heom"))
     prefix = os.path.basename(d.rstrip("/"))
@@ -150,12 +160,20 @@ def _autocorr(mkct: dict, case: str):
 def main(prefix: str = "A-base_line"):
     """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
     d = "./output/data/" + prefix + "/"
-    entries = [e for _, es in COMPARE_GROUPS for e in es]
-    mkct    = _load_mkct(d)
+    loaded   = {m: _load_method(d, m)
+                for m in ("mkct", "cayley", "cayley_dressed")}
+    mkct     = loaded["mkct"]
+    # Draw the methods a directory actually holds: a group keeps only its
+    # available (method, case) pairs, so adding a method to COMPARE_GROUPS does
+    # not degrade the figure while its archive is absent.
+    groups   = [(name, [(m, c) for m, c in grp
+                        if _has(d, m, c, loaded)])
+                for name, grp in COMPARE_GROUPS]
+    entries  = [e for _, es in groups for e in es]
     params  = load_config(prefix)
     xlims   = parse_xlims(params["xlims"], reorder = True)
     ensure_dir("./output/figures")
-    if not all(_has(d, m, c, mkct) for m, c in entries):
+    if not entries:
         # No full comparison: a scalar-only prefix carries just the MKCT
         # autocorrelation (``corr_mkct.npz``) for the four cases.
         lines = []
@@ -179,11 +197,23 @@ def main(prefix: str = "A-base_line"):
         return
     results = {}
     for m, c in entries:
-        if m == "mkct":
-            results[(m, c)] = dict(mkct[c])
+        if m in ("mkct", "cayley", "cayley_dressed"):
+            results[(m, c)] = dict(loaded[m][c])
         else:
             results[(m, c)] = _load_case(d, m, c)
-    _draw(prefix, d, xlims, results)
+    _draw(prefix, d, xlims, results, groups)
+
+
+def _filter_legend(entries, methods):
+    """Keep the legend rows of the methods that are present in the figure."""
+    out = []
+    for color, ls, label in entries:
+        if "(" in label:
+            token = label.rsplit("(", 1)[1].rstrip(")").lower().replace("-", "_")
+            if token not in methods:
+                continue
+        out.append((color, ls, label))
+    return out
 
 
 def _bar(entries):
@@ -221,7 +251,7 @@ def _bath_kernel_page(pdf, kfile):
         legend_kwargs = {"ncol": 4}, decorate = decorate)
 
 
-def _draw(prefix: str, d: str, xlims, results: dict):
+def _draw(prefix: str, d: str, xlims, results: dict, groups: list):
     """Render the seven pages of ``compare@<prefix>.pdf``."""
 
     def lines(grp, which):
@@ -254,12 +284,15 @@ def _draw(prefix: str, d: str, xlims, results: dict):
         # Pages 1-2: the two family legends, each on its own 16:1 strip.
         legend_kw = {'handlelength': 0.9, 'handletextpad': 0.3,
                      'columnspacing': 1.0, 'fontsize': 14}
-        GridPlt._legend_bar(*_bar(LEGEND_QUANTUM), X0, X1, pdf,
-                            legend_kwargs = legend_kw)
-        GridPlt._legend_bar(*_bar(LEGEND_CLASSICAL), X0, X1, pdf,
-                            legend_kwargs = legend_kw)
+        methods = {m for _, es in groups for m, _ in es}
+        GridPlt._legend_bar(*_bar(_filter_legend(LEGEND_QUANTUM, methods)),
+                            X0, X1, pdf, legend_kwargs = legend_kw)
+        GridPlt._legend_bar(*_bar(_filter_legend(LEGEND_CLASSICAL, methods)),
+                            X0, X1, pdf, legend_kwargs = legend_kw)
         # Pages 3-4: the two bodies (their legends stand alone above).
-        for _, grp in COMPARE_GROUPS:
+        for _, grp in groups:
+            if not grp:
+                continue
             GridPlt.reim4gridplt(
                 biylabel  = biylabel,
                 supxlabel = "Time",
@@ -269,7 +302,9 @@ def _draw(prefix: str, d: str, xlims, results: dict):
                 pdf       = pdf, close_fig = True, emit_bar = False,
             )
         # Pages 5-6: the two coherence +/- bodies.
-        for _, grp in COMPARE_GROUPS:
+        for _, grp in groups:
+            if not grp:
+                continue
             GridPlt.reim4gridplt(
                 biylabel  = biylabel_c,
                 supxlabel = "Time",

@@ -9,9 +9,12 @@ Memory Kernel Coupling Theory for Spin-Boson Dynamics
 Supporting source code for *Quantum and Classical Spin-Boson Dynamics with Harmonic
 and Anharmonic Baths from Memory Kernel Coupling Theory*. It implements memory kernel
 coupling theory (MKCT) for the spin-boson model with quantum or classical baths and
-harmonic or quartic-anharmonic potentials: the moments are computed by two independent
-engines — a symbolic hierarchy of higher-order moments (`moment/symbolic`) and a block-sparse
-Liouvillian in the truncated bath-string basis (`block_sp`) — and the resulting
+harmonic or quartic-anharmonic potentials: the moments are computed by independent
+engines — a symbolic hierarchy of higher-order moments (`moment/symbolic`), a block-sparse
+Liouvillian in the truncated bath-string basis (`block_sp`), and the Cayley moments of that
+Liouvillian (`-method cayley`, with a thermally dressed orthonormal hierarchy for the quantum
+harmonic bath, which also provides a bounded 4x4 basis correlation matrix as the
+`cayley_dressed` method) — and the resulting
 generalized quantum master equation yields the populations and the auto- and
 cross-correlation functions, benchmarked against hierarchical equations of motion (HEOM)
 and fewest-switches surface hopping (FSSH).
@@ -76,9 +79,23 @@ library/moment
     ├── apply_iLv_blocks.py  # one structured iLv application with I/Hs/V operator labels
     ├── bath_basis.py        # the truncated bath-string basis (BFS to K_max)
     ├── block_L.py           # the block-sparse Liouvillian and its CSR assembly
+    ├── block_cayley.py      # the Cayley moments of the same Liouvillian (shifted solves)
     ├── block_moments.py     # the moment iteration and scalar/matrix projection
     └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
 ```
+
+The Cayley algebra lives in [`source/library/mkct_cayley`](./source/library/mkct_cayley) (the
+Pade resolvent of the moment sequence, the shifted inverse moments, the Cayley moments, the
+Jacobi/continued-fraction coefficients, the Laguerre and reduced-generator reconstruction, and
+the discrete Cayley-MKCT kernel), and the thermally dressed orthonormal hierarchy of the
+quantum harmonic bath in
+[`source/library/moment/dressed`](./source/library/moment/dressed) (including the full 4x4
+basis matrix and its exact-diagonalization reference); the star-to-chain mapping that prepares a
+tensor-network truncation lives in
+[`source/library/moment/chain.py`](./source/library/moment/chain.py).  The drivers are
+`cayley.py` (reconstruction from any moment archive, with the errors against HEOM and the
+Pade MKCT), `dressed.py` (the dressed hierarchy degree scan) and `check_cayley.py` (the
+closed-form algebra, engine and dressed regressions; also run in CI).
 
 Two notes on the moment modules:
 
@@ -90,7 +107,7 @@ Two notes on the moment modules:
 
 The moments are stored under `output/data/<prefix>/` in one native `.npz` archive per
 engine and projection (`moments.<method>.mat.npz`, `moments.<method>.scl.npz`, with
-`method` = `block_sp`/`symbolic`), with one array per case under its case
+`method` = `block_sp`/`symbolic`/`cayley`), with one array per case under its case
 name (qhm/qah/chm/cah): the matrix projection is a complex `(n_moments, d, d)` array and the
 scalar projection a complex `(n_moments,)` array, replacing the former flat-text `.dat` files.
 `moments.py -time` additionally stores `timing_<case>`, the per-order CPU/wall time.
