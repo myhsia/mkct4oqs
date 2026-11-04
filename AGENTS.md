@@ -15,8 +15,8 @@ Scientific background, MKCT theory, and the former/current work are described in
 
 Repository etiquette (preserve uncommitted changes and staging, commit by pathspec, keep the guides
 in sync), Python coding style, the git/PR workflow, LaTeX writing and source conventions,
-tooling/upkeep, and local/CI parity live in the workspace `repo-rules` skill
-(`../.opencode/skills/repo-rules/SKILL.md`).
+tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
+(`~/.config/opencode/skills/repo-rules/SKILL.md`).
 
 ## Environment
 
@@ -381,7 +381,7 @@ Library in `./source/library`:
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
-- **Coding style**: see the workspace `repo-rules` skill.
+- **Coding style**: see the global `repo-rules` skill.
 - **Block-sparse moments** (`moment/block_sp/`, `moments.py -method block_sp`): an independent engine that builds the
   Liouvillian in the truncated bath-string basis and iterates it.  The projection is inferred by
   `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
@@ -545,7 +545,7 @@ reuses the same bar + body layout for the reference scenario, overlaying the Pad
 error matrix, best pair starred and selected orders circled).  The basis-correlation figure
 (`FIG0@corrmat.py`) uses its own `4x4`-element layout (one page per case; `C_ij(t)` real blue,
 imaginary red) and is not part of the method-comparison float family.  Float placement and labels
-follow the workspace `repo-rules` skill.
+follow the global `repo-rules` skill.
 
 **Writing style.**
 - Name scenarios by physical descriptions, not config codes; put the real parameter values
@@ -556,7 +556,7 @@ follow the workspace `repo-rules` skill.
   `B_n = [[(-1)^n c_n, -a_n], [-a_n, -c_n]]`, not as explicit 4x4 blocks.
 - Shared LaTeX writing and source conventions (impersonal prose, label-strong cross-references,
   `\ab` sizing, display environments, matrices, `\odv`, `simplewick`, float labels) live in the
-  workspace `repo-rules` skill.
+  global `repo-rules` skill.
 
 **Figures.** Read from `context/figures/`, which holds copies of `source/output/figures/*.pdf`
 (and is gitignored). After changing the pipeline, regenerate and re-copy them. A figure may be
@@ -594,7 +594,7 @@ than a CI budget allows. `main.yaml` (the release stub) is unchanged.
 
 ### Local and CI parity
 
-See the workspace `repo-rules` skill.  In short: the CI builds the same `mkct` environment from
+See the global `repo-rules` skill.  In short: the CI builds the same `mkct` environment from
 `source/environment.yaml` and runs the same commands from `./source` (the config-resolution check
 and the regression suites); `source/environment.yaml` is the single source of truth.
 
@@ -619,6 +619,6 @@ live in the global `ci-artifacts` skill). The automatic path is very heavy (a co
 
 ## Git style
 
-See the workspace `repo-rules` skill: `type(scope): short summary`, commit only when asked, never
+See the global `repo-rules` skill: `type(scope): short summary`, commit only when asked, never
 commit secrets or `output/`, and after every push check and report the run (Dependabot PRs are
 merged once green; other PRs go to the user).
