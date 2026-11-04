@@ -16,10 +16,12 @@ prefix keeps its single autocorrelation in ``corr_mkct.npz``.
 """
 # 1. Requirements
 import numpy as np
-import os, sys, argparse
+import os, sys, argparse, json
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from mkct_pade.mkct_solver import MKCT_solver
+from mkct_cayley import (laguerre_reconstruct, prepend_unit,
+                         reduced_dynamics)
 from corrmat import BASIS
 from pltools import parse_xlims
 from fsutils import load_config, save_group, load_moments, moments_filename
@@ -57,6 +59,73 @@ def load_and_solve(params, prefix, name, projection, tf, tfout, dt, method,
     return t, C
 
 
+def load_cayley_meta(prefix: str) -> dict:
+    """The ``cayley_meta.json`` diagnostics of a prefix (empty if absent)."""
+    path = "./output/data/" + prefix + "/cayley_meta.json"
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return json.load(f)
+
+
+def load_and_solve_cayley(params, prefix, name, projection, tfout, dt):
+    """Reconstruct the correlation from the Cayley moments of ``name``.
+
+    The Cayley moments are scale invariant (the shift scales with the
+    generator), so the physical ``gamma`` and the stored moments are used
+    without any rescaling.  The primary route is the reduced generator
+    (``G_M = gamma (T_M + I)(T_M - I)^{-1}``).  The Jacobi coefficients of a
+    biorthogonal moment sequence do not guarantee a contractive reduced
+    operator, so when ``G_M`` has a growing mode the Laguerre reconstruction is
+    used instead; the route is logged.
+    """
+    moments = load_moments("./output/data/" + prefix + "/" +
+                           moments_filename("cayley", projection))[name]
+    meta = load_cayley_meta(prefix)
+    gamma = float(meta.get("gamma_physical", params.get("Cayley_gamma", 1.0)))
+    convention = str(meta.get("convention", "U"))
+    t = np.arange(0.0, tfout + dt / 2, dt)
+    mu = prepend_unit(moments)
+    if convention == "W":
+        mu = mu * np.array([(-1) ** n for n in range(mu.shape[0])]
+                           ).reshape((-1,) + (1,) * (mu.ndim - 1))
+
+    route = "reduced"
+    growth = _reduced_growth(mu, gamma)
+    if growth is not None and growth > 1e-8:
+        route = "laguerre"
+    if route == "reduced":
+        C = reduced_dynamics(mu, t, gamma = gamma, convention = "U")
+    else:
+        C = laguerre_reconstruct(mu, t, gamma)
+    print(f"  cayley {name}: route={route}, reduced growth={growth}")
+    return t, C
+
+
+def _reduced_growth(mu, gamma):
+    """``max Re eig(G_M)`` of the reduced Cayley generator(s).
+
+    For the operator basis the reduced generator is built per matrix element;
+    the largest real part over all elements is returned (``nan`` if none can be
+    built).
+    """
+    from mkct_cayley import (generator_from_reduced, jacobi_coeffs,
+                             reduced_representation, tridiagonal)
+
+    mu = np.asarray(mu, dtype = np.complex128)
+    if mu.ndim == 1:
+        M = mu.size // 2
+        if M < 1:
+            return None
+        T = tridiagonal(*jacobi_coeffs(mu, M)[:2])
+        G = generator_from_reduced(T, gamma, convention = "U")
+        return float(np.max(np.linalg.eigvals(G).real))
+    rep = reduced_representation(mu, gamma = gamma, convention = "U")
+    growth = [float(np.max(np.linalg.eigvals(r["G"]).real))
+              for r in rep.ravel() if r is not None]
+    return max(growth) if growth else None
+
+
 def resolve_mode(prefix: str, cases, method: str = METHOD) -> str:
     """Return ``"matrix"`` if any matrix moments exist, else ``"scalar"``.
 
@@ -84,21 +153,26 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
     The scalar projection writes its autocorrelation in ``corr_mkct.npz``.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
+    tag = "cayley" if method == "cayley" else "mkct"
     corr, cmat = {}, {}
     for name in names:
-        t, C = load_and_solve(params, prefix, name, projection,
-                              TF * T, T, DT, method, **solve)
+        if method == "cayley":
+            t, C = load_and_solve_cayley(params, prefix, name, projection,
+                                         T, DT)
+        else:
+            t, C = load_and_solve(params, prefix, name, projection,
+                                  TF * T, T, DT, method, **solve)
         if projection == "matrix":
             cmat[name] = (t, C)
         else:
             corr[name] = (t, C)
     d = "./output/data/" + prefix
     if projection == "matrix":
-        save_group(cmat, d, "corrmat_mkct.npz",
+        save_group(cmat, d, f"corrmat_{tag}.npz",
                    identifier = r"$\mathcal{C}(t)$",
                    branch = BASIS, component = BASIS, compress = True)
     else:
-        save_group(corr, d, "corr_mkct.npz", identifier = "⟨μ(t)μ(0)⟩",
+        save_group(corr, d, f"corr_{tag}.npz", identifier = "⟨μ(t)μ(0)⟩",
                    compress = True)
 
 
@@ -132,10 +206,12 @@ RUNLIST = [
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description = "MKCT solver.")
     ap.add_argument("-method", type = str, default = METHOD,
-                    choices = ["symbolic", "block_sp"],
+                    choices = ["symbolic", "block_sp", "cayley"],
                     help = "moment engine to read (default: %(default)s)")
+    ap.add_argument("-prefix", type = str, default = None,
+                    help = "run a single config (default: the whole RUNLIST)")
     args = ap.parse_args()
-    for prefix in RUNLIST:
+    for prefix in ([args.prefix] if args.prefix else RUNLIST):
         main(prefix = prefix, variants = VARIANTS, method = args.method)
 
 # %%
