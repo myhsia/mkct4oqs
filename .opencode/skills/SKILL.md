@@ -11,7 +11,7 @@ metadata:
 ## Repository rules
 
 Shared conventions (repo etiquette, Python style, the git/PR workflow, LaTeX writing and source
-style, tooling/upkeep, local/CI parity) live in the workspace `repo-rules` skill.
+style, tooling/upkeep, local/CI parity) live in the global `repo-rules` skill.
 
 Project-specific figure layout:
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
@@ -39,7 +39,7 @@ Project-specific figure layout:
   LaTeX float-placement and cross-reference rules (labels, `\zref`, `[htbp]`) are in the workspace
   `repo-rules` skill.
 
-(Push and pull-request status and local/CI parity: see the workspace `repo-rules` skill.)
+(Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
 
 ## Background
 
@@ -432,7 +432,7 @@ gates (the infinite-temperature thermofield double is maximally entangled, bond 
   the CSR phases are always serial.  `check.py` compares
   `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory) by
   `||new-ref||/||ref||` per order.
-- **Coding style**: see the workspace `repo-rules` skill.
+- **Coding style**: see the global `repo-rules` skill.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified
