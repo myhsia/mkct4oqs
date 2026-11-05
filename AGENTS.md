@@ -658,3 +658,10 @@ live in the global `ci-artifacts` skill). The automatic path is very heavy (a co
 See the global `repo-rules` skill: `type(scope): short summary`, commit only when asked, never
 commit secrets or `output/`, and after every push check and report the run (Dependabot PRs are
 merged once green; other PRs go to the user).
+
+## History note (2026-11-05)
+
+`main` was rewritten to fold the spaced-`=` house style into history — **all commit shas changed**
+and the remote was force-pushed.  Rollback bundles live outside the repository (workspace
+`admin/backups/`); the recovery commands and the lifecycle rule are in the workspace guide's
+"History rewrite backups" section.  Delete this section when the bundles are deleted.
