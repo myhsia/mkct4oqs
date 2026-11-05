@@ -223,7 +223,8 @@ Library in `./source/library`:
   - `block_sp/` — the block-sparse Liouvillian: the truncated bath-string basis
     (`bath_basis.py`, BFS to `K_max`), one structured iLv application with `I`/`Hs`/`V` operator
     labels (`apply_iLv_blocks.py`), the CSR assembly (`block_L.py`), the unified scalar/matrix
-    moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
+    moment iteration (`block_moments.py`), the Cayley moments of the same generator by one shifted
+    solve per order (`block_cayley.py`), and the fast Wick/hafnian expectation
     (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
     classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
 - `mkct_cayley/` — the Cayley algebra, independent of the moment representation:
@@ -273,9 +274,6 @@ Library in `./source/library`:
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
   (`scalar_gqme.py`).
-- `pade_mkct/` — **removed**; the scalar solver is merged into the unified `mkct_pade/mkct_solver.py`
-  (scalar engine functions in `mkct_pade/scalar_gqme.py`), sharing the matrix-core moment algebra.
-- `contfrac_mkct_legacy/` — legacy scalar continued-fraction solver (reference only).
 - `qutils.py` — shared quantum primitives used by every sub-library: operators/states (`Pauli`, `basis`,
   `qubit`, `ladder_ops`) and `comm`, the projection-shape detector (`detect_projection`), the spin-boson
   model (`spin_boson`) and the coupling-coefficient
@@ -296,7 +294,13 @@ Library in `./source/library`:
   method's archives (grouped first, per-case fallback) and `available_methods` applies the same
   naming rules as a cheap existence scan, so `FIG0`/`FIG4` draw exactly the methods a data
   directory holds.  Every consumer rebuilds the curves from the stored `corrmat_*.npz` with it.
-- `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.
+- `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.  `fsutils` holds the config
+  loader (`load_config`, which merges a config's relative `"*x"`/`"/x"`/`"+x"`/`"-x"` overrides onto
+  its `base:`), `ensure_dir` (every writer creates its output directory), the writers and loaders
+  (`save_time`/`load_npz` for one `(t, y, identifier)` series, `save_group`/`load_group` for
+  per-case series with their own time axes, `save_moments`/`load_moments` for the moments,
+  `load_timing`), the canonical `moments_filename`, and the text formatter `tab_str`.  `pltools`
+  holds the grid plotters (`GridPlt`) and `parse_xlims`.
 
 ## Conventions and pitfalls
 
@@ -314,6 +318,11 @@ Library in `./source/library`:
   `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` to relink.
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
+- **`A-base_line_tf6`** is an out-of-band config, absent from every `RUNLIST`: it inherits
+  `A-base_line` and cuts `xlims` to `[[0, 6], 2]` for the converged MPS/tDMRG comparison.  The file
+  records the reason: with that comparison's discrete bath (`wmax_factor = 6`, `w_max = 24`,
+  `N = 32`) the recurrence sits at ~8.4, so `t <= 6` is safe.  Select it with `-prefix
+  A-base_line_tf6`.
 - **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
   `xlims[0][1]` is the calculation/output time `tfout` used by `mkct.py`, so
@@ -364,6 +373,10 @@ Library in `./source/library`:
   (the stored `|Omega_n|` span ~20 orders of magnitude); the Padé/Jacobi recurrences are built
   on the growth-rescaled moments to remain usable, and the report records the condition number
   and the errors.  At the production order this route is a diagnostic, not a production solver.
+- **Continued-fraction route (rejected).**  Feeding the scalar moments straight into a
+  memory-kernel continued fraction gives a purely imaginary diagonal at every level, so it supplies
+  frequencies and never a dephasing rate; the measured coefficients and the reason are in the
+  dead-end note of the skill (Section 11).
 - **Thermally dressed hierarchy (`library/moment/dressed/`, `dressed.py`).**  The Hilbert-Schmidt
   orthonormal doubled-oscillator basis with `nbar(2 beta omega)`; the generator `G = i[H,.]` is
   anti-Hermitian (asserted at build), the Cayley coefficient norm is conserved
@@ -373,11 +386,6 @@ Library in `./source/library`:
   not Gaussian and are not implemented in the dressed engine.  `check_cayley.py --dressed`
   reproduces the two-mode benchmark (pure dephasing `K = 4,6,8 -> 1.6e-2, 2.3e-3, 2.7e-4`;
   full spin sector against exact diagonalization `2.5e-3` at `K = 6`).
-  both paths (the `mkct.py` driver); it selects its convolution engine from the moment rank (`GQMEConvolution`
-  for `(N, d, d)`, `ScalarConvolution` for `(N,)`, both in `convolution.py`) and shares the moment algebra
-  (`get_Kn_initial`, `tilde_Omega_from_Omega_recursive`, `deriv_Kn_recursive`). The scalar engine is a
-  faithful port of the former `pade_mkct` code: same algorithm, bit-identical results (the legacy FFT inverse
-  keeps `C(0) ≈ 0.5`, unlike the matrix GQME's `C(0) = 1`). The matrix path is unchanged.
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
@@ -412,9 +420,13 @@ Library in `./source/library`:
   also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
   linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
   width as a plain butt-cap one instead of being eaten by the protruding caps.
-- **Output schema**: the per-case results (surface hopping, HEOM) are written with `fsutils.save_time`
-  as `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`, `identifier`) for each method's own
-  runs.  The correlation matrices are `corrmat_<method>[_<label>].npz` (surface hopping, one
+- **Output schema**: every archive goes through `fsutils`, whose writers create their output
+  directory with `ensure_dir`.  The per-case results (surface hopping, HEOM) are written with
+  `fsutils.save_group` / `fsutils.save_moments`; `save_time` remains the single-series writer
+  (`<quantity>_<tag>.npz` with `t`, `y`, `identifier` when `compress = True`, otherwise a
+  formatted text table whose columns are `t`/`Re`/`Im` for a complex series and one column per
+  component for a real one), and no current driver calls it.  The correlation matrices are
+  `corrmat_<method>[_<label>].npz` (surface hopping, one
   archive per method, keyed by case) / `corrmat_dmrg_<case>.npz` per case plus the grouped
   `corrmat_dmrg.npz` (full four-case tDMRG runs); the MKCT results are grouped as
   `corrmat_mkct.npz` (matrix path; `y = C(t)` of shape `(nt, 4, 4)` with `branch`/`component`
@@ -423,6 +435,10 @@ Library in `./source/library`:
   `corrmat_heom.npz` (`reference.py`) stores the same matrix for `qhm`.
 - **Classical bath** means the *system and interaction remain quantum*, the **bath is classical**; the
   classical system–bath coupling is derived from the canonical detailed-balance condition (`L rho_eq = 0`).
+  Its Heisenberg form is `iL A = i[V,A]U - V{U,A}`, so the coupling carries `V` on the **left**
+  (`-V {U,A}` in the symbolic engine, `{O,V}U - V O U'(q) sum_k mu_k P` in the block-sparse one);
+  the sources note that keeping this order is what makes the generator consistent with detailed
+  balance.
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
   linearised with the quantum thermal variance: `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` with
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j/2) q_j`; the classical (`CAH`) branch keeps `-(3a^2/beta) Q_n`
@@ -444,6 +460,13 @@ python FIG3@reference.py   #    reference-scenario comparison figure (compare@A_
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct --push`).
+
+The converged MPS/tDMRG comparison uses the shorter window of `A-base_line_tf6`, which no
+`RUNLIST` holds:
+
+```bash
+python moments.py -prefix A-base_line_tf6     # -> output/data/A-base_line_tf6/ (t <= 6)
+```
 
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
@@ -564,8 +587,21 @@ stubbed with the TeX Live demo `example-image.pdf` while its real plot is pendin
 
 ## Validation
 
-The surface-hopping regression suite lives in `sh4oqs` (`python library/surface_hopping/validation.py`,
-run from its `source/`).
+The in-repository regressions, run from `./source`:
+
+```bash
+python check.py --prefix A-base_line             # block_sp moments against the symbolic engine
+python check_cayley.py --unit --engine           # Cayley algebra and engine diagnostics
+python check_cayley.py --dressed --chain --mps   # dressed hierarchy, star-to-chain, MPS/TEBD
+python check_cayley.py --prefix A-base_line      # archive integrity: C(0) = 1, finiteness, HEOM error
+```
+
+`check.py` scores `||new - ref|| / ||ref||` per order; the recorded agreement is `~1e-7` for the
+harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  `check_cayley.py
+--dressed` reproduces the two-mode benchmarks quoted above (pure dephasing `K = 4,6,8 ->
+1.6e-2, 2.3e-3, 2.7e-4`; full spin sector `2.5e-3` at `K = 6`), and `--mps` matches exact
+diagonalization to `8.3e-7`.  The surface-hopping regression suite lives in `sh4oqs`
+(`python library/surface_hopping/validation.py`, run from its `source/`).
 
 ## Continuous integration
 
