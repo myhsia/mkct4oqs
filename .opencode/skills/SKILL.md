@@ -124,6 +124,9 @@ configurations in [`./source/config`](./source/config):
 - `A-base_line` and `B–J`: the linear coupling case, both for the base parameters and for the extreme
   parameter regimes used to test the robustness of MKCT.
 - `K-linear_quad`: the combined linear and quadratic coupling case.
+- `A-base_line_tf6`: an out-of-band window of the reference scenario (`xlims` cut to `[0, 6]`,
+  everything else inherited from `A-base_line`), used for the converged MPS/tDMRG comparison.  It
+  is in no `RUNLIST` and is selected with `-prefix`.
 
 The numerical references (HEOM for linear coupling, the extended DEOM for
 polynomial coupling, and MPS/tDMRG) live in the companion repository
@@ -209,6 +212,11 @@ Building on the four cases above, the moment library now supports:
   commutator cross-terms (`theta`) from the **bath action** and uses `eta^{class} = (2/pi beta) int J(w) w^{n-1}`;
   the interaction still produces `theta_n` through the Poisson bracket `-V {U, A}` (note: the classical moments
   therefore do retain `theta_n`, e.g. the `-2 i theta_1` term in `Omega_3`).
+- **Classical coherence.**  In the unbiased model the parity operator
+  `P = sigma_x \otimes Pi`, with `Pi: q_j, p_j -> -q_j, -p_j`, keeps the quantum reduced state
+  real, so `Im C_{xx}(t) = 0` identically there.  The classical bath carries no zero-point
+  fluctuations and does not enforce that symmetry, so the classical cases retain a finite
+  imaginary part that decays to zero; `C-no_bias` is where the two branches differ most plainly.
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
   [`bath_mode.py`](./source/library/moment/bath_mode.py), [`memory.py`](./source/library/moment/memory.py),
   [`expval_bath_poly.py`](./source/library/moment/symbolic/expval_bath_poly.py)) linearises the quartic residual
@@ -277,7 +285,7 @@ existing HEOM reference. The manuscript's convergence figure includes pages 1–
 
 ### 8. One MKCT solver, pluggable convolution engines
 
-The former `pade_mkct` package is **removed**; the MKCT driver `mkct.py` uses one class,
+The MKCT driver `mkct.py` uses one class,
 [`mkct_pade.mkct_solver.MKCT_solver`](./source/library/mkct_pade/mkct_solver.py). It holds the
 shared moment algebra (`get_Kn_initial`, `tilde_Omega_from_Omega_recursive`) and delegates the convolution
 to an engine chosen from the moment rank: `GQMEConvolution` (matrix `(N, d, d)`, wrapping `MoriGQMESolver`)
@@ -341,7 +349,8 @@ moments through a different representation and is validated against the symbolic
 ### 10. Cayley moments and the dressed hierarchy
 
 The third moment engine, `moments.py -method cayley`, builds the same block-sparse Liouvillian as
-`block_sp` and replaces the power iteration by one shifted solve per order,
+`block_sp` and replaces the power iteration by one shifted solve per order
+(`block_sp/block_cayley.py`),
 `(G - gamma) B_{n+1} = (G + gamma) B_n`, so that `mu_n = phi . B_n` are the moments of the Cayley
 transform `U_gamma = (G + gamma)(G - gamma)^{-1}` (the `W_tau = -U_gamma` convention gives
 `(-1)^n mu_n`).  The projector and the initial state are those of the ordinary engine, `mu_0 = 1`
@@ -401,6 +410,15 @@ matching exact diagonalization to 8.3e-7 and converging in `chi = 16 -> 64`; `ch
 gates (the infinite-temperature thermofield double is maximally entangled, bond dimension
 `d^N`), and the Cayley step is the integrator layer after that.
 
+### 11. Continued-fraction route (rejected)
+
+Feeding the scalar moments straight into a continued-fraction reconstruction of the memory kernel
+was tried and dropped; the reason is recorded here so it is not retried blindly.  On the reference
+scenario (25 stored scalar moments, i.e. 12 fraction levels) the extracted diagonal coefficients
+are purely imaginary in all four cases (`max |Re a_n| = 0` exactly), so the fraction supplies a
+frequency at every level and a dephasing rate at none, while the numerators are real, all negative
+and increasing for the quantum cases and reaching `O(1e5)` on the classical ones.
+
 ## Conventions
 
 - Run everything from `./source` with the `mkct` conda env active.
@@ -409,16 +427,19 @@ gates (the infinite-temperature thermofield double is maximally entangled, bond 
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 - A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
-- Results use `fsutils.save_time`, schema `output/data/<prefix>/<quantity>_<tag>.npz` (`t`, `y`,
-  `identifier`), for the per-case data (surface hopping, DMRG); the MKCT results use
-  `fsutils.save_group`: `corrmat_mkct.npz` (matrix path, `(nt, 4, 4)` per case with
+- Results are written through `fsutils`, which creates the directory with `ensure_dir`.  The
+  per-case data (surface hopping, DMRG) and the MKCT results use `fsutils.save_group`: one archive
+  per method, each case stored as `t_<case>`/`<case>` plus the `identifier`/`component`/`branch`
+  labels.  The MKCT archives are `corrmat_mkct.npz` (matrix path, `(nt, 4, 4)` per case with
   `branch = component = ("00", "01", "10", "11")`) or `corr_mkct.npz` (scalar path), holding one
   `(t, y)` pair per case under the case name, the time axis as `t_<case>`.  The reference is
   `corrmat_heom.npz` (`qhm`).  The observables are contractions of the correlation matrix
-  (`library/corrmat.py`), not separate archives.
+  (`library/corrmat.py`), not separate archives.  `save_time` remains available for a single
+  series (`.npz` with `t`, `y`, `identifier` when `compress = True`, otherwise a `t`/`Re`/`Im`
+  text table), and no current driver calls it.
 - Moments are stored as native `.npz` under `output/data/<prefix>/`, one archive per
   (`method`, projection): `moments.<method>.{mat,scl}.npz` (written by `moments.py`, with
-  `method` = `block_sp`/`symbolic`) with one array per case under the
+  `method` = `block_sp`/`symbolic`/`cayley`) with one array per case under the
   case name: the matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the
   scalar projection `(n_moments,)`.  `-time` adds `timing_<case>`: `(n_orders+1, 3)` =
   `[order, cpu_s, wall_s]`, order 0 the setup.
