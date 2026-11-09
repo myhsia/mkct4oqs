@@ -293,6 +293,10 @@ Library in `./source/library`:
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
   helpers) stays explicit in the drivers and the surface-hopping modules of `sh4oqs`.
+  `get_expval_ABrho0` pairs `Tr[A phi^dagger]` with `phi[m, n]`, i.e.
+  `einsum("mn,kmn->k", A, basis_list.conj())`; a flipped index order conjugates non-real
+  operators and shifts **only** the coherence phases (populations are unaffected), which the
+  tDMRG regression suite catches (`dmrg4oqs/source/library/dmrg/validation.py`).
   `ohmic_J` has a single numpy definition: the moment kernels hand it to `mp.quad`, which
   accepts its `np.float64` result, so an mpmath twin would be a second implementation of the
   same formula for a difference at the 1e-16 level, and is not reintroduced.  The qutip
