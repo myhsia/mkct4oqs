@@ -1,6 +1,6 @@
 ---
 name: mkct
-description: Quantum and classical spin-boson dynamics under harmonic and anharmonic bath
+description: MKCT moment method for spin-boson dynamics (harmonic and anharmonic baths, linear and quadratic coupling, quantum and classical-bath branches) — use when computing, validating, explaining or plotting MKCT moments, memory kernels and correlation functions
 license: MIT
 compatibility: opencode
 metadata:
@@ -217,8 +217,15 @@ Building on the four cases above, the moment library now supports:
 - **Classical coherence.**  In the unbiased model the parity operator
   `P = sigma_x \otimes Pi`, with `Pi: q_j, p_j -> -q_j, -p_j`, keeps the quantum reduced state
   real, so `Im C_{xx}(t) = 0` identically there.  The classical bath carries no zero-point
-  fluctuations and does not enforce that symmetry, so the classical cases retain a finite
-  imaginary part that decays to zero; `C-no_bias` is where the two branches differ most plainly.
+  fluctuations and does not enforce that symmetry, but it does **not** simply give a decaying
+  imaginary part: its populations do relax (`|Im pop| = 2e-3` over the last two time units of
+  `C-no_bias`) while its coherences settle on a finite plateau instead of decaying
+  (`|Im cohe+| = 0.13` there, and `0.13` for `A-base_line`, whose populations plateau too at
+  `0.15`), against `<= 7e-3` for `QHM`/`QAH`.  Whether that plateau belongs to the classical
+  approximation or to the moment-to-kernel reconstruction is open; the moments themselves agree
+  with the independent block-sparse engine (`check.py`) and the classical Liouvillian annihilates
+  `rho_eq`.  `C-no_bias` is where the two branches differ most plainly, because its populations
+  relax while its coherence does not.
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
   [`bath_mode.py`](./source/library/moment/bath_mode.py), [`memory.py`](./source/library/moment/memory.py),
   [`expval_bath_poly.py`](./source/library/moment/symbolic/expval_bath_poly.py)) linearises the quartic residual
