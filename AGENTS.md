@@ -646,7 +646,8 @@ and the regression suites); `source/environment.yaml` is the single source of tr
 ## Data generation on CI
 
 Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one job per
-`<config> × <leg>` where the legs are `mkct` (which computes the moments first) and `sh`. The
+`<config> × <leg>` where the legs are `moments` (the moments alone) and `mkct` (the moments, then
+the MKCT solve); `methods: all` selects the `mkct` leg. The
 moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
 Each job uploads a `data-<config>-<leg>` artifact holding
 `data/<config>/` (the moments land there too). The workflow runs:
@@ -660,7 +661,8 @@ Keep its default config list in step with the drivers' `RUNLIST`. To retrieve a 
 `gh workflow run data.yaml`, `gh run watch <id> --exit-status`, `gh run download <id> -D <tmp>`, then
 copy each `<tmp>/data-<config>-<leg>/*` into `source/output/` (the generic watch/download mechanics
 live in the global `ci-artifacts` skill). The automatic path is very heavy (a config edit launches
-`configs × 4` long jobs), so the lightweight checks stay in `.github/workflows/ci.yaml`.
+one long `mkct` job per changed config), so the lightweight checks stay in
+`.github/workflows/ci.yaml`.
 
 ## Git style
 
