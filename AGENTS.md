@@ -21,7 +21,7 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
 ## Environment
 
 1. A conda virtual environment `mkct` has been created from `./source/environment.yaml` (the pinned
-   interpreter `python=3.15.0` plus the packages in `./source/requirements.txt`, which stay unpinned).
+   interpreter `python=3.15` plus the packages in `./source/requirements.txt`, which stay unpinned).
 2. All project commands assume the working directory is `./source` and the `mkct` env is active
    (the drivers use paths relative to `./source`, e.g. `./config`, `./output`).
 
@@ -176,7 +176,7 @@ scripts in `./source`:
   via `save_group`), and writes
   `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
   auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
-  its colour bar (right; best pair starred, selected orders circled), all overlaying the HEOM
+  its colour bar (right; best pair starred, selected orders boxed), all overlaying the HEOM
   reference.
 
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
@@ -319,6 +319,13 @@ Library in `./source/library`:
   longer archive (e.g. produced with a legacy window) is clipped, and every metric module warns
   when that happens.  Each JSON row records its window as `tf`, and the markdown summary carries a
   `tf` column.  The surface-hopping and tDMRG matrices cover the current windows.
+- **The error is a global norm ratio, not a per-element average.**  An element-wise relative
+  error (`sum_ij ||dC_ij|| / ||C'_ij||`, the retired `E/32` variant) diverges whenever a matrix
+  element decays to zero, and it gives a near-empty element the same weight as the largest one;
+  on the reference scenario four small elements (norm `~5e-2`, about `5e-4` of the largest)
+  carried about 88 % of the score, which inflated the config-order error from 0.6 % (Frobenius)
+  to 15 %.  `||C - C'||_F / ||C'||_F` weights each element by its magnitude and measures the
+  matrix as a whole; do not "sharpen" it back into a per-element average.
 - **Stale data symlinks after a workspace rename.**  `output/data/<prefix>/corrmat_heom.npz`
   is a symlink into `dmrg4oqs`; renaming a checkout leaves it dangling and `load_npz` raises
   `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` to relink.
@@ -462,7 +469,7 @@ python mkct.py             # 2. MKCT solve (matrix, else scalar)
 python reference.py        # 3. reference C(t) (shared by the four cases)
 python FIG0@corrmat.py     #    C_ij(t) per method found (corrmat-<method>@)
 python FIG4@robustness.py  #    per-method figures (every method found)
-python FIG3@reference.py   #    reference-scenario comparison figure (compare@A_base_line.pdf)
+python FIG3@reference.py   #    reference-scenario comparison figure (compare@A-base_line.pdf)
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct --push`).
@@ -492,7 +499,7 @@ python mkct.py -prefix A-base_line -method cayley      # -> corrmat_cayley.npz
 python dressed.py -prefix A-base_line                  # -> dressed_report.{json,md}
 python dressed.py -prefix A-base_line -corrmat         # -> corrmat_cayley_dressed.npz (qhm)
 python FIG0@corrmat.py                                 # -> corrmat-cayley_dressed@<prefix>.pdf
-python FIG3@reference.py                               # -> compare@<prefix>.pdf (Cayley-dressed qhm)
+python FIG3@reference.py                               # -> compare@<prefix>.pdf (MKCT, Cayley, FSSH)
 ```
 
 CPU-time benchmark of the two engines (same archives, `-time`):
@@ -557,29 +564,36 @@ on the left and the autocorrelation/cross-correlation Re/Im 2×2 grid on the rig
 (7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`); page 3 the **coherence± body** (16:9,
 no legend; plain `reim4gridplt` without `pop_lines`). A cut (two-window) PDF is analogous: page 1 the
 legend bar and pages 2–6 the legend-free bodies (population; auto; cross; coherence+; coherence−). The
-reference scenario (`A-base_line`) is instead consolidated by
-`FIG3@reference.py` into the single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
-the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus MKCT, Cayley, Cayley-dressed (QHM) and FSSH for QHM/QAH),
-page 4 the **classical-family body** (MKCT, Cayley and FSSH for CHM/CAH), pages 5–6 the two **coherence±
-bodies**, page 7 the **bath kernels**. Colour encodes the case and linestyle the method (MKCT solid,
-Cayley dash-dot, Cayley-dressed dotted, FSSH dashed, HEOM black solid), with one legend per family. In the manuscript the legend bar is included
-once per LaTeX figure via `\legendbar{X}` (page 1) and `\benchfig{X}` / `\benchrow{group}{X}` include the
-legend-free body (page 2); the reference scenario is included via `\comparepage{n}{X}` as legend (page 1),
+reference scenario (`A-base_line`) is additionally consolidated by
+`FIG3@reference.py` into a single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
+the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus MKCT, Cayley and FSSH for
+QHM/QAH), page 4 the **classical-family body** (MKCT, Cayley and FSSH for CHM/CAH), pages 5–6 the two
+**coherence± bodies**, page 7 the **bath kernels**. Colour encodes the case and linestyle the method
+(MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid), with one legend per family. The thermally
+dressed Cayley result is not in `compare@`: it is not converged at the reference coupling and stays a
+standalone `corrmat-cayley_dressed@` diagnostic. `FIG4@robustness.py` still writes the per-method
+`mkct@A-base_line.pdf`, because its `RUNLIST` is shared with the sibling repositories, whose only
+scenario is the reference one; the manuscript uses the consolidated pages for that figure. The
+legend bar is included once per LaTeX figure via `\legendbar{X}` (page 1), while `\benchfig{X}` includes
+the legend-free body (page 2); the reference scenario is included via
+`\comparepage{n}{X}` as legend (page 1),
 quantum body (page 3), classical body (page 4), legend (page 2), and the appendix bath-kernel figure
 reads page 7 of `compare@A-base_line.pdf`; the quadratic coupling (`K`, cut) is a single-column
 float (`\legendbar` + pages 2–4), and each `B`–`J` robustness scenario a single-column `\benchfig`
 (`mkct@` only); all copies live in `context/figures/`. The Padé-convergence figure (`FIG2@pade_conv.py`)
 reuses the same bar + body layout for the reference scenario, overlaying the Padé orders with HEOM, as
 `pade@A-base_line.pdf` (page 1 the bar, page 2 the correlations beside the square reference-scenario
-error matrix, best pair starred and selected orders circled).  The basis-correlation figure
+error matrix, best pair starred and selected orders boxed).  The basis-correlation figure
 (`FIG0@corrmat.py`) uses its own `4x4`-element layout (one page per case; `C_ij(t)` real blue,
 imaginary red) and is not part of the method-comparison float family.  Float placement and labels
 follow the global `repo-rules` skill.
 
 **Writing style.**
-- Name scenarios by physical descriptions, not config codes; put the real parameter values
-  in the figure captions; keep trend statements qualitative (natural units make numerical
-  values meaningless).
+- Name scenarios by physical descriptions, not config codes; give the real parameter values
+  once, at first use (the reference scenario), and let later captions say "the parameters are
+  those of the reference scenario of Fig.~X"; keep trend statements qualitative (natural units
+  make numerical values meaningless). A caption states the physics and the encoding; it does not
+  narrate a legend the reader can read off the figure.
 - Appendix moments: the moment matrices are given as the scalar triple `(a_n, c_n, d_n)` together
   with the block form `Omega_n = [[A_n, B_n], [B_n, (-1)^n A_n^#]]` and the rule
   `B_n = [[(-1)^n c_n, -a_n], [-a_n, -c_n]]`, not as explicit 4x4 blocks.
@@ -637,7 +651,7 @@ filter and a job (e.g. `moments`/`mkct`). The composite action caches the conda 
 the built environment (`$CONDA/envs`, refreshed weekly), following setup-miniconda's documented
 caching pattern.
 
-The interpreter is pinned in `source/environment.yaml` (currently `python=3.15.0`; `qutip` has no
+The interpreter is pinned in `source/environment.yaml` (currently `python=3.15`; `qutip` has no
 wheel there yet, so `conda env create` builds it from source) while `requirements.txt` stays unpinned
 (always the latest). Dependabot's `conda` ecosystem (directory `/source`, daily) bumps that pin. The heavy
 pipeline (`moments.py` at the production Padé order) is deliberately excluded: it runs far longer

@@ -27,12 +27,13 @@ Project-specific figure layout:
   is drawn (`mkct` here; `fssh`/`mash` in `sh4oqs`, `dmrg` in `dmrg4oqs`, each repo from its
   own data) and `-ref DIR` points at the shared HEOM/extDEOM reference overlaid on the
   `qhm` page in dashed black.
-  The reference scenario (`A-base_line`) is instead consolidated by `FIG3@reference.py` into the single
+  The reference scenario (`A-base_line`) is also consolidated by `FIG3@reference.py` into a single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
-  quantum-family body (HEOM + MKCT and FSSH for QHM/QAH), page 4 the classical-family body (MKCT and FSSH
-  for CHM/CAH), pages 5–6 the two coherence bodies, page 7 the bath kernels (colour = case, linestyle =
-  method: MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid, one legend per family). So the manuscript includes
-  the bar once per figure via `\legendbar{X}` (page 1) and `\benchfig{X}`/`\benchrow{group}{X}` read
+  quantum-family body (HEOM + MKCT, Cayley and FSSH for QHM/QAH), page 4 the classical-family body (MKCT,
+  Cayley and FSSH for CHM/CAH), pages 5–6 the two coherence bodies, page 7 the bath kernels (colour =
+  case, linestyle = method: MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid, one legend per
+  family). So the manuscript includes
+  the bar once per figure via `\legendbar{X}` (page 1) and `\benchfig{X}` reads
   page 2; the reference scenario interleaves `\comparepage{n}{X}` as legend (1), quantum body (3),
   classical body (4), legend (2), and the appendix kernel figure reads page 7 of `compare@A-base_line.pdf`
   (the quadratic `K` as a single-column float: `\legendbar` + pages 2–4).
@@ -233,7 +234,7 @@ The FSSH reference is implemented and documented in the separate public
 [`sh4oqs`](https://github.com/myhsia/sh4oqs) repository, which also draws its own
 `corrmat-<method>@`/`<method>@` figures.  `FIG3@reference.py` reads the reference scenario's FSSH
 matrix directly from that checkout (`-sh`, default `../../sh4oqs/source/output/data`), so no SH
-data are linked here; the reference scenario is consolidated into `compare@A_base_line.pdf`.
+data are linked here; the reference scenario is consolidated into `compare@A-base_line.pdf`.
 
 ### 5. Padé-order optimization
 
@@ -244,7 +245,9 @@ settings and the output paths); its core is
 scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores the reconstructed QHM correlation
 matrix against HEOM with the global relative Frobenius error
-`E = ||C - C'||_F / ||C'||_F` over all 16 complex elements, reported in percent, writing
+`E = ||C - C'||_F / ||C'||_F` over all 16 complex elements, reported in percent (the global
+ratio is deliberate: a per-element average is dominated by the matrix elements that decay to
+zero), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
 markdown gives the worst-to-best ranking per config above a `1e3 %` error cutoff (the JSON keeps
 every pair, recording infeasible (singular) ones as `null`). The reference-scenario error matrix is drawn in `fig:pade` by
@@ -279,7 +282,7 @@ and not ordered by moment count), saves
 via `save_group`), and writes
 `output/figures/pade@<prefix>.pdf` (page 1 the 16:1 legend bar, page 2 the 16:9 body: the
 auto-/cross-correlation Re/Im grid on the left, the square reference-scenario error matrix with its
-colour bar on the right, HEOM first, best pair starred and selected orders circled) overlaying the
+colour bar on the right, HEOM first, best pair starred and selected orders boxed) overlaying the
 existing HEOM reference. The manuscript's convergence figure includes pages 1–2 of
 `pade@A-base_line.pdf`.
 
@@ -497,7 +500,7 @@ python FIG1@cpu_time.py
 
 CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one
 cached `mkct` conda environment (composite action `.github/actions/mkct-env`, built from
-`source/environment.yaml`, interpreter pinned `python=3.15.0`, bumped by Dependabot's conda ecosystem;
+`source/environment.yaml`, interpreter pinned `python=3.15`, bumped by Dependabot's conda ecosystem;
 `requirements.txt` stays unpinned/latest): `syntax` byte-compiles `source/`, and `config`,
 run the `config/*.yaml` resolution. The production
 `moments.py` pipeline is too heavy and is not run in CI.
