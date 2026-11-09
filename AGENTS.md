@@ -96,9 +96,10 @@ scripts in `./source`:
   standalone `corrmat-cayley_dressed@` page.  The degree wall is what the star-to-chain mapping
   (`moment/chain.py`, validated) prepares for a bond-dimension (MPS/TDVP) truncation.
 - `FIG0@corrmat.py` — the basis correlation matrix of one method: reads
-  `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the merged FSSH/
-  MASH archives) and draws the 4x4 grid of `C_ij(t)` elements, real (blue) and imaginary (red),
-  one page per case, as `output/figures/corrmat-<method>@<prefix>.pdf` (the supporting-
+  `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
+  archive written by the surface-hopping driver) and draws the 4x4 grid of `C_ij(t)` elements,
+  real (blue) and imaginary (red), one page per case, as
+  `output/figures/corrmat-<method>@<prefix>.pdf` (the supporting-
   information figure style of the tensorial MKCT); every method whose matrix is present in
   the data directory is drawn (`mkct`, `fssh`, `mash`, `dmrg`; grouped or per-case), and
   methods without an archive are skipped.  This repository keeps the canonical copy and
