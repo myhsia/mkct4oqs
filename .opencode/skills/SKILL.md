@@ -441,6 +441,9 @@ and increasing for the quantum cases and reaching `O(1e5)` on the classical ones
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 - A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
   `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
+- The populations are written `ρ₀₀(t) = ⟨0|ρ(t)|0⟩ = ⟨|0⟩⟨0|(t)⟩` and
+  `ρ₁₁(t) = ⟨1|ρ(t)|1⟩ = ⟨|1⟩⟨1|(t)⟩` in the text and in the figure labels, never `P₀`/`P₁`; the code
+  builds them as the `\kbproj0`/`\kbproj1` expectations.
 - Results are written through `fsutils`, which creates the directory with `ensure_dir`.  The
   per-case data (surface hopping, DMRG) and the MKCT results use `fsutils.save_group`: one archive
   per method, each case stored as `t_<case>`/`<case>` plus the `identifier`/`component`/`branch`

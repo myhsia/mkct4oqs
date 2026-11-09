@@ -458,6 +458,12 @@ Library in `./source/library`:
   **tick-label bounding box** instead, because the tick numbers, not the spine, are the first
   neighbour there. matplotlib's `fig.align_ylabels` is not used, and no label copies another
   label's bounding box, so a descender (e.g. a subscript `y`) cannot shift the label.
+- **Figure ticks** (`library/pltools.py`): `pltools` sets `axes.formatter.use_mathtext = True`, so
+  every tick label is TeX math and `+`/`−` advance equally.  The 4-grid carries its y ticks on the
+  **third** column's right side, keeping only `−1` and `+1` (the `0` is dropped, `$+g$` formatter);
+  the top row hides its bottom x ticks, labels and marks; and the first and last x labels are
+  anchored west/east (`_anchor_end_xticks`), so a trailing `8` and the next column's leading `0`
+  cannot read as one number.
 - **Figure line caps** (`library/pltools.py`): solid caps stay `round`; dashed/dotted caps are
   also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
   linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
@@ -594,8 +600,12 @@ duplicate keys are merged (currently ~35 entries).
 is: page 1 the **legend bar** — a 7.2×0.45 in (16:1) legend-only strip copied from the combined figure,
 spanning the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body** — population
 on the left and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend
-(7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`); page 3 the **coherence± body** (16:9,
-no legend; plain `reim4gridplt` without `pop_lines`). A cut (two-window) PDF is shorter: page 1 the
+(7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), a `2×3` gridspec of **three equal
+columns** (`width_ratios = [1, 1, 1]`, `wspace = 0.1`, `hspace = 0.1`) with the population spanning
+both rows; page 3 the **coherence± body** (16:9, no legend; plain `reim4gridplt` without `pop_lines`).
+Every page pins `left = 0.08, right = 0.92` (the bodies also `top = 0.96, bottom = 0.12`), so the
+frame margins are symmetric and the legend bar spans the axes' full width; a cut body uses
+`width_ratios = [3, 2]`, `wspace = 0.05`, `hspace = 0`. A cut (two-window) PDF is shorter: page 1 the
 legend bar, page 2 the **population** page (a 1×2 cut with no Re/Im row), pages 3–4 the
 **correlation** and **coherence±** bodies, both the standard single-window 4-grid (rows = quantities,
 columns = Re/Im) over `[[0, 24], 4]`, i.e. ticks every `xlims[0][1]/xlims[1]*2 = 6` in config order
