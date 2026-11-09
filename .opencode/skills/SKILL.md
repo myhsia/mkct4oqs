@@ -314,7 +314,7 @@ moments through a different representation and is validated against the symbolic
   ordered strings reachable by repeated `iLv` up to total order `K_max` (`closure=True`
   instead iterates to a fixed point, for propagation). Family 1 is the `coth` thermal weight
   of the quantum anharmonic correction. Each `iLv` application raises the string
-  length by at most `d = deg(poly_coeffs) - 1`, so `Ω_n` is exact once
+  length by at most `d = len(poly_coeffs) - 1` (the degree of `U(q)`), so `Ω_n` is exact once
   `K_max >= d*n`; the driver's `K_max = d*Nmax_Omega` makes the cap inactive, and a
   smaller `K_max` first truncates order `K_max//d + 1`. The inner engine (BFS included) is serial in each
   case process. The CSR assembly/matvec are serial.
