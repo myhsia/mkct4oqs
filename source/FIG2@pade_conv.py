@@ -200,18 +200,10 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         ax_h.yaxis.tick_right()
         ax_h.tick_params(labelsize = 13)
         ax_h.set_xlabel("$m$")
-        ax_h.set_ylabel("$n$", rotation = 270, labelpad = 15)
+        ax_h.set_ylabel("$n$", rotation = 270)
         ax_h.yaxis.set_label_position("right")
         GridPlt._pin_ylabel(ax_h, "right")
-        # Put the x-label's facing (top) edge the same distance from the bottom
-        # spine as the y-label's facing edge is from the right spine.
-        fig.canvas.draw()
-        r     = fig.canvas.get_renderer()
-        ext   = ax_h.get_window_extent(r)
-        g     = ax_h.yaxis.get_label().get_window_extent(r).x0 - ext.x1
-        y_disp = ext.y0 - g
-        yfrac  = ax_h.transAxes.inverted().transform((0.0, y_disp))[1]
-        ax_h.xaxis.set_label_coords(0.5, yfrac)
+        GridPlt._pin_xlabel(ax_h, "bottom")
         # Fit the colour bar to the heat width and let its thickness fill the
         # vertical residue below the top-aligned heat.
         fig.canvas.draw()

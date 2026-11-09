@@ -432,10 +432,13 @@ Library in `./source/library`:
   `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
-- **Figure side labels** (`library/pltools.py`): the left/right y-labels and the K-population split texts
-  are pinned by their **baseline** at `GridPlt.LABEL_BASE_PT` (10.3 pt) from the spine, via
-  `_pin_ylabel`/`_pin_text` + `set_label_coords` (never measured by ink); matplotlib's
-  `fig.align_ylabels` is not used, so a descender (e.g. a subscript `y`) cannot shift the label.
+- **Figure side labels** (`library/pltools.py`): the side labels (the left/right y-labels and the
+  K-population split texts) are pinned by their **baseline** at `GridPlt.LABEL_BASE_PT` (10.3 pt)
+  from the spine, via `_pin_ylabel`/`_pin_text` + `set_label_coords` (never measured by ink);
+  the x-labels use `_pin_xlabel`, which pins the baseline `LABEL_BASE_PT` below (or above) the
+  **tick-label bounding box** instead, because the tick numbers, not the spine, are the first
+  neighbour there. matplotlib's `fig.align_ylabels` is not used, and no label copies another
+  label's bounding box, so a descender (e.g. a subscript `y`) cannot shift the label.
 - **Figure line caps** (`library/pltools.py`): solid caps stay `round`; dashed/dotted caps are
   also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
   linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
@@ -569,8 +572,12 @@ is: page 1 the **legend bar** — a 7.2×0.45 in (16:1) legend-only strip copied
 spanning the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body** — population
 on the left and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend
 (7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`); page 3 the **coherence± body** (16:9,
-no legend; plain `reim4gridplt` without `pop_lines`). A cut (two-window) PDF is analogous: page 1 the
-legend bar and pages 2–6 the legend-free bodies (population; auto; cross; coherence+; coherence−). The
+no legend; plain `reim4gridplt` without `pop_lines`). A cut (two-window) PDF is shorter: page 1 the
+legend bar, page 2 the **population** page (a 1×2 cut with no Re/Im row), pages 3–4 the
+**correlation** and **coherence±** bodies, both the standard single-window 4-grid (rows = quantities,
+columns = Re/Im) over `[[0, 24], 4]`, i.e. ticks every `xlims[0][1]/xlims[1]*2 = 6` in config order
+(`FIG4@robustness.py::std_xlims` forces that window for the two grids, while the population keeps the
+config's cut `xlims`). The
 reference scenario (`A-base_line`) is additionally consolidated by
 `FIG3@reference.py` into a single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
 the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus the methods whose
@@ -586,8 +593,10 @@ legend bar is included once per LaTeX figure via `\legendbar{X}` (page 1), while
 the legend-free body (page 2); the reference scenario is included via
 `\comparepage{n}{X}` as legend (page 1),
 quantum body (page 3), classical body (page 4), legend (page 2), and the appendix bath-kernel figure
-reads page 7 of `compare@A-base_line.pdf`; the quadratic coupling (`K`, cut) is a single-column
-float (`\legendbar` + pages 2–4), and each `B`–`J` robustness scenario a single-column `\benchfig`
+reads page 7 of `compare@A-base_line.pdf`; the quadratic coupling (`K`) is a single-column
+float (`\legendbar` plus the cut population page and the standard 4-grid correlation page, i.e. PDF
+pages 2–3; its page-4 coherence body is not included), and
+each `B`–`J` robustness scenario a single-column `\benchfig`
 (`mkct@` only); all copies live in `context/figures/`. The Padé-convergence figure (`FIG2@pade_conv.py`)
 reuses the same bar + body layout for the reference scenario, overlaying the Padé orders with HEOM, as
 `pade@A-base_line.pdf` (page 1 the bar, page 2 the correlations beside the square reference-scenario

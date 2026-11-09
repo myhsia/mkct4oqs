@@ -18,8 +18,9 @@ Project-specific figure layout:
   For a single-window (2-entry `xlims`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
-  A cut (two-window) config is analogous: page 1 the bar and pages 2–6 the legend-free bodies
-  (population; auto; cross; coherence+; coherence−).
+  A cut (two-window) config is shorter: page 1 the bar, page 2 the population page (a 1×2 cut, no
+  Re/Im row), pages 3–4 the correlation and coherence bodies, both the standard single-window 4-grid
+  over `[[0, 24], 4]` (`FIG4@robustness.py::std_xlims`; the population keeps the cut `xlims`).
   The basis correlation matrix of each method is drawn separately by the shared
   `FIG0@corrmat.py` (`corrmat-<method>@<prefix>.pdf`, one page per case: the 4x4 elements
   `C_ij(t)` with real blue and imaginary red, full calculated window `[0, tf]`, common
@@ -32,8 +33,8 @@ Project-specific figure layout:
   quantum-family body (HEOM + the MKCT/Cayley/FSSH archives present for QHM/QAH; the reference data
   hold MKCT and FSSH), page 4 the classical-family body (the same for CHM/CAH), pages 5–6 the two
   coherence bodies, page 7 the bath kernels (colour =
-  case, linestyle = method: MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid, one legend per
-  family). So the manuscript includes
+  case, linestyle = method: MKCT solid, Cayley dash-dot, Cayley-dressed dotted, FSSH dashed, HEOM black
+  solid, one legend per family). So the manuscript includes
   the bar once per figure via `\legendbar{X}` (page 1) and `\benchfig{X}` reads
   page 2; the reference scenario interleaves `\comparepage{n}{X}` as legend (1), quantum body (3),
   classical body (4), legend (2), and the appendix kernel figure reads page 7 of `compare@A-base_line.pdf`
