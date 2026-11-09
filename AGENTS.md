@@ -4,7 +4,6 @@ The following directories, files, and patterns MUST NOT be read or accessed unde
 
 - `.git/`
 - `**/__pycache__/`
-- `**/*_legacy/`
 
 Any tool that reads files (`read`, `glob`, `grep`, `shell` with file-reading commands) must respect these restrictions.
 
