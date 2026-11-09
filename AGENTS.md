@@ -604,6 +604,15 @@ diagonalization to `8.3e-7`.  The surface-hopping regression suite lives in `sh4
 (`python library/surface_hopping/validation.py`, run from its `source/`).
 
 ## Continuous integration
+**Dependabot proposes, CI decides.**  `.github/dependabot.yml` watches
+`github-actions` daily and, for the `conda` ecosystem (the interpreter pin in
+`source/environment.yaml`), ignores **patch** releases of `python`: a patch carries no
+scientific change and is the class most likely to break the compiled extensions (numba,
+physics-tenpy).  The pin therefore moves deliberately, in step with the sibling
+repositories, and only once `build_env` resolves the environment and the suite is green --
+an update is "the latest version compatible with the required packages" exactly when that
+gate passes, which Dependabot itself cannot establish (`requirements.txt` is intentionally
+unpinned, so the libraries float to latest at install time).
 
 `.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, and manual dispatch (skipping
 `context/**` and `**/*.md`). A `changes` job (`dorny/paths-filter`) gates the rest,
@@ -659,9 +668,3 @@ See the global `repo-rules` skill: `type(scope): short summary`, commit only whe
 commit secrets or `output/`, and after every push check and report the run (Dependabot PRs are
 merged once green; other PRs go to the user).
 
-## History note (2026-11-05)
-
-`main` was rewritten to fold the spaced-`=` house style into history — **all commit shas changed**
-and the remote was force-pushed.  Rollback bundles live outside the repository (workspace
-`admin/backups/`); the recovery commands and the lifecycle rule are in the workspace guide's
-"History rewrite backups" section.  Delete this section when the bundles are deleted.
