@@ -694,9 +694,12 @@ functional change, and the class most likely to break the compiled extensions.  
 `build_env` resolves the environment and the suite is green.  `requirements.txt` is intentionally
 unpinned, so the libraries float to latest at install time.
 
-`.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, and manual dispatch (skipping
-`context/**` and `**/*.md`). A `changes` job (`dorny/paths-filter`) gates the rest,
-so only the affected suites run, and they run in parallel:
+`.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, manual dispatch, and the daily
+`41 9 * * *` schedule (skipping `context/**` and `**/*.md`).  A `changes` job
+(`dorny/paths-filter`) gates the rest, so only the affected suites run, and they run in parallel.
+The gate also matches `github.event_name == 'schedule'`, without which the path filter would drop
+the scheduled run, and the environment cache key carries the UTC day, so that run re-solves the
+dependency set:
 
 - `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`PYTHONPYCACHEPREFIX=$TMPDIR/pycache
   python -m compileall -q -x '(^|[/\\])output([/\\]|$)' source`, skipping the joblib `output/` cache,
