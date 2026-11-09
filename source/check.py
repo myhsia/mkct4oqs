@@ -109,16 +109,17 @@ def main():
     print(f"comparing {d}/moments.block_sp.*  vs  {d}/moments.symbolic.*  "
           f"(rtol={args.rtol:g})")
     results = []
+    compared = 0
     for proj in PROJS:
         new_path = os.path.join(d, moments_filename("block_sp", proj))
         old_path = os.path.join(d, moments_filename("symbolic", proj))
         if not os.path.exists(new_path):
             print(f"[{proj}] skipped: missing {new_path}")
             continue
+        results.append(check_dtypes(new_path, f"{proj}.new"))
         if not os.path.exists(old_path):
             print(f"[{proj}] skipped: missing {old_path}")
             continue
-        results.append(check_dtypes(new_path, f"{proj}.new"))
         results.append(check_dtypes(old_path, f"{proj}.ref"))
         prod, ref = load_moments(new_path), load_moments(old_path)
         for case in CASES:
@@ -128,8 +129,9 @@ def main():
                 results.append(None)
                 continue
             results.append(compare(prod[case], ref[case], label, args.rtol))
+            compared += 1
     checked = [r for r in results if r is not None]
-    if not checked:
+    if compared == 0:
         print("nothing to compare; run `python moments.py -method block_sp` first")
         return 1
     ok = all(checked)
