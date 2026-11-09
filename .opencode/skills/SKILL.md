@@ -295,7 +295,7 @@ in `convolution.py`; the raw scalar functions live in `scalar_gqme.py` and the T
 legacy algorithm, so results are bit-identical (preserving, e.g., the legacy `C(0) ≈ 0.5` of the FFT
 inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order > 1` (via the symbolic
 `get_K1s`), which the GQME engine does not support. The matrix path is unchanged.
-`moments.py` writes both projections (`moments.{mat,scl}.npz`, one array per case).
+`moments.py` writes both projections (`moments.<method>.{mat,scl}.npz`, one array per case).
 
 ### 9. Block-sparse moments (second moment engine)
 
@@ -330,7 +330,7 @@ moments through a different representation and is validated against the symbolic
   from `A`/`sigma_0` via `detect_projection`; it iterates `x_{n+1} = L x_n` and projects
   either as a scalar covector `phi . x_n` or onto the operator basis
   (`Omega_n[j,i] = sum_alpha <alpha> Tr(G_alpha^(j) A_i^dagger)`), writing the canonical
-  `moments.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
+  `moments.block_sp.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
   default).
 - **Driver and validation**: `moments.py -method block_sp` (the default) uses the Ohmic
   `J`, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
@@ -354,7 +354,7 @@ The third moment engine, `moments.py -method cayley`, builds the same block-spar
 `(G - gamma) B_{n+1} = (G + gamma) B_n`, so that `mu_n = phi . B_n` are the moments of the Cayley
 transform `U_gamma = (G + gamma)(G - gamma)^{-1}` (the `W_tau = -U_gamma` convention gives
 `(-1)^n mu_n`).  The projector and the initial state are those of the ordinary engine, `mu_0 = 1`
-(the identity for the operator basis), the archive mirrors `moments.{scl,mat}.npz`, and the
+(the identity for the operator basis), the archive mirrors `moments.cayley.{scl,mat}.npz`, and the
 Cayley moments are scale invariant (no `scale` rescaling); `Cayley_depth` truncates the
 bath-string basis and `Cayley_orders` the number of moments (the reference scenario uses
 16/16, since the ordinary moments are exact only through order `Cayley_depth`).  In the figures
