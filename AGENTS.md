@@ -76,7 +76,7 @@ scripts in `./source`:
   propagation, the Cayley reduced-generator reconstruction and the Laguerre reconstruction of
   the `sigma_x` autocorrelation against HEOM and against the Padé MKCT.  Writes
   `output/data/<prefix>/corr_cayley_dressed.npz` (`qhm`) and
-  `output/dressed_report.{json,md}`.  ``-corrmat`` builds the full 4x4 basis correlation matrix
+  `output/dressed_report@<prefix>.{json,md}`.  ``-corrmat`` builds the full 4x4 basis correlation matrix
   (the four initial states `phi_k^dagger` and the four readouts `Tr[phi_j .]`, normalised to
   `C(0) = I` in the `reference.py` convention), writes `corrmat_cayley_dressed.npz` (the `qhm`
   page for `FIG0`/`FIG3`) and the Frobenius error against HEOM; the bath discretization error
@@ -507,10 +507,10 @@ Cayley moments (the third engine) and the algebra checks:
 
 ```bash
 python moments.py -prefix A-base_line -method cayley   # -> moments.cayley.* + cayley_meta.json
-python check_cayley.py --unit --engine --dressed --chain   # algebra/engine/dressed/chain
+python check_cayley.py --unit --engine --dressed --chain --mps   # algebra/engine/dressed/chain/mps
 python cayley.py -prefix A-base_line -method cayley    # -> cayley_report.{json,md}
 python mkct.py -prefix A-base_line -method cayley      # -> corrmat_cayley.npz
-python dressed.py -prefix A-base_line                  # -> dressed_report.{json,md}
+python dressed.py -prefix A-base_line                  # -> dressed_report@A-base_line.{json,md}
 python dressed.py -prefix A-base_line -corrmat         # -> corrmat_cayley_dressed.npz (qhm)
 python FIG0@corrmat.py                                 # -> corrmat-cayley_dressed@<prefix>.pdf
 python FIG3@reference.py                               # -> compare@<prefix>.pdf (MKCT, Cayley, FSSH)
@@ -671,15 +671,13 @@ reproduce only `Re C(t)`, so a regression there silently drops the dissipative p
 kernel while the curves still look plausible.
 
 ## Continuous integration
-**Dependabot proposes, CI decides.**  `.github/dependabot.yml` watches
-`github-actions` daily and, for the `conda` ecosystem (the interpreter pin in
-`source/environment.yaml`), ignores **patch** releases of `python`: a patch carries no
-scientific change and is the class most likely to break the compiled extensions (numba,
-physics-tenpy).  The pin therefore moves deliberately, in step with the sibling
-repositories, and only once `build_env` resolves the environment and the suite is green --
-an update is "the latest version compatible with the required packages" exactly when that
-gate passes, which Dependabot itself cannot establish (`requirements.txt` is intentionally
-unpinned, so the libraries float to latest at install time).
+**Dependencies: the bot proposes, CI decides** (the policy and its reasoning are in the
+machine-global `repo-rules` skill, "Local and CI parity").  `.github/dependabot.yml` watches
+`github-actions` daily and, for the `conda` ecosystem, ignores **patch** releases of `python` -- no
+functional change, and the class most likely to break the compiled extensions.  The pin in
+`source/environment.yaml` moves deliberately, in step with the sibling repositories, and only once
+`build_env` resolves the environment and the suite is green.  `requirements.txt` is intentionally
+unpinned, so the libraries float to latest at install time.
 
 `.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, and manual dispatch (skipping
 `context/**` and `**/*.md`). A `changes` job (`dorny/paths-filter`) gates the rest,
