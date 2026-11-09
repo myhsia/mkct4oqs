@@ -677,7 +677,11 @@ a zip or whose `t_<case>` axis disagrees with its `<case>` array --- and 2 when 
 numpy and yaml can be found.  It reads array headers only, so it costs about a second.
 
 `check.py` scores `||new - ref|| / ||ref||` per order; the recorded agreement is `~1e-7` for the
-harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  `check_cayley.py
+harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  It also asserts that
+every stored moment array is `float64`/`complex128`, and that gate runs on the produced archive even
+when no reference archive exists: a prefix with only `block_sp` moments (for instance `C-no_bias`)
+is dtype-checked but can never be compared, and the run then exits 1 after `nothing to compare`.
+`check_cayley.py
 --dressed` reproduces the two-mode benchmarks quoted above (pure dephasing `K = 4,6,8 ->
 1.6e-2, 2.3e-3, 2.7e-4`; full spin sector `2.5e-3` at `K = 6`), and `--mps` matches exact
 diagonalization to `8.3e-7`.  The surface-hopping regression suite lives in `sh4oqs`
