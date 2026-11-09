@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Compare the block-sparse moments with the symbolic (old) method.
 
-For a given prefix (default ``A_base_line``), compare each produced
+For a given prefix (default ``A-base_line``), compare each produced
 ``output/data/<prefix>/moments.block_sp.{scl,mat}.npz`` (the block-sparse
 Liouvillian) with the corresponding ``moments.symbolic.{scl,mat}.npz`` (the
 symbolic method) in the same directory, for the four cases qhm/qah/chm/cah and
@@ -72,7 +72,7 @@ def main():
     ap = argparse.ArgumentParser(
         description = "Compare block-sparse moments with the symbolic method.")
     ap.add_argument("--prefix", type = str, default = "A-base_line",
-                    help = "config prefix to compare (default: A_base_line)")
+                    help = "config prefix to compare (default: A-base_line)")
     ap.add_argument("--rtol", type = float, default = RTOL,
                     help = f"relative tolerance on ||new-ref||/||ref|| (default {RTOL:g})")
     args = ap.parse_args()
