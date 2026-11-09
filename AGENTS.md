@@ -461,7 +461,7 @@ Library in `./source/library`:
 - **Figure ticks** (`library/pltools.py`): `pltools` sets `axes.formatter.use_mathtext = True`, so
   every tick label is TeX math and `+`/`−` advance equally.  The 4-grid carries its y ticks on the
   **third** column's right side, keeping only `−1` and `+1` (the `0` is dropped, `$+g$` formatter);
-  the top row hides its bottom x ticks, labels and marks; and the first and last x labels are
+  the first and last x labels are
   anchored west/east (`_anchor_end_xticks`), so a trailing `8` and the next column's leading `0`
   cannot read as one number.
 - **Figure line caps** (`library/pltools.py`): solid caps stay `round`; dashed/dotted caps are
