@@ -83,8 +83,8 @@ scripts in `./source`:
   is part of the residual, so the direct and reconstructed columns are the meaningful
   comparison.  Only the quantum harmonic case is covered (the anharmonic and classical baths
   are not Gaussian), and the method is registered as `cayley_dressed` (drawn by `FIG0` and, on
-  the QHM body, by `FIG3`; `FIG4` skips it because it requires all four cases).  On the
-  At N=12, K=3 the 4x4 matrix is 43 % off HEOM on the reference scenario (20 % over t <= 4)
+  the QHM body, by `FIG3`; `FIG4` skips it because it requires all four cases).  At N=12, K=3
+  the 4x4 matrix is 43 % off HEOM on the reference scenario (20 % over t <= 4)
   and 41 % on `I-weak_coupling` (lambda = 0.25, 20 % over t <= 4); the two-mode
   exact-diagonalization errors are 2.4e-2 / 4.4e-3 / 7.9e-4 at K = 4 / 6 / 8.  The residual is
   dominated by the **total-degree truncation**, not by the bath resolution: the
@@ -188,7 +188,13 @@ Xu *et al.*, JCP 148, 114103 (2018), and Chen *et al.*, JCP 158, 074102 (2023). 
 *not* the "extended nonlinear HEOM": the HEOM-side method of that paper is the
 core-system hierarchy (BSM-HQME), which is not implemented here.  The hierarchy is built
 in the dissipaton (square-root ladder) normalisation `Y_n = rho_n / sqrt(prod_k n_k! eta_k^n_k)`
-so that a single absolute threshold `ferr` can prune negligible DDOs; the generator is
+so that a single absolute threshold `ferr` can prune negligible DDOs.  The threshold is **off
+by default** (`reference.py` passes no `ferr`, so the solver's `None` applies) because on the
+reference scenario it prunes nothing at any accuracy-preserving value: at `K-linear_quad` with
+`max_depth = 6`, `ferr = 1e-8` keeps all 18564 states and reproduces the unfiltered curve
+exactly, while `ferr = 1e-6` keeps 16542 and moves `P_0` by 6.9e-5.  The boundary DDOs of this
+bath carry physical magnitude above `1e-8`, so the hierarchy is already tight and a per-chunk
+rebuild only adds time; to shrink it, lower `max_depth`, not `ferr`.  The generator is
 assembled from compressed edge lists (no `kron` block temporaries), and
 `ExtendedDEOMSolver.run` marches adaptively in chunks of output points.  For `a2 = 0` the
 hierarchy reduces to the standard linear HEOM.  `build_ohmic_bath` keeps qutip's
@@ -196,9 +202,7 @@ conjugate-closed exponents but **refits the amplitudes** (complex least squares)
 full correlation function: qutip's `separate=False` coefficients reproduce only the real
 part of `C(t)`, which would drop the dissipative part of the kernel.  The refit recovers
 the full complex `C(t)` (max error ~2e-3 for both the reference and the quadratic bath)
-and leaves no zero-amplitude dissipatons.  Validated against qutip at `a2 = 0`
-(1.9e-5, fit limited) and against an exact single-oscillator `mesolve` (5.3e-4 -> 2.9e-6
-for `nmax = 6 -> 22`).
+and leaves no zero-amplitude dissipatons.  Its accuracy gates are listed under Validation.
 
 `reference.py` writes only the basis correlation matrix of the harmonic (`qhm`) case —
 `output/data/<prefix>/corrmat_heom.npz`, one `(t, C)` pair under `qhm` with `C(0) = I` — by
@@ -617,6 +621,7 @@ python check.py --prefix A-base_line             # block_sp moments against the 
 python check_cayley.py --unit --engine           # Cayley algebra and engine diagnostics
 python check_cayley.py --dressed --chain --mps   # dressed hierarchy, star-to-chain, MPS/TEBD
 python check_cayley.py --prefix A-base_line      # archive integrity: C(0) = 1, finiteness, HEOM error
+python reference.py -prefix K-linear_quad        # extended DEOM, quadratic coupling
 ```
 
 `check.py` scores `||new - ref|| / ||ref||` per order; the recorded agreement is `~1e-7` for the
@@ -625,6 +630,21 @@ harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  `c
 1.6e-2, 2.3e-3, 2.7e-4`; full spin sector `2.5e-3` at `K = 6`), and `--mps` matches exact
 diagonalization to `8.3e-7`.  The surface-hopping regression suite lives in `sh4oqs`
 (`python library/surface_hopping/validation.py`, run from its `source/`).
+
+The reference solver is gated four ways, all from `./source` and all reported as
+`|delta| / max|ref|`:
+
+- the linear limit (`a2 = 0`) against qutip's `HEOMSolver` on the **same** decomposed bath,
+  `1.9e-5`, which is the fit residual and not the solver's error;
+- an exact single thermal oscillator (`mesolve`) with quadratic coupling, converging
+  `5.3e-4 -> 2.9e-6` for `max_depth = 6 -> 22`, which is what fixes the truncation;
+- the dissipaton rescaling against the plain (unrescaled) hierarchy, `4e-16`;
+- the bath kernel itself, `max |sum_k eta_k exp(-gamma_k t) - C(t)|` of `1.4e-3` (reference
+  bath) and `2.4e-3` (quadratic bath), with `build_ohmic_bath` raising above 5 % of `max|C|`.
+
+The last gate is the one that matters in practice: qutip's `separate=False` amplitudes
+reproduce only `Re C(t)`, so a regression there silently drops the dissipative part of the
+kernel while the curves still look plausible.
 
 ## Continuous integration
 **Dependabot proposes, CI decides.**  `.github/dependabot.yml` watches
