@@ -286,6 +286,11 @@ Library in `./source/library`:
   `source/library` to `sys.path`), so the operators/states and the bath construction live in one place;
   high-level composition (the observable sets `A`/`Brho0`, the bath-tilt coefficients, the adiabatic-model
   helpers) stays explicit in the drivers and the surface-hopping modules of `sh4oqs`.
+  `ohmic_J` has a single numpy definition: the moment kernels hand it to `mp.quad`, which
+  accepts its `np.float64` result, so an mpmath twin would be a second implementation of the
+  same formula for a difference at the 1e-16 level, and is not reintroduced.  The qutip
+  coupling map `alpha = pi*lambd/wC` likewise stays written out at its call sites
+  (`reference.py`).
 - `mre.py` — shared relative error against HEOM (the relative Frobenius metric of the
   Padé-order scan, and now of the `dmrg4oqs`/`sh4oqs` comparisons) and the scan/report core;
   the driver is `source/pade_scan.py`.
