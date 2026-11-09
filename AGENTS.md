@@ -321,6 +321,21 @@ Library in `./source/library`:
 
 ## Conventions and pitfalls
 
+- **The classical coherence plateaus; it does not decay.**  `CHM`/`CAH` relax their populations but
+  keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `C-no_bias`
+  (where `|Im pop| = 2e-3`), and `0.13` for `A-base_line`, whose populations plateau too at `0.15`;
+  `QHM`/`QAH` stay at `<= 7e-3`.  Do not score the classical long-time imaginary part against HEOM,
+  and do not read the plateau as a solver artefact: the moments pass `check.py` at `~1e-11` and the
+  classical Liouvillian annihilates `rho_eq`.  The physics is in the skill (*Classical coherence*).
+- **No `mpmath` value in a stored array.**  `moments.py` keeps
+  `anharmon = float(params["anharmon"] * mp.sqrt(7/6))`; dropping that `float` makes `Omega_n`
+  `dtype=object`, and the failure surfaces later as `_UFuncOutputCastingError` (NumPy 2) or a
+  format-string `TypeError`.  `check.py` asserts that every stored moment array is
+  `float64`/`complex128`, so the leak fails at the check instead.
+- **One grid per pair of axes.**  `mkct_pade/convolution.py` derives the output time axis from the
+  convolution's own array (`t = t_mem * solver.rescale`); a second `np.arange(0, tf + dt, dt)` in
+  un-rescaled units can differ by one sample and then fails only at plot time (the historical
+  `(240001,)` vs `(240002,)`).
 - **Error-metric window.**  `pade_scan.py` and the `dmrg4oqs`/`sh4oqs` comparisons
   score only `[0, tf]` with
   `tf = parse_xlims(xlims, reorder = True)[0][1]` --- the displayed maximum time (for a cut config the
