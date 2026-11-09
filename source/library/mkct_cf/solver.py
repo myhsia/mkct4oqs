@@ -22,7 +22,7 @@ def _cf_coeffs(Omega, levels = None):
         a.append(mu[1] / mu[0])
         inv = _inv_series(mu, len(mu))
         u   = -mu[0] * inv; u[0] += 1
-        mu  = u[2:] # 下一层尾函数的矩系数
+        mu  = u[2:] # moment coefficients of the next level's tail function
     return np.array(D), np.array(a)
 
 def K1_cf(w, Omega, levels = None, eta = 5e-3):
@@ -42,17 +42,17 @@ def CF_solver(moments_path):
     re, im = np.loadtxt(moments_path, unpack = True)
     Omega = np.concatenate(([1.0 + 0j], re + 1j * im))
 
-    # 正向 (连续傅里叶变换的数值近似)
+    # forward transform (numerical approximation of the continuous Fourier transform)
     N = len(t1)
     dt = t1[1] - t1[0]
     w = np.fft.fftshift(np.fft.fftfreq(N, dt)) * 2 * np.pi
 
-    # 方法1: 用 fft 并乘以 dt
+    # method 1: FFT multiplied by dt
     # K1w = K1_cf(w, Omega[:25]) #np.fft.fftshift(np.fft.fft(k1t)) * dt
     K1w_chmase = K1_cf(w, Omega)
     # K1w_o    = np.fft.fftshift(np.fft.fft(k1t)) * dt
 
-    # 逆变换（恢复 k1t）
+    # inverse transform (recover k1t)
     rescale = 1
     k1t_restored_case = np.fft.ifft(np.fft.ifftshift(K1w_chmase)) / dt
     # k1t_restored_o    = np.fft.ifft(np.fft.ifftshift(K1w_o))    / dt
