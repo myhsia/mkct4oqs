@@ -80,6 +80,9 @@ jobs:
 
       - name: Byte-compile the sources
         # Skip output/ (the joblib cache holds non-module snippet files).
+        env:
+          # Keep the checkout free of __pycache__ (the same command is used locally).
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache
         run: python -m compileall -q -x '(^|[/\\])output([/\\]|$)' source
 
   build_env:

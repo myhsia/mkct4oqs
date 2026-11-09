@@ -661,8 +661,9 @@ unpinned, so the libraries float to latest at install time).
 `context/**` and `**/*.md`). A `changes` job (`dorny/paths-filter`) gates the rest,
 so only the affected suites run, and they run in parallel:
 
-- `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`python -m compileall -q -x
-  'output' source`, skipping the joblib `output/` cache, which holds non-module snippet files).
+- `syntax` (conda-free, `setup-python` `3.x`) byte-compiles `source/` (`PYTHONPYCACHEPREFIX=$TMPDIR/pycache
+  python -m compileall -q -x '(^|[/\\])output([/\\]|$)' source`, skipping the joblib `output/` cache,
+  which holds non-module snippet files; the prefix keeps the checkout free of `__pycache__`).
 - `build_env` creates or restores the cached `mkct` environment once (composite action
   `.github/actions/mkct-env`); `config` restores that environment and checks the `config/*.yaml`
   resolution through `load_config` + `parse_xlims` with the required keys.
