@@ -462,6 +462,10 @@ Library in `./source/library`:
   also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
   linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
   width as a plain butt-cap one instead of being eaten by the protruding caps.
+- **Figure top-row ticks** (`library/pltools.py`): in a two-row `Re`/`Im` grid the top row keeps no
+  x tick marks and no tick labels (`labelbottom = False, bottom = False`); the bottom row carries
+  them.  All three grid paths (the plain single-window page, the cut bodies, the combined body) do
+  this, and `FIG2@pade_conv.py` repeats it for its correlation grid, so a new grid follows suit.
 - **Output schema**: every archive goes through `fsutils`, whose writers create their output
   directory with `ensure_dir`.  The per-case results (surface hopping, HEOM) are written with
   `fsutils.save_group` / `fsutils.save_moments`; `save_time` remains the single-series writer
