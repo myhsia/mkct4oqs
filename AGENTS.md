@@ -219,7 +219,8 @@ The public
 `dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
 CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
 commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `corrmat_heom.npz`
-reference data are linked into `source/output/data/<prefix>/` by `source/tools/link_heom.sh`.
+reference data are linked into `source/output/data/<prefix>/` by `source/tools/link_heom.sh`, and
+`source/tools/session_check.sh` is the repository's declared session check (see *Validation*).
 
 Library in `./source/library`:
 
@@ -623,6 +624,16 @@ python check_cayley.py --dressed --chain --mps   # dressed hierarchy, star-to-ch
 python check_cayley.py --prefix A-base_line      # archive integrity: C(0) = 1, finiteness, HEOM error
 python reference.py -prefix K-linear_quad        # extended DEOM, quadratic coupling
 ```
+
+**Session check.**  The `upkeep` plugin runs one check declared here at session start, with the
+repository as the working directory, so it can cover what CI cannot: the gitignored local data.
+
+Session check: `source/tools/session_check.sh`
+
+`session_check.sh` (with `session_check.py`) exits 0 silently when clean, 1 with one line per
+problem --- a dangling `output/data` symlink, an unparseable `config/*.yaml`, an archive that is not
+a zip or whose `t_<case>` axis disagrees with its `<case>` array --- and 2 when no interpreter with
+numpy and yaml can be found.  It reads array headers only, so it costs about a second.
 
 `check.py` scores `||new - ref|| / ||ref||` per order; the recorded agreement is `~1e-7` for the
 harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  `check_cayley.py
