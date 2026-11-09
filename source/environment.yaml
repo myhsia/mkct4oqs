@@ -4,7 +4,9 @@ channels:
   - conda-pypi
 dependencies:
   # Interpreter pinned to the latest Python; on 3.15 `qutip` has no wheel yet, so
-  # pip builds it from source (slower). Dependabot's conda ecosystem bumps it.
+  # pip builds it from source (slower).  The pin moves deliberately, in step with
+  # the sibling repositories, and only after CI resolves this environment;
+  # dependabot ignores patch releases of `python` (see .github/dependabot.yml).
   - python=3.15
   - pip:
     - -r requirements.txt   # unpinned: always the latest
