@@ -143,7 +143,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           # The moments land next to the results, so the artifact holds
-          # data/<config>/... (moments_*.npz, bathker.npz, the observables).
+          # data/<config>/... (moments.<method>.*.npz, bathker.npz, the observables).
           name: data-${{ matrix.config }}-${{ matrix.leg }}
           path: |
             source/output/data/${{ matrix.config }}
