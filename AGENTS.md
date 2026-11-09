@@ -161,13 +161,15 @@ scripts in `./source`:
   from the same metric's inputs in each method's own repository.
 - `FIG3@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
-  page 3 the quantum-family body (HEOM plus MKCT, Cayley and FSSH for `qhm`/`qah`); page 4 the
-  classical-family body (MKCT, Cayley and FSSH for `chm`/`cah`); pages 5–6 the two coherence± bodies; page 7 the bath kernels.
+  page 3 the quantum-family body (HEOM plus the MKCT, Cayley and FSSH archives that exist, for
+  `qhm`/`qah`); page 4 the classical-family body (the same for `chm`/`cah`); pages 5–6 the two
+  coherence± bodies; page 7 the bath kernels.
   Colour encodes the case and linestyle the method (MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid), with one
-  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  The MKCT,
-  FSSH and reference curves are rebuilt from the `corrmat_*.npz` archives
-  (`library/corrmat.py`).  A
-  scalar-only prefix gets a reduced one-page MKCT-autocorrelation figure instead.
+  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A method enters
+  only when its `corrmat_<method>.npz` is present: the current `A-base_line` data hold MKCT and
+  FSSH, so the drawn figure has those two and HEOM, and `mkct.py -method cayley` adds the Cayley
+  curves.  All curves are rebuilt from the `corrmat_*.npz` archives
+  (`library/corrmat.py`).  A scalar-only prefix gets a reduced one-page MKCT-autocorrelation figure instead.
 - `FIG2@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
@@ -566,8 +568,9 @@ no legend; plain `reim4gridplt` without `pop_lines`). A cut (two-window) PDF is 
 legend bar and pages 2–6 the legend-free bodies (population; auto; cross; coherence+; coherence−). The
 reference scenario (`A-base_line`) is additionally consolidated by
 `FIG3@reference.py` into a single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
-the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus MKCT, Cayley and FSSH for
-QHM/QAH), page 4 the **classical-family body** (MKCT, Cayley and FSSH for CHM/CAH), pages 5–6 the two
+the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus the methods whose
+archives exist, MKCT/Cayley/FSSH, for QHM/QAH; the reference data hold MKCT and FSSH), page 4 the
+**classical-family body** (the same for CHM/CAH), pages 5–6 the two
 **coherence± bodies**, page 7 the **bath kernels**. Colour encodes the case and linestyle the method
 (MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid), with one legend per family. The thermally
 dressed Cayley result is not in `compare@`: it is not converged at the reference coupling and stays a

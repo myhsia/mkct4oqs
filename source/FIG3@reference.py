@@ -4,17 +4,18 @@
 Unlike the per-method PDFs of ``FIG4@robustness.py``, the reference scenario is drawn
 as one figure comparing the methods within each bath family:
 
-  page 1  the quantum-bath legend bar  (QHM/QAH for MKCT and FSSH, plus HEOM);
-  page 2  the classical-bath legend bar (CHM/CAH for MKCT and FSSH);
-  page 3  the quantum-family body  (HEOM plus MKCT and FSSH for QHM/QAH);
-  page 4  the classical-family body (MKCT and FSSH for CHM/CAH);
+  page 1  the quantum-bath legend bar  (QHM/QAH for MKCT, Cayley and FSSH, plus HEOM);
+  page 2  the classical-bath legend bar (CHM/CAH for MKCT, Cayley and FSSH);
+  page 3  the quantum-family body  (HEOM plus the MKCT/Cayley/FSSH archives present, QHM/QAH);
+  page 4  the classical-family body (the same archives present, CHM/CAH);
   pages 5-6  the two coherence +/- bodies;
   page 7  the bath kernels.
 
 Colour encodes the case and linestyle the method (MKCT solid, Cayley dash-dot,
 FSSH dashed, HEOM black solid).  The thermally dressed Cayley result is not
 included: it is not converged at the reference coupling and is kept as the
-standalone ``corrmat-cayley_dressed@`` diagnostic (see ``dressed.py``).  The manuscript interleaves the pages as
+standalone ``corrmat-cayley_dressed@`` diagnostic (see ``dressed.py``).  The
+manuscript interleaves the pages as
 legend / quantum body / classical body / legend and includes page 7 in the
 appendix.
 """

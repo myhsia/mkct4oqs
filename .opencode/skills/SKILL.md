@@ -29,8 +29,9 @@ Project-specific figure layout:
   `qhm` page in dashed black.
   The reference scenario (`A-base_line`) is also consolidated by `FIG3@reference.py` into a single
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
-  quantum-family body (HEOM + MKCT, Cayley and FSSH for QHM/QAH), page 4 the classical-family body (MKCT,
-  Cayley and FSSH for CHM/CAH), pages 5–6 the two coherence bodies, page 7 the bath kernels (colour =
+  quantum-family body (HEOM + the MKCT/Cayley/FSSH archives present for QHM/QAH; the reference data
+  hold MKCT and FSSH), page 4 the classical-family body (the same for CHM/CAH), pages 5–6 the two
+  coherence bodies, page 7 the bath kernels (colour =
   case, linestyle = method: MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid, one legend per
   family). So the manuscript includes
   the bar once per figure via `\legendbar{X}` (page 1) and `\benchfig{X}` reads

@@ -185,8 +185,9 @@ Workspaces for the figures in the paper
 All running demos for the paper are stored in this single workspace, driven by the
 [`source/config`](./source/config) list:
 
-- `A-base_line`: the reference scenario; its single `compare@A-base_line.pdf` compares the
-  methods (HEOM, MKCT, FSSH) for the quantum and classical bath families.
+- `A-base_line`: the reference scenario; its consolidated `compare@A-base_line.pdf` compares the
+  methods (HEOM, MKCT and FSSH; Cayley joins when its archive exists) across the quantum and
+  classical bath families.
 - `B-slow_system`, `C-no_bias`, `D-strong_tunneling`: bias and tunnelling regimes (robustness).
 - `E-fast_bath`, `F-slow_bath`: bath timescale (robustness).
 - `G-lowT`, `H-highT`: temperature (robustness).
