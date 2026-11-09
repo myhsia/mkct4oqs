@@ -410,7 +410,7 @@ Library in `./source/library`:
   `detect_projection` (a single `(d,d)` operator vs an `(N,d,d)` list).  The bath strings are
   truncated at `K_max` (default `deg*Nmax_Omega`; exact for the first `Nmax_Omega` moments).
   Since one `iLv` application raises the string length by at most
-  `d = deg(poly_coeffs) - 1`, `Ω_n` is exact iff `K_max >= d*n`; the default
+  `d = len(poly_coeffs) - 1` (the degree of `U(q)`), `Ω_n` is exact iff `K_max >= d*n`; the default
   `K_max = d*Nmax_Omega` makes the length cap inactive, and a smaller `K_max`
   first truncates order `K_max//d + 1`.
   Each case runs in its own process (the four scalar cases, then the four tensorial
