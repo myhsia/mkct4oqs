@@ -16,6 +16,10 @@ entry may differ a lot while the order as a whole matches).  An order passes
 when that relative error is below ``--rtol`` (default 1e-5); the largest
 observed is ~1.4e-7 for the harmonic cases.
 
+Each archive is also checked for a native dtype: a stored moment array must be
+``float64`` or ``complex128``, so an ``mpf`` that leaked out of ``mpmath`` and
+made it ``dtype=object`` fails here instead of at load time in a figure driver.
+
 Exit code 0 on PASS, 1 on FAIL.
 """
 import argparse
@@ -68,6 +72,30 @@ def compare(prod, ref, label, rtol):
     return ok and glob <= rtol
 
 
+def check_dtypes(path, label):
+    """Every stored moment array must be float64 or complex128, never object.
+
+    An ``mpf`` that escapes ``mpmath`` makes the array ``dtype=object``; numpy
+    then refuses to reload it without ``allow_pickle``, and the failure surfaces
+    far from its cause (a casting error in the solver, a format string in a
+    writer).  Checking the dtype here makes the leak fail where it happens.
+    """
+    expected = (np.dtype(np.float64), np.dtype(np.complex128))
+    try:
+        with np.load(path) as f:
+            arrays = {k: f[k] for k in f.files if not k.startswith("timing_")}
+    except ValueError as error:
+        print(f"[{label}] dtype FAIL: {error}")
+        return False
+    bad = [(k, a.dtype) for k, a in arrays.items() if a.dtype not in expected]
+    for key, dtype in bad:
+        print(f"[{label}] dtype FAIL: {key} is {dtype}, expected float64 or complex128")
+    if not bad:
+        dtypes = sorted({str(a.dtype) for a in arrays.values()})
+        print(f"[{label}] dtype ok ({len(arrays)} arrays: {', '.join(dtypes) or 'none'})")
+    return not bad
+
+
 def main():
     ap = argparse.ArgumentParser(
         description = "Compare block-sparse moments with the symbolic method.")
@@ -90,6 +118,8 @@ def main():
         if not os.path.exists(old_path):
             print(f"[{proj}] skipped: missing {old_path}")
             continue
+        results.append(check_dtypes(new_path, f"{proj}.new"))
+        results.append(check_dtypes(old_path, f"{proj}.ref"))
         prod, ref = load_moments(new_path), load_moments(old_path)
         for case in CASES:
             label = f"{case}.{'scl' if proj == 'scalar' else 'mat'}"
