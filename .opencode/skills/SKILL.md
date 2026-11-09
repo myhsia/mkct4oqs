@@ -38,7 +38,9 @@ Project-specific figure layout:
   the bar once per figure via `\legendbar{X}` (page 1) and `\benchfig{X}` reads
   page 2; the reference scenario interleaves `\comparepage{n}{X}` as legend (1), quantum body (3),
   classical body (4), legend (2), and the appendix kernel figure reads page 7 of `compare@A-base_line.pdf`
-  (the quadratic `K` as a single-column float: `\legendbar` + pages 2–4).
+  (the quadratic `K` as a single-column float: `\legendbar` plus the cut population page and
+  the standard 4-grid correlation page, i.e. PDF pages 2–3; its page-4 coherence body is not
+  included).
   LaTeX float-placement and cross-reference rules (labels, `\zref`, `[htbp]`) are in the workspace
   `repo-rules` skill.
 
