@@ -57,7 +57,7 @@ jobs:
         id: plan
         shell: bash
         run: |
-          # Keep in step with the RUNLIST in moments.py / mkct.py / sh.py.
+          # Keep in step with the RUNLIST in moments.py / mkct.py.
           default="A-base_line B-slow_system C-no_bias D-strong_tunneling E-fast_bath F-slow_bath G-lowT H-highT I-weak_coupling J-strong_coupling K-linear_quad"
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then

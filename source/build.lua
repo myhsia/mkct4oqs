@@ -60,11 +60,10 @@ if run_moments then
         format_time(os.difftime(os.time(), start_moments)))
 end
 
--- 2. REFERENCE DATA (produced in the companion dmrg4oqs / sh4oqs repos)
+-- 2. REFERENCE DATA (produced in the companion dmrg4oqs repo)
 local start_ref = os.time()
-print("[2/3] Linking the reference data (HEOM, surface hopping)")
+print("[2/3] Linking the HEOM reference data")
 os.execute("bash tools/link_heom.sh")
-os.execute("bash tools/link_sh.sh")
 print("Finished linking reference data. Time used: " ..
       format_time(os.difftime(os.time(), start_ref)))
 
