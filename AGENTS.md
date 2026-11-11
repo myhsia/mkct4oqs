@@ -154,7 +154,7 @@ scripts in `./source`:
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - The surface-hopping accuracy is reported as a table, not a figure: the runner
-  `..sh4oqs/source/sh_error.py` writes `output/sh_error.json` / `.md` with the relative
+  `../sh4oqs/source/sh_error.py` writes `output/sh_error.json` / `.md` with the relative
   Frobenius error (`||C - C'||_F / ||C'||_F`, %, over `[0, tf]`) of every method against
   HEOM, per demo.  The per-method figures (`mkct@`, `fssh@`, `mash@`, `dmrg@`) are drawn
   from the same metric's inputs in each method's own repository.
