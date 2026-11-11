@@ -452,6 +452,18 @@ Library in `./source/library`:
   `epsilon` (bias) and `Delta` (tunnelling) match the paper symbols.
 - **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `I-weak_coupling` uses
   `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
+- **Ohmic conventions**: `lambd` is the *reorganization energy*, fixed by
+  `lambd = π^{-1} ∫ dω ω^{-1} J(ω)`, which is what makes the prefactor `π/wC` in
+  `J = π*lambd/wC*ω*exp(-ω/wC)` forced rather than chosen.  The correlation-function paper
+  (`bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex`) writes
+  `J = 2*lambd*ω*exp(-|ω|/wD)` instead, where `lambd` is a plain coupling coefficient (units of
+  inverse frequency squared) and the `2` accompanies the symmetric `|ω|` extension; the two
+  constants are therefore not supposed to agree.  The derivation of both, and of the
+  `V = sigma_z/2` versus `V = sigma_z` bookkeeping in the two benchmark codes, is in
+  `bibliography/01-scalar_MKCT/drafts/spectrum.tex`.
+- **Doubled Hamiltonian stays out of the manuscript**: the `nohalf=True` convention above is a
+  property of the code, recorded here for maintainers; the manuscript states no remark about
+  omitted `1/2` factors.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Figure side labels** (`library/pltools.py`): the side labels (the left/right y-labels and the
@@ -599,8 +611,29 @@ scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling
 averages and weight families; Tensorial MKCT and the GQME), Numerical Results
 (Model, parameters, and methods; Reference scenario; Robustness across parameter
 regimes, which includes the linear--quadratic coupling), and the Conclusion, followed
-by the appendix "Detailed workflow of the moment calculation" (Setup and conventions;
-Basis algebra and the Liouvillian; The moment matrices; Bath averages and observables).
+by three appendices: "Detailed workflow of the moment calculation" (Setup and
+conventions; Basis algebra and the Liouvillian; The moment matrices; Bath averages and
+observables), "Derivation of the Ohmic bath kernels", and "Computational cost".
+
+**Structure of the argument.** The theory section states only how an arbitrary system
+operator evolves from the basis correlation matrix, `⟨A(t)⟩ = Σ_ij A_i C_ij(t) σ*_0,j`;
+the formulas for the quantities actually plotted (populations, auto-correlation,
+cross-correlation) belong to the numerical section, which specialises that expression.
+Keep the split: a reader of the theory should not meet a scenario-specific observable,
+and the numerical section should not re-derive the moment hierarchy.
+
+**End matter (do not reorder).** The journal requires Conclusion, `\appendix`,
+Acknowledgments, Author Declarations (Conflict of Interest; Author Contributions; Data
+Availability), the appendix sections, then References.  Note that `\appendix` only
+switches the numbering scheme: the `\section*` blocks stand between it and the appendix
+sections, so moving the appendix material earlier breaks the required order.
+
+**Preamble patches.** The RevTeX 4.2 front matter is patched and must be kept when the
+preamble is edited: `\def\@email#1#2` (e-mail without the class's counter), a
+`\patchcmd` on `\@affil@script` for the affiliation font, and
+`\renewcommand\bibsection` so the bibliography is titled References.  Captions use
+`ragged2e` loaded before `caption` with `justification = Justified`; the class-trap
+reason is in the global `repo-rules` skill.
 
 **Bibliography.** `context/reference.bib` uses a canonical field order, aligned `=`,
 lowercase field names, braced values, numeric months, and official journal abbreviations;
