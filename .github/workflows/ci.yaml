@@ -32,6 +32,7 @@ jobs:
     outputs:
       source: ${{ steps.filter.outputs.source }}
       config: ${{ steps.filter.outputs.config }}
+      cayley: ${{ steps.filter.outputs.cayley }}
       need_env: ${{ steps.need.outputs.need_env }}
     steps:
       - name: Checkout repository
@@ -57,11 +58,30 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
+            # The imports of check_cayley.py: the Cayley algebra, the moment
+            # engines it exercises (block_sp, dressed, mps, chain) and qutils.
+            cayley:
+              - "source/check_cayley.py"
+              - "source/library/mkct_cayley/**"
+              - "source/library/moment/**"
+              - "source/library/qutils.py"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
 
       - name: Combine
         id: need
         run: |
-          echo "need_env=${{ steps.filter.outputs.config == 'true' }}" >> "$GITHUB_OUTPUT"
+          # The env is needed by every job that activates it, so `need_env`
+          # mirrors their gates: a cayley-only change must still build it,
+          # or `cayley` would be skipped through its `build_env` dependency.
+          if [ "${{ steps.filter.outputs.config }}" = "true" ] \
+            || [ "${{ steps.filter.outputs.cayley }}" = "true" ]; then
+            echo "need_env=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "need_env=false" >> "$GITHUB_OUTPUT"
+          fi
 
   syntax:
     name: Syntax (compileall)
@@ -150,7 +170,7 @@ jobs:
   cayley:
     name: Cayley algebra and dressed hierarchy
     needs: [changes, build_env]
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.source == 'true'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.cayley == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:

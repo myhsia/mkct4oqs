@@ -2,7 +2,7 @@
 
 The following directories, files, and patterns MUST NOT be read or accessed under any circumstances:
 
-- `.git/`
+- `.git/` (use the git CLI — `status`, `log`, `show`, `diff` — and never open a file under it directly)
 - `**/__pycache__/`
 
 Any tool that reads files (`read`, `glob`, `grep`, `shell` with file-reading commands) must respect these restrictions.
@@ -731,13 +731,20 @@ dependency set:
 - `build_env` creates or restores the cached `mkct` environment once (composite action
   `.github/actions/mkct-env`); `config` restores that environment and checks the `config/*.yaml`
   resolution through `load_config` + `parse_xlims` with the required keys.
+- `cayley` restores that environment and runs `python check_cayley.py --unit --engine --dressed
+  --chain --mps`, the algebra/engine/dressed-hierarchy/chain/MPS checks.
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
-`fsutils.py`/`pltools.py` to `config`; any `environment.yaml`, `requirements.txt`, or `.github/`
-change re-runs everything. A new method is added the same way: a
-filter and a job (e.g. `moments`/`mkct`). The composite action caches the conda package dir, pip, and
-the built environment (`$CONDA/envs`, refreshed weekly), following setup-miniconda's documented
-caching pattern.
+`fsutils.py`/`pltools.py` to `config`; `check_cayley.py`, `library/mkct_cayley/**`,
+`library/moment/**` and `qutils.py` to `cayley` (the `check_cayley.py` imports it exercises, so an
+unrelated driver edit does not pay for it; its `--prefix` archive branch, which also uses
+`corrmat`/`fsutils`/`pltools`, is not run in CI); any `environment.yaml`, `requirements.txt`, or `.github/`
+change re-runs everything. `need_env` mirrors the `config`/`cayley` gates rather than `config`
+alone: `cayley` depends on `build_env`, so a cayley-only change must still build the environment
+or the job would be skipped. A new method is added the same way: a
+filter, its `need_env` term, and a job (e.g. `moments`/`mkct`). The composite action caches the
+conda package dir, pip, and the built environment (`$CONDA/envs`, refreshed weekly), following
+setup-miniconda's documented caching pattern.
 
 The interpreter is pinned in `source/environment.yaml` (currently `python=3.15`; `qutip` has no
 wheel there yet, so `conda env create` builds it from source) while `requirements.txt` stays unpinned

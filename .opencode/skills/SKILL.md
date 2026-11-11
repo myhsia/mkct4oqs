@@ -85,7 +85,7 @@ $$
   \mathcal V = |1\rangle\langle 1|
 $$
 See the published article
-[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
+[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../../../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
 to learn more.
 
 In the code (`source/library/qutils.py`) `spin_boson(..., nohalf=True)` doubles the system and interaction, so the
@@ -96,17 +96,17 @@ implemented Hamiltonians are `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sig
 ## Former Work
 
 1. <a id="mkct_1"></a>The published article
-[Memory Kernel Coupling Theory: Obtain Time Correlation Function from Higher-order Moments](../bibliography/01-scalar_MKCT/drafts/00-mkct_1.tex)
+[Memory Kernel Coupling Theory: Obtain Time Correlation Function from Higher-order Moments](../../../bibliography/01-scalar_MKCT/drafts/00-mkct_1.tex)
 implemented the MKCT method to compute the correlation function from moments.
 
 2. <a id="mkct_2"></a>The published article
-[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
+[Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../../../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
 computed the moments for the spin-boson model under the quantum harmonic case with linear and quadratic couplings and then
 calculated the auto-correlation function from the moments via [1](#mkct_1).
-This article is originally implemented in [this folder](../bibliography/01-scalar_MKCT/code).
+This article is originally implemented in [this folder](../../../bibliography/01-scalar_MKCT/code).
 
 3. <a id="tensor_mkct"></a>The published article
-[Generalized quantum master equation from memory kernel coupling theory](../bibliography/03-tensor_MKCT/drafts/05-population.tex)
+[Generalized quantum master equation from memory kernel coupling theory](../../../bibliography/03-tensor_MKCT/drafts/05-population.tex)
 (*J. Chem. Theory Comput.* **22**, 4288 (2026); key `bi2026gqme`)
 is based on [2](#mkct_2), it calculated the moments under the quantum harmonic case in the matrix form by
 
@@ -115,16 +115,16 @@ is based on [2](#mkct_2), it calculated the moments under the quantum harmonic c
 
 then obtained the population, coherence, auto- and cross-correlation function from the moments via [1](#mkct_1).
 This article is originally implemented in
-[this folder](../bibliography/03-tensor_MKCT/code).
+[this folder](../../../bibliography/03-tensor_MKCT/code).
 
 ## Current Work
 
 All of the implementation demos and reference materials (the *former work* mentioned before is the *successful* part of them)
-from my labmates are stored [here](../bibliography) first, and some of them have been adapted into
-[this workspace](./source) and the [library](./source/library).
+from my labmates are stored [here](../../../bibliography) first, and some of them have been adapted into
+[this workspace](../../source) and the [library](../../source/library).
 
-The running demos (for publication) are stored in [this workspace](./source), driven by the YAML
-configurations in [`./source/config`](./source/config):
+The running demos (for publication) are stored in [this workspace](../../source), driven by the YAML
+configurations in [`./source/config`](../../source/config):
 
 - `A-base_line` and `B–J`: the linear coupling case, both for the base parameters and for the extreme
   parameter regimes used to test the robustness of MKCT.
@@ -157,7 +157,7 @@ model under the **harmonic and anharmonic** bath in the **classical case and qua
     - `CHM`: Classical harmonic, and
     - `CAH`: Classical anharmonic.
 
-What I have done is to add a lot of `if quantum` and `if anharmon` in the [library](./source/library), then, in order to run
+What I have done is to add a lot of `if quantum` and `if anharmon` in the [library](../../source/library), then, in order to run
 the 4 cases, I wrote the `cases` matrix like
 ```python
   (True,  0.0,      ...),
@@ -166,32 +166,32 @@ the 4 cases, I wrote the `cases` matrix like
   (False, anharmon, ...),
 ```
 and also, different from the implementation of [2](#mkct_2), I applied a `RUNLIST` instead of plenty of folders, especially in
-the original [folder](../bibliography/01-scalar_MKCT/code/03-parameter_regimes).
+the original [folder](../../../bibliography/01-scalar_MKCT/code/03-parameter_regimes).
 
-Additionally, for convenient, I created the [qutils.py](./source/library/qutils.py) script for quantum utilities
+Additionally, for convenient, I created the [qutils.py](../../source/library/qutils.py) script for quantum utilities
 (operators/states and ladder operators, the projection-shape detector, spin-boson models and the
 coupling-coefficient parser, the Ohmic coupling and spectral density, Gauss-Legendre bath modes, and
 thermal statistics, expectation values, and FFT),
-the [fsutils.py](./source/library/fsutils.py) script for filesystem/output IO,
-the [corrmat.py](./source/library/corrmat.py) module for the basis correlation matrix, its
+the [fsutils.py](../../source/library/fsutils.py) script for filesystem/output IO,
+the [corrmat.py](../../source/library/corrmat.py) module for the basis correlation matrix, its
 contraction to the five observables, and the archive lookup (`load_corrmat`, plus the
 `available_methods` existence scan that `FIG0`/`FIG4` iterate),
-and the [pltools.py](./source/library/pltools.py) script for plotting and xlims parsing quickly.
+and the [pltools.py](../../source/library/pltools.py) script for plotting and xlims parsing quickly.
 The sub-libraries import the shared primitives from `qutils` (adding `source/library` to `sys.path`),
 so the operators/states and the bath construction live in one place rather than being repeated in the
 former `surface_hopping/bath.py` module; the high-level composition (observable sets,
 bath-tilt coefficients, adiabatic-model helpers) stays explicit in the drivers.
 
-2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](./source/library).
+2. Next, the implementation of [3](#tensor_mkct) is merged in the [library](../../source/library).
 
     - For the moments calculation, the function `project_to_A` in
-    [sb_general_term.py](./source/library/moment/symbolic/sb_general_term.py)
+    [sb_general_term.py](../../source/library/moment/symbolic/sb_general_term.py)
     supports both a mono matrix and a matrix list, with the projection mode
     inferred from the shapes of `A`/`sigma_0` by `detect_projection` (a single
     operator paired with a single density matrix, or an operator list paired
     with the matching density-matrix list; a mono/list mismatch raises).
     - For the population, coherence, auto-correlation function, and cross-correlation function calculation, I directly moved the
-    [mkct_kit_matrix](../bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](./source/library).
+    [mkct_kit_matrix](../../../bibliography/03-tensor_MKCT/code/mkct_kit_matrix) to the [library](../../source/library).
 
 After the above modifications, the `cases` matrix is changed to
 ```python
@@ -213,7 +213,7 @@ Building on the four cases above, the moment library now supports:
 
 - **Classical bath** (system + interaction stay quantum): the classical system–bath coupling is derived from the
   canonical detailed-balance condition `L rho_eq = 0`, giving the Poisson term `-V {U, A}` (V on the left) in
-  [`sb_general_term.py`](./source/library/moment/symbolic/sb_general_term.py). The classical branch drops the quantum
+  [`sb_general_term.py`](../../source/library/moment/symbolic/sb_general_term.py). The classical branch drops the quantum
   commutator cross-terms (`theta`) from the **bath action** and uses `eta^{class} = (2/pi beta) int J(w) w^{n-1}`;
   the interaction still produces `theta_n` through the Poisson bracket `-V {U, A}` (note: the classical moments
   therefore do retain `theta_n`, e.g. the `-2 i theta_1` term in `Omega_3`).
@@ -230,8 +230,8 @@ Building on the four cases above, the moment library now supports:
   `rho_eq`.  `C-no_bias` is where the two branches differ most plainly, because its populations
   relax while its coherence does not.
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
-  [`bath_mode.py`](./source/library/moment/bath_mode.py), [`memory.py`](./source/library/moment/memory.py),
-  [`expval_bath_poly.py`](./source/library/moment/symbolic/expval_bath_poly.py)) linearises the quartic residual
+  [`bath_mode.py`](../../source/library/moment/bath_mode.py), [`memory.py`](../../source/library/moment/memory.py),
+  [`expval_bath_poly.py`](../../source/library/moment/symbolic/expval_bath_poly.py)) linearises the quartic residual
   `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_{n+1}`,
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
@@ -250,9 +250,9 @@ data are linked here; the reference scenario is consolidated into `compare@A-bas
 ### 5. Padé-order optimization
 
 MKCT is sensitive to the Padé order `(m, n)` of the memory kernel (`Nmax = m + n + 2` moments required).
-[`./source/pade_scan.py`](./source/pade_scan.py) is the driver (it owns `RUNLIST`, the solver
+[`./source/pade_scan.py`](../../source/pade_scan.py) is the driver (it owns `RUNLIST`, the solver
 settings and the output paths); its core is
-[`./source/library/mre.py`](./source/library/mre.py) (the shared relative-error definition). It
+[`./source/library/mre.py`](../../source/library/mre.py) (the shared relative-error definition). It
 scans every
 admissible pair (`m, n >= 2`, `m + n <= N - 2`) and scores the reconstructed QHM correlation
 matrix against HEOM with the global relative Frobenius error
@@ -285,7 +285,7 @@ which the manuscript includes in the appendix.
 
 ### 7. Padé-convergence figure
 
-[`./source/FIG2@pade_conv.py`](./source/FIG2@pade_conv.py) solves the QHM GQME for the reference scenario at
+[`./source/FIG2@pade_conv.py`](../../source/FIG2@pade_conv.py) solves the QHM GQME for the reference scenario at
 orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None, the best-ranked
 pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
 and not ordered by moment count), saves
@@ -300,7 +300,7 @@ existing HEOM reference. The manuscript's convergence figure includes pages 1–
 ### 8. One MKCT solver, pluggable convolution engines
 
 The MKCT driver `mkct.py` uses one class,
-[`mkct_pade.mkct_solver.MKCT_solver`](./source/library/mkct_pade/mkct_solver.py). It holds the
+[`mkct_pade.mkct_solver.MKCT_solver`](../../source/library/mkct_pade/mkct_solver.py). It holds the
 shared moment algebra (`get_Kn_initial`, `tilde_Omega_from_Omega_recursive`) and delegates the convolution
 to an engine chosen from the moment rank: `GQMEConvolution` (matrix `(N, d, d)`, wrapping `MoriGQMESolver`)
 or `ScalarConvolution` (scalar `(N,)`, the legacy `autocorr_convolution` plus the symbolic `get_K1s`), both
@@ -314,10 +314,10 @@ inverse rather than the matrix GQME's `C(0) = 1`), and it retains `kernel_order 
 ### 9. Block-sparse moments (second moment engine)
 
 An independent moment engine lives in
-[`moment/block_sp`](./source/library/moment/block_sp) and is driven by
-[`moments.py -method block_sp`](./source/moments.py). It does not import the symbolic engine; it reproduces the same
+[`moment/block_sp`](../../source/library/moment/block_sp) and is driven by
+[`moments.py -method block_sp`](../../source/moments.py). It does not import the symbolic engine; it reproduces the same
 moments through a different representation and is validated against the symbolic method by
-[`check.py`](./source/check.py).
+[`check.py`](../../source/check.py).
 
 - **Bath-string basis** (`bath_basis.py`): a key is `(positions, momenta)`, each entry a
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
@@ -512,15 +512,11 @@ python moments.py -prefix A-base_line -method symbolic -time
 python FIG1@cpu_time.py
 ```
 
-CI (`.github/workflows/ci.yaml`) is path-filtered (`changes` job) into parallel jobs that share one
-cached `mkct` conda environment (composite action `.github/actions/mkct-env`, built from
-`source/environment.yaml`, interpreter pinned `python=3.15`, bumped by Dependabot's conda ecosystem;
-`requirements.txt` stays unpinned/latest): `syntax` byte-compiles `source/`, and `config`,
-run the `config/*.yaml` resolution. The production
-`moments.py` pipeline is too heavy and is not run in CI.
+The tests and checks that run in CI, and the shared cached environment they use, are recorded in
+`AGENTS.md` under "Continuous integration"; that section is the single source of truth.
 
 Heavy data is generated by the `data` workflow (`.github/workflows/data.yaml`): a `config × leg`
-matrix (`leg` = `mkct`/`sh`, the `mkct` leg computing the moments first), each leg
+matrix (`leg` = `moments`/`mkct`, the `mkct` leg computing the moments first), each leg
 uploading a `data-<config>-<leg>` artifact. The moments step uses the default `block_sp`
 engine. It runs manually (`methods` + `configs`, default all) and
 automatically on any `source/config/*.yaml` change, recomputing all methods for **only the changed
