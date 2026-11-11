@@ -9,6 +9,11 @@ reference symlinks of *this machine*.  Every failure it lists is one a figure
 driver would hit later, and that a workspace rename produces in bulk
 (``AGENTS.md``, "stale data symlinks after a workspace rename").
 
+This file is a **canonical shared piece**: it stays generic over any archive
+that pairs ``t_<case>`` with a ``<case>`` array (``moments.*.npz``,
+``corrmat_*.npz``, ``corr_*.npz`` alike), so ``dmrg4oqs`` keeps a synced copy
+(``tools/sync_from_mkct.sh``) and declares it as its own session check.
+
 Array *headers* only -- the archives are ~10 MB each and the plugin allows ten
 seconds.  Exit 0 is clean and silent, 1 lists the problems one per line.
 """
