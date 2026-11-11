@@ -467,6 +467,13 @@ Library in `./source/library`:
   also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
   linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
   width as a plain butt-cap one instead of being eaten by the protruding caps.
+- **Figure boxes** (`library/pltools.py`): `GridPlt.round_box` draws a `FancyBboxPatch` whose
+  corners stay circular in display space: it measures the display scale per axis and sets
+  `mutation_aspect`, because `boxstyle="round,rounding_size=r"` measures `r` in the patch's own
+  coordinates and would otherwise stretch the corner into a quarter-ellipse.  `GridPlt.TAG_BBOX`
+  is the shared translucent tag style behind the `\Re`/`\Im` tags and the `C_ij(t)` corner tags
+  of `FIG0@corrmat.py`.  A reduced fill opacity goes into the face colour, never into a
+  patch-level `alpha`, which would fade the frame as well.
 - **Figure top-row ticks** (`library/pltools.py`): in a two-row `Re`/`Im` grid the top row keeps no
   x tick marks and no tick labels (`labelbottom = False, bottom = False`); the bottom row carries
   them.  All three grid paths (the plain single-window page, the cut bodies, the combined body) do
