@@ -316,7 +316,11 @@ Library in `./source/library`:
   (`save_time`/`load_npz` for one `(t, y, identifier)` series, `save_group`/`load_group` for
   per-case series with their own time axes, `save_moments`/`load_moments` for the moments,
   `load_timing`), the canonical `moments_filename`, and the text formatter `tab_str`.  `pltools`
-  holds the grid plotters (`GridPlt`) and `parse_xlims`.
+  holds the grid plotters (`GridPlt`) and `parse_xlims`; its error-matrix helpers are
+  `GridPlt.log_range` (the log-colour limits, `ERROR_DECADES` decades wide, saturating the
+  divergent tail), `GridPlt.matrix_panel` (one `m`/`n` error matrix drawn into an axes), and the
+  private `_error_matrix` that turns scan rows into the displayed values — used by
+  `FIG2@pade_conv.py`.
 
 ## Conventions and pitfalls
 
