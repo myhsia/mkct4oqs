@@ -167,7 +167,8 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
         run: |
-          docker run --rm -v "$PWD/dist:/d:ro" rockylinux:9 bash -lc '
+          docker run --rm -e DRIVER="$DRIVER" -e PLATFORM="$PLATFORM" \
+            -v "$PWD/dist:/d:ro" rockylinux:9 bash -lc '
             set -euo pipefail
             mkdir -p /tmp/x && tar -xzf "/d/$DRIVER-$PLATFORM.tar.gz" -C /tmp/x
             "/tmp/x/$DRIVER/$DRIVER" --version
