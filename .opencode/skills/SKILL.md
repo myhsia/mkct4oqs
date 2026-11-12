@@ -326,8 +326,8 @@ moments through a different representation and is validated against the symbolic
   of the quantum anharmonic correction. Each `iLv` application raises the string
   length by at most `d = len(poly_coeffs) - 1` (the degree of `U(q)`), so `Ω_n` is exact once
   `K_max >= d*n`; the driver's `K_max = d*Nmax_Omega` makes the cap inactive, and a
-  smaller `K_max` first truncates order `K_max//d + 1`. The inner engine (BFS included) is serial in each
-  case process. The CSR assembly/matvec are serial.
+  smaller `K_max` first truncates order `K_max//d + 1`. The inner engine (BFS included) is
+  serial in each case process; the CSR assembly and the matvec are serial too.
 - **Structured `iLv`** (`apply_iLv_blocks.py`): one application maps `G x poly` to
   `(new_key, A, B) -> c` with the system-operator slots `A, B in {I, Hs, V}` (so
   `op -> A @ op @ B`), without materialising the operators. The quantum `iLSB` is
@@ -359,6 +359,19 @@ moments through a different representation and is validated against the symbolic
   (which forces a serial engine) stores it as `timing_<case>` in the archive, and
   `FIG1@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
   the per-order costs (setup excluded; the setup is reported separately).
+
+  **Higher orders than the Padé set.**  `-nmax N` overrides the moment order (the `K_max`
+  default follows as `d*N`; the bath-kernel archive keeps the Padé order), `-outdir DIR`
+  redirects the archives, and `-case NAME[,NAME]` restricts the run — together these let one
+  cluster job carry one case with the whole node (`-nproc 1 -njobs 64`).  The two engines'
+  costs diverge at high order: the block-sparse iteration is one CSR matvec per order, while
+  the symbolic term list grows by a fitted `e^{0.34...0.39 n}` per order (measured from the
+  stored `timing_*` of the 25-order run), so the serial symbolic cost dominates and the
+  cross-engine comparison can only reach the order the symbolic engine survives.
+  `FIG5@stability.py` draws that comparison at equal `-nmax`: per case,
+  `err_n = ||Omega_n^bs - Omega_n^sym||_F / ||Omega_n^sym||_F` on a `$\lg$` axis, split by
+  the moments' parity (real at even `n`, imaginary at odd `n`) into the `Re` and `Im`
+  curves, one 2x2 body after the legend bar.
 
 ### 10. Cayley moments and the dressed hierarchy
 
@@ -501,6 +514,16 @@ Block-sparse moments (the default engine) and their comparison with the symbolic
 
 ```bash
 python moments.py -prefix A-base_line -method block_sp && python check.py
+```
+
+High-order cross-engine check at equal order (here 36; both runs write into a separate
+directory so the production archives stay intact, then `FIG5@stability.py`):
+
+```bash
+python moments.py -prefix A-base_line -method block_sp  -nmax 36 -outdir output/data/A_base_line_hi
+python moments.py -prefix A-base_line -method symbolic -nmax 36 -outdir output/data/A_base_line_hi
+python FIG5@stability.py -block "./output/data/A_base_line_hi/moments.block_sp.mat.npz" \
+                         -symbolic "./output/data/A_base_line_hi/moments.symbolic.mat.npz"
 ```
 
 CPU-time comparison of the two engines (`A-base_line`, matrix projection; `-time` stores

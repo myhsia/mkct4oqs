@@ -53,6 +53,7 @@ Repository layout
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
 │   ├── FIG0@corrmat.py      # basis correlation matrix C_ij(t) per method
 │   ├── FIG1@cpu_time.py     # CPU-time comparison of the two moment engines
+│   ├── FIG5@stability.py    # high-order cross-engine moment comparison
 │   ├── FIG2@pade_conv.py    # Padé-convergence figure
 │   ├── FIG3@reference.py    # consolidated reference-scenario figure
 │   ├── FIG4@robustness.py   # per-method figures
@@ -171,6 +172,7 @@ reference.py       # reference correlation matrix (HEOM / extended DEOM)
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
 FIG0@corrmat.py    # basis correlation matrix C_ij(t) per method, one page per case
 FIG1@cpu_time.py   # CPU-time comparison of the two moment engines
+FIG5@stability.py  # high-order cross-engine moment comparison (equal -nmax)
 FIG4@robustness.py # per-method figures: each method found against the reference
 FIG3@reference.py  # consolidated reference-scenario comparison figure
 FIG2@pade_conv.py  # Padé-convergence figure for the reference scenario

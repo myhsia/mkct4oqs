@@ -35,7 +35,10 @@ scripts in `./source`:
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
   truncated bath-string basis), `symbolic` (the symbolic hierarchy), or `cayley` (Cayley
   moments of the same block-sparse generator, by one shifted solve per order); all engines write
-  into the same `output/data/<prefix>/` directory.  `-prefix NAME` runs a single config.
+  into the same `output/data/<prefix>/` directory.  `-prefix NAME` runs a single config,
+  and two diagnostic overrides serve a high-order run: `-nmax N` replaces the Padé-derived
+  moment order (the `K_max` default follows as `d*N`, and the bath-kernel archive keeps the
+  Padé order) and `-outdir DIR` redirects the archives.
   The four scalar cases then the four tensorial cases run as
   `-nproc` independent processes (default 4; `min(nproc, #cases)` workers per group), each
   using `-njobs` inner joblib workers (default `-1`: share the cores over the cases in
@@ -123,6 +126,15 @@ scripts in `./source`:
   `python moments.py -prefix A-base_line -time` (one per `-method`), and plots the
   accumulated iteration cost with the basis construction excluded.  The source of
   `fig:cputime`.
+- `FIG5@stability.py` — the high-order cross-engine check: reads the
+  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz` written at the **same**
+  `-nmax` (normally one cluster job per case, `-case` and `-outdir`), collects the cases
+  across the per-case archives, and draws `err_n = ||Omega_n^bs - Omega_n^sym||_F /
+  ||Omega_n^sym||_F` on a `$\lg$` axis, one 2x2 panel set for the four cases.  The moments
+  alternate parity (real at even `n`, purely imaginary at odd `n`), so the two curves are
+  the real and the imaginary content: `Re` on the even orders (blue), `Im` on the odd ones
+  (red).  Page 1 the 16:1 legend bar, page 2 the 16:9 body;
+  `output/figures/stability@A_base_line.pdf`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
@@ -355,6 +367,12 @@ Library in `./source/library`:
   carried about 88 % of the score, which inflated the config-order error from 0.6 % (Frobenius)
   to 15 %.  `||C - C'||_F / ||C'||_F` weights each element by its magnitude and measures the
   matrix as a whole; do not "sharpen" it back into a per-element average.
+- **mpmath 1.4 does not pickle.**  From 1.4, `mpmath` is a module subclass instance
+  (`_MPMathModule`), and `cloudpickle` refuses it: both engines' inner `joblib.Parallel`
+  pickles a closure that captured `mp`, so every worker dies with
+  `TypeError: cannot pickle '_MPMathModule' object` even though the same code runs serially.
+  `requirements.txt` is unpinned, so a fresh environment picks 1.4.x; pin `mpmath=1.3.0` in
+  an environment that runs the parallel engines (measured 2026-11-12: 1.4.1 fails, 1.3.0 runs).
 - **Stale data symlinks after a workspace rename.**  `output/data/<prefix>/corrmat_heom.npz`
   is a symlink into `dmrg4oqs`; renaming a checkout leaves it dangling and `load_npz` raises
   `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` to relink.
@@ -569,6 +587,16 @@ CPU-time benchmark of the two engines (same archives, `-time`):
 python moments.py -prefix A-base_line -time
 python moments.py -prefix A-base_line -method symbolic -time
 python FIG1@cpu_time.py            # -> output/figures/cpu@A-base_line.pdf
+```
+
+High-order cross-engine check at equal order (36 here; both runs write into a separate
+directory so the production archives stay intact, then the comparison figure):
+
+```bash
+python moments.py -prefix A-base_line -method block_sp  -nmax 36 -outdir output/data/A_base_line_hi
+python moments.py -prefix A-base_line -method symbolic -nmax 36 -outdir output/data/A_base_line_hi
+python FIG5@stability.py -block "./output/data/A_base_line_hi/moments.block_sp.mat.npz" \
+                         -symbolic "./output/data/A_base_line_hi/moments.symbolic.mat.npz"
 ```
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
