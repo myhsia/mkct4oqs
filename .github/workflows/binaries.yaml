@@ -1,0 +1,171 @@
+name: Binaries
+run-name: Binaries · ${{ github.event.workflow_run.head_sha || github.sha }}
+
+# Frozen distributions of one driver for linux-x64, linux-arm64 and macos-arm64.
+# Triggered by the CI workflow finishing green on `main` (a broken commit must
+# never publish a binary), and manually for a rebuild.  Assets go to a release
+# tagged `bin-<sha7>`: tag and commit are the same object, and the download
+# script derives the tag from `git rev-parse`, so source and binary cannot drift.
+#
+# Linux builds run inside manylinux_2_28 (glibc 2.28): the cluster is Rocky 9.6
+# / glibc 2.34, and a binary built on ubuntu-22.04 (2.35) or ubuntu-24.04 (2.39)
+# does not start there.  The elfless check is two-sided: every bundled ELF is
+# audited for its highest GLIBC_ symbol, and the packed tarball is then run in a
+# bare rockylinux:9 container with no Python at all.
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binaries-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: true
+
+env:
+  DRIVER: moments
+  PYTHON: "3.14"
+  PYINSTALLER: "6.22.3"
+
+jobs:
+  release:
+    name: Release bin-<sha7>
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+      tag: ${{ steps.pick.outputs.tag }}
+    steps:
+      - name: Pick the commit and tag
+        id: pick
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "tag=bin-${SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release (idempotent)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.pick.outputs.tag }}
+          SHA: ${{ steps.pick.outputs.sha }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+                 --target "$SHA" --title "$DRIVER $TAG" \
+                 --notes "Frozen \`$DRIVER\` binaries built from $SHA."
+
+  macos:
+    name: macos-arm64
+    needs: release
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON }}
+          cache: pip
+          cache-dependency-path: source/requirements.txt
+
+      - name: Install the build environment
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r source/requirements.txt "pyinstaller==$PYINSTALLER"
+
+      - name: Build, verify, pack
+        run: bash tools/build_binary.sh "$DRIVER"
+
+      - name: Publish the asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" \
+            dist/*.tar.gz dist/*.sha256 dist/*.json --clobber
+
+  linux:
+    name: ${{ matrix.platform }}
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform: linux-x64
+            image: quay.io/pypa/manylinux_2_28_x86_64
+          - os: ubuntu-22.04-arm
+            platform: linux-arm64
+            image: quay.io/pypa/manylinux_2_28_aarch64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+
+      # The manylinux image carries cp314 in /opt/python; uv is the fallback for
+      # an image that has not caught up, and both are glibc-2.17+ standalone
+      # builds, so the link floor stays the image's 2.28, never the host's 2.35.
+      - name: Build in manylinux_2_28
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work -e DRIVER="$DRIVER" \
+            -e PYINSTALLER="$PYINSTALLER" "$IMAGE" bash -lc '
+              set -euo pipefail
+              PY=$(ls -d /opt/python/cp314-cp314/bin/python 2>/dev/null | head -1 || true)
+              if [ -z "$PY" ]; then
+                curl -LsSf https://astral.sh/uv/install.sh | sh
+                export PATH="$HOME/.local/bin:$PATH"
+                uv python install 3.14
+                PY=$(uv python find 3.14)
+              fi
+              "$PY" -m pip install --quiet --upgrade pip
+              "$PY" -m pip install --quiet -r source/requirements.txt \
+                "pyinstaller==$PYINSTALLER"
+              PYTHON="$PY" bash tools/build_binary.sh "$DRIVER"
+            '
+          sudo chown -R "$(id -u):$(id -g)" dist
+
+      - name: Audit the glibc floor
+        run: |
+          max=$(find "dist/$DRIVER" -type f \( -perm -u+x -o -name '*.so*' \) \
+                  -exec objdump -T {} + 2>/dev/null \
+                | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)
+          echo "highest glibc symbol: ${max:-none}"
+          [ -n "$max" ] || { echo "no ELF symbol table found"; exit 1; }
+          [ "$(printf '%s\n%s\n' GLIBC_2.28 "$max" | sort -V | tail -1)" = GLIBC_2.28 ] \
+            || { echo "FAIL: $max needs a newer glibc than 2.28"; exit 1; }
+
+      - name: Run the tarball in a bare Rocky 9 (the cluster's glibc 2.34)
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          docker run --rm -v "$PWD/dist:/d:ro" rockylinux:9 bash -lc '
+            set -euo pipefail
+            mkdir -p /tmp/x && tar -xzf "/d/$DRIVER-$PLATFORM.tar.gz" -C /tmp/x
+            "/tmp/x/$DRIVER/$DRIVER" --version
+            "/tmp/x/$DRIVER/$DRIVER" --selftest
+          '
+
+      - name: Publish the asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" \
+            dist/*.tar.gz dist/*.sha256 dist/*.json --clobber

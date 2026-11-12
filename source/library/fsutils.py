@@ -2,6 +2,7 @@
 import copy, os, yaml
 import numpy as np
 from pathlib import Path
+import paths
 
 
 def _apply_relative(value, base):
@@ -33,7 +34,16 @@ def _merge(base, override):
     return merged
 
 
-def load_config(prefix: str, config_dir: str = "./config"):
+def load_config(prefix: str, config_dir: str = None):
+    """Load ``<prefix>.yaml`` (resolving a ``base:`` chain) from the config dir.
+
+    ``config_dir`` defaults to :func:`paths.resource_dir`: ``./config`` in a
+    checkout, the copy shipped inside a frozen binary when no local ``config/``
+    exists.  The drivers keep working from ``./source`` unchanged, and a binary
+    can still be pointed at an override by creating ``./config`` next to the
+    run directory.
+    """
+    config_dir = config_dir or paths.resource_dir("config")
     with open(os.path.join(config_dir, prefix + ".yaml"), "r") as f:
         override = yaml.safe_load(f)
     base_name = override.pop("base", None)

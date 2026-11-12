@@ -47,7 +47,10 @@ import mpmath as mp
 mp.mp.dps = 31
 import numpy as np
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
-sys.pycache_prefix = os.path.abspath("./output/pycache")
+import paths
+paths.install_cache_env()
+if not paths.is_frozen():
+    sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import load_config, ensure_dir, save_moments, moments_filename
 from qutils import spin_boson, Pauli, basis, ohmic_J, parse_coeffs
 from moment.symbolic.poly_moments     import poly_moments
@@ -84,6 +87,12 @@ parser.add_argument("-nmax", type = int, default = None,
 parser.add_argument("-outdir", type = str, default = None,
                     help = "write the archives here instead of "
                            "output/data/<prefix> (benchmark runs)")
+parser.add_argument("-selftest", "--selftest", action = "store_true",
+                    help = "run a three-moment smoke of the whole pipeline "
+                           "(bundled configs, engine, process pool) and exit")
+parser.add_argument("-version", "--version", action = "version",
+                    version = paths.version_string("moments"),
+                    help = "print the build identity and exit")
 args = parser.parse_args()
 nproc = args.nproc
 njobs = args.njobs
@@ -240,7 +249,7 @@ def main(prefix: str, method: str = METHOD):
         workers = max(1, min(nproc, len(group)))
         # benchmark mode: a serial engine, so process_time is the true CPU
         n_inner = 1 if args.time else (
-            njobs if njobs > 0 else max(1, (os.cpu_count() or 1) // workers))
+            njobs if njobs > 0 else max(1, paths.n_cpus() // workers))
         t_inner = 1 if args.time else inner_max_num_threads
         if method == "block_sp":
             _JOB["settings"] = (Nmax_Omega, kmax, n_inner, t_inner)
@@ -322,6 +331,60 @@ def main(prefix: str, method: str = METHOD):
              eta_q = etaq_k, eta_q_01 = etaq01_k, eta_c = etac_k)
 
 
+# Frozen-binary self-test: the production path at a negligible order (three
+# moments, one scalar case, one worker), so a downloaded binary proves its
+# bundled configs, its block-sparse engine and its process pool in seconds.
+# ``moments`` is ``|Omega_n|`` for n = 1..3 of ``qhm``; the reference was
+# measured on macOS arm64 (Python 3.14.7, numpy 2.5.4, scipy 1.18.1) and the
+# check is rtol 1e-6, far wider than the platform spread of the mpmath
+# quadrature and the CSR iterate.
+_SELFTEST = {"prefix": "A-base_line", "case": "qhm", "nmax": 3,
+             "moments": [[0.0, 6.000000000000e-01],
+                         [-1.137824048904e+00, 0.0],
+                         [0.0, -1.832083288027e+00]]}
+
+
+def _selftest() -> int:
+    """Run the three-moment smoke; return a process exit code."""
+    import shutil, tempfile
+    from fsutils import load_moments
+    print(paths.version_string("moments"))
+    tmp = tempfile.mkdtemp(prefix = "oqs-moments-selftest-")
+    cwd = os.getcwd()
+    try:
+        # no ./config in the temporary directory, so the bundled copy must resolve
+        os.chdir(tmp)
+        args.nmax = _SELFTEST["nmax"]
+        args.outdir = os.path.join(tmp, "data")
+        args.time = False
+        globals().update(nproc = 1, njobs = 1, inner_max_num_threads = 1)
+        main(prefix = _SELFTEST["prefix"], method = "block_sp")
+        series = load_moments(os.path.join(
+            args.outdir, moments_filename("block_sp", "scalar")))
+        got = np.asarray(series[_SELFTEST["case"]], dtype = complex)
+        if not _SELFTEST["moments"]:
+            print("selftest: no reference; measured moments "
+                  + ", ".join(f"({x.real:.12e}{x.imag:+.12e}j)" for x in got))
+            return 1
+        ref = np.asarray([complex(re, im) for re, im in _SELFTEST["moments"]])
+        if got.shape != ref.shape:
+            print(f"selftest: FAIL shape {got.shape} != {ref.shape}")
+            return 1
+        dev = float(np.max(np.abs(got - ref) / np.maximum(np.abs(ref), 1e-300)))
+        ok = bool(np.all(np.isfinite(got))
+                  and np.allclose(got, ref, rtol = 1e-6, atol = 1e-12))
+        print(f"selftest: moments {'ok' if ok else 'FAIL'} "
+              f"(prefix={_SELFTEST['prefix']} case={_SELFTEST['case']} "
+              f"nmax={_SELFTEST['nmax']} max rel dev {dev:.2e})")
+        return 0 if ok else 1
+    except Exception as exc:                      # noqa: BLE001 - report, never raise
+        print(f"selftest: FAIL {type(exc).__name__}: {exc}")
+        return 1
+    finally:
+        os.chdir(cwd)
+        shutil.rmtree(tmp, ignore_errors = True)
+
+
 # Define the running demo list
 RUNLIST = [
     "A-base_line",
@@ -337,6 +400,8 @@ RUNLIST = [
     "K-linear_quad",
 ]
 if __name__ == "__main__":
+    if args.selftest:
+        raise SystemExit(_selftest())
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
         main(prefix = prefix, method = method)
 
