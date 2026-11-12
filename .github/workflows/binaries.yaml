@@ -31,6 +31,10 @@ env:
   DRIVER: moments
   PYTHON_VERSION: "3.14"
   PYINSTALLER: "6.22.3"
+  # The Linux interpreter: python-build-standalone's shared cp314, pinned so the
+  # manylinux build does not move under us (the image's own /opt/python is static).
+  PBS_RELEASE: "20261110"
+  PBS_VERSION: "3.14.10"
 
 jobs:
   release:
@@ -119,27 +123,27 @@ jobs:
 
       # The image's own /opt/python is built without a shared libpython, which
       # PyInstaller refuses ("Python was built without a shared library"), so the
-      # interpreter comes from uv's python-build-standalone: shared libpython,
-      # glibc 2.17 symbols (measured on 3.14.10) and therefore inside the image's
-      # 2.28 floor.  The assertion below turns a future regression into a clear
-      # failure instead of a confusing PyInstaller error.
+      # interpreter is python-build-standalone's cp314: shared libpython, glibc
+      # 2.17 symbols (measured), therefore inside the image's 2.28 floor.  The
+      # assertion turns a future regression into a clear failure instead of a
+      # confusing PyInstaller error.
       - name: Build in manylinux_2_28
         env:
           IMAGE: ${{ matrix.image }}
         run: |
           docker run --rm -v "$PWD:/work" -w /work -e DRIVER="$DRIVER" \
-            -e PYINSTALLER="$PYINSTALLER" -e PY_REQ="$PYTHON_VERSION" \
-            "$IMAGE" bash -lc '
+            -e PYINSTALLER="$PYINSTALLER" -e PBS_RELEASE="$PBS_RELEASE" \
+            -e PBS_VERSION="$PBS_VERSION" "$IMAGE" bash -lc '
               set -euo pipefail
-              curl -LsSf https://astral.sh/uv/install.sh | sh
-              export PATH="$HOME/.local/bin:$PATH"
-              # The image's own interpreters are static, so force uv's managed
-              # build (shared libpython); it is PEP 668 externally managed, hence
-              # the seeded venv.  A system-first uv would pick /opt/python again.
-              uv --python-preference only-managed python install "$PY_REQ"
-              BASE=$(uv --python-preference only-managed python find "$PY_REQ")
-              uv venv --python "$BASE" --seed /tmp/oqs-venv
-              PY=/tmp/oqs-venv/bin/python
+              case "$(uname -m)" in
+                x86_64)  pbs_arch=x86_64 ;;
+                aarch64) pbs_arch=aarch64 ;;
+                *) echo "unsupported arch $(uname -m)"; exit 1 ;;
+              esac
+              url="https://github.com/astral-sh/python-build-standalone/releases/download/${PBS_RELEASE}/cpython-${PBS_VERSION}%2B${PBS_RELEASE}-${pbs_arch}-unknown-linux-gnu-install_only.tar.gz"
+              curl -LsSf -o /tmp/pbs.tgz "$url"
+              tar -xzf /tmp/pbs.tgz -C /tmp
+              PY=/tmp/python/bin/python
               "$PY" -c "import sysconfig, sys; sys.exit(0 if sysconfig.get_config_var(\"Py_ENABLE_SHARED\") else 1)" \
                 || { echo "interpreter $PY has no shared libpython"; exit 1; }
               "$PY" -m pip install --quiet --upgrade pip
