@@ -33,3 +33,6 @@
 /**/output/
 /**/*_legacy/
 /**/drafts/
+
+# Frozen-binary output (tools/build_binary.sh, tools/fetch-binaries.sh)
+/dist/
