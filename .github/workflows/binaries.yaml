@@ -133,8 +133,10 @@ jobs:
               set -euo pipefail
               curl -LsSf https://astral.sh/uv/install.sh | sh
               export PATH="$HOME/.local/bin:$PATH"
-              uv python install "$PY_REQ"
-              PY=$(uv python find "$PY_REQ")
+              # uv ships its interpreter with a shared libpython but marks it
+              # PEP 668 externally managed, so the build runs from a seeded venv.
+              uv venv --python "$PY_REQ" --seed /tmp/oqs-venv
+              PY=/tmp/oqs-venv/bin/python
               "$PY" -c "import sysconfig, sys; sys.exit(0 if sysconfig.get_config_var(\"Py_ENABLE_SHARED\") else 1)" \
                 || { echo "interpreter $PY has no shared libpython"; exit 1; }
               "$PY" -m pip install --quiet --upgrade pip
