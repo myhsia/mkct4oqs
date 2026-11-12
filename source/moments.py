@@ -22,15 +22,17 @@ The four cases of each projection (scalar first, then tensorial) run as
 joblib workers (default: share the cores over the group's cases,
 ``cpu // min(nproc, #cases)``).
 
-For each prefix the moments go to
-``output/data/<prefix>/moments.<method>.{scl,mat}.npz`` (one array per case;
+For each config (a name, a ``.yaml`` path, or a glob such as
+``'config/*.yaml'``) the moments go to
+``output/data/<name>/moments.<method>.{scl,mat}.npz`` (one array per case;
 with ``-time`` the per-order CPU/wall time is stored as ``timing_<case>``) and
 the bath kernels to ``output/data/<prefix>/bathker.npz``.  ``-nmax`` and
 ``-outdir`` are diagnostic overrides for a high-order run, so the production
 archives stay untouched.
 
 Usage:
-    python moments.py [-method {symbolic,block_sp,cayley}] [-prefix NAME]
+    python moments.py [-method {symbolic,block_sp,cayley}]
+                      [-prefix SPEC ...] [-config-dir DIR]
                       [-time]
                       [-nmax N] [-outdir DIR]
                       [-nproc N] [-njobs J] [-inner_max_num_threads T]
@@ -47,8 +49,12 @@ import mpmath as mp
 mp.mp.dps = 31
 import numpy as np
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
-sys.pycache_prefix = os.path.abspath("./output/pycache")
-from fsutils import load_config, ensure_dir, save_moments, moments_filename
+import paths
+paths.install_cache_env()
+if not paths.is_frozen():
+    sys.pycache_prefix = os.path.abspath("./output/pycache")
+from fsutils import (load_config, ensure_dir, save_moments, moments_filename,
+                     resolve_configs)
 from qutils import spin_boson, Pauli, basis, ohmic_J, parse_coeffs
 from moment.symbolic.poly_moments     import poly_moments
 from moment.symbolic.expval_bath_poly import expval_BathPoly as expval_symbolic
@@ -76,14 +82,26 @@ parser.add_argument("-method", type = str, default = METHOD,
 parser.add_argument("-time", action = "store_true",
                     help = "record the per-order CPU/wall time in the archive "
                            "(forces a serial engine; benchmark mode)")
-parser.add_argument("-prefix", type = str, default = None,
-                    help = "run a single config (default: the whole RUNLIST)")
+parser.add_argument("-prefix", type = str, nargs = "+", default = None,
+                    help = "run these configs: names, .yaml paths or glob "
+                           "patterns such as 'config/*.yaml' (default: RUNLIST)")
+parser.add_argument("-config-dir", type = str, default = None,
+                    help = "where bare config names are looked up (default: "
+                           "./config, else the config/ beside a frozen binary)")
 parser.add_argument("-nmax", type = int, default = None,
                     help = "diagnostic override of the moment order Nmax_Omega "
                            "(default: Pade_m + Pade_n + 2; K_max follows as d*N)")
 parser.add_argument("-outdir", type = str, default = None,
-                    help = "write the archives here instead of "
-                           "output/data/<prefix> (benchmark runs)")
+                    help = "write the archives here instead of output/data/<name>; "
+                           "with several configs this is the root and each gets "
+                           "a subdirectory (benchmark and per-case runs)")
+parser.add_argument("-selftest", "--selftest", action = "store_true",
+                    help = "run a three-moment smoke of the whole pipeline "
+                           "(a generated config, both engines, the process "
+                           "pool) and exit")
+parser.add_argument("-version", "--version", action = "version",
+                    version = paths.version_string("moments"),
+                    help = "print the build identity and exit")
 args = parser.parse_args()
 nproc = args.nproc
 njobs = args.njobs
@@ -137,10 +155,12 @@ def _run_case(case):
     return result, timing, None
 
 
-def main(prefix: str, method: str = METHOD):
+def main(source: str, method: str = METHOD, name: str = None):
+    """Moments for one config; ``source`` is a name or a ``.yaml`` path."""
     # 4. Parameter & Model
     ## 4.1 Loading parameters from YAML
-    params      = load_config(prefix)
+    name        = name or os.path.splitext(os.path.basename(source))[0]
+    params      = load_config(source, args.config_dir)
     linear      = params["linear"]
     quadratic   = params["quadratic"]
     Nmax_kernel = params["Pade_m"] + params["Pade_n"] + 2
@@ -188,7 +208,7 @@ def main(prefix: str, method: str = METHOD):
         beta            = beta,
         expval_BathPoly = expval_BathPoly,
         quadratic       = quadratic,
-        cache_dir       = "./output/cache/" + prefix,
+        cache_dir       = "./output/cache/" + name,
     )
 
 
@@ -240,7 +260,7 @@ def main(prefix: str, method: str = METHOD):
         workers = max(1, min(nproc, len(group)))
         # benchmark mode: a serial engine, so process_time is the true CPU
         n_inner = 1 if args.time else (
-            njobs if njobs > 0 else max(1, (os.cpu_count() or 1) // workers))
+            njobs if njobs > 0 else max(1, paths.n_cpus() // workers))
         t_inner = 1 if args.time else inner_max_num_threads
         if method == "block_sp":
             _JOB["settings"] = (Nmax_Omega, kmax, n_inner, t_inner)
@@ -267,7 +287,7 @@ def main(prefix: str, method: str = METHOD):
                 if diag is not None:
                     diagnostics[projection][tag] = diag
 
-    outdir = args.outdir or ("./output/data/" + prefix)
+    outdir = args.outdir or ("./output/data/" + name)
     ensure_dir(outdir)
     # 6. Moments archives: one per (method, projection), one array per case
     for projection in ("scalar", "matrix"):
@@ -322,6 +342,80 @@ def main(prefix: str, method: str = METHOD):
              eta_q = etaq_k, eta_q_01 = etaq01_k, eta_c = etac_k)
 
 
+# Frozen-binary self-test: the production path at a negligible order (three
+# moments, one scalar case, one worker).  It writes its own YAML config into a
+# temporary directory first, because a packed binary carries no configuration:
+# the smoke proves that the binary parses a user config, runs the block-sparse
+# engine and its process pool, and writes an archive.  The symbolic engine is
+# exercised too, so a missing sympy (or one that dragged matplotlib in) fails
+# here instead of in a production run.
+# ``moments`` is the complex ``Omega_1..3`` of the quantum-harmonic case; the
+# reference was measured on macOS arm64 (Python 3.14.7, numpy 2.5.3,
+# scipy 1.18.1) and the check is rtol 1e-6, far wider than the platform spread
+# of the mpmath quadrature and the CSR iterate.
+_SELFTEST = {
+    "config": {
+        "Pade_m": 9, "Pade_n": 14, "linear": True, "quadratic": False,
+        "Delta": 1.0, "epsilon": 1.0, "beta": 0.6, "lambd": 0.4,
+        "theta_B": 1.33, "wB": 1.0, "wC": 4.0, "anharmon": 0.4, "scale": 0.3,
+        "Cayley_depth": 16, "Cayley_orders": 16, "xlims": [[0, 12], 4],
+    },
+    "case": "qhm", "nmax": 3,
+    "block_sp": [[0.0, 6.000000000000e-01],
+                 [-1.137824048904e+00, 0.0],
+                 [0.0, -1.832083288027e+00]],
+    "symbolic": [[0.0, 6.000000000000e-01],
+                 [-1.137824048904e+00, 0.0],
+                 [0.0, -1.832083288027e+00]],
+}
+
+
+def _selftest() -> int:
+    """Run the three-moment smoke; return a process exit code."""
+    import shutil, tempfile
+    import yaml
+    from fsutils import load_moments
+    print(paths.version_string("moments"))
+    tmp = tempfile.mkdtemp(prefix = "oqs-moments-selftest-")
+    cwd = os.getcwd()
+    try:
+        config = os.path.join(tmp, "config", "selftest.yaml")
+        os.makedirs(os.path.dirname(config), exist_ok = True)
+        with open(config, "w") as f:
+            yaml.safe_dump(_SELFTEST["config"], f)
+        os.chdir(tmp)
+        args.nmax = _SELFTEST["nmax"]
+        args.outdir = os.path.join(tmp, "data")
+        args.time = False
+        args.config_dir = None
+        globals().update(nproc = 1, njobs = 1, inner_max_num_threads = 1)
+        for engine in ("block_sp", "symbolic"):
+            main(config, method = engine, name = engine)
+            series = load_moments(os.path.join(
+                args.outdir, moments_filename(engine, "scalar")))
+            got = np.asarray(series[_SELFTEST["case"]], dtype = complex)
+            ref = np.asarray([complex(re, im)
+                              for re, im in _SELFTEST[engine]])
+            if got.shape != ref.shape:
+                print(f"selftest: FAIL {engine} shape {got.shape} != {ref.shape}")
+                return 1
+            dev = float(np.max(np.abs(got - ref) / np.maximum(np.abs(ref), 1e-300)))
+            ok = bool(np.all(np.isfinite(got))
+                      and np.allclose(got, ref, rtol = 1e-6, atol = 1e-12))
+            print(f"selftest: {engine} {'ok' if ok else 'FAIL'} "
+                  f"(case={_SELFTEST['case']} nmax={_SELFTEST['nmax']} "
+                  f"max rel dev {dev:.2e})")
+            if not ok:
+                return 1
+        return 0
+    except Exception as exc:                      # noqa: BLE001 - report, never raise
+        print(f"selftest: FAIL {type(exc).__name__}: {exc}")
+        return 1
+    finally:
+        os.chdir(cwd)
+        shutil.rmtree(tmp, ignore_errors = True)
+
+
 # Define the running demo list
 RUNLIST = [
     "A-base_line",
@@ -337,7 +431,19 @@ RUNLIST = [
     "K-linear_quad",
 ]
 if __name__ == "__main__":
-    for prefix in ([args.prefix] if args.prefix else RUNLIST):
-        main(prefix = prefix, method = method)
+    if args.selftest:
+        raise SystemExit(_selftest())
+    try:
+        configs = resolve_configs(args.prefix or RUNLIST, args.config_dir)
+    except FileNotFoundError as exc:
+        raise SystemExit(f"error: {exc}")
+    root = args.outdir
+    for name, path in configs:
+        # One config: -outdir is the run directory itself (the documented
+        # benchmark layout).  Several: it is the root, and each config gets
+        # output/data-like subdirectory so two configs cannot overwrite.
+        args.outdir = (os.path.join(root, name)
+                       if root and len(configs) > 1 else root)
+        main(path, method = method, name = name)
 
 # %%
