@@ -146,8 +146,8 @@ jobs:
               PY=/tmp/python/bin/python
               "$PY" -c "import sysconfig, sys; sys.exit(0 if sysconfig.get_config_var(\"Py_ENABLE_SHARED\") else 1)" \
                 || { echo "interpreter $PY has no shared libpython"; exit 1; }
-              # teNPy has no cp314 aarch64 wheel, so it builds its C helper from
-              # source, and the standalone interpreter's sysconfig names clang++.
+              # teNPy ships no cp314 aarch64 wheel, so the C helper is built from
+              # source, and the standalone sysconfig names clang++ (absent here).
               if ! command -v g++ > /dev/null 2>&1; then dnf install -y gcc-c++ > /dev/null; fi
               export CC=gcc CXX=g++
               "$PY" -m pip install --quiet --upgrade pip
