@@ -851,6 +851,9 @@ the frozen executable **before** packing.  The bundle carries `source/config/*.y
   holding the tarball, its `.sha256`, and `moments-<platform>.json`.  Releases, not workflow
   artifacts: this repository is private, and three 50–80 MB assets per build would consume the
   500 MB artifact allowance on the first run.
+- **The build pins `mpmath==1.3.0`** for this driver.  The moment engines hand `mpmath` to
+  their joblib workers and mpmath 1.4 cannot be pickled (see *Conventions and pitfalls*), so
+  the frozen binary would break `-njobs -1` even though `requirements.txt` floats to 1.4.x.
 - **Fetching.**  `bash tools/fetch-binaries.sh moments [ref]` derives the tag from
   `git rev-parse`, downloads through the proxy, verifies the checksum, and runs `--version` +
   `--selftest` before exiting 0.  Assets install into `./dist/` (gitignored).

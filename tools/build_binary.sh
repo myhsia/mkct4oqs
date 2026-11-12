@@ -55,6 +55,13 @@ with open(path, "w") as f:
               f, indent = 2, sort_keys = True)
 PY
 
+# The moment engines hand `mpmath` to their joblib workers, and mpmath 1.4 cannot
+# be pickled ("cannot pickle '_MPMathModule' object"); pin the version the
+# parallel path was measured with, independent of the unpinned requirements.txt.
+if [ "$driver" = moments ]; then
+  "$python" -m pip install --quiet "mpmath==1.3.0"
+fi
+
 # tenpy ships data files its hooks do not collect; the other two drivers need none.
 if [ "$driver" = dmrg ]; then extra=(--collect-data tenpy); else extra=(); fi
 

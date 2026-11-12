@@ -29,7 +29,7 @@ concurrency:
 
 env:
   DRIVER: moments
-  PYTHON: "3.14"
+  PYTHON_VERSION: "3.14"
   PYINSTALLER: "6.22.3"
 
 jobs:
@@ -77,7 +77,7 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ env.PYTHON }}
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: source/requirements.txt
 
@@ -117,23 +117,26 @@ jobs:
         with:
           ref: ${{ needs.release.outputs.sha }}
 
-      # The manylinux image carries cp314 in /opt/python; uv is the fallback for
-      # an image that has not caught up, and both are glibc-2.17+ standalone
-      # builds, so the link floor stays the image's 2.28, never the host's 2.35.
+      # The image's own /opt/python is built without a shared libpython, which
+      # PyInstaller refuses ("Python was built without a shared library"), so the
+      # interpreter comes from uv's python-build-standalone: shared libpython,
+      # glibc 2.17 symbols (measured on 3.14.10) and therefore inside the image's
+      # 2.28 floor.  The assertion below turns a future regression into a clear
+      # failure instead of a confusing PyInstaller error.
       - name: Build in manylinux_2_28
         env:
           IMAGE: ${{ matrix.image }}
         run: |
           docker run --rm -v "$PWD:/work" -w /work -e DRIVER="$DRIVER" \
-            -e PYINSTALLER="$PYINSTALLER" "$IMAGE" bash -lc '
+            -e PYINSTALLER="$PYINSTALLER" -e PY_REQ="$PYTHON_VERSION" \
+            "$IMAGE" bash -lc '
               set -euo pipefail
-              PY=$(ls -d /opt/python/cp314-cp314/bin/python 2>/dev/null | head -1 || true)
-              if [ -z "$PY" ]; then
-                curl -LsSf https://astral.sh/uv/install.sh | sh
-                export PATH="$HOME/.local/bin:$PATH"
-                uv python install 3.14
-                PY=$(uv python find 3.14)
-              fi
+              curl -LsSf https://astral.sh/uv/install.sh | sh
+              export PATH="$HOME/.local/bin:$PATH"
+              uv python install "$PY_REQ"
+              PY=$(uv python find "$PY_REQ")
+              "$PY" -c "import sysconfig, sys; sys.exit(0 if sysconfig.get_config_var(\"Py_ENABLE_SHARED\") else 1)" \
+                || { echo "interpreter $PY has no shared libpython"; exit 1; }
               "$PY" -m pip install --quiet --upgrade pip
               "$PY" -m pip install --quiet -r source/requirements.txt \
                 "pyinstaller==$PYINSTALLER"
