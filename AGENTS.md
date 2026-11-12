@@ -35,15 +35,19 @@ scripts in `./source`:
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
   truncated bath-string basis), `symbolic` (the symbolic hierarchy), or `cayley` (Cayley
   moments of the same block-sparse generator, by one shifted solve per order); all engines write
-  into the same `output/data/<prefix>/` directory.  `-prefix NAME` runs a single config,
-  and two diagnostic overrides serve a high-order run: `-nmax N` replaces the Padé-derived
-  moment order (the `K_max` default follows as `d*N`, and the bath-kernel archive keeps the
-  Padé order) and `-outdir DIR` redirects the archives.
+  into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
+  glob patterns such as `'config/*.yaml'`, expanded by the driver — and `-config-dir DIR` says
+  where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
+  run: `-nmax N` replaces the Padé-derived moment order (the `K_max` default follows as `d*N`,
+  and the bath-kernel archive keeps the Padé order) and `-outdir DIR` redirects the archives
+  (the run directory itself for one config, the root for several).
   The four scalar cases then the four tensorial cases run as
   `-nproc` independent processes (default 4; `min(nproc, #cases)` workers per group), each
   using `-njobs` inner joblib workers (default `-1`: share the cores over the cases in
   each group, `cpu // min(nproc, #cases)`; pass `-njobs 1` for the fastest multi-case run,
-  as nested joblib adds overhead).  Each worker returns its moments and the driver writes the
+  as nested joblib adds overhead).  `-version` prints the build identity (git sha, interpreter,
+  loaded dependency versions) and `-selftest` runs a three-moment smoke of the whole pipeline
+  with the bundled configs — both are what the frozen binaries are verified by.  Each worker returns its moments and the driver writes the
   two archives once, after both groups, so no two processes write the same file.  `-time`
   (benchmark mode) forces a serial engine and stores the per-order timing as
   `timing_<case>` `(n_orders+1, 3)` = `[order, cpu_s, wall_s]` (order 0 the setup).  It also
@@ -225,7 +229,7 @@ four bath models, exactly as the shared reference data always did.
 
 **Canonical shared pieces.**  `source/reference.py`, `source/FIG0@corrmat.py`,
 `source/FIG4@robustness.py`, `source/config/`, and
-`source/library/{qutils,fsutils,pltools,extended_deom,mre,corrmat}.py` are versioned **here**.
+`source/library/{qutils,fsutils,pltools,paths,extended_deom,mre,corrmat}.py` are versioned **here**.
 The public
 `dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
 CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
@@ -322,7 +326,10 @@ Library in `./source/library`:
   method's archives (grouped first, per-case fallback) and `available_methods` applies the same
   naming rules as a cheap existence scan, so `FIG0`/`FIG4` draw exactly the methods a data
   directory holds.  Every consumer rebuilds the curves from the stored `corrmat_*.npz` with it.
-- `fsutils.py`, `pltools.py` — shared filesystem/plot utilities.  `fsutils` holds the config
+- `fsutils.py`, `pltools.py`, `paths.py` — shared filesystem/plot utilities and the runtime
+  resolver (`paths.resource_dir` picks `./config` or the frozen bundle's copy,
+  `paths.install_cache_env` keeps the matplotlib/numba caches writable, `paths.n_cpus` honours
+  a Slurm allocation, `paths.version_string` backs `-version`).  `fsutils` holds the config
   loader (`load_config`, which merges a config's relative `"*x"`/`"/x"`/`"+x"`/`"-x"` overrides onto
   its `base:`), `ensure_dir` (every writer creates its output directory), the writers and loaders
   (`save_time`/`load_npz` for one `(t, y, identifier)` series, `save_group`/`load_group` for
@@ -822,6 +829,71 @@ than a CI budget allows. `main.yaml` (the release stub) is unchanged.
 See the global `repo-rules` skill.  In short: the CI builds the same `mkct` environment from
 `source/environment.yaml` and runs the same commands from `./source` (the config-resolution check
 and the regression suites); `source/environment.yaml` is the single source of truth.
+
+## Frozen binaries
+
+`tools/build_binary.sh moments` freezes the driver with PyInstaller 6.22 (onedir) into
+`dist/moments/`, packs `dist/moments-<os>-<arch>.tar.gz`, and runs `--version` + `--selftest` on
+the frozen executable **before** packing.  The bundle carries `_buildinfo.json` (git sha, build
+date, interpreter, `pip freeze`, excluded modules) and **no configuration**: a packed binary takes
+its YAMLs from the filesystem.  The platforms are `linux-x64`, `linux-arm64` and `macos-arm64`.
+
+- **Configs are arguments, never payload.**  `-prefix` takes one or more names, `.yaml` paths or
+  glob patterns (`'config/*.yaml'`), expanded by the driver itself so a node that does not expand
+  globs still works; `-config-dir DIR` says where bare names live (default `./config`, then the
+  `config/` beside the bundle when frozen).  Nothing is read from `_internal`, a missing config is
+  `error: no config file at …` and exit 1, and a glob writes one `output/data/<name>/` per match.
+  `-outdir DIR` with one config is the run directory itself and with several is the root.
+- **The bundle is the compute path only.**  `qutip`, `matplotlib`, `PIL`, `lxml`, `tkinter`,
+  `IPython` and `pytest` are excluded: matplotlib reached the graph through a lazy import under
+  `sympy` even though nothing plots, and its data plus compiled deps were 23 MB of every bundle.
+  `parse_xlims` therefore lives in `fsutils` (re-exported by `pltools` for the figure scripts), and
+  `--selftest` exercises both moment engines so a lost sympy fails there, not in a run.
+
+- **Linux is built inside `quay.io/pypa/manylinux_2_28_*` (glibc 2.28), not on the runner.**  The
+  HPC login node is Rocky Linux 9.6 / **glibc 2.34**, so a binary built on `ubuntu-22.04` (2.35)
+  or `ubuntu-24.04` (2.39) does not start there.  The CI proves the floor twice: `objdump -T` over
+  every bundled ELF for its highest `GLIBC_` symbol, then the packed tarball run in a bare
+  `rockylinux:9` container with no Python installed.
+- **macOS x86_64 is deliberately absent.**  `llvmlite` has shipped no Intel-mac wheel since
+  0.46.0, so `sh4oqs` could not be built there at all, and Apple drops x86 with macOS 28; one
+  platform set for the three drivers is worth more than a dying architecture.  The arm64 bundle
+  needs macOS 14 (the wheel tags pip resolves on the macOS 15 runner).
+- **Publishing.**  `.github/workflows/binaries.yaml` runs when the `CI` workflow finishes **green
+  on `main`** (a broken commit cannot publish a binary) and on manual dispatch.  Each build is a
+  release tagged `bin-<sha7>` — the tag *is* the commit, so source and binary cannot drift —
+  holding the tarball, its `.sha256`, and `moments-<platform>.json`.  Releases, not workflow
+  artifacts: this repository is private, and three 50–80 MB assets per build would consume the
+  500 MB artifact allowance on the first run.
+- **The build pins `mpmath==1.3.0`** for this driver.  The moment engines hand `mpmath` to
+  their joblib workers and mpmath 1.4 cannot be pickled (see *Conventions and pitfalls*), so
+  the frozen binary would break `-njobs -1` even though `requirements.txt` floats to 1.4.x.
+- **Fetching.**  `bash tools/fetch-binaries.sh moments [ref]` derives the tag from
+  `git rev-parse`, downloads through the proxy, verifies the checksum, and runs `--version` +
+  `--selftest` before exiting 0.  Assets install into `./dist/` (gitignored).  A commit with no
+  release (a tools- or docs-only change builds none) falls back to the newest `bin-*` release and
+  prints the sha it received, and a failing selftest restores the previous bundle.
+
+**The rule.**  A *fundamental* change — anything under `source/` that changes a driver, a shared
+library module, a config, or the requirements — is not finished until the `CI` run on `main` is
+green, the `bin-<sha7>` release exists for that commit, and `fetch-binaries.sh` has downloaded it
+into `dist/` with a passing `--selftest`.  `context/**` and `*.md` are not fundamental.  The
+report quotes the sha and the selftest line.
+
+On the cluster: copy `dist/moments-linux-x64.tar.gz` and the configs into the home directory,
+extract the tarball, and put the YAMLs where `-config-dir` points (or in a `config/` beside the
+`moments/` directory, which the frozen binary finds on its own).  Run
+`./moments/moments --version` and `--selftest` once on the login node, then
+`./moments/moments -prefix A-base_line -nproc …` inside Slurm jobs.  The bundle needs no Python, no
+network and no modules; `-outdir` redirects the data tree, and `-njobs -1` reads
+`SLURM_CPUS_PER_TASK`/`SLURM_JOB_CPUS_PER_NODE` instead of the whole node.
+
+**Measured (2026-11-12, macOS 27 arm64, Python 3.14.7)** — after the compute-only trimming the
+tarballs are 35 MB (`moments`), 32 MB (`dmrg`) and 57 MB (`sh`) (59/60/152 MB unpacked), and each
+frozen `--selftest` reproduces the source-run value (relative deviation 1.0e-13, 6.1e-10,
+1.9e-14).  The Linux side is measured too: the workflow's bare `rockylinux:9` run passes, and on
+the cluster itself (Rocky 9.6, glibc 2.34, login node) the `linux-x64` bundle reports its commit
+sha and passes `--selftest`.
 
 ## Data generation on CI
 
