@@ -1,0 +1,161 @@
+#!/usr/bin/env python
+"""High-order stability: the two engines' matrix moments, order by order.
+
+Reads one ``moments.block_sp.mat.npz`` and one ``moments.symbolic.mat.npz``
+(both produced at the same ``-nmax``, normally by one cluster job per case) and
+draws, for each of the four cases, the relative difference of the two 4x4
+matrix moments per order:
+
+    err_n = ||Omega_n^block_sp - Omega_n^symbolic||_F / ||Omega_n^symbolic||_F
+
+The moments alternate parity: ``Omega_n`` is a real matrix at even ``n`` and a
+purely imaginary one at odd ``n`` (the ``E_ij`` basis).  The two curves are
+therefore the real and the imaginary content, each on its own orders and each
+with a live denominator: ``Re`` on the even orders (blue), ``Im`` on the odd
+ones (red), the colours of ``FIG0@corrmat``.
+
+``-block`` and ``-symbolic`` take a directory, a file or a glob; the case
+arrays are collected across the archives, so four per-case cluster jobs are
+read as one set.  Page 1 the 16:1 legend bar, page 2 the 16:9 2x2 body.
+
+Usage:
+    python FIG5@stability.py [-block GLOB] [-symbolic GLOB] [-out PDF]
+"""
+# %%
+# 1. Requirements
+import os, sys, glob, argparse
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.lines import Line2D
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.join(HERE, "library"))
+sys.pycache_prefix = os.path.abspath("./output/pycache")
+
+from fsutils import ensure_dir, load_moments   # noqa: E402
+from pltools import GridPlt                    # noqa: E402
+
+CASES = [("qhm", "QHM"), ("qah", "QAH"), ("chm", "CHM"), ("cah", "CAH")]
+C_RE, C_IM = "C0", "C3"     # real blue, imaginary red (as in FIG0@corrmat)
+
+## 2. Arguments
+parser = argparse.ArgumentParser(
+    description = "High-order moment stability figure (block_sp vs symbolic).")
+parser.add_argument("-block", type = str,
+                    default = "./output/data/A_base_line_hi/moments.block_sp.mat.npz")
+parser.add_argument("-symbolic", type = str,
+                    default = "./output/data/A_base_line_hi/moments.symbolic.mat.npz")
+parser.add_argument("-out", type = str,
+                    default = "./output/figures/stability@A_base_line.pdf")
+args = parser.parse_args()
+
+
+def collect(pattern):
+    """Case-keyed moments from every archive matching ``pattern``.
+
+    A match may be a directory (one cluster job's ``-outdir``), in which case
+    its ``moments.*.npz`` archives are taken; a file is read directly.
+    """
+    paths = []
+    for hit in sorted(glob.glob(pattern)):
+        if os.path.isdir(hit):
+            paths += sorted(glob.glob(os.path.join(hit, "moments.*.npz")))
+        elif os.path.isfile(hit):
+            paths.append(hit)
+    if not paths:
+        raise FileNotFoundError("no archive matches " + pattern)
+    series = {}
+    for path in paths:
+        series.update(load_moments(path))
+    return series
+
+
+def errors(series):
+    """Per-case (orders, relative error) across the orders both engines share."""
+    out = {}
+    for case, _label in CASES:
+        if case not in series["block"] or case not in series["symbolic"]:
+            continue
+        b = np.asarray(series["block"][case], dtype = np.complex128)
+        s = np.asarray(series["symbolic"][case], dtype = np.complex128)
+        orders, err = [], []
+        for i in range(min(len(b), len(s))):
+            ref = np.linalg.norm(s[i].ravel())
+            if ref == 0:
+                continue
+            orders.append(i + 1)
+            err.append(np.linalg.norm((b[i] - s[i]).ravel()) / ref)
+        out[case] = (np.asarray(orders), np.asarray(err))
+    return out
+
+
+## 3. Read the archives
+data = {"block": collect(args.block), "symbolic": collect(args.symbolic)}
+errs = errors(data)
+if not errs:
+    raise SystemExit("no case present in both archives")
+
+## 4. Figure: page 1 the legend bar, page 2 the 2x2 body
+ensure_dir(os.path.dirname(os.path.abspath(args.out)))
+with PdfPages(args.out) as pdf:
+    fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BAR))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.axis("off")
+    handles = [Line2D([], [], color = C_RE, ls = "none", marker = "o", ms = 5,
+                      label = r"\ttfamily Re (even orders)"),
+               Line2D([], [], color = C_IM, ls = "none", marker = "s", ms = 5,
+                      label = r"\ttfamily Im (odd orders)")]
+    ax.legend(handles = handles, labels = [h.get_label() for h in handles],
+              loc = "center", ncol = 2, frameon = False,
+              fontsize = plt.rcParams["font.size"])
+    pdf.savefig(fig)
+    plt.close(fig)
+
+    fig, axs = plt.subplots(2, 2, sharex = True, figsize = (GridPlt.W,
+                                                           GridPlt.H_BODY))
+    fig.subplots_adjust(left = 0.09, right = 0.90, bottom = 0.11, top = 0.94,
+                        wspace = 0.28, hspace = 0.18)
+    nmax = max(len(v[0]) for v in errs.values())
+    for ax, (case, label) in zip(axs.ravel(), CASES):
+        ax.set_title(r"\ttfamily " + label, fontsize = 13)
+        if case in errs:
+            n, e = errs[case]
+            even = n % 2 == 0
+            with np.errstate(divide = "ignore"):
+                y = np.log10(np.where(e > 0, e, np.nan))
+            ax.plot(n[even], y[even], ls = "none", marker = "o", ms = 4,
+                    color = C_RE)
+            ax.plot(n[~even], y[~even], ls = "none", marker = "s", ms = 4,
+                    color = C_IM)
+        ax.tick_params(direction = "in", which = "both", top = True,
+                       right = True)
+        ax.set_xlim(1, nmax)
+        ax.set_xticks(range(1, nmax + 1, max(1, round(nmax / 6))))
+    for ax in axs[-1, :]:
+        ax.set_xlabel("Moment order")
+    for ax in axs[:, 1]:
+        ax.set_ylabel(r"Relative error ($\lg$)", rotation = 270, labelpad = 15)
+        ax.yaxis.set_label_position("right")
+        GridPlt._pin_ylabel(ax, "right")
+    for ax in axs.ravel():
+        lo, hi = ax.get_ylim()
+        ticks = np.arange(np.ceil(lo), np.floor(hi) + 1.0)
+        if len(ticks) >= 2:
+            ax.set_yticks(ticks)
+    pdf.savefig(fig)
+    plt.close(fig)
+
+## 5. Report (measured)
+print("wrote " + args.out)
+for case, _label in CASES:
+    if case not in errs:
+        continue
+    n, e = errs[case]
+    print("[%s] %d orders, max rel = %.3e (order %d), last = %.3e"
+          % (case, len(n), e.max(), n[int(np.argmax(e))], e[-1]))
+
+# %%

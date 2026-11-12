@@ -25,11 +25,14 @@ joblib workers (default: share the cores over the group's cases,
 For each prefix the moments go to
 ``output/data/<prefix>/moments.<method>.{scl,mat}.npz`` (one array per case;
 with ``-time`` the per-order CPU/wall time is stored as ``timing_<case>``) and
-the bath kernels to ``output/data/<prefix>/bathker.npz``.
+the bath kernels to ``output/data/<prefix>/bathker.npz``.  ``-nmax`` and
+``-outdir`` are diagnostic overrides for a high-order run, so the production
+archives stay untouched.
 
 Usage:
     python moments.py [-method {symbolic,block_sp,cayley}] [-prefix NAME]
                       [-time]
+                      [-nmax N] [-outdir DIR]
                       [-nproc N] [-njobs J] [-inner_max_num_threads T]
 """
 # %%
@@ -75,6 +78,12 @@ parser.add_argument("-time", action = "store_true",
                            "(forces a serial engine; benchmark mode)")
 parser.add_argument("-prefix", type = str, default = None,
                     help = "run a single config (default: the whole RUNLIST)")
+parser.add_argument("-nmax", type = int, default = None,
+                    help = "diagnostic override of the moment order Nmax_Omega "
+                           "(default: Pade_m + Pade_n + 2; K_max follows as d*N)")
+parser.add_argument("-outdir", type = str, default = None,
+                    help = "write the archives here instead of "
+                           "output/data/<prefix> (benchmark runs)")
 args = parser.parse_args()
 nproc = args.nproc
 njobs = args.njobs
@@ -139,6 +148,10 @@ def main(prefix: str, method: str = METHOD):
     # the bath-kernel archive keeps the Padé-derived order either way.
     Nmax_Omega  = (int(params.get("Cayley_orders", Nmax_kernel))
                    if method == "cayley" else Nmax_kernel)
+    # Diagnostic override for high-order scans; the production order stays the
+    # Padé-derived one, and the bath-kernel archive keeps Nmax_kernel.
+    if args.nmax is not None:
+        Nmax_Omega = args.nmax
     rescale     = params["scale"]
     lambd       = params["lambd"]
     theta_B     = params["theta_B"]
@@ -254,7 +267,7 @@ def main(prefix: str, method: str = METHOD):
                 if diag is not None:
                     diagnostics[projection][tag] = diag
 
-    outdir = "./output/data/" + prefix
+    outdir = args.outdir or ("./output/data/" + prefix)
     ensure_dir(outdir)
     # 6. Moments archives: one per (method, projection), one array per case
     for projection in ("scalar", "matrix"):
