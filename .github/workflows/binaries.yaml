@@ -133,9 +133,12 @@ jobs:
               set -euo pipefail
               curl -LsSf https://astral.sh/uv/install.sh | sh
               export PATH="$HOME/.local/bin:$PATH"
-              # uv ships its interpreter with a shared libpython but marks it
-              # PEP 668 externally managed, so the build runs from a seeded venv.
-              uv venv --python "$PY_REQ" --seed /tmp/oqs-venv
+              # The image's own interpreters are static, so force uv's managed
+              # build (shared libpython); it is PEP 668 externally managed, hence
+              # the seeded venv.  A system-first uv would pick /opt/python again.
+              uv --python-preference only-managed python install "$PY_REQ"
+              BASE=$(uv --python-preference only-managed python find "$PY_REQ")
+              uv venv --python "$BASE" --seed /tmp/oqs-venv
               PY=/tmp/oqs-venv/bin/python
               "$PY" -c "import sysconfig, sys; sys.exit(0 if sysconfig.get_config_var(\"Py_ENABLE_SHARED\") else 1)" \
                 || { echo "interpreter $PY has no shared libpython"; exit 1; }
