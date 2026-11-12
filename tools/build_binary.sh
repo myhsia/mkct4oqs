@@ -39,7 +39,8 @@ build="${TMPDIR:-/tmp}/oqs-build-$driver"
 rm -rf "$build" "dist/$driver"
 mkdir -p "$build" dist
 
-sha="$(git -C "$root" rev-parse HEAD 2>/dev/null || echo unknown)"
+# The manylinux image has no git, so the workflow passes the commit in.
+sha="${OQS_SHA:-$(git -C "$root" rev-parse HEAD 2>/dev/null || echo unknown)}"
 "$python" - "$build/_buildinfo.json" "$driver" "$sha" "$platform" <<'PY'
 import json, platform, subprocess, sys
 path, name, sha, plat = sys.argv[1:5]
@@ -82,6 +83,10 @@ cp "$root/source/$driver.py" "$entry"
 
 echo "== version"
 "dist/$driver/$driver" --version | tee "$build/version.txt"
+if [ -n "${OQS_SHA:-}" ] && ! grep -q "sha=$OQS_SHA" "$build/version.txt"; then
+  echo "build identity mismatch: expected sha=$OQS_SHA" >&2
+  exit 1
+fi
 echo "== selftest"
 "dist/$driver/$driver" --selftest | tee "$build/selftest.txt"
 
