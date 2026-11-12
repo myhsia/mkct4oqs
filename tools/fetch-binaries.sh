@@ -40,6 +40,16 @@ if [ -r "$proxy_file" ]; then
 fi
 
 mkdir -p dist
+# A commit that changed nothing under source/ builds no binary, so HEAD does not
+# always have a release; fall back to the newest one and say which commit it is.
+if ! gh release view "$tag" > /dev/null 2>&1; then
+  echo "no release $tag; falling back to the newest bin-* release" >&2
+  tag="$(gh release list --limit 100 --json tagName,publishedAt \
+        --jq '[.[] | select(.tagName | startswith("bin-"))]
+              | sort_by(.publishedAt) | last | .tagName')"
+  [ -n "$tag" ] && [ "$tag" != "null" ] \
+    || { echo "no bin-* release in this repository" >&2; exit 1; }
+fi
 echo "== $driver $tag ($platform)"
 gh release download "$tag" --pattern "$asset.tar.gz*" --dir dist --clobber
 gh release download "$tag" --pattern "$asset.json" --dir dist --clobber
@@ -50,7 +60,17 @@ else
   ( cd dist && sha256sum -c "$asset.tar.gz.sha256" )
 fi
 
-rm -rf "dist/$driver"
+# Keep the working bundle until the new one has passed its selftest: a failed
+# download or a broken build must not leave the machine worse off than before.
+backup="dist/.$driver.previous"
+rm -rf "$backup"
+if [ -d "dist/$driver" ]; then mv "dist/$driver" "$backup"; fi
 tar -xzf "dist/$asset.tar.gz" -C dist
 "dist/$driver/$driver" --version
-"dist/$driver/$driver" --selftest
+if ! "dist/$driver/$driver" --selftest; then
+  echo "selftest FAILED; restoring the previous bundle" >&2
+  rm -rf "dist/$driver"
+  [ -d "$backup" ] && mv "$backup" "dist/$driver"
+  exit 1
+fi
+rm -rf "$backup"

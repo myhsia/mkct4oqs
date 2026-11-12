@@ -856,7 +856,9 @@ the frozen executable **before** packing.  The bundle carries `source/config/*.y
   the frozen binary would break `-njobs -1` even though `requirements.txt` floats to 1.4.x.
 - **Fetching.**  `bash tools/fetch-binaries.sh moments [ref]` derives the tag from
   `git rev-parse`, downloads through the proxy, verifies the checksum, and runs `--version` +
-  `--selftest` before exiting 0.  Assets install into `./dist/` (gitignored).
+  `--selftest` before exiting 0.  Assets install into `./dist/` (gitignored).  A commit with no
+  release (a tools- or docs-only change builds none) falls back to the newest `bin-*` release and
+  prints the sha it received, and a failing selftest restores the previous bundle.
 
 **The rule.**  A *fundamental* change — anything under `source/` that changes a driver, a shared
 library module, a config, or the requirements — is not finished until the `CI` run on `main` is
