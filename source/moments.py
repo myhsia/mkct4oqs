@@ -68,7 +68,8 @@ METHOD = "block_sp"  # default engine; override with -method
 
 ## 2. Arguments for joblib
 parser = argparse.ArgumentParser(
-    description = "Parse command-line arguments for job settings.")
+    description = "Parse command-line arguments for job settings.",
+    allow_abbrev = False)
 # Define expected arguments
 parser.add_argument("-nproc", type = int, default = 4,
                     help = "Number of cases to run in parallel (default: %(default)s)")
@@ -103,6 +104,18 @@ parser.add_argument("-case", type = str, default = None,
 parser.add_argument("-version", "--version", action = "version",
                     version = paths.version_string("moments"),
                     help = "print the build identity and exit")
+# loky starts a worker as ``<executable> -m joblib.externals.loky.backend.
+# popen_loky_posix ...``.  In a frozen bundle ``<executable>`` is this program,
+# so that worker argv must be dispatched to loky before it is parsed as our own
+# command line (argparse would read ``-m`` as an abbreviation of ``-method``).
+if (len(sys.argv) > 2 and sys.argv[1] == "-m"
+        and sys.argv[2].startswith("joblib.externals.loky")):
+    import runpy
+    _module = sys.argv[2]
+    sys.argv = [_module] + sys.argv[3:]
+    runpy.run_module(_module, run_name = "__main__", alter_sys = True)
+    raise SystemExit(0)
+
 args = parser.parse_args()
 nproc = args.nproc
 njobs = args.njobs
@@ -283,17 +296,22 @@ def main(source: str, method: str = METHOD, name: str = None):
         else:
             _JOB["settings"] = (Nmax_Omega, n_inner, t_inner)
             _JOB["kwargs"] = {}
-        with ProcessPoolExecutor(max_workers = workers,
-                mp_context = multiprocessing.get_context("fork")) as pool:
-            for case, (moments, timing, diag) in zip(
-                    group, pool.map(_run_case, group)):
-                tag = _case_tag(case[0], case[1])
-                series[projection][tag] = moments
-                if args.time:
-                    timings[projection][tag] = \
-                        np.asarray(timing, dtype = float).reshape(-1, 3)
-                if diag is not None:
-                    diagnostics[projection][tag] = diag
+        if workers == 1:
+            # one case: run it here, so a frozen bundle forks nothing
+            results = [_run_case(case) for case in group]
+        else:
+            with ProcessPoolExecutor(
+                    max_workers = workers,
+                    mp_context = multiprocessing.get_context("fork")) as pool:
+                results = list(pool.map(_run_case, group))
+        for case, (moments, timing, diag) in zip(group, results):
+            tag = _case_tag(case[0], case[1])
+            series[projection][tag] = moments
+            if args.time:
+                timings[projection][tag] = \
+                    np.asarray(timing, dtype = float).reshape(-1, 3)
+            if diag is not None:
+                diagnostics[projection][tag] = diag
 
     outdir = args.outdir or ("./output/data/" + name)
     ensure_dir(outdir)
