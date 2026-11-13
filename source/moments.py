@@ -95,6 +95,11 @@ parser.add_argument("-outdir", type = str, default = None,
                     help = "write the archives here instead of output/data/<name>; "
                            "with several configs this is the root and each gets "
                            "a subdirectory (benchmark and per-case runs)")
+parser.add_argument("-case", type = str, default = None,
+                    help = "restrict the run to these case tags, comma separated "
+                           "(qhm/qah/chm/cah, e.g. 'qhm,qah'); both projections of "
+                           "a named case are kept, so one cluster job can carry one "
+                           "case with the whole node")
 parser.add_argument("-version", "--version", action = "version",
                     version = paths.version_string("moments"),
                     help = "print the build identity and exit")
@@ -233,6 +238,13 @@ def main(source: str, method: str = METHOD, name: str = None):
         (False, 0.0,      basis_list, sigma_0_list),
         (False, anharmon, basis_list, sigma_0_list),
     ]
+    if args.case:
+        wanted = {c.strip() for c in args.case.split(",") if c.strip()}
+        unknown = wanted - {"qhm", "qah", "chm", "cah"}
+        if unknown:
+            parser.error("unknown -case value(s): " + ", ".join(sorted(unknown)))
+        # a tag names both of its projections: the scalar and the tensorial run
+        cases = [c for c in cases if _case_tag(c[0], c[1]) in wanted]
     _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
                 theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
                 beta = beta, has_diagnostics = (method == "cayley"))
