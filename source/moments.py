@@ -104,16 +104,25 @@ parser.add_argument("-case", type = str, default = None,
 parser.add_argument("-version", "--version", action = "version",
                     version = paths.version_string("moments"),
                     help = "print the build identity and exit")
-# loky starts a worker as ``<executable> -m joblib.externals.loky.backend.
-# popen_loky_posix ...``.  In a frozen bundle ``<executable>`` is this program,
-# so that worker argv must be dispatched to loky before it is parsed as our own
-# command line (argparse would read ``-m`` as an abbreviation of ``-method``).
-if (len(sys.argv) > 2 and sys.argv[1] == "-m"
-        and sys.argv[2].startswith("joblib.externals.loky")):
+# joblib/loky starts its helpers through the interpreter: a worker as
+# ``<executable> -m joblib.externals.loky.backend.popen_loky_posix ...`` and the
+# resource tracker as ``<executable> -B -S -I -c "from ... import main; ..."``.
+# In a frozen bundle ``<executable>`` is this program, so those invocations must
+# be dispatched before the command line is parsed as ours (argparse would read
+# ``-m`` as an abbreviation of ``-method`` and reject the tracker's ``-c``).
+_argv = sys.argv[1:]
+if _argv[:1] == ["-m"] and _argv[1:2] and _argv[1].startswith(
+        "joblib.externals.loky"):
     import runpy
-    _module = sys.argv[2]
-    sys.argv = [_module] + sys.argv[3:]
+    _module = _argv[1]
+    sys.argv = [_module] + _argv[2:]
     runpy.run_module(_module, run_name = "__main__", alter_sys = True)
+    raise SystemExit(0)
+if "-c" in _argv[:4]:
+    _i = _argv.index("-c")
+    _code = _argv[_i + 1]
+    sys.argv = ["-c"] + _argv[_i + 2:]
+    exec(compile(_code, "<string>", "exec"), {"__name__": "__main__"})
     raise SystemExit(0)
 
 args = parser.parse_args()
