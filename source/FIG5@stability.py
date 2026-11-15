@@ -120,6 +120,9 @@ with PdfPages(args.out) as pdf:
     fig.subplots_adjust(left = 0.09, right = 0.90, bottom = 0.11, top = 0.94,
                         wspace = 0.28, hspace = 0.18)
     nmax = max(len(v[0]) for v in errs.values())
+    # one common error window, so a panel means the same thing in every case
+    tight = [np.log10(v[1][v[1] > 0]).min() for v in errs.values()] or [-18.0]
+    y_lo, y_hi = np.floor(min(tight)) - 0.5, 1.0
     for ax, (case, label) in zip(axs.ravel(), CASES):
         ax.set_title(r"\ttfamily " + label, fontsize = 13)
         if case in errs:
@@ -131,6 +134,12 @@ with PdfPages(args.out) as pdf:
                     color = C_RE)
             ax.plot(n[~even], y[~even], ls = "none", marker = "s", ms = 4,
                     color = C_IM)
+        else:
+            # the two engines have not both reached this case yet
+            ax.text(0.5, 0.5, r"\ttfamily pending", transform = ax.transAxes,
+                    ha = "center", va = "center", color = "gray",
+                    fontsize = 13)
+        ax.set_ylim(y_lo, y_hi)
         ax.tick_params(direction = "in", which = "both", top = True,
                        right = True)
         ax.set_xlim(1, nmax)
@@ -141,11 +150,9 @@ with PdfPages(args.out) as pdf:
         ax.set_ylabel(r"Relative error ($\lg$)", rotation = 270, labelpad = 15)
         ax.yaxis.set_label_position("right")
         GridPlt._pin_ylabel(ax, "right")
+    step = 3 if (y_hi - y_lo) > 9 else 1
     for ax in axs.ravel():
-        lo, hi = ax.get_ylim()
-        ticks = np.arange(np.ceil(lo), np.floor(hi) + 1.0)
-        if len(ticks) >= 2:
-            ax.set_yticks(ticks)
+        ax.set_yticks(np.arange(np.ceil(y_lo), y_hi + 0.5, step))
     pdf.savefig(fig)
     plt.close(fig)
 
