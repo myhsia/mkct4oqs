@@ -6,9 +6,13 @@ For each prefix the mode is chosen by ``resolve_mode``: the matrix GQME when
 ``moments.<method>.mat.npz`` holds any case (matrix, or both), otherwise the
 scalar path when only ``moments.<method>.scl.npz`` holds any case.  With
 neither, the mode falls back to matrix so the moment load raises naturally.
-``-method`` selects the moment engine (default ``block_sp``).
+``-method`` selects the moment engine (default ``block_sp``); ``cdfit`` keeps the
+default engine's moments and replaces the Pade kernel by the common-denominator
+fraction of ``library/mkct_cdfit`` (one shared pole set for the whole matrix), which
+is what ``cdfit.py`` drives.
 
-Only the correlation matrix is stored (``corrmat_mkct.npz``, one ``(t, C)``
+Only the correlation matrix is stored (``corrmat_mkct.npz``, or
+``corrmat_cayley.npz`` / ``corrmat_cdfit.npz`` for those workers, one ``(t, C)``
 pair per case with ``C(0) = I``); the populations, coherences and
 auto-/cross-correlations are contractions of ``C`` and are rebuilt by the
 plotting and comparison scripts from ``library/corrmat.py``.  A scalar-only
@@ -22,6 +26,7 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from mkct_pade.mkct_solver import MKCT_solver
 from mkct_cayley import (laguerre_reconstruct, prepend_unit,
                          reduced_dynamics)
+from mkct_cdfit.solver import CDFConvolution
 from corrmat import BASIS
 from pltools import parse_xlims
 from fsutils import load_config, save_group, load_moments, moments_filename
@@ -33,8 +38,45 @@ from fsutils import load_config, save_group, load_moments, moments_filename
 DT = 1e-3
 TF = 20
 METHOD = "block_sp"    # moment engine read by default; -method overrides
+## The moment engine whose archive the CF kernel consumes ('cf' is a kernel
+## construction, not a moment engine).
+CDFIT_MOMENTS = "block_sp"
+##: Shallowest CF depth that still leaves a denominator degree to choose.
+MIN_NMOM = 6
 MATRIX_SOLVE = dict(conv_domain = "time", pade_backend = "scipy", rtol = 1e-8)
 SCALAR_SOLVE = dict(conv_domain = "frequency")
+
+
+def load_and_solve_cdfit(params, prefix, name, projection, tf, tfout, dt,
+                      moments_method = CDFIT_MOMENTS, nmax = None):
+    """Solve with the CF kernel: one common-denominator fraction for the kernel.
+
+    The moments are the default engine's archive -- ``cf`` replaces the
+    Pade per-element kernel, not the moment calculation -- and the march is the
+    same ``MoriGQMESolver`` through ``mkct_cdfit.solver.CDFConvolution``.  The matrix
+    projection is required: the fraction reconstructs the 4x4 kernel.
+
+    ``nmax`` is the single CF parameter: consume the first ``nmax`` moments
+    (default: the whole archive).  The denominator degree is chosen inside the
+    family, so this is the only order knob.
+    """
+    if projection != "matrix":
+        raise ValueError("the CF kernel reconstructs the matrix memory kernel "
+                         "only; a scalar-only prefix has no CF path")
+    moments = load_moments("./output/data/" + prefix + "/" +
+                           moments_filename(moments_method, projection))[name]
+    if nmax is not None:
+        nmax = int(nmax)
+        if nmax < MIN_NMOM or nmax > moments.shape[0]:
+            raise ValueError(f"-nmax must lie in [{MIN_NMOM}, "
+                             f"{moments.shape[0]}] for {prefix}, got {nmax}")
+        moments = moments[:nmax]
+    solver = MKCT_solver.init(moments, rescale = params["scale"],
+                              engine = CDFConvolution())
+    return solver.solve_pade(
+        tf = tf, tfout = tfout, dt = dt, kernel_order = 1,
+        pade_order = solver.max_pade_order(1), conv_domain = "time",
+        rtol = MATRIX_SOLVE["rtol"])
 
 
 def load_and_solve(params, prefix, name, projection, tf, tfout, dt, method,
@@ -144,7 +186,7 @@ def resolve_mode(prefix: str, cases, method: str = METHOD) -> str:
 
 
 def run(prefix: str, names: list, params: dict, T: float, projection: str,
-        method: str = METHOD):
+        method: str = METHOD, moments_method: str = CDFIT_MOMENTS, nmax = None):
     """Solve each case and save its correlation archive.
 
     The matrix projection writes ``corrmat_mkct.npz``: one ``(t, C)`` pair per
@@ -153,12 +195,15 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
     The scalar projection writes its autocorrelation in ``corr_mkct.npz``.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
-    tag = "cayley" if method == "cayley" else "mkct"
+    tag = method if method in ("cayley", "cdfit") else "mkct"
     corr, cmat = {}, {}
     for name in names:
         if method == "cayley":
             t, C = load_and_solve_cayley(params, prefix, name, projection,
                                          T, DT)
+        elif method == "cdfit":
+            t, C = load_and_solve_cdfit(params, prefix, name, projection,
+                                     TF * T, T, DT, moments_method, nmax)
         else:
             t, C = load_and_solve(params, prefix, name, projection,
                                   TF * T, T, DT, method, **solve)
@@ -176,11 +221,14 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
                    compress = True)
 
 
-def main(prefix: str, variants: np.array, method: str = METHOD):
+def main(prefix: str, variants: np.array, method: str = METHOD,
+         moments_method: str = CDFIT_MOMENTS, nmax = None):
     names  = list(variants)
     params = load_config(prefix)
     T      = parse_xlims(params["xlims"], reorder = True)[0][1]
-    run(prefix, names, params, T, resolve_mode(prefix, names, method), method)
+    mode_method = moments_method if method == "cdfit" else method
+    run(prefix, names, params, T, resolve_mode(prefix, names, mode_method),
+        method, moments_method, nmax)
 
 
 # Define the running demo list
@@ -206,12 +254,21 @@ RUNLIST = [
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description = "MKCT solver.")
     ap.add_argument("-method", type = str, default = METHOD,
-                    choices = ["symbolic", "block_sp", "cayley"],
-                    help = "moment engine to read (default: %(default)s)")
+                    choices = ["symbolic", "block_sp", "cayley", "cdfit"],
+                    help = "moment engine to read, or 'cdfit' for the "
+                           "common-denominator kernel (default: %(default)s)")
     ap.add_argument("-prefix", type = str, default = None,
                     help = "run a single config (default: the whole RUNLIST)")
+    ap.add_argument("-moments", type = str, default = CDFIT_MOMENTS,
+                    choices = ["symbolic", "block_sp"],
+                    help = "moment archive the CF kernel reads "
+                           "(default: %(default)s)")
+    ap.add_argument("-nmax", type = int, default = None,
+                    help = "CF depth: consume the first N moments "
+                           "(default: the whole archive)")
     args = ap.parse_args()
     for prefix in ([args.prefix] if args.prefix else RUNLIST):
-        main(prefix = prefix, variants = VARIANTS, method = args.method)
+        main(prefix = prefix, variants = VARIANTS, method = args.method,
+             moments_method = args.moments, nmax = args.nmax)
 
 # %%
