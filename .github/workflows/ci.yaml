@@ -33,6 +33,7 @@ jobs:
       source: ${{ steps.filter.outputs.source }}
       config: ${{ steps.filter.outputs.config }}
       cayley: ${{ steps.filter.outputs.cayley }}
+      cdfit: ${{ steps.filter.outputs.cdfit }}
       need_env: ${{ steps.need.outputs.need_env }}
     steps:
       - name: Checkout repository
@@ -58,6 +59,17 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
+            # The imports of check_cdfit.py: the common-denominator family, the
+            # production Padé algebra it reuses, and the matrix GQME engine.
+            cdfit:
+              - "source/check_cdfit.py"
+              - "source/library/mkct_cdfit/**"
+              - "source/library/mkct_pade/**"
+              - "source/library/qutils.py"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
             # The imports of check_cayley.py: the Cayley algebra, the moment
             # engines it exercises (block_sp, dressed, mps, chain) and qutils.
             cayley:
@@ -77,7 +89,8 @@ jobs:
           # mirrors their gates: a cayley-only change must still build it,
           # or `cayley` would be skipped through its `build_env` dependency.
           if [ "${{ steps.filter.outputs.config }}" = "true" ] \
-            || [ "${{ steps.filter.outputs.cayley }}" = "true" ]; then
+            || [ "${{ steps.filter.outputs.cayley }}" = "true" ] \
+            || [ "${{ steps.filter.outputs.cdfit }}" = "true" ]; then
             echo "need_env=true" >> "$GITHUB_OUTPUT"
           else
             echo "need_env=false" >> "$GITHUB_OUTPUT"
@@ -166,6 +179,28 @@ jobs:
           print("configs OK")
           PY
 
+
+  cdfit:
+    name: CDF rational family and pole finder
+    needs: [changes, build_env]
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.cdfit == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
+
+      - name: Common-denominator checks
+        working-directory: source
+        run: |
+          conda activate mkct
+          python check_cdfit.py --unit --engine
 
   cayley:
     name: Cayley algebra and dressed hierarchy

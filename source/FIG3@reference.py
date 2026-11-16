@@ -39,8 +39,8 @@ CASE_STYLE = {
     "cah":  ("C2", 1.8, 0.5),
     "heom": ("k",  1.2, 1.0),
 }
-METHOD_LS = {"mkct": "-", "cayley": "-.", "cayley_dressed": ":",
-             "fssh": "--", "heom": "-"}
+METHOD_LS = {"mkct": "-", "cayley": "-.", "cdfit": (0, (4, 1)),
+             "cayley_dressed": ":", "fssh": "--", "heom": "-"}
 # The surface-hopping matrices of this repository's reference scenario live in
 # the sibling ``sh4oqs`` checkout (no links in ``output/data``).
 SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
