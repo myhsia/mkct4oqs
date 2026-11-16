@@ -46,11 +46,11 @@ C_RE, C_IM = "C0", "C3"     # real blue, imaginary red (as in FIG0@corrmat)
 parser = argparse.ArgumentParser(
     description = "High-order moment stability figure (block_sp vs symbolic).")
 parser.add_argument("-block", type = str,
-                    default = "./output/data/A_base_line_hi/moments.block_sp.mat.npz")
+                    default = "./output/data/A-base_line_hi/moments.block_sp.mat.npz")
 parser.add_argument("-symbolic", type = str,
-                    default = "./output/data/A_base_line_hi/moments.symbolic.mat.npz")
+                    default = "./output/data/A-base_line_hi/moments.symbolic.mat.npz")
 parser.add_argument("-out", type = str,
-                    default = "./output/figures/stability@A_base_line.pdf")
+                    default = "./output/figures/stability@A-base_line.pdf")
 args = parser.parse_args()
 
 
@@ -122,6 +122,7 @@ with PdfPages(args.out) as pdf:
     nmax = max(len(v[0]) for v in errs.values())
     # one common error window, so a panel means the same thing in every case
     tight = [np.log10(v[1][v[1] > 0]).min() for v in errs.values()] or [-18.0]
+    slopes = {c: [[], []] for c in errs}      # [Re, Im] fitted decades per order
     y_lo, y_hi = np.floor(min(tight)) - 0.5, 1.0
     for ax, (case, label) in zip(axs.ravel(), CASES):
         ax.set_title(r"\ttfamily " + label, fontsize = 13)
@@ -131,9 +132,22 @@ with PdfPages(args.out) as pdf:
             with np.errstate(divide = "ignore"):
                 y = np.log10(np.where(e > 0, e, np.nan))
             ax.plot(n[even], y[even], ls = "none", marker = "o", ms = 4,
-                    color = C_RE)
+                    alpha = 0.6, color = C_RE)
             ax.plot(n[~even], y[~even], ls = "none", marker = "s", ms = 4,
-                    color = C_IM)
+                    alpha = 0.6, color = C_IM)
+            # straight-line trend of lg(err) against the order, above the
+            # round-off floor (fitted and drawn over the same orders)
+            for mask, colour, slope in ((even, C_RE, slopes[case][0]),
+                                        (~even, C_IM, slopes[case][1])):
+                nn, yy = n[mask], y[mask]
+                good = np.isfinite(yy) & (yy > -14.0)
+                if good.sum() < 3:
+                    continue
+                b, a = np.polyfit(nn[good], yy[good], 1)
+                seg = np.array([nn[good].min(), nn[good].max()])
+                ax.plot(seg, a + b * seg, ls = "--", lw = 1.1, alpha = 0.6,
+                        color = colour)
+                slope.append(b)
         else:
             # the two engines have not both reached this case yet
             ax.text(0.5, 0.5, r"\ttfamily pending", transform = ax.transAxes,
@@ -162,7 +176,10 @@ for case, _label in CASES:
     if case not in errs:
         continue
     n, e = errs[case]
+    sr, si = slopes.get(case, ((), ()))
     print("[%s] %d orders, max rel = %.3e (order %d), last = %.3e"
-          % (case, len(n), e.max(), n[int(np.argmax(e))], e[-1]))
+          "  trend: Re %.2f, Im %.2f decades/order"
+          % (case, len(n), e.max(), n[int(np.argmax(e))], e[-1],
+             sr[0] if sr else float("nan"), si[0] if si else float("nan")))
 
 # %%
