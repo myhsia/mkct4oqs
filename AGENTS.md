@@ -613,6 +613,12 @@ Library in `./source/library`:
   also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
   linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
   width as a plain butt-cap one instead of being eaten by the protruding caps.
+- **Cluster runs write their joblib cache to node-local scratch.** The moment drivers keep
+  `joblib.Memory` under `./output/cache/<config>/`, one file per kernel and per bath string, and on
+  the cluster's network home every store costs about 0.5 s. Measured on `douwj`, the same `n = 24`
+  symbolic run took 640 s from `$HOME` and 184 s from `/tmp`, and the `n = 36` block run fell from
+  11.5 h to 28 min. Start the job in `cd /tmp/<tag>` (outputs still go to `$HOME` through
+  `-outdir`), never from the home directory.
 - **Figure boxes** (`library/pltools.py`): `GridPlt.round_box` draws a `FancyBboxPatch` whose
   corners stay circular in display space: it measures the display scale per axis and sets
   `mutation_aspect`, because `boxstyle="round,rounding_size=r"` measures `r` in the patch's own
