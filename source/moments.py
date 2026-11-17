@@ -92,6 +92,9 @@ parser.add_argument("-config-dir", type = str, default = None,
 parser.add_argument("-nmax", type = int, default = None,
                     help = "diagnostic override of the moment order Nmax_Omega "
                            "(default: Pade_m + Pade_n + 2; K_max follows as d*N)")
+parser.add_argument("-clear-cache", action = "store_true",
+                    help = "wipe the bath-kernel cache of this config first "
+                           "(default: reuse it, so a rerun costs no integrals)")
 parser.add_argument("-outdir", type = str, default = None,
                     help = "write the archives here instead of output/data/<name>; "
                            "with several configs this is the root and each gets "
@@ -224,14 +227,16 @@ def main(source: str, method: str = METHOD, name: str = None):
     poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
                                  linear = linear, quadratic = quadratic)
     ## 4.4 Spectral Density and Memory Cache
-    expval_BathPoly = expval_symbolic if method == "symbolic" else expval_block
+    engine = "symbolic" if method == "symbolic" else "block"
     theta, eta, expval_BathPoly_wrapper = memory_cache(
-        J_mp            = lambda w: ohmic_J(w, lambd, wC),
-        rescale         = rescale,
-        beta            = beta,
-        expval_BathPoly = expval_BathPoly,
-        quadratic       = quadratic,
-        cache_dir       = "./output/cache/" + name,
+        lambd     = lambd,
+        wC        = wC,
+        beta      = beta,
+        rescale   = rescale,
+        engine    = engine,
+        quadratic = quadratic,
+        cache_dir = "./output/cache/" + name,
+        clear     = args.clear_cache,
     )
 
 
