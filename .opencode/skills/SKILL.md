@@ -360,6 +360,12 @@ moments through a different representation and is validated against the symbolic
   `FIG1@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
   the per-order costs (setup excluded; the setup is reported separately).
 
+  **Run cluster jobs from node-local scratch.** The drivers keep `joblib.Memory` under
+  `./output/cache/<config>/` with one file per kernel and per bath string, so a run on the
+  cluster's network home pays ~0.5 s per store: measured on `douwj`, `n = 24` symbolic took 640 s
+  from `$HOME` against 184 s from `/tmp`, and the `n = 36` block run dropped from 11.5 h to 28 min.
+  A job starts in `cd /tmp/<tag>` and keeps `-outdir` on `$HOME` for the small `.npz` files.
+
   **Higher orders than the Padé set.**  `-nmax N` overrides the moment order (the `K_max`
   default follows as `d*N`; the bath-kernel archive keeps the Padé order), `-outdir DIR`
   redirects the archives, and `-case NAME[,NAME]` restricts the run — together these let one
