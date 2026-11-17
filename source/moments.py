@@ -92,6 +92,10 @@ parser.add_argument("-config-dir", type = str, default = None,
 parser.add_argument("-nmax", type = int, default = None,
                     help = "diagnostic override of the moment order Nmax_Omega "
                            "(default: Pade_m + Pade_n + 2; K_max follows as d*N)")
+parser.add_argument("-prewarm", action = "store_true",
+                    help = "fill the bath-kernel cache for this config and exit "
+                           "(call it before a wide job: every worker would "
+                           "otherwise recompute the same integral)")
 parser.add_argument("-clear-cache", action = "store_true",
                     help = "wipe the bath-kernel cache of this config first "
                            "(default: reuse it, so a rerun costs no integrals)")
@@ -239,6 +243,20 @@ def main(source: str, method: str = METHOD, name: str = None):
         clear     = args.clear_cache,
     )
 
+
+    if args.prewarm:
+        # one serial pass over every kernel the run can ask for: theta and eta
+        # for orders up to 2*Nmax and the four family/parity combinations that
+        # the anharmonic and classical branches use
+        for _n in range(2 * Nmax_Omega + 3):
+            for _fa in (0, 1):
+                for _fb in (0, 1):
+                    theta(_n, _fa, _fb)
+                    for _q in (True, False):
+                        eta(_n, quantum = _q, fa = _fa, fb = _fb)
+        print("prewarm done: %d orders, cache in ./output/cache/%s"
+              % (Nmax_Omega, name))
+        return
 
     # 5. Calculation Cases
     if method == "block_sp":
