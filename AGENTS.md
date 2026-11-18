@@ -883,6 +883,56 @@ follow the global `repo-rules` skill.
 (and is gitignored). After changing the pipeline, regenerate and re-copy them. A figure may be
 stubbed with the TeX Live demo `example-image.pdf` while its real plot is pending.
 
+**Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
+`context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
+per beamer stop). The deck is the university class in beamer mode,
+`\documentclass[mode = beamer]{westlakethesis}`, which loads beamer at 16:10, the `westlake` theme
+and its decorations (from the package's own `media/`, so nothing is copied into the repository), and
+`libertine`; the deck states `\westlakeset{ title, author, date, bibsource = reference }` and keeps
+only what the theme does not set (`caption` with `labelformat = empty`, `physics3`, `tikz`,
+`booktabs`, `siunitx`, `CJKutf8`). The title and author use the class's `full/short` slash syntax, so
+a `/` inside either string splits it. Both files run from `./context`:
+
+```bash
+latexmk -pdf -synctex=1 mkct4oqs-talk.tex
+latexmk -pdf -synctex=1 speech_mkct4oqs-talk.tex
+```
+
+The deck reads the manuscript's own figures from `context/figures/` by page number, every call
+written out as `\includegraphics[…, page = n]{…}`; the page maps are the ones recorded above
+(`compare@` page 1/2 the legends, 3 the quantum body, 4 the classical body, 7 the bath kernels;
+`pade@`, `cpu@` and `stability@` page 2; `mkct@` page 1 the 16:1 legend bar, page 2 a single-window
+scenario, pages 2--3 for the quadratic one). **Every comparison frame carries the legend bar** as its
+first line, then its bodies: a scenario pair is a `figure` with two `minipage`s at
+`.48\linewidth`, and the physics of the pairing — not a description of the legend — goes into the
+`\caption`. References are **not** collected at the end: each frame that uses one ends with
+`\refline{…}`, a gray `\scriptsize` line pinned to the bottom by `\vfill`, one entry per line
+(`\refline{\refA\\\refB}`), and the short form it names comes from a `\newcommand` block at the top
+of the preamble whose comment gives the `reference.bib` key it transcribes (so a changed reference
+is a one-line edit and the mapping is auditable). **Every author is written out — `et al.` is never
+used**, and initials precede the surname (`W.~Liu, Y.~Su, Y.~Wang, and W.~Dou`; a hyphenated given
+name keeps its hyphen, `R.-H.~Bi`), because most of the cited work is this group's own.
+
+The deck runs no BibTeX pass and sets no `bibsource`. The three solver references sit at the foot of
+*Do the Two Evaluations Agree?*, a `columns[onlytextwidth]` frame with the figure on the left and the
+agreement, the metric and the references on the right. A `\footnote` is not used: inside a block
+beamer typesets its text inside the block.
+
+**The talk moves with the manuscript (red rule).** Any change the manuscript records — a parameter,
+a case, a claim, a trend, a number, a figure or its page map, the theory chain — is carried into
+`context/mkct4oqs-talk.tex` and `context/speech_mkct4oqs-talk.tex` in the same task, before the work
+is reported. The deck quotes the manuscript and introduces no result of its own: a new figure is
+added to both, a removed one is removed from both, and a renumbered figure page is updated in the
+`\includegraphics` call that reads it. A session that edits `source/` and leaves the manuscript
+unchanged owes the talk nothing; a session that touches the manuscript owes both files.
+
+Two gates enforce it rather than trusting the paragraph. The machine-wide `commit-msg` hook refuses a
+commit that stages `context/mkct4oqs.tex` without a staged `*-talk.tex` beside it, unless the message
+carries `Talk-Reviewed: unchanged, because …`. The session check (`source/tools/session_check.py`,
+the canonical copy the `upkeep` plugin runs at every session start) reports `talk older than the
+manuscript` when the talk's newest commit is an ancestor of the manuscript's, so a state left behind
+by a bypassed commit is in front of the next session before it starts.
+
 ## Validation
 
 The in-repository regressions, run from `./source`:

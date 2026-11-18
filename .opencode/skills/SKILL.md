@@ -43,6 +43,10 @@ Project-specific figure layout:
   included).
   LaTeX float-placement and cross-reference rules (labels, `\zref`, `[htbp]`) are in the workspace
   `repo-rules` skill.
+- The group-meeting deck (`context/mkct4oqs-talk.tex`) and its transcript
+  (`context/speech_mkct4oqs-talk.tex`) quote this manuscript. A change the manuscript records is
+  mirrored in both in the same task; the rule and the build commands are in `AGENTS.md`, under
+  *Manuscript* → *Talk*.
 
 (Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
 

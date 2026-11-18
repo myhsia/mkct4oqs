@@ -12,20 +12,25 @@
 *.bib
 !reference.bib
 
-# LaTeX aux files
+# LaTeX aux files (context/figures/ holds local copies of the figures and is
+# not tracked; beamer and the westlakethesis class write .nav/.snm/.toc)
 *.aux
 *.bbl
 *.bbl-SAVE-ERROR
 *.blg
 *.bcf
+*.dvi
 *.fdb_latexmk
 *.fls
 *.log
 *.minted
+*.nav
 *.out
+*.snm
 *.synctex.gz
 *.synctex(busy)
 *.toc
+*.vrb
 *.xml
 
 # Python aux files

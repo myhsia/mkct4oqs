@@ -1,0 +1,591 @@
+\documentclass[a4paper, 12pt]{article}
+
+\usepackage[nopatch = all]{microtype}
+\usepackage{anyfontsize, libertine, bm}
+
+\usepackage[margin = .75in]{geometry}
+\usepackage{multicol}
+
+\setlength \parindent {0pt}
+\newcommand \newslide {\par\noindent\rule{\linewidth}{.5pt}\par}
+\newcommand \newframe {\par\noindent\rule{\linewidth}{.5pt}\par
+                       \vskip-.9\baselineskip
+                           \noindent\rule{\linewidth}{.5pt}\par}
+
+\begin{document}
+
+\begin{multicols*}{3}
+  Good morning, everyone.
+  Today I would like to talk about the work we have been doing on memory kernel
+  coupling theory, and specifically about what happens when the bath is
+  classical or anharmonic instead of the usual quantum harmonic bath.
+  The talk has three parts.
+  In the first part I will explain why we want a memory kernel at all, and where
+  the methods we use every day stop.
+  In the second part I will introduce MKCT, and then the four bath cases of this
+  work.
+  In the third part I will show the numbers.
+  \newframe
+  Before I start, let me place this talk in the sequence of our papers.
+  The scalar version of MKCT appeared last year: it gives one auto-correlation
+  function from a hierarchy of higher-order kernels.
+  The moment paper then showed how to compute the moments for an arbitrary
+  coupling polynomial.
+  The tensorial version, which appeared this year, promoted the moments to
+  matrices, so that populations, coherences and cross-correlations all follow
+  from a single basis correlation matrix.
+  \newslide
+  What is new in the work I am presenting today is the following.
+  First, the bath can be classical, while the system and its coupling remain
+  quantum.
+  Second, the bath potential can be quartic, again both quantum and classical.
+  Third, and this is the part I find most interesting, one single relation, the
+  thermal variance, decides between all of these cases.
+  And fourth, the moment calculation itself is now done with a block-sparse
+  representation of the Liouvillian, which is much cheaper.
+  \newframe
+  So, why a memory kernel?
+  \newframe
+  The situation is the usual one in condensed-phase chemistry.
+  We have a few degrees of freedom that we care about: a molecule in a solvent, a
+  spin in a host crystal, an exciton in a pigment, or a site on an electrode.
+  Each of them is coupled to a structured environment, and the environment has
+  somewhere between a hundred and a thousand relevant modes.
+  The questions are also the usual ones.
+  In spectroscopy we want the absorption lineshape.
+  In transfer we want to know who arrives first and how much arrives.
+  In transport we want to know how fast the polarization is lost.
+  \newslide
+  The important observation for everything that follows is that we never measure
+  the bath.
+  We only measure the system, so the bath has to be integrated out.
+  Every method in the next few slides is a way of doing that integration.
+  \newframe
+  Let me write down the minimal model.
+  The Hamiltonian has three parts: the system, the bath, and the interaction.
+  The system is a two-level model with a bias epsilon and a tunnelling amplitude
+  Delta.
+  The bath is a collection of harmonic oscillators.
+  The interaction is a polynomial in the collective coordinate, and the coupling
+  operator is either sigma z, which is the linear coupling, or the projector onto
+  the upper state, which is the linear-quadratic coupling.
+  The initial state is a product of a system state and a thermal bath state, and
+  the bath average that we use throughout is the Mori product, which is a trace
+  with the thermal bath density on the right.
+  \newslide
+  For the bath itself we use the Ohmic spectral density, with the linear
+  frequency factor at low frequency and an exponential cutoff at omega C.
+  The prefactor is not a free choice: it is fixed by the reorganization energy,
+  which is the integral of J over omega divided by omega.
+  So from now on a bath is described by two numbers, lambda and omega C, plus the
+  temperature.
+  \newframe
+  What do we actually measure?
+  Five things: the two populations, the coherence, the auto-correlation of sigma
+  x, and the cross-correlation between sigma x and sigma y.
+  The point of the next line is that we do not need five separate calculations.
+  If we choose an orthonormal basis of operators, here the two projectors and the
+  two coherences, then the basis correlation matrix contains all five
+  observables as contractions with the initial state.
+  In the figure on the right you see the sixteen elements of that matrix for one
+  scenario.
+  Real parts are blue, imaginary parts are red.
+  Every result I show later is a reading of one or two elements of this matrix.
+  \newframe
+  Now, where do the methods we use every day stop?
+  The table lists five of them.
+  ML-MCTDH is exact on the system and on the bath, but the tensor tree grows with
+  the number of modes and with the occupation.
+  QUAPI is also exact on both, and its cost is set by the memory length of the
+  influence functional.
+  HEOM is exact on both as well, and its hierarchy depth grows with the coupling
+  and with the low-temperature tail.
+  tDMRG is a tensor network on a chain, and its cost is the bond dimension set by
+  the entanglement.
+  FSSH treats the nuclei classically, which is cheap, but it has no nuclear
+  quantum effect, and it is weakest for a cold, slow bath.
+  The shared difficulty is the same in all five: each of them needs a time
+  evolution of something large, and the price is paid step by step in time.
+  \newframe
+  Here is the alternative.
+  We split the Liouville space into a relevant part and its complement, using the
+  Mori projection onto our operator basis.
+  We then eliminate the complement, and the relevant part obeys the generalized
+  quantum master equation: a frequency matrix times the correlation matrix, plus
+  a convolution with a memory kernel.
+  Nothing is approximated in this step.
+  The whole influence of the eliminated dynamics is carried by the fluctuation
+  operator, and that is exactly what makes the kernel difficult.
+  \newframe
+  But a kernel is worth having, for three reasons.
+  It usually decays faster than the observables, because it is built from bath
+  correlations.
+  Once it is known on a short interval, the master equation can be integrated to
+  arbitrary time, and the only work is a convolution.
+  And it is the only object that carries the bath.
+  So the question of this talk is: how do we get the kernel without evolving the
+  composite system?
+  The answer, in one line, is that we get it from the moments, which are
+  short-time objects and need no propagation at all.
+  \newframe
+  This is the part where MKCT enters.
+  \newframe
+  Define the higher-order kernels by applying the Liouvillian to the fluctuation
+  operator as many times as the order.
+  The point of the fluctuation operator is that it lives entirely in the
+  eliminated subspace, so it carries the bath but not the relevant part.
+  One derivative, followed by a projection, closes the hierarchy: the derivative
+  of the n-th kernel is the next kernel minus the first kernel times the n-th
+  moment.
+  Notice what this equation does: the derivative of one kernel is expressed in
+  the next kernel, and the only place where the system and the bath meet is the
+  moment, which is a number.
+  This is an initial-value problem, and the initial values are again given by the
+  moments alone.
+  What we have gained is that the bath no longer appears as a state.
+  It appears only through the sequence of moments, which is a set of numbers: no
+  time evolution, no bath basis, no trajectories.
+  \newframe
+  Of course, there is a trap, and it is worth seeing it explicitly.
+  If we truncate the hierarchy at order N, we get a linear system whose matrix is
+  a companion matrix: minus the moments on the first column, ones on the
+  superdiagonal.
+  Half of the eigenvalues of that matrix have a positive real part, so the naive
+  truncation grows without bound.
+  \newslide
+  This is not a numerical accident.
+  It is the structure of the companion form itself.
+  Simply dropping the next kernel cannot work, no matter how many orders we keep.
+  \newframe
+  The way out is to change what we approximate.
+  Instead of truncating the hierarchy, we approximate the first kernel by a
+  rational function of time: a Pade approximant of its Taylor series around time
+  zero.
+  In practice this is a ratio of two polynomials whose coefficients are fixed by
+  matching the Taylor series of the kernel as far as we have it.
+  With twenty-five moments we can match twenty-three coefficients, and the ratio
+  reproduces a decaying function far better than the polynomial of the same
+  length would.
+  This closes the hierarchy for three reasons.
+  The Taylor coefficients of the kernel are fixed by the moments, so again only
+  the moments are needed.
+  A rational function can reproduce a decay, which a polynomial cannot.
+  And the number of moments required is finite: two more than the sum of the
+  numerator and denominator orders.
+  \newframe
+  Let me put the whole workflow on one slide.
+  The moments come first, and they are the only expensive step.
+  From the moments we build the Pade approximant of the kernel.
+  With the kernel, the master equation gives the correlation matrix.
+  And the observables are contractions of that matrix.
+  There are two consequences.
+  The cost is set by the number of moments, not by the size of the bath.
+  And because the moments are short-time objects, the bath can be treated in
+  whatever representation is cheapest to compute them.
+  \newframe
+  The tensorial version is what makes the method useful for populations.
+  In the basis of two projectors and two coherences, every expectation value is a
+  contraction of the same correlation matrix, with the initial state as a vector.
+  Populations come from the two projectors, the auto-correlation from sigma x,
+  and the cross-correlation from sigma x with sigma y.
+  All of them come from one matrix, which is why later I can show populations
+  and correlations side by side from the same calculation.
+  \newframe
+  Now the four baths of this work.
+  \newframe
+  The table is the whole classification.
+  The system and the interaction remain quantum in all four rows.
+  What changes is the bath: quantum or classical, and harmonic or quartic.
+  For the quantum harmonic case, the bath Liouvillian is a commutator, the
+  ordering terms theta are present, and the action on a momentum mode is simply
+  minus the next position mode.
+  The quantum anharmonic case adds the quartic residual, which needs the thermal
+  weight, and the variance is the quantum one, a half times the hyperbolic
+  cotangent.
+  The classical cases replace the commutator by a Poisson bracket, drop the
+  ordering terms of the bath, and use the classical variance, one over beta
+  omega.
+  Only these four ingredients change, and none of them touches the system
+  algebra.
+  So one code path covers all four.
+  \newframe
+  Let me be a bit more precise about the bath action.
+  A generator is a system operator times a product of generalized position and
+  momentum modes, where each mode carries one power of the frequency.
+  For a harmonic oscillator, the Liouvillian rotates a position mode into the
+  next momentum mode and a momentum mode into minus the next position mode.
+  But position and momentum do not commute: their commutator is the bath moment
+  theta, which is an integral of the spectral density weighted by the frequency.
+  So moving a momentum past a product of positions leaves ordering terms behind.
+  These theta terms are the quantum commutator, and they are the first place
+  where the quantum and classical branches separate.
+  In the code this is handled once, by keeping every string normally ordered:
+  positions before momenta, with the commutators applied whenever a momentum
+  moves left, so the ordering terms never have to be tracked by hand.
+  \newframe
+  For the classical bath we keep the system and the interaction quantum, and make
+  only the bath classical: a canonical phase-space function with a Poisson
+  bracket.
+  The bath action is then the direct term of the harmonic action, without the
+  ordering terms.
+  But we do not get to choose the interaction: it is fixed by demanding that the
+  equilibrium state be stationary, which is the canonical detailed-balance
+  condition.
+  The result is that the coupling operator multiplies from the left, and the
+  Poisson bracket of the interaction still generates theta terms.
+  So what the classical bath loses is the quantum thermal variance, not the
+  commutator bookkeeping.
+  \newframe
+  The anharmonic bath is where the physics of this work sits.
+  We replace each harmonic mode by a Morse potential, whose harmonic part is the
+  usual oscillator and whose quartic term, after dropping the cubic one that only
+  shifts the equilibrium, is a quarter omega a squared q to the fourth.
+  The coordinate equation is unchanged.
+  The momentum equation, however, acquires a residual: minus a squared times a
+  sum over modes of the cubic coordinate.
+  And that cubic is not a generalized mode, so the hierarchy no longer closes as
+  it stands.
+  \newframe
+  The closure uses Wick's theorem.
+  For a Gaussian bath an odd number of coordinates contracts pairwise, and the
+  three-fold product gives three times the variance times a single coordinate.
+  Linearising the cubic that way closes the bath, and the two anharmonic cases
+  read as shown: the quantum case subtracts three halves a squared times a
+  thermal-weight mode, and the classical case subtracts three a squared over beta
+  times the bare position mode.
+  \newslide
+  The meaning of this becomes transparent if we apply the bath Liouvillian twice
+  to a coordinate: the mode oscillates at a shifted squared frequency, one plus
+  three a squared times the thermal variance.
+  So the relative shift is three a squared times the variance.
+  Quantum mechanically the variance is a half cotangent of beta omega over two,
+  which saturates at one half as the temperature goes to zero.
+  Classically it is one over beta omega, which vanishes.
+  This single line is the whole quantum-classical distinction of this work.
+  \newframe
+  How does that enter the moment calculation?
+  Through a family label.
+  We attach a label f to each mode, with weight the hyperbolic cotangent, and
+  every kernel becomes an integral with that weight raised to the number of
+  family labels.
+  The bare modes have f equal to zero; the quantum anharmonic correction uses f
+  equal to one, because the linearised residual carries exactly one thermal
+  weight.
+  And that is the structural point: the anharmonic correction changes the bath
+  average and nothing else.
+  The operator algebra, the basis, the projection and the hierarchy are the same
+  in all four cases.
+  A new bath is a new set of integrals.
+  \newframe
+  For the Ohmic density those integrals are all elementary.
+  The classical kernel is a pure power.
+  The quantum kernel is a power plus a polygamma function of one plus one over
+  beta omega C; the polygamma comes from expanding the cotangent and integrating
+  term by term.
+  So a scenario is specified by five parameters and a table of kernels, not by a
+  bath state.
+  \newframe
+  The figure shows the four kernel families against the mode order n, on a
+  logarithmic scale.
+  The two quantum kernels nearly coincide from the first order on.
+  The family-(0,1) kernel, the one the anharmonic correction needs, diverges at
+  order zero because its integrand behaves like one over omega at low frequency,
+  so it is drawn from order one.
+  \newframe
+  Before any calculation, the thermal variance already tells us what to expect.
+  Define the mismatch as the ratio of the quantum to the classical variance,
+  minus one.
+  It vanishes at high temperature and grows with frequency: about eight percent
+  at beta omega equal to one, and above one at beta omega equal to four.
+  So a fast bath, which probes the large-omega modes, is the worst case for the
+  classical approximation.
+  \newslide
+  A hot bath makes the mismatch vanish, so classical and quantum agree, and the
+  harmonic and anharmonic baths agree as well.
+  A cold bath saturates the quantum variance at one half while the classical one
+  vanishes, so the anharmonic shift survives quantum mechanically and disappears
+  classically.
+  All three statements will come back as numerical observations in the last part.
+  \newframe
+  Now the moment calculation.
+  \newframe
+  Until now the moments were obtained symbolically: apply the Liouvillian term by
+  term to the generating function of the bath average, and project every
+  resulting polynomial.
+  The first factor is a four-by-four matrix trace, the second a Gaussian average
+  of a monomial.
+  The cost is in the term list: each application multiplies the number of terms
+  that must be carried, and each term needs its own average.
+  The list grows faster than linearly, so the moment order is what limits the
+  method.
+  \newframe
+  The block-sparse representation fixes the Liouvillian once and iterates it.
+  A bath string is a normally ordered product of collective modes, labelled by
+  the sorted powers of its positions and momenta, and the basis collects every
+  string reachable from the empty one by repeated application of the Liouvillian,
+  up to some total length.
+  One application never materialises the system operator: it maps a string to a
+  sum of strings, with the system entering only through the identity, the system
+  Hamiltonian and the coupling operator.
+  And the truncation is exact at the chosen order, because one application raises
+  the string length by at most the degree of the coupling polynomial.
+  So with the length set to the degree times the order, every order costs one
+  sparse matrix-vector product.
+  For linear coupling the degree is one and the basis is small; for the quadratic
+  model it is two, and even then the iteration stays affordable because the
+  matrix is sparse.
+  \newframe
+  It is worth seeing the moments themselves for the first few orders.
+  For the first three orders the moment has a block form fixed by three scalars,
+  because the adjugate of the upper block sits in the lower right.
+  That structure is not an accident of the parameters: it comes from the
+  conjugation symmetry of the two-level basis, which is why the same three
+  numbers describe every element of the matrix.
+  The series begins as shown: the first moment is common to all four cases, the
+  second and third differ only between the quantum and classical pairs, through
+  one number, the variance.
+  \newslide
+  So the bath enters the moments one variance at a time.
+  That is already the statement I made about the weight families, seen at the
+  level of numbers.
+  \newframe
+  The fourth moment is where the four cases separate, because the first momentum
+  mode appears there.
+  The quartic correction adds a term proportional to a squared, weighted by the
+  family-one kernel in the quantum case and by the bare kernel in the classical
+  case, and it lands on exactly two entries: the two coherence-diagonal
+  elements.
+  The reason is that the anharmonicity acts on the momentum modes, and at third
+  order that correction averages to zero.
+  The consequence is worth stating plainly: the entire quantum-classical and
+  harmonic-anharmonic difference is carried by a handful of entries of the
+  moments, weighted by a variance.
+  Everything else in the hierarchy is common.
+  \newframe
+  The cost of the two evaluations is the figure on the left.
+  The block-sparse iteration is solid with circles; the symbolic one is dashed
+  with squares.
+  The block-sparse iteration grows linearly with the number of moments, one
+  matrix-vector product per order.
+  The symbolic route grows faster.
+  Including the basis construction, at twenty-five moments the block-sparse run
+  is about an order of magnitude cheaper.
+  \newframe
+  Of course, cheaper is only interesting if it is still correct.
+  This figure compares the two engines order by order, up to thirty-six moments.
+  The moments are real at even orders and purely imaginary at odd ones, so the
+  two curves are the real and the imaginary content.
+  Up to about twenty moments the two engines agree to better than eleven digits.
+  The widening afterwards is the double-precision accumulation against a
+  thirty-one-digit symbolic evaluation, not a truncation of the hierarchy.
+  You will notice that one panel is empty, the quantum anharmonic one: the
+  symbolic evaluation of that case at thirty-six orders has not been run, because
+  it is the expensive one.
+  The other three are enough to see the trend, and in every case where both
+  engines are present they agree where it matters.
+  On the right you also have the three numerical references I will use from here
+  on: HEOM for the linear coupling, the extended dissipaton equation of motion
+  for the quadratic coupling, and surface hopping with classical nuclei as the
+  independent semi-classical check.
+  And every comparison in the next part is scored by one number, the relative
+  Frobenius error of the whole basis correlation matrix over the displayed
+  window, which weights each element by its magnitude instead of averaging
+  per element and letting the decayed entries dominate.
+  \newframe
+  Now the results.
+  \newframe
+  The reference scenario: epsilon and Delta equal to one, lambda 0.4, omega C 4,
+  beta 0.6, and the anharmonic coefficient 0.4.
+  The Pade order is nine over fourteen.
+  The bar at the top of every figure in this part is the key: colour is the bath
+  case, linestyle is the method, and the black line is the quantum reference.
+  On the left is the quantum group against HEOM; on the right the classical
+  group, where the dashed curves are surface hopping.
+  The populations agree quantitatively, and the four variants split into two
+  clearly separated groups.
+  The classical bath relaxes closer to the unpolarized state and oscillates more
+  on the way.
+  That is the familiar zero-point deficit: a bath without zero-point
+  fluctuations renormalizes the bias less strongly.
+  From here on, the interesting question is not whether MKCT works, but what the
+  four cases say about each other.
+  \newframe
+  One methodological slide, because the Pade order is a parameter and I do not
+  want to leave the impression that it was chosen by looking at the answer.
+  On the left are the auto- and cross-correlations at three orders taken from a
+  scan over all admissible pairs.
+  On the right is the error of every pair against HEOM, with the best pair
+  starred and the three displayed pairs boxed.
+  The order is read off the scan, and it improves monotonically along the
+  displayed set.
+  \newframe
+  Now one parameter at a time.
+  The first is the bias.
+  On the left, the unbiased system: the stationary state is maximally mixed, so
+  all four variants converge to one half and only the transient differs.
+  For linear coupling the unbiased system has a parity symmetry, which keeps the
+  quantum reduced state real, so the imaginary part of the auto-correlation
+  vanishes identically for the quantum bath.
+  On the right are the two coherences of the same scenario, and this is a point
+  where I want to be careful.
+  The two classical cases keep a finite imaginary part over the whole window,
+  because the classical bath carries no zero-point fluctuations and does not
+  enforce that symmetry, while the quantum cases stay at the level of a few times
+  ten to the minus three.
+  This is the classical approximation at work, not a solver artefact: the
+  classical moments pass the cross-engine check, and the classical Liouvillian
+  annihilates the equilibrium state by construction.
+  \newframe
+  The other two bias scenarios are here.
+  On the left a small but finite bias, epsilon 0.1: the two populations stay
+  close together and the splitting is much smaller than in the reference case.
+  On the right strong tunnelling, Delta 1.6: the populations cross earlier,
+  following the inverse of the renormalized frequency, while the stationary
+  splitting is only mildly affected.
+  That is consistent with the picture that the bias sets the equilibrium and the
+  tunnelling amplitude sets the frequency of the coherent motion.
+  \newframe
+  Temperature is the most informative parameter, because it enters the zero-point
+  factor directly.
+  On the left, the cold bath, beta 1.2: the quantum anharmonic line is strongly
+  shifted from the quantum harmonic one, while the two classical lines nearly
+  coincide.
+  The reason is the one I gave before: the quantum variance saturates at one half
+  as the temperature goes to zero, while the classical variance vanishes, so only
+  the quantum anharmonic correction survives.
+  On the right, the hot bath, beta 0.15, is the opposite and, in a sense, the
+  reassurance.
+  All four lines are nearly coincident and smooth, because the cotangent
+  approaches two over beta omega: the quantum variance approaches the classical
+  one and the frequency shift shrinks in both branches.
+  Thermal broadening also grows, which damps the coherent oscillations.
+  \newframe
+  There is one feature of the cold figure that deserves its own slide.
+  The anharmonic shift is large in the populations and almost invisible in the
+  correlations.
+  The reason is that the anharmonic term rescales a frequency, which is to say
+  it rescales the reorganization energy that sets the adiabatic bias.
+  The equilibrium populations depend on that bias exponentially, so a small shift
+  moves the stationary splitting visibly.
+  The correlation functions probe the fluctuation spectrum about that
+  equilibrium, and respond only linearly to the same correction.
+  This asymmetry is, I think, the sharpest prediction of the framework: a bath
+  anharmonicity that is almost invisible in a correlation function can still be
+  large in a population.
+  \newframe
+  Next, the bath timescale.
+  On the left the fast bath, omega C equal to twelve, so the memory time is
+  short: little effect on the quantum group, but the classical group is pushed
+  strongly toward the unpolarized value, and its populations fluctuate more
+  before converging.
+  That is exactly what the mismatch predicted: a fast bath probes the
+  large-omega modes, where the quantum and classical variances differ most.
+  On the right the slow bath, omega C equal to two.
+  Here the anharmonic and classical lines nearly coincide, and now the quantum
+  harmonic line is the outlier, because the bath is dominated by low-frequency
+  modes where the cotangent again approaches two over beta omega.
+  This is also the regime in which I trust the surface-hopping reference most, so
+  the agreement there is a meaningful check rather than a coincidence.
+  \newframe
+  Coupling strength is the fifth parameter.
+  On the left, weak coupling, lambda 0.25: the coherent oscillations survive, and
+  the anharmonic lines nearly coincide with the corresponding harmonic ones,
+  because the bath barely samples the quartic part of its own potential.
+  On the right, strong coupling, lambda 1.0: the populations are smoother because
+  the broadening grows with the coupling, and the quantum anharmonic separation is
+  wider while the two classical lines stay close.
+  Note that the relative shift is not proportional to lambda, so these two trends
+  decouple as the coupling is varied.
+  \newframe
+  The last scenario is a different model altogether: the linear-quadratic
+  coupling.
+  The coupling operator is the projector onto the upper state, and the bath
+  coupling polynomial has three coefficients, which come from the shifted-bath
+  decomposition.
+  The Pade order is three over nine.
+  On the left, the two populations never cross within the window: the equilibrium
+  is strongly polarized in the lower state.
+  On the right, the same model in the correlations: all four variants converge
+  markedly more slowly than under linear coupling, and the classical case is
+  slowest of all.
+  The separation between the quantum and classical groups is the largest of every
+  scenario I have shown, because the quadratic coupling opens a much weaker
+  dissipation channel.
+  \newframe
+  Let me collect the trends in one table.
+  Raising the temperature collapses all four cases onto one smooth curve.
+  Lowering it makes the quantum anharmonic shift large and the classical one
+  absent, while the correlations barely move.
+  A faster bath pushes the classical populations to the unpolarized state and
+  produces the largest quantum-classical gap.
+  A slower bath makes the anharmonic and classical lines coincide, with the
+  quantum harmonic as the outlier.
+  Stronger coupling means smoother populations, a wider anharmonic separation and
+  more broadening.
+  And the quadratic coupling gives populations that never cross, with the slowest
+  convergence.
+  Every row is a reading of the same thermal variance.
+  What changes between the cases is how strongly the bath fluctuates, not how the
+  system is propagated.
+  \newframe
+  So, to summarise.
+  \newframe
+  MKCT has been extended to quantum and classical baths with harmonic and
+  quartic-anharmonic potentials.
+  The four cases share one operator algebra and differ only in the bath
+  Liouvillian and in the thermal bath average.
+  The one relation that organises the results is the linearisation of the quartic
+  residual with the first moment of the bath coordinate, whose quantum and
+  classical weights encode the whole distinction through the relative frequency
+  shift, three a squared times the variance.
+  And the cost is now set by the moment order alone: linear in the order, an
+  order of magnitude below the symbolic evaluation at twenty-five moments, and
+  independent of the size of the bath.
+  \newframe
+  Where does this go next?
+  A fermionic bath follows the same operator-times-bath pattern, with
+  anticommutators in place of commutators.
+  Projected variants keep more of the system, so that stronger coupling stays
+  within reach.
+  The Pade closure is one choice of kernel; a rational reconstruction fitted to
+  the same moments is another, and it would remove the order scan.
+  And a star-to-chain mapping followed by a bond-dimension truncation would
+  replace the per-mode cutoff for the bath.
+  But the practical rule this work already buys is simpler than any of that:
+  compare beta omega C against unity before choosing a classical bath, because
+  the mismatch tells you how much you are throwing away, and it is computable
+  before any dynamics is run.
+  \newframe
+  Thank you for your attention.
+  The backup slides contain the algebra, the fourth moment in full, the Ohmic
+  integrals and the bath average, in case something needs to be checked.
+  I am happy to take questions.
+  \newframe
+  The backup slides, then, briefly.
+  \newframe
+  The basis algebra: the commutators of sigma x and sigma z with the four basis
+  operators, and the resulting action of the Liouvillian.
+  The single coordinate terms average to zero at first order and produce the
+  variance at second order, which is where the quantum and classical moments
+  first differ.
+  \newframe
+  The fourth moment in full, with the three scalars for the theta-free part and
+  the two coefficient matrices: the quantum one has four entries, the classical
+  one is denser because the Poisson bracket of the interaction contributes at
+  every position in the matrix.
+  \newframe
+  The Ohmic kernels, with the polygamma function and the integral representation
+  it comes from.
+  The classical kernel has no polygamma because the classical variance carries no
+  Bose factor.
+  \newframe
+  And the generating function of the bath average, which is what makes the
+  Gaussian averages cheap: the average of a monomial is a derivative of one
+  exponential, it vanishes unless the numbers of positions and momenta are both
+  even, and otherwise it is a sum over pairings.
+  In the classical case the cross term is absent, and for the anharmonic cases the
+  same formula holds with the family-resolved kernels.
+  That is everything I wanted to say.
+\end{multicols*}
+
+\end{document}
