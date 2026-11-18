@@ -861,10 +861,11 @@
         \epsilon_n
       = \frac{\|\bm\Omega_n^{\text{bs}} - \bm\Omega_n^{\text{sym}}\|_F}
           {\|\bm\Omega_n^{\text{sym}}\|_F}
-      \] up to $N = 36$, for the four cases in
-      which both engines have been run.
+      \] up to $N = 36$, for the four cases.
       Where both are present they agree to better than $10^{-11}$ up to
-      $N \approx 20$; the widening afterwards is the double-precision.
+      $N \approx 20$; the widening afterwards is the double-precision
+      accumulation, and at $N = 36$ it spans $10^{-11}$ to $10^{-4}$
+      depending on the case.
 
       Each comparison is scored by the relative Frobenius error of the whole
       basis correlation matrix over the displayed window.

@@ -1747,21 +1747,25 @@ component vanishes identically.
     part (even orders) and squares the imaginary part (odd orders), on a
     logarithmic error axis. In every case $\epsilon_n$ grows monotonically
     with the order, from the level of the floating-point noise at the lowest
-    orders to $10^{-4}$, $10^{-8}$ and $10^{-12}$ at $N = 36$ for the
-    quantum-harmonic, classical-harmonic and classical-anharmonic cases
-    respectively; the straight lines are fits over the whole range, whose
-    slopes (in decades per order) are listed in the corner of each panel.}
+    orders to between $10^{-11}$ and $10^{-4}$ at $N = 36$
+    ($1.7\times10^{-4}$ quantum-harmonic, $1.8\times10^{-11}$
+    quantum-anharmonic, $2.6\times10^{-8}$ classical-harmonic,
+    $2.2\times10^{-12}$ classical-anharmonic); the straight lines are fits
+    over the whole range, whose slopes, in decades per order, are listed in the
+    corner of each panel.}
   \zlabel{fig:agreement}
 \end{figure}
 
 The trend is a property of the arithmetic, not of the method. The moments
 themselves reach $10^{43}$ -- $10^{51}$ by $N = 36$, and the two engines carry
 different precision: the symbolic evaluation works at 31 decimal digits, while
-the block-sparse one accumulates in double precision. As the magnitude of the
-moments grows, so does the condition number of the order-by-order accumulation,
-and the difference between the two evaluations widens accordingly; the
-quantum cases, whose moments alternate real and imaginary parts of comparable
-size, lose accuracy fastest. Up to $N \approx 20$ the two engines agree to
+the block-sparse one accumulates in double precision, so the difference grows
+with the cancellation that the order-by-order accumulation undergoes. The rate
+is case dependent --- 0.37, 0.09, 0.28 and 0.11 decades per order for the
+quantum-harmonic, quantum-anharmonic, classical-harmonic and
+classical-anharmonic cases --- and it does not follow the size of the moments,
+which is largest in the quantum-anharmonic case ($3\times10^{51}$ at
+$N = 36$) yet drifts least. Up to $N \approx 20$ the two engines agree to
 better than $10^{-11}$ in every case, which is far below the precision at which
 the moments enter the memory kernel.
 
