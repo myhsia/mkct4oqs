@@ -115,10 +115,13 @@ with PdfPages(args.out) as pdf:
     pdf.savefig(fig)
     plt.close(fig)
 
-    fig, axs = plt.subplots(2, 2, sharex = True, figsize = (GridPlt.W,
-                                                           GridPlt.H_BODY))
-    fig.subplots_adjust(left = 0.09, right = 0.90, bottom = 0.11, top = 0.94,
-                        wspace = 0.28, hspace = 0.18)
+    # Same grid as FIG0@corrmat: shared axes, one margin set, tight gaps, so
+    # the tick labels live on the left column and the bottom row only.
+    fig, axs = plt.subplots(
+        2, 2, sharex = True, sharey = True,
+        figsize = (GridPlt.W, GridPlt.H_BODY),
+        gridspec_kw = {'left': 0.135, 'right': 0.93, 'top': 0.93,
+                       'bottom': 0.16, 'wspace': 0.10, 'hspace': 0.10})
     nmax = max(len(v[0]) for v in errs.values())
     # one common error window, so a panel means the same thing in every case
     tight = [np.log10(v[1][v[1] > 0]).min() for v in errs.values()] or [-18.0]
@@ -166,14 +169,14 @@ with PdfPages(args.out) as pdf:
         ax.set_ylim(y_lo, y_hi)
         ax.tick_params(direction = "in", which = "both", top = True,
                        right = True)
+        if col > 0:
+            ax.tick_params(axis = "y", left = False, labelleft = False)
+        if row < 1:
+            ax.tick_params(labelbottom = False, bottom = False)
         ax.set_xlim(1, nmax)
         ax.set_xticks(range(1, nmax + 1, 7))
-    for ax in axs[-1, :]:
-        ax.set_xlabel("Moment order")
-    for ax in axs[:, 1]:
-        ax.set_ylabel(r"Relative error ($\lg$)", rotation = 270, labelpad = 15)
-        ax.yaxis.set_label_position("right")
-        GridPlt._pin_ylabel(ax, "right")
+    fig.supxlabel("Moment order", y = 0.035, fontsize = 13)
+    fig.supylabel(r"Relative error ($\lg$)", x = 0.045, fontsize = 13)
     for ax in axs.ravel():
         ax.set_yticks([1, -6, -11, -16, -21])
     GridPlt._align_corner_badges(fig, badges)
