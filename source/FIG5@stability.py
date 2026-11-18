@@ -124,8 +124,17 @@ with PdfPages(args.out) as pdf:
     tight = [np.log10(v[1][v[1] > 0]).min() for v in errs.values()] or [-18.0]
     slopes = {c: [[], []] for c in errs}      # [Re, Im] fitted decades per order
     y_lo, y_hi = -21.0, 1.0
-    for ax, (case, label) in zip(axs.ravel(), CASES):
-        ax.set_title(r"\ttfamily " + label, fontsize = 13)
+    badges = []
+    for idx, (ax, (case, label)) in enumerate(zip(axs.ravel(), CASES)):
+        # case tag in an inner corner, in the Re/Im rounded box (pltools)
+        row, col = divmod(idx, 2)
+        x_pos, ha = (0.96, "right") if col == 0 else (0.04, "left")
+        y_pos, va = (0.00, "bottom") if row == 0 else (0.88, "top")
+        corner = ("SE" if col == 0 else "SW") if row == 0 else (
+                 "NE" if col == 0 else "NW")
+        ax.set_title(r"\ttfamily " + label, x = x_pos, y = y_pos, ha = ha,
+                     va = va, fontsize = 13, bbox = GridPlt.TAG_BBOX)
+        badges.append((ax.title, ax, corner))
         if case in errs:
             n, e = errs[case]
             even = n % 2 == 0
@@ -167,6 +176,7 @@ with PdfPages(args.out) as pdf:
         GridPlt._pin_ylabel(ax, "right")
     for ax in axs.ravel():
         ax.set_yticks([1, -6, -11, -16, -21])
+    GridPlt._align_corner_badges(fig, badges)
     pdf.savefig(fig)
     plt.close(fig)
 
