@@ -872,7 +872,8 @@ smaller $K$ first truncates the hierarchy at the order
 $\lfloor K/d\rfloor + 1$, which we have confirmed numerically. The cost of the
 block-sparse evaluation, compared with the symbolic recursion, is reported in
 Appendix~\ref{app:cost}; the symbolic implementation is retained as an
-independent check of the moment data.
+independent check of the moment data, and the agreement of the two evaluations
+order by order is quantified in Appendix~\ref{app:agreement}.
 
 The kernel $\bm{\mathcal K}_1(t)$ is then obtained from a Pad\'e approximant of
 its Taylor series, and $\bm{\mathcal C}(t)$ follows by integrating the GQME in
@@ -1712,6 +1713,57 @@ product per order, so its accumulated cost grows linearly with the number of
 moments, whereas the symbolic term list expands with the order and grows
 faster. Including the one-time basis construction, the total cost at
 $N = 25$ is about an order of magnitude below the symbolic evaluation.
+
+\section{Agreement of the two moment evaluations}
+\label{app:agreement}
+
+Both engines evaluate the same moments $\bm\Omega_n$ of
+Eq.~\eqref{eqn:moments}, and with $K_{\max} = dN_{\max}$ the bath-string
+truncation is inactive for every order we report, so their difference measures
+the numerical error of the evaluation rather than a truncation of the
+hierarchy. For each order we take
+\begin{equation}
+  \epsilon_n = \frac{\|\bm\Omega_n^{\text{block-sparse}}
+                     - \bm\Omega_n^{\text{symbolic}}\|_F}
+                    {\|\bm\Omega_n^{\text{symbolic}}\|_F},
+\end{equation}
+which is scale invariant and therefore insensitive to the growth of the
+moments themselves.
+
+Because the Liouvillian is $\iu\bm{\mathcal L}$ with $\bm{\mathcal L}$ real
+in the $\bm E_{ij}$ basis, $\bm\Omega_n = \iu^n\,(\text{real})$, so the
+moments are real at even orders and purely imaginary at odd ones. The
+comparison is therefore drawn as the real part on the even orders and the
+imaginary part on the odd ones, each with its own denominator; the other
+component vanishes identically.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width = \linewidth, page = 1]{stability@A_base_line.pdf}\\
+  \includegraphics[width = \linewidth, page = 2]{stability@A_base_line.pdf}
+  \caption{Relative difference $\epsilon_n$ between the block-sparse and the
+    symbolic evaluation of the matrix moments, order by order, for the four
+    cases of the reference scenario ($N = 1$ -- $36$). Circles are the real
+    part (even orders) and squares the imaginary part (odd orders), on a
+    logarithmic error axis. In every case $\epsilon_n$ grows monotonically
+    with the order, from the level of the floating-point noise at the lowest
+    orders to $10^{-4}$, $10^{-8}$ and $10^{-12}$ at $N = 36$ for the
+    quantum-harmonic, classical-harmonic and classical-anharmonic cases
+    respectively; the straight lines are fits over the whole range, whose
+    slopes (in decades per order) are listed in the corner of each panel.}
+  \zlabel{fig:agreement}
+\end{figure}
+
+The trend is a property of the arithmetic, not of the method. The moments
+themselves reach $10^{43}$ -- $10^{51}$ by $N = 36$, and the two engines carry
+different precision: the symbolic evaluation works at 31 decimal digits, while
+the block-sparse one accumulates in double precision. As the magnitude of the
+moments grows, so does the condition number of the order-by-order accumulation,
+and the difference between the two evaluations widens accordingly; the
+quantum cases, whose moments alternate real and imaginary parts of comparable
+size, lose accuracy fastest. Up to $N \approx 20$ the two engines agree to
+better than $10^{-11}$ in every case, which is far below the precision at which
+the moments enter the memory kernel.
 
 \bibliography{reference}
 
