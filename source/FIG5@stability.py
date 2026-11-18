@@ -167,8 +167,6 @@ with PdfPages(args.out) as pdf:
                     ha = "center", va = "center", color = "gray",
                     fontsize = 13)
         ax.set_ylim(y_lo, y_hi)
-        ax.tick_params(direction = "in", which = "both", top = True,
-                       right = True)
         if col > 0:
             ax.tick_params(axis = "y", left = False, labelleft = False)
         if row < 1:
