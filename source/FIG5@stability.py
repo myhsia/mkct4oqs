@@ -120,7 +120,7 @@ with PdfPages(args.out) as pdf:
     fig, axs = plt.subplots(
         2, 2, sharex = True, sharey = True,
         figsize = (GridPlt.W, GridPlt.H_BODY),
-        gridspec_kw = {'left': 0.10, 'right': 0.92, 'top': 0.93,
+        gridspec_kw = {'left': 0.10, 'right': 0.93, 'top': 0.93,
                        'bottom': 0.16, 'wspace': 0.10, 'hspace': 0.10})
     nmax = max(len(v[0]) for v in errs.values())
     # one common error window, so a panel means the same thing in every case
@@ -176,11 +176,20 @@ with PdfPages(args.out) as pdf:
         ax.set_xlim(1, nmax)
         ax.set_xticks(range(1, nmax + 1, 7))
     fig.supxlabel("Moment order", y = 0.035, fontsize = 13)
-    # the axis label sits in the right margin, rotated like semilog_page;
-    # the tick numbers stay on the left column
-    fig.supylabel(r"Relative error ($\lg$)", x = 0.965, y = 0.5,
-                  rotation = 270, fontsize = 13, ha = "center",
-                  va = "center")
+    # One label for the whole right column, pinned LABEL_BASE_PT from its
+    # spine exactly as FIG4@robustness does it: a transparent overlay axes
+    # spanning both right panels carries it (set_axis_off would hide the
+    # label itself, so only the ticks and spines are removed).
+    p0, p1 = axs[0, 1].get_position(), axs[1, 1].get_position()
+    over = fig.add_axes([p1.x0, p1.y0, p0.x1 - p1.x0, p0.y1 - p1.y0],
+                        frameon = False)
+    over.set_xticks([])
+    over.set_yticks([])
+    for spine in over.spines.values():
+        spine.set_visible(False)
+    over.set_ylabel(r"Relative error ($\lg$)", rotation = 270, labelpad = 15)
+    over.yaxis.set_label_position("right")
+    GridPlt._pin_ylabel(over, "right")
     for ax in axs.ravel():
         ax.set_yticks([1, -6, -11, -16, -21])
     GridPlt._align_corner_badges(fig, badges)
