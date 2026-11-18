@@ -120,7 +120,7 @@ with PdfPages(args.out) as pdf:
     fig, axs = plt.subplots(
         2, 2, sharex = True, sharey = True,
         figsize = (GridPlt.W, GridPlt.H_BODY),
-        gridspec_kw = {'left': 0.135, 'right': 0.93, 'top': 0.93,
+        gridspec_kw = {'left': 0.10, 'right': 0.92, 'top': 0.93,
                        'bottom': 0.16, 'wspace': 0.10, 'hspace': 0.10})
     nmax = max(len(v[0]) for v in errs.values())
     # one common error window, so a panel means the same thing in every case
@@ -176,7 +176,11 @@ with PdfPages(args.out) as pdf:
         ax.set_xlim(1, nmax)
         ax.set_xticks(range(1, nmax + 1, 7))
     fig.supxlabel("Moment order", y = 0.035, fontsize = 13)
-    fig.supylabel(r"Relative error ($\lg$)", x = 0.045, fontsize = 13)
+    # the axis label sits in the right margin, rotated like semilog_page;
+    # the tick numbers stay on the left column
+    fig.supylabel(r"Relative error ($\lg$)", x = 0.965, y = 0.5,
+                  rotation = 270, fontsize = 13, ha = "center",
+                  va = "center")
     for ax in axs.ravel():
         ax.set_yticks([1, -6, -11, -16, -21])
     GridPlt._align_corner_badges(fig, badges)
