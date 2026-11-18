@@ -123,7 +123,7 @@ with PdfPages(args.out) as pdf:
     # one common error window, so a panel means the same thing in every case
     tight = [np.log10(v[1][v[1] > 0]).min() for v in errs.values()] or [-18.0]
     slopes = {c: [[], []] for c in errs}      # [Re, Im] fitted decades per order
-    y_lo, y_hi = np.floor(min(tight)) - 0.5, 1.0
+    y_lo, y_hi = -21.0, 1.0
     for ax, (case, label) in zip(axs.ravel(), CASES):
         ax.set_title(r"\ttfamily " + label, fontsize = 13)
         if case in errs:
@@ -135,16 +135,17 @@ with PdfPages(args.out) as pdf:
                     alpha = 0.6, color = C_RE)
             ax.plot(n[~even], y[~even], ls = "none", marker = "s", ms = 4,
                     alpha = 0.6, color = C_IM)
-            # straight-line trend of lg(err) against the order, above the
-            # round-off floor (fitted and drawn over the same orders)
+            # straight-line trend of lg(err) against the order, over every
+            # finite point of the full range (an order where the two engines
+            # agree bitwise has lg(0) = -inf and cannot be drawn at all)
             for mask, colour, slope in ((even, C_RE, slopes[case][0]),
                                         (~even, C_IM, slopes[case][1])):
                 nn, yy = n[mask], y[mask]
-                good = np.isfinite(yy) & (yy > -14.0)
+                good = np.isfinite(yy)
                 if good.sum() < 3:
                     continue
                 b, a = np.polyfit(nn[good], yy[good], 1)
-                seg = np.array([nn[good].min(), nn[good].max()])
+                seg = np.array([nn.min(), nn.max()])
                 ax.plot(seg, a + b * seg, ls = "--", lw = 1.1, alpha = 0.6,
                         color = colour)
                 slope.append(b)
@@ -157,16 +158,15 @@ with PdfPages(args.out) as pdf:
         ax.tick_params(direction = "in", which = "both", top = True,
                        right = True)
         ax.set_xlim(1, nmax)
-        ax.set_xticks(range(1, nmax + 1, max(1, round(nmax / 6))))
+        ax.set_xticks(range(1, nmax + 1, 7))
     for ax in axs[-1, :]:
         ax.set_xlabel("Moment order")
     for ax in axs[:, 1]:
         ax.set_ylabel(r"Relative error ($\lg$)", rotation = 270, labelpad = 15)
         ax.yaxis.set_label_position("right")
         GridPlt._pin_ylabel(ax, "right")
-    step = 3 if (y_hi - y_lo) > 9 else 1
     for ax in axs.ravel():
-        ax.set_yticks(np.arange(np.ceil(y_lo), y_hi + 0.5, step))
+        ax.set_yticks([1, -6, -11, -16, -21])
     pdf.savefig(fig)
     plt.close(fig)
 
