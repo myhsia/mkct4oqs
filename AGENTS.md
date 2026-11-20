@@ -905,18 +905,36 @@ written out as `\includegraphics[…, page = n]{…}`; the page maps are the one
 scenario, pages 2--3 for the quadratic one). **Every comparison frame carries the legend bar** as its
 first line, then its bodies: a scenario pair is a `figure` with two `minipage`s at
 `.48\linewidth`, and the physics of the pairing — not a description of the legend — goes into the
-`\caption`. References are **not** collected at the end: each frame that uses one ends with
-`\refline{…}`, a gray `\scriptsize` line pinned to the bottom by `\vfill`, one entry per line
-(`\refline{\refA\\\refB}`), and the short form it names comes from a `\newcommand` block at the top
-of the preamble whose comment gives the `reference.bib` key it transcribes (so a changed reference
-is a one-line edit and the mapping is auditable). **Every author is written out — `et al.` is never
-used**, and initials precede the surname (`W.~Liu, Y.~Su, Y.~Wang, and W.~Dou`; a hyphenated given
-name keeps its hyphen, `R.-H.~Bi`), because most of the cited work is this group's own.
+`\caption`. **Vertical distribution is explicit:** `\vspread` (`\par\vskip0pt plus 1filll` — the
+definition the deck ships) stands before the first element of a frame, between each pair of top-level
+elements, and after the last.  The one exception is a frame whose last element is `\refline`: no
+`\vspread` goes after it, or the trailing glue lifts the line off the bottom (measured: 4.4 pt).
 
-The deck runs no BibTeX pass and sets no `bibsource`. The three solver references sit at the foot of
-*Do the Two Evaluations Agree?*, a `columns[onlytextwidth]` frame with the figure on the left and the
-agreement, the metric and the references on the right. A `\footnote` is not used: inside a block
-beamer typesets its text inside the block.
+**Centre with the environment, not with `\centering`:** a table, a tikzpicture or a figure block at
+frame level sits in `\begin{center} … \end{center}`, while `\centering` stays where it belongs —
+inside `figure`, `minipage`, `column` and `tikzpicture`.  A results frame is one block:
+`\begin{center}`, the two `minipage`s of the pairing, then `\par\vskip2pt` and
+`\captionof{figure}{…}` *inside* the same `center`, so the caption cannot drift away from its figure
+and the block takes part in the frame's `\vspread` glue.  A real `figure` float is avoided there: it
+is placed by the float mechanism and the surrounding glue then has no effect.
+
+References are **not** collected at the end.  Each frame that uses one ends with
+`\refline{…}` — `\par\vspread` followed by a gray `\scriptsize` block, entries one per line
+(`\refline{\refA\\\refB}`) — so every reference block ends on the same baseline, `y = 270.84` pt on
+the 16:10 page (measured with `mutool draw -F stext`; the footline text starts at 276.3), and a
+multi-entry one grows upward.  The short form each line names comes from a `\newcommand` block at the
+top of the preamble whose comment gives the `reference.bib` key it transcribes, so a changed
+reference is a one-line edit and the mapping is auditable.  **Every author is written out — `et al.`
+is never used**, and initials precede the surname (`W.~Liu, Y.~Su, Y.~Wang, and W.~Dou`; a hyphenated
+given name keeps its hyphen, `R.-H.~Bi`), because most of the cited work is this group's own.
+
+The deck runs no BibTeX pass and sets no `bibsource`. The solver references ride on the pages that
+plot them, not on a methods page: HEOM and FSSH at the foot of *The Reference Scenario* (HEOM in
+black on the left, surface hopping dashed on the right) and the extended DEOM at the foot of
+*Linear--Quadratic Coupling*, whose legend bar already reads `extDEOM`. *Do the Two Evaluations
+Agree?* carries the moment engines only — the ε_n definition, the cases that agree, the empty
+quantum-anharmonic panel — plus the one metric sentence, and no reference at all. A `\footnote` is
+not used: inside a block beamer typesets its text inside the block.
 
 **The talk moves with the manuscript (red rule).** Any change the manuscript records — a parameter,
 a case, a claim, a trend, a number, a figure or its page map, the theory chain — is carried into
