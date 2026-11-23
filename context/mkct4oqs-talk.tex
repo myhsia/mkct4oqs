@@ -11,14 +11,14 @@
 }
 \hypersetup{pdfauthor = {Mingyu Xia}}
 \expandafter \def\csname westlake@lbadge\endcsname {westlake-badge-en.pdf}
-\usepackage{microtype, bm, mathtools, fixdif, derivative, physics3, array,
-            booktabs, siunitx, caption, multicol}
-\captionsetup{font = small}
+\usepackage{microtype, bm, mathtools, fixdif, derivative, physics3,
+            booktabs, caption}
+\captionsetup{font = small, justification   = raggedright,
+                            singlelinecheck = false}
 \usetikzlibrary{arrows.meta, calc, positioning, decorations.pathmorphing}
 \tikzset{> = Stealth}
 \usephxmodu{ab, ab.braket, operator}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
-\DeclareSIUnit \bohr {bohr}
 % The talk cites on the page that uses a reference, not in a list at the end, so
 % every entry is a short form transcribed from context/reference.bib and set at
 % the foot of the frame.  No author is abbreviated: these are the group's own
@@ -1282,17 +1282,16 @@
   \begin{columns}[T]
     \begin{column}{.46\linewidth}
       \begin{block}{Products}
-        \[
-          \begin{aligned}
-            \ab[\hat\sigma_x,\hat\phi_0] & = \hat\phi_2 - \hat\phi_1,\\
-            \ab[\hat\sigma_x,\hat\phi_1] & = \hat\phi_3 - \hat\phi_0,\\
-            \ab[\hat\sigma_x,\hat\phi_2] & = \hat\phi_0 - \hat\phi_3,\\
-            \ab[\hat\sigma_x,\hat\phi_3] & = \hat\phi_1 - \hat\phi_2,\\
-            \ab[\hat\sigma_z,\hat\phi_0] & = \ab[\hat\sigma_z,\hat\phi_3] = 0,\\
-            \ab[\hat\sigma_z,\hat\phi_1] & = 2\hat\phi_1,\\
-            \ab[\hat\sigma_z,\hat\phi_2] & = -2\hat\phi_2 .
-          \end{aligned}
-        \]
+        \begin{alignat*}{2}
+          \ab*[\hat\sigma_x, \hat\phi_0] & =   \hat\phi_2 - \hat\phi_1, & \quad
+          \ab*[\hat\sigma_x, \hat\phi_3] & =   \hat\phi_1 - \hat\phi_2,\\
+          \ab*[\hat\sigma_x, \hat\phi_1] & =   \hat\phi_3 - \hat\phi_0, & \quad
+          \ab*[\hat\sigma_x, \hat\phi_2] & =   \hat\phi_0 - \hat\phi_3,\\
+          \ab*[\hat\sigma_z, \hat\phi_1] & =  2\hat\phi_1,              & \quad
+          \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,\\
+          \ab*[\hat\sigma_z, \hat\phi_0] & =  0,                        & \quad
+          \ab*[\hat\sigma_z, \hat\phi_3] & =  0,
+        \end{alignat*}
       \end{block}
     \end{column}
     \begin{column}{.5\linewidth}
