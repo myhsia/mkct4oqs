@@ -637,6 +637,17 @@ available moments cannot supply.  That is why the fitted denominator, which plac
 complex plane where the decay lives, remains the production method — and why the published `N ~ 8`
 claim is a *frequency-domain*, narrow-band statement (`Delta / omega_D = 20`), not a time-domain one.
 
+**The basis does not change the fraction — the truncation does.**  The chain (Lanczos) representation
+of the bath is unitarily equivalent to the star, and measured on a 12-mode Ohmic bath the chain
+reproduces the star's correlation moments to `1.7e-15` (`star_to_chain` + `chain_weights`).  So the
+dressed/product basis and the chain basis give the *same* `alpha, beta` wherever both apply; what
+differs is the knob that truncates them.  The product basis truncates by total degree, which is the
+documented degree wall (43 % at the reference coupling); the chain truncates by the mode or bond
+count, and its Gram is tridiagonal — which is why the Hilbert-Schmidt metric route died
+(`cond(S) 3e8` to `7e16`) while the chain does not.  The measurement that would settle the chain's
+advantage is the finite-temperature LPTN/TDVP propagation, which is not built; at the moment the
+honest statement is that the chain is the better *architecture* and the same fraction.
+
 **The matrix case needs one more thing.**  Only a diagonal element is an autocorrelation; a cross
 element's moment sequence carries no positive measure (measured: `beta_1 < 0`, flagged `-1` by
 `jf_from_moments`), and the 4x4 moment matrices are real but not symmetric after the rotation
