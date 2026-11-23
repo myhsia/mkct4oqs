@@ -73,6 +73,17 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
+            # The maximum-entropy prior: its own check, and the moment algebra it
+            # borrows from the frequency-variable fraction.
+            prior:
+              - "source/check_prior.py"
+              - "source/prior_scan.py"
+              - "source/library/mkct_prior/**"
+              - "source/library/mkct_cdfit/jfraction.py"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
             # The imports of check_cayley.py: the Cayley algebra, the moment
             # engines it exercises (block_sp, dressed, mps, chain) and qutils.
             cayley:
