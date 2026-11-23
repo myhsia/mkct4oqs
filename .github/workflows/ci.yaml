@@ -60,10 +60,12 @@ jobs:
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
             # The imports of check_cdfit.py: the common-denominator family, the
-            # production Padé algebra it reuses, and the matrix GQME engine.
+            # frequency-variable J-fraction and the Cayley algebra it builds on,
+            # the production Padé algebra it reuses, and the matrix GQME engine.
             cdfit:
               - "source/check_cdfit.py"
               - "source/library/mkct_cdfit/**"
+              - "source/library/mkct_cayley/**"
               - "source/library/mkct_pade/**"
               - "source/library/qutils.py"
               - "source/environment.yaml"
@@ -196,11 +198,11 @@ jobs:
       - name: Set up the mkct environment
         uses: ./.github/actions/mkct-env
 
-      - name: Common-denominator checks
+      - name: Continued-fraction and common-denominator checks
         working-directory: source
         run: |
           conda activate mkct
-          python check_cdfit.py --unit --engine
+          python check_cdfit.py --unit --engine --jfraction
 
   cayley:
     name: Cayley algebra and dressed hierarchy

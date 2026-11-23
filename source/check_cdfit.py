@@ -12,8 +12,14 @@ Modes:
   ``deriv_Kn_recursive`` (whose last coefficient is deliberately not normalised),
   ``K(0) = Omega_2 - Omega_1**2``, the Pade equations on the fitted denominator,
   and the growth/terminator read-out.
+- ``--jfraction``: the Jacobi continued fraction in the frequency variable — the
+  moment rotation ``nu_n = (-i)^n Omega_n`` (which makes the sequence real), the
+  Hull-and-nodes recovery of a synthetic three-point measure, the positivity of
+  every ``beta_n``, the guarded Hankel (``eigvalsh`` is refused on the unrotated,
+  complex-symmetric matrix), and the kernel's ``K(0) = -beta_1``.
 - ``--prefix NAME``: archive integrity and the HEOM error for a config's
-  moments, through the production convolution engine.
+  moments, through the production convolution engine, plus the rotation defect
+  and the quadrature level count of the archived sequence.
 
 Run from ``./source`` with the ``mkct`` environment active.
 """
@@ -32,6 +38,9 @@ from mkct_cdfit.fraction import (active, build_fraction, choose_degree,
                               elementwise_kernel, fit_denominator,
                               fraction_from_moments, growth, kernel_series,
                               pade_denominator, terminator, window_samples)
+from mkct_cdfit.jfraction import (coefficients, frequency_moments, gauss_rule,
+                                  hankel_eigenvalues, jf_from_moments,
+                                  lanczos_coefficients, real_defect)
 from mkct_pade.core import (deriv_Kn_recursive, get_Kn_initial,
                             tilde_Omega_from_Omega_recursive)
 
@@ -185,6 +194,99 @@ def unit_checks(rep: Report):
               rows == [1, 2], f"rows {rows}, cols {cols}")
 
 
+# %% ------------------------------------------------------- J-fraction checks
+#: The synthetic spectral measure of the J-fraction check: three nodes, positive
+#: weights, so the moment sequence is Stieltjes by construction.
+UNIT_NODES = np.array([-1.50, 0.40, 2.20])
+UNIT_WEIGHTS = np.array([0.20, 0.50, 0.30])
+
+
+def unit_measure(n: int) -> np.ndarray:
+    """``nu_0 .. nu_n`` of the synthetic positive measure."""
+    return np.array([float(np.sum(UNIT_WEIGHTS * UNIT_NODES ** k))
+                     for k in range(n + 1)])
+
+
+def _raises(fn, *args, **kwargs) -> bool:
+    """True when ``fn`` refuses its arguments with ``ValueError``."""
+    try:
+        fn(*args, **kwargs)
+    except ValueError:
+        return True
+    return False
+
+
+def jfraction_checks(rep: Report):
+    """The frequency rotation, the Gauss rule, and the guarded Hankel."""
+    nu = unit_measure(7)
+    om = (1j ** np.arange(1, nu.size)) * nu[1:]
+
+    rep.close("the rotation makes the archived convention real",
+              real_defect(frequency_moments(om)), 1e-12,
+              "max|Im nu| / max|nu|")
+    rep.check("the unrotated Hankel is refused as non-Hermitian",
+              _raises(hankel_eigenvalues, om),
+              "H is complex symmetric, so eigvalsh is not applicable")
+    rep.close("the rotated Hankel is positive semidefinite",
+              -float(hankel_eigenvalues(frequency_moments(om)).min()), 1e-12,
+              "min eigenvalue, normalised by max|H|")
+
+    alpha, beta, _ = coefficients(frequency_moments(om), 4)
+    rep.check("every beta is real and positive",
+              bool(np.all(beta[1:].imag == 0) and np.all(beta[1:].real > 0)),
+              "beta_1..beta_4 = " + np.array2string(beta[1:].real, precision = 4))
+
+    nodes, weights = gauss_rule(alpha, beta, 3)
+    order = np.argsort(nodes)
+    rep.close("the three-point Gauss rule recovers the synthetic nodes",
+              float(np.abs(nodes[order] - UNIT_NODES).max()), 1e-10)
+    rep.close("the Gauss weights are the synthetic weights",
+              float(np.abs(weights[order] - UNIT_WEIGHTS).max()), 1e-10)
+    rep.close("the rule integrates the measure to its own moments",
+              float(np.abs(np.array([np.sum(weights * nodes ** k)
+                                     for k in range(6)]) - nu[:6]).max()),
+              1e-12, "n = 0..5")
+
+    frac = jf_from_moments(om, kernel = True)
+    k0 = om[1] - om[0] ** 2
+    rep.close("the kernel's rule carries K(0) = Omega_2 - Omega_1**2",
+              abs(complex(frac.weights[0, 0].sum()) - k0) / abs(k0), 1e-10,
+              f"K(0) = {k0.real:+.6f}")
+
+    # a cross element is not an autocorrelation: its sequence carries no positive
+    # measure, and the builder must flag it instead of fitting it
+    grid = np.zeros((7, 2, 2), np.complex128)
+    grid[:, 0, 0] = grid[:, 1, 1] = om
+    grid[:, 0, 1] = grid[:, 1, 0] = (1j ** np.arange(1, 8)) * np.cos(np.arange(1, 8))
+    built = jf_from_moments(grid, kernel = False)
+    levels = built.state["levels_per_element"]
+    rep.check("a cross element with no positive measure is flagged, not fitted",
+              levels[0][1] == -1 and levels[0][0] >= 2,
+              f"levels per element {levels[0]}")
+
+    # the same coefficients from the vectors: exact on the same sequence, and it
+    # terminates at the atom count where the moment route runs out of precision
+    rng = np.random.default_rng(11)
+    freqs = np.sort(rng.uniform(-4.0, 4.0, 6))
+    weights = rng.uniform(0.1, 1.0, 6)
+    weights = weights / weights.sum()
+    mat = np.diag(freqs).astype(np.complex128)
+    a_v, b_v = lanczos_coefficients(mat, weights.astype(np.complex128),
+                                    np.ones(6, dtype = np.complex128), 6)
+    nu_m = np.array([float(np.sum(weights * freqs ** k)) for k in range(11)])
+    a_m, b_m, _ = coefficients(nu_m, 5)
+    scale_m = float(np.abs(b_m[1:]).max())
+    rep.close("the vector recursion reproduces the moment coefficients",
+              float(np.abs(a_v[:a_m.size] - a_m).max()
+                    + np.abs(b_v[1:b_m.size] - b_m[1:]).max()) / scale_m,
+              1e-10, "alpha_0..4 and beta_1..4")
+    rep.close("the vector recursion terminates at the atom count (beta_6 = 0)",
+              abs(b_v[6]) / scale_m, 1e-12, f"{freqs.size} atoms, levels = 6")
+    rep.check("every vector-recursion beta is positive",
+              bool(np.all(b_v[1:6].real > 0)),
+              "beta_1..5 = " + np.array2string(b_v[1:6].real, precision = 4))
+
+
 # %% -------------------------------------------------------------- engine checks
 def engine_checks(rep: Report):
     """The moment algebra and the construction on a moment sequence."""
@@ -277,6 +379,13 @@ def prefix_checks(rep: Report, prefix: str, method: str = "block_sp",
               100.0 * mre._corrmat_error(corr, ref), 1e3,
               f"degree {frac.degree}, converged {frac.state.get('converged')}")
 
+    scl = load_moments(directory + moments_filename(method, "scalar"))["qhm"]
+    jf = jf_from_moments(scl[:mom.shape[0]], kernel = False)
+    rep.close(f"{prefix}/qhm: the archived sequence is real after the rotation",
+              jf.state["real_defect"], 1e-12)
+    rep.check(f"{prefix}/qhm: the J-fraction supplies quadrature levels",
+              jf.levels >= 3, f"{jf.levels} nodes on the scalar projection")
+
 
 # %% ------------------------------------------------------------------- entry
 def main(argv = None) -> int:
@@ -286,6 +395,9 @@ def main(argv = None) -> int:
                         help = "run the synthetic common-denominator checks")
     parser.add_argument("--engine", action = "store_true",
                         help = "run the moment-algebra and construction checks")
+    parser.add_argument("--jfraction", action = "store_true",
+                        help = "run the continued-fraction checks: rotation, "
+                               "Gauss rule, positivity, guarded Hankel")
     parser.add_argument("--prefix", type = str, default = None,
                         help = "validate a config's moments against HEOM")
     parser.add_argument("-method", type = str, default = "block_sp",
@@ -294,14 +406,17 @@ def main(argv = None) -> int:
                         help = "CF depth: consume the first N moments "
                                "(default: the whole archive)")
     args = parser.parse_args(argv)
-    if not (args.unit or args.engine or args.prefix):
-        parser.error("nothing to do: pass --unit, --engine and/or --prefix")
+    if not (args.unit or args.engine or args.jfraction or args.prefix):
+        parser.error("nothing to do: pass --unit, --engine, --jfraction "
+                     "and/or --prefix")
 
     rep = Report()
     if args.unit:
         unit_checks(rep)
     if args.engine:
         engine_checks(rep)
+    if args.jfraction:
+        jfraction_checks(rep)
     if args.prefix is not None:
         prefix_checks(rep, args.prefix, method = args.method, nmax = args.nmax)
     print(f"\n{len(rep.rows) - len(rep.failed)} / {len(rep.rows)} checks passed")

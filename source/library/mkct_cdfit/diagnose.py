@@ -26,12 +26,16 @@ The seven findings it records, and the reason each one matters:
 6. Two defects in the production path: the last Taylor coefficient of
    ``deriv_Kn_recursive`` is not divided by its factorial, and the matrix
    ``conv_domain = 'frequency'`` route is unusable.
-7. The moment sequence is **not Stieltjes**: the J-fraction's convergents carry
-   poles in *both* half planes, in the scalar projection as well as the matrix
-   one, and the right-half-plane count grows with the depth.  A Stieltjes
-   sequence would keep them on the negative real axis, so there is no Herglotz
-   tail terminator to appeal to and no t-domain evaluation of the truncated
-   resolvent that can decay.
+7. The sequence's **class**: in the frequency variable (``nu_n = (-i)^n Omega_n``,
+   real by construction) the moment Hankel is Hermitian positive semidefinite and
+   every ``beta_n`` is real and positive, so the moment sequence *is* Stieltjes and
+   the continued fraction is available.  The earlier "not Stieltjes, so no
+   terminator exists" verdict came from ``np.linalg.eigvalsh`` on the *unrotated*
+   Hankel, which is complex symmetric (``H = H^T``) and therefore outside that
+   routine's contract, and from reading the poles in ``s`` instead of in the
+   frequency.  What does limit the route is the conditioning of the
+   moment-to-recurrence map, which the same finding now measures as the number of
+   levels the archived precision supports.
 
 The article's coefficient recursion (``Delta_n``) is also evaluated, in
 extended precision and in double precision, to show where it stops being usable
@@ -63,6 +67,10 @@ from mkct_pade.core import (deriv_Kn_recursive, get_Kn_initial,     # noqa: E402
                             tilde_Omega_from_Omega_recursive)
 from mkct_pade.mkct_solver import MKCT_solver                       # noqa: E402
 from mkct_cdfit.solver import _cf_coeffs                               # noqa: E402
+from mkct_cdfit.jfraction import (coefficients, frequency_moments,     # noqa: E402
+                                  gauss_rule, hankel_eigenvalues,
+                                  moment_hankel, real_defect,
+                                  usable_levels)
 import mre                                                          # noqa: E402
 
 DT, TF_FACTOR = 1e-2, 20.0
@@ -387,39 +395,33 @@ def report(prefix: str, case: str, method: str = "block_sp") -> None:
           " matrices; every driver passes 'time' explicitly")
     print()
 
-    # --- 7. function class: the moment sequence is not Stieltjes ---------
-    print("7. function class: the J-fraction's poles in both half planes")
-    print("      depth   scalar RHP/total   matrix RHP/total   max Re lambda"
-          " (scalar / matrix)")
-    for n_depth in probed:
-        lam_s = np.linalg.eigvals(hierarchy(mom_scl, n_depth)[0])
-        lam_m = np.linalg.eigvals(hierarchy(mom_mat, n_depth)[0])
-        print(f"   {n_depth:5d}   "
-              f"{int(np.sum(lam_s.real > 0)):3d} / {lam_s.size:3d}"
-              f"          {int(np.sum(lam_m.real > 0)):3d} / {lam_m.size:3d}"
-              f"          {lam_s.real.max():+7.3f} / {lam_m.real.max():+7.3f}")
-    for name, seq in (("scalar", mom_scl), ("matrix", mom_mat)):
-        blocks = seq[:2 * (seq.shape[0] // 2)]
-        size = blocks.shape[0] // 2
-        if seq.ndim == 1:
-            hankel = np.array([[blocks[i + j] for j in range(size)]
-                               for i in range(size)])
-        else:
-            hankel = np.block([[blocks[i + j] for j in range(size)]
-                               for i in range(size)])
-        scale_h = np.abs(hankel).max()
-        eigs = np.linalg.eigvalsh(hankel / scale_h)
-        print(f"   {name:6s} Hankel {size}x{size}: min eig {eigs.min():+.3e},"
-              f" {int(np.sum(eigs < -1e-10))} of {eigs.size} negative")
-    print("   -> a positive (Stieltjes/Herglotz) sequence has a positive-semidefinite"
-          " moment Hankel and keeps every convergent pole on the negative real"
-          " axis.  Neither projection has that here: the Hankel is indefinite and"
-          " both hierarchies carry right-half-plane poles whose count grows with"
-          " the depth, so the truncated resolvent is not a Herglotz function.")
-    print("   -> no tail terminator can restore the class, and no t-domain"
-          " evaluation of that object decays: measured 5.45 % at best with the"
-          " stable half kept, 1e187 in max|K| without it, and 4.37 % with a"
-          " modelled - but still non-Herglotz - tail.")
+    # --- 7. function class: positive in the frequency variable ------------
+    print("7. function class: Stieltjes in the frequency variable, "
+          "conditioning-limited")
+    for name, seq in (("scalar", mom_scl), ("matrix", mom_mat[:, 0, 0])):
+        nu = frequency_moments(seq)
+        h_om = moment_hankel(seq)
+        sym = np.linalg.norm(h_om - h_om.T) / np.linalg.norm(h_om)
+        eigs = hankel_eigenvalues(nu)
+        alpha, beta, _ = coefficients(nu, nu.shape[0] // 2)
+        n_use = usable_levels(alpha, beta)
+        print(f"   {name:6s} rotation defect {real_defect(nu):.1e};  unrotated "
+              f"Hankel is complex symmetric, ||H - H^T||/||H|| = {sym:.1e}")
+        print(f"          rotated Hankel: min eig {eigs.min():+.3e}, "
+              f"{int(np.count_nonzero(np.less(eigs, -1e-10)))}/{eigs.size} "
+              f"negative;  beta > 0 for {n_use}/{max(alpha.size - 1, 1)} levels "
+              f"({nu.shape[0] - 1} moments)")
+        nodes, _ = gauss_rule(alpha, beta, max(n_use, 1))
+        print(f"          spectral nodes span {nodes.min():+.2f} .. "
+              f"{nodes.max():+.2f}; the poles are s = i*node, so Re s = 0 by "
+              f"construction")
+    print("   -> Omega_n = i^n R_n with R_n real, so the sequence belongs to a")
+    print("      positive measure on the real frequency axis: the J-fraction exists,")
+    print("      every truncation keeps the class, and a terminator is legitimate.")
+    print("      What limits it is conditioning, i.e. the level count above: the")
+    print("      moment-to-recurrence map loses digits like the moment problem does.")
+    print("      The earlier verdict read eigvalsh of the unrotated (complex")
+    print("      symmetric) Hankel and the poles in s instead of in n*omega.")
     print()
 
 
