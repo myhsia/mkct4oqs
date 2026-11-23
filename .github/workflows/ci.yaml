@@ -34,6 +34,7 @@ jobs:
       config: ${{ steps.filter.outputs.config }}
       cayley: ${{ steps.filter.outputs.cayley }}
       cdfit: ${{ steps.filter.outputs.cdfit }}
+      prior: ${{ steps.filter.outputs.prior }}
       need_env: ${{ steps.need.outputs.need_env }}
     steps:
       - name: Checkout repository
@@ -92,7 +93,8 @@ jobs:
           # or `cayley` would be skipped through its `build_env` dependency.
           if [ "${{ steps.filter.outputs.config }}" = "true" ] \
             || [ "${{ steps.filter.outputs.cayley }}" = "true" ] \
-            || [ "${{ steps.filter.outputs.cdfit }}" = "true" ]; then
+            || [ "${{ steps.filter.outputs.cdfit }}" = "true" ] \
+            || [ "${{ steps.filter.outputs.prior }}" = "true" ]; then
             echo "need_env=true" >> "$GITHUB_OUTPUT"
           else
             echo "need_env=false" >> "$GITHUB_OUTPUT"
@@ -203,6 +205,28 @@ jobs:
         run: |
           conda activate mkct
           python check_cdfit.py --unit --engine --jfraction
+
+  prior:
+    name: Maximum-entropy prior
+    needs: [changes, build_env]
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.prior == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
+
+      - name: Maximum-entropy checks
+        working-directory: source
+        run: |
+          conda activate mkct
+          python check_prior.py --unit
 
   cayley:
     name: Cayley algebra and dressed hierarchy

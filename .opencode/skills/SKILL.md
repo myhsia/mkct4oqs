@@ -681,6 +681,48 @@ element's moment sequence carries no positive measure (measured: `beta_1 < 0`, f
 (`16.6 %` on the reference scenario).  A matrix-valued fraction needs the Hermitian (doubled/Kubo)
 basis, which is the dressed or chain representation, not the present moment basis.
 
+### 11c. The prior spread: what the moments do not determine
+
+Every moment-based reconstruction is an extrapolation from the first `N` derivatives at one point,
+so every method is a **prior**.  Padé asks for a rational function of a type `(m, n)` that has to be
+scanned; the J-fraction asks for a discrete positive measure on the real axis, which cannot decay; the
+maximum-entropy prior (`library/mkct_prior/`) asks for the least committal density on a band,
+`rho = Z**-1 exp(-sum lam_n (omega/W)**n)`, which is unique, positive, continuous and convex to
+solve.
+
+Measured on one object with one metric (`prior_scan.py`: the relative L2 of the scalar
+autocorrelation over the window, three configs):
+
+| completion (same moments) | A-base_line | E-fast_bath | CF-verification |
+|---|---:|---:|---:|
+| diagonal Padé `[L/L]` | 3.9e3 | 2.2e3 | 5.5e3 |
+| Jacobi fraction | 415 | 456 | 318 |
+| fraction + constant tail | 50.2 | 74.7 | 135 |
+| maximum entropy | 45.9 | 76.4 | 42.4 |
+| one-knob Padé, *hindsight* best `(L, M)` | 33.2 `(14, 11)` | 66.5 `(15, 10)` | 42.4 `(15, 10)` |
+
+Three statements follow, and they are the point:
+
+- **The priors cluster at `33`-`76 %`.**  Maximum entropy is the best *self-selecting* one (it needs no
+  ladder), and it is the only one that is positive by construction; but it does not beat the
+  hindsight-selected Padé, and the terminator'd fraction is its equal.
+- **The knob does not converge past four constraints.**  The MaxEnt ladder is `93.5, 45.3, 45.2,
+  45.4, 45.8, 45.9 %` at `N = 6, 10, 14, 18, 22, 25`: all the information is in the first few
+  constraints, and the rest does not refine the curve.  A knob with no trend is a tuning parameter,
+  and that is the honest description.
+- **The `0.600 %` of the fitted method is not comparable to these numbers**: it is the *matrix*
+  Frobenius metric through the GQME march, while the table is the scalar curve.  What the table does
+  establish is that no *self-selecting* completion of these moments reaches one percent, which
+  explains why the fitted denominator — which places its poles from window samples — was necessary
+  and why the Padé needed two knobs and a scan.
+
+An implementation note worth keeping: the maximum-entropy exponent must be written in the **scaled**
+power `(omega/W)**n`.  The raw monomial reaches `W**N` and the moment-orthonormal polynomials explode
+at the band edge; with either, the Newton diverges near `N ~ 10` (measured residuals `1e1` to `1e4`).
+With the scaled power the Gaussian is recovered to `4.7e-14` and the archive solves converge to
+`1e-5`.  The band is a domain, not a resolution: widening it from `W = 6` to `W = 20` moves the
+density by `3.6e-7` in L1.
+
 
 
 ## Conventions

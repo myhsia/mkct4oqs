@@ -100,6 +100,20 @@ scripts in `./source`:
   eleven scenarios and 318 % on `CF-verification` without a terminator, 7-137 % with the constant
   tail, non-monotone, because a finite Gauss rule of a positive
   measure cannot represent the decay the Padé poles do.
+- `prior_scan.py` — the **prior spread**: four completions of the same scalar
+  moment sequence, one metric (the relative L2 of the autocorrelation over
+  `[0, tf]`): the diagonal `[L/L]` Padé, the Jacobi fraction (no terminator), the
+  fraction with the constant-tail terminator, and maximum entropy.  It also sweeps
+  the one-knob Padé family (denominator degree `L`, numerator `N-1-L`) and the
+  MaxEnt ladder.  Writes `output/prior_scan.{json,md}`.  Measured: the one-knob
+  priors land at `42`-`76 %` and the *hindsight-selected* Padé at `33`-`66 %`, i.e.
+  the moment set does not determine this curve to better than about thirty percent
+  — which is why the fitted denominator, which places its poles from window data,
+  is the production method, and why the Padé needed a two-parameter scan.
+- `check_prior.py` — maximum-entropy regressions: `--unit` (the Gaussian as the
+  maximum-entropy density of its own moments, the moment residual, the mass, the
+  positivity, and the band-as-domain test) and `--prefix NAME` (the solve on an
+  archive, with its residual, band and HEOM error).
 - `check_cdfit.py` — CF regressions: `--unit` (a synthetic common-denominator matrix kernel with three
   poles and a quadratic numerator: the Pade denominator recovers the poles, a degree one short does
   not, the vector fit recovers the common pole set, the shared denominator reproduces the kernel and
@@ -377,6 +391,20 @@ Library in `./source/library`:
   `rho = -Im F(omega + i eta)/pi` is continuous and the curve decays.  A cross element's moment
   sequence carries no positive measure, so it is flagged (`-1`) rather than fitted; the
   matrix-valued (block) fraction needs the Hermitian doubled basis and is not built.
+- `mkct_prior/` — the **maximum-entropy prior** for the one-knob pipeline
+  (moments → correlation → GQME).  `maxent.py` holds `band` (the domain
+  `max(WIDTH*sqrt(nu_2), Gauss-node span)`, a converged parameter, not a resolution),
+  `density` (the entropy maximum `rho = Z**-1 exp(-sum lam_n (omega/W)**n)` on
+  `[-W, W]`, dual minimised by Newton with the constraints added one at a time),
+  `correlation` (`C(tau) = int rho exp(i omega tau)`, through
+  `mkct_cdfit.jfraction.evaluate`) and their diagnostics.  The exponent's basis is
+  the *scaled* power `(omega/W)**n` — bounded by one on the band — because the raw
+  monomial reaches `W**N` and the moment-orthonormal polynomials explode at the band
+  edge, both of which make the Newton diverge near `N ~ 10`.  Both knobs are
+  convergence parameters: `N` is the moments consumed, `W` is a domain whose error
+  saturates (measured: `3.6e-7` L1 between `W = 6` and `W = 20`).  Closed-form gate:
+  a Gaussian is the maximum-entropy density of its own moments, recovered to
+  `4.7e-14`.
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
