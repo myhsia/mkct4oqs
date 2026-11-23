@@ -93,9 +93,12 @@ scripts in `./source`:
   autocorrelation (`corrmat.observables`, the canonical contraction).  `E` is the relative L2 error
   of the curve in percent over `[0, tf]` — a **curve** metric, not the matrix Frobenius error of
   `cdfit_scan.py`, so the two are comparable only on the same curve.  Writes
-  `output/jf_scan.{json,md}` (`{prefix: [{N_mom, E, N_quad, levels, real_defect, tf}]}`).  The
-  measured result is why the fitted denominator stays the production method: 264-505 % over the eleven
-  scenarios and 318 % on `CF-verification`, non-monotone, because a finite Gauss rule of a positive
+  `output/jf_scan.{json,md}` (`{prefix: [{N_mom, E, N_quad, levels, real_defect, tf}]}`) plus
+  `output/jf_scan_terminated.json` (the full-depth curve rebuilt from the terminated density, with
+  its mass and the smallest density on the grid, which must not be negative).  The
+  measured result is why the fitted denominator stays the production method: 264-505 % over the
+  eleven scenarios and 318 % on `CF-verification` without a terminator, 7-137 % with the constant
+  tail, non-monotone, because a finite Gauss rule of a positive
   measure cannot represent the decay the Padé poles do.
 - `check_cdfit.py` — CF regressions: `--unit` (a synthetic common-denominator matrix kernel with three
   poles and a quadratic numerator: the Pade denominator recovers the poles, a degree one short does
@@ -368,9 +371,12 @@ Library in `./source/library`:
   **refuses** a non-Hermitian Hankel: the unrotated one is complex symmetric and `eigvalsh` on it
   is invalid), `jf_from_moments` (the `JFrac` object the march consumes, one rule per element) and
   `lanczos_coefficients` (the same coefficients from a two-sided vector recursion instead of the
-  moment matrix, which is where they are stable).  A cross element's moment sequence carries no
-  positive measure, so it is flagged (`-1`) rather than fitted; the matrix-valued (block) fraction
-  needs the Hermitian doubled basis and is not built.
+  moment matrix, which is where they are stable), and the **terminator**
+  (`terminator_ladder`, `spectral_density`): the ladder extended past the last measured level by a
+  constant tail, whose fraction has a square-root branch point instead of poles, so the density
+  `rho = -Im F(omega + i eta)/pi` is continuous and the curve decays.  A cross element's moment
+  sequence carries no positive measure, so it is flagged (`-1`) rather than fitted; the
+  matrix-valued (block) fraction needs the Hermitian doubled basis and is not built.
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
@@ -561,8 +567,14 @@ Library in `./source/library`:
   quadrature levels survive the moment-to-recurrence map, and a finite Gauss rule of a positive
   measure reproduces `C(t)` at short times but cannot represent the decay (measured `jf_scan.py`:
   264-505 % on the scalar autocorrelation over the eleven scenarios and `318 %` on
-  `CF-verification`, non-monotone in the depth).  See the bullet on
-  `library/mkct_cdfit/jfraction.py` below.
+  `CF-verification`, non-monotone in the depth).  The **terminator is the missing piece and it
+  works**: extending the ladder past the last measured level by a constant tail turns the tail's
+  poles into a square-root cut, the density becomes continuous, and the same curve drops to
+  7-137 % (`A-base_line` 51.6, `B-slow_system` 10.9, `C-no_bias` 7.2, `J-strong_coupling` 15.5,
+  `CF-verification` 135) with `int rho = 0.9997` and `rho >= 0` on eleven of twelve scenarios; the
+  twelfth (`K-linear_quad`, two levels) flags itself with `min rho = -7e-3` rather than pretending.
+  Still not the fitted denominator's `0.600 %`, but the best the fraction has, and it shows the
+  class permits a terminator.  See the bullet on `library/mkct_cdfit/jfraction.py` below.
   Five things are load-bearing:
   the denominator must be the **long** one (the good pairs are `14/9` at 25 moments and `12/6` at
   20; the opposite regime, forced by "the numerator eats the rest of the series" for small degrees,

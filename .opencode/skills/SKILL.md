@@ -628,14 +628,41 @@ On a six-atom measure it reproduces `coefficients`' `alpha` and `beta` to `3e-14
 the moments can supply and keeps returning positive `beta` past the point where the moment route
 stops.  So the moment-only wall is the moment matrix, not the continued fraction.
 
-**What the fraction cannot do is decay.**  A finite Gauss rule of a positive measure is a sum of
-undamped oscillators; the physical `C(t)` decays because its measure is absolutely continuous over an
-unbounded band, and that decay appears only as the node count grows.  On the dressed hierarchy with a
-4-mode bath the rule matches the direct propagation at `t = 0.5` to four digits and misses the
-intermediate-time revival (`0.89` against `0.36` at `t = 2`), converging only at a node count the
-available moments cannot supply.  That is why the fitted denominator, which places its poles in the
-complex plane where the decay lives, remains the production method — and why the published `N ~ 8`
-claim is a *frequency-domain*, narrow-band statement (`Delta / omega_D = 20`), not a time-domain one.
+**What the fraction cannot do is decay — unless it is terminated.**  A finite Gauss rule of a
+positive measure is a sum of undamped oscillators; the physical `C(t)` decays because its measure
+is absolutely continuous over an unbounded band, and that decay appears only as the node count
+grows.  On the dressed hierarchy with a 4-mode bath the rule matches the direct propagation at
+`t = 0.5` to four digits and misses the intermediate-time revival (`0.89` against `0.36` at
+`t = 2`), converging only at a node count the available moments cannot supply.
+
+**The terminator supplies the decay, and it is the largest single improvement the route has.**
+Extending the ladder past the last measured level by a **constant tail** turns the tail into a
+square-root branch point: the truncated fraction then has a cut, not poles, so its density
+`rho = -Im F(omega + i eta)/pi` is continuous and `C(t)` decays.  Because the tail reads its
+`alpha_L, beta_L` from the last measured coefficients, the depth stays the single knob.  Measured
+on the twelve scenarios (relative L2, percent):
+
+| config | no terminator | constant tail |
+|---|---:|---:|
+| A-base_line | 414.9 | 51.6 |
+| B-slow_system | 292.1 | 10.9 |
+| C-no_bias | 292.4 | 7.2 |
+| E-fast_bath | 456.1 | 77.3 |
+| J-strong_coupling | 385.2 | 15.5 |
+| CF-verification | 318.5 | 135.0 |
+
+with `int rho = 0.9997` on every scenario and `rho >= 0` on eleven of twelve; `K-linear_quad`
+(two usable levels) reports `min rho = -7e-3` and so invalidates its own terminator instead of
+pretending.  A quadratic (`beta_n ~ n**2`) tail is worse everywhere (118-247 %).  The closed-form
+check is a semicircle: a constant ladder `alpha = 0`, `beta_n = R**2/4` must give
+`sqrt(4 beta - omega**2)/(2 pi beta)`, recovered to `6.3e-3` L1.
+
+So the honest summary of the route is: the class was never the obstruction, the moment matrix is
+(conditioning), the Gauss rule is (resolution), and the terminator is what buys the decay back —
+`400 % -> 7-137 %`, still short of the fitted denominator's `0.600 %`, which remains why `cdfit`
+is the production method and the fraction is the low-order/spectral one.  The published `N ~ 8`
+claim is a *frequency-domain*, narrow-band statement (`Delta / omega_D = 20`), not a time-domain
+one.
 
 **The basis does not change the fraction — the truncation does.**  The chain (Lanczos) representation
 of the bath is unitarily equivalent to the star, and measured on a 12-mode Ohmic bath the chain

@@ -40,7 +40,8 @@ from mkct_cdfit.fraction import (active, build_fraction, choose_degree,
                               pade_denominator, terminator, window_samples)
 from mkct_cdfit.jfraction import (coefficients, frequency_moments, gauss_rule,
                                   hankel_eigenvalues, jf_from_moments,
-                                  lanczos_coefficients, real_defect)
+                                  lanczos_coefficients, real_defect,
+                                  spectral_density)
 from mkct_pade.core import (deriv_Kn_recursive, get_Kn_initial,
                             tilde_Omega_from_Omega_recursive)
 
@@ -285,6 +286,25 @@ def jfraction_checks(rep: Report):
     rep.check("every vector-recursion beta is positive",
               bool(np.all(b_v[1:6].real > 0)),
               "beta_1..5 = " + np.array2string(b_v[1:6].real, precision = 4))
+
+    # the terminator: a constant ladder is exactly a semicircular density, and it
+    # is what turns the finite Gauss rule (poles) into a cut (decay)
+    radius = 2.0
+    b_inf = radius ** 2 / 4.0
+    omega = np.linspace(-radius + 1e-3, radius - 1e-3, 2001)
+    a_c = np.zeros(4)
+    b_c = np.concatenate(([1.0], np.full(4, b_inf)))
+    rho = spectral_density(a_c, b_c, omega, 0.01, levels = 4)
+    exact = np.sqrt(np.maximum(4.0 * b_inf - omega ** 2, 0.0)) / (2 * np.pi * b_inf)
+    dw = omega[1] - omega[0]
+    rep.close("the constant tail reproduces the semicircular density",
+              float(np.abs(rho - exact).sum() / exact.sum()), 2e-2,
+              "relative L1 over the band")
+    rep.close("the terminated density conserves the mass",
+              abs(float(rho.sum()) * dw - 1.0), 1e-2)
+    rep.check("the terminated density is non-negative",
+              bool(np.all(np.greater_equal(rho, -1e-12))),
+              f"min rho = {rho.min():.2e}")
 
 
 # %% -------------------------------------------------------------- engine checks

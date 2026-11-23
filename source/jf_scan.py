@@ -37,13 +37,19 @@ import numpy as np
 
 from fsutils import (ensure_dir, load_config, load_group, load_moments,
                      moments_filename, parse_xlims)
-from mkct_cdfit.jfraction import jf_from_moments
+from mkct_cdfit.jfraction import (coefficients, evaluate, frequency_moments,
+                                  jf_from_moments, spectral_density)
 
 #: Shallowest depth: three quadrature levels, i.e. six moments plus the zeroth.
 MIN_NMOM = 6
 #: Output paths.
 JSON = "./output/jf_scan_results.json"
+TAIL_JSON = "./output/jf_scan_terminated.json"
 MD = "./output/jf_scan.md"
+#: The terminator: the constant tail (square-root cut), its regularisation, and the
+#: spectral grid the density is sampled on.
+TAIL, ETA = "sqrt", 0.06
+GRID = np.linspace(-140.0, 140.0, 8001)
 #: Display cutoff of the markdown (a depth above this is a rejected variant).
 MAX_ERR_PCT = 1e3
 
@@ -109,7 +115,36 @@ def scan_config(prefix, method = "block_sp", data_dir = "./output/data"):
     return rows
 
 
-def write_markdown(raw, path, verification = ("CF-verification",)):
+def terminated_config(prefix, method = "block_sp", data_dir = "./output/data",
+                      eta = ETA, model = TAIL):
+    """The full-depth curve rebuilt from the *terminated* density.
+
+    The ladder is extended past the last measured level by a constant tail, which
+    turns the tail into a square-root branch point: the density is then continuous,
+    so the curve decays.  Both the depth and the tail parameters stay functions of
+    the measured coefficients, so this is still one knob; it is the terminator the
+    class permits and the finite Gauss rule cannot provide.
+    """
+    params = load_config(prefix)
+    scale = params["scale"]
+    tf = parse_xlims(params["xlims"], reorder = True)[0][1]
+    directory = os.path.join(data_dir, prefix) + os.sep
+    method = resolve_method(prefix, method, data_dir)
+    mom = load_moments(directory + moments_filename(method, "scalar"))["qhm"]
+    t_ref, ref = scalar_reference(directory)
+    win = t_ref <= tf * (1.0 + 1e-9)
+    levels = (mom.shape[0] - 1) // 2
+    alpha, beta, _ = coefficients(frequency_moments(mom), levels + 1)
+    rho = spectral_density(alpha, beta, GRID, eta, levels = levels, model = model)
+    dw = GRID[1] - GRID[0]
+    curve = evaluate(t_ref[win] / scale, GRID, rho * dw)
+    return {"levels": int(levels), "eta": float(eta), "model": model,
+            "mass": float(rho.sum() * dw), "min_rho": float(rho.min()),
+            "E": 100.0 * float(np.linalg.norm(curve - ref[win])
+                               / np.linalg.norm(ref[win]))}
+
+
+def write_markdown(raw, path, verification = ("CF-verification",), tail = None):
     """Per-config tables of the curve; the JSON is the source of truth."""
     raw = {p: rows for p, rows in raw.items() if rows}
     lines = [
@@ -152,20 +187,39 @@ def write_markdown(raw, path, verification = ("CF-verification",)):
             defect = "--" if r["real_defect"] is None else f"{r['real_defect']:.1e}"
             lines.append(f"| {r['N_mom']} | {r['N_quad']} | {r['E']:.4g} | "
                          f"{defect} |")
+    extra = []
+    if tail:
+        extra += ["", "## The terminator (full depth, constant tail)", "",
+                  "The ladder is extended past the last measured level by a "
+                  "constant tail, which replaces the tail's poles with a "
+                  "square-root cut: the density becomes continuous and the curve "
+                  "decays.  `mass` = `int rho` (one for the correlation), `min` the "
+                  "smallest density on the grid (a negative value would invalidate "
+                  "the terminator), `eta` the cut regularisation.", "",
+                  "| config | levels | eta | mass | min rho | E (%) |",
+                  "|---|---:|---:|---:|---:|---:|"]
+        for prefix, row in tail.items():
+            extra.append(f"| {prefix} | {row['levels']} | {row['eta']:.2f} | "
+                         f"{row['mass']:.4f} | {row['min_rho']:.1e} | "
+                         f"{row['E']:.4g} |")
     ensure_dir(os.path.dirname(path))
     with open(path, "w") as f:
-        f.write("\n".join(lines) + "\n")
+        f.write("\n".join(lines + extra) + "\n")
     print("WROTE", path, flush = True)
 
 
 def main(prefixes = None, method = "block_sp"):
     runlist = list(prefixes or RUNLIST + VERIFICATION)
     raw = {p: scan_config(p, method = method) for p in runlist}
+    tail = {p: terminated_config(p, method = method) for p in runlist
+            if raw.get(p)}
     ensure_dir(os.path.dirname(JSON))
     with open(JSON, "w") as f:
         json.dump(raw, f, indent = 2)
-    print("WROTE", JSON, flush = True)
-    write_markdown(raw, MD)
+    with open(TAIL_JSON, "w") as f:
+        json.dump(tail, f, indent = 2)
+    print("WROTE", JSON, TAIL_JSON, flush = True)
+    write_markdown(raw, MD, tail = tail)
 
 
 RUNLIST = [

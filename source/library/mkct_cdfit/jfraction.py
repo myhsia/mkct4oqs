@@ -248,6 +248,76 @@ def lanczos_coefficients(
     return np.array(alpha), np.array(beta)
 
 
+# %% --------------------------------------------------------------- the terminator
+def terminator_ladder(
+    alpha: NDArray[np.complex128],
+    beta: NDArray[np.complex128],
+    levels: int,
+    model: str = "sqrt",
+    big: int = 600,
+) -> tuple:
+    """``alpha``/``beta`` extended past ``levels`` by a tail model.
+
+    ``"sqrt"`` takes the tail constant, ``alpha_n = alpha_L`` and
+    ``beta_n = beta_L``: the infinite fraction of a constant ladder has a
+    **square-root branch point** instead of poles, so the tail carries a cut and
+    the spectral density is continuous --- which is the only way a truncated
+    fraction can decay in time.  ``"quad"`` takes ``beta_n = c (n - L + 1)**2``
+    with ``c`` fitted from ``beta_L``, the exponential-band tail.  Both read their
+    parameters from the last measured coefficients, so the depth stays the single
+    knob.  ``big`` is where the extended ladder is cut: a few hundred levels make
+    the cut smooth on a grid, and the exact square-root tail is the ``big -> inf``
+    limit of that truncation.
+    """
+    a = list(np.real(np.asarray(alpha)[:levels]))
+    b = list(np.real(np.asarray(beta)[:levels + 1]))
+    if len(a) < 1:
+        raise ValueError("at least one level is needed")
+    a_inf = a[-1]
+    if model == "sqrt":
+        b_inf = b[-1]
+        while len(a) < big:
+            a.append(a_inf)
+            b.append(b_inf)
+    elif model == "quad":
+        c = (b[-1] / (len(a) - 1) ** 2) if len(a) > 1 else 0.0
+        while len(a) < big:
+            a.append(a_inf)
+            b.append(c * (len(a) - levels + 1) ** 2)
+    else:
+        raise ValueError(f"unknown tail model {model!r}; use 'sqrt' or 'quad'.")
+    return np.array(a), np.array(b[:len(a)])
+
+
+def spectral_density(
+    alpha: NDArray[np.complex128],
+    beta: NDArray[np.complex128],
+    omega: NDArray[np.float64],
+    eta: float,
+    levels: int = None,
+    model: str = "sqrt",
+    big: int = 600,
+) -> NDArray[np.float64]:
+    """``rho(omega) = -Im F(omega + i eta) / pi`` of the terminated fraction.
+
+    ``F`` is the fraction of :func:`coefficients`, which satisfies
+    ``int d rho(w) / (z - w)``, so ``rho >= 0`` and ``int rho = beta_0`` for a
+    positive sequence; both are the checks the caller should apply.  ``eta`` is the
+    width that regularises the cut --- the terminated fraction has no poles past
+    level ``levels - 1``, so the cut is the only source of ``Im F`` there, and it is
+    what makes the curve decay in time.  The density is the object that replaces
+    the finite Gauss rule, and the time-domain curve is its quadrature,
+    ``mkct_cdfit.jfraction.evaluate(t, omega, rho * domega)``.
+    """
+    lv = int(alpha.size) if levels is None else int(levels)
+    a, b = terminator_ladder(alpha, beta, lv, model = model, big = big)
+    z = np.asarray(omega, dtype = np.float64) + 1j * float(eta)
+    f = np.zeros_like(z, dtype = np.complex128)
+    for n in range(a.size - 1, -1, -1):
+        f = b[n] / (z - a[n] - f)
+    return -f.imag / np.pi
+
+
 # %% ------------------------------------------------------------------- the object
 @dataclass
 class JFrac:
