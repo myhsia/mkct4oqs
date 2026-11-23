@@ -117,7 +117,7 @@ answer; the CF family reaches it on `A-base_line`, comes within 13 % on
 `E-fast_bath`, and stays 1.4x above it on `CF-verification` while beating the
 diagonal by 2.3x there.
 
-`python cdfit_scan.py -prefix CF-verification A_base_line` gives the whole curve
+`python cdfit_scan.py -prefix CF-verification A-base_line` gives the whole curve
 (`output/cdfit_scan_results.json`, `.md`).  The tail of each curve:
 
     CF-verification, N_mom 15..25:  3.04, 2.42, 1.80, 1.44, 0.647, 0.457, 0.515,
@@ -215,7 +215,7 @@ sequence, and this is measured, not asserted (`diagnose.py`, finding 7):
 | config, depth 25 | scalar RHP/total | matrix RHP/total | max Re lambda | moment Hankel |
 |---|---:|---:|---:|---|
 | `CF-verification` | 12 / 24 | 24 / 96 | +21.29 | min eig `-4.2e-2` (2/12 scalar, 4/48 matrix negative) |
-| `A_base_line` | 12 / 24 | 49 / 96 | +33.87 | `-2.4e-2` scalar, `-2.7e-1` matrix |
+| `A-base_line` | 12 / 24 | 49 / 96 | +33.87 | `-2.4e-2` scalar, `-2.7e-1` matrix |
 
 The right-half-plane poles are therefore not a truncation artefact that a tail
 could repair — they are what the sequence is.  A terminator would have to turn a
@@ -262,7 +262,7 @@ The moment-only route is **closed** (above): no further work there.  What remain
 2. The two time steps differ by design: `cdfit_scan.py` scores at `dt = 1e-2` (the Pade scan's
    convention, so the curves are comparable) while `cdfit.py` runs at `mkct.py`'s `DT = 1e-3`; the same
    depth therefore scores `0.580 %` through the driver and `0.600 %` in the scan on
-   `A_base_line`.  Quote whichever matches the claim.
+   `A-base_line`.  Quote whichever matches the claim.
 3. The 0.256 % → 0.18 % gap on `CF-verification` survives a **real** denominator:
    measured, the real and complex forms tie (`0.2561 %` each, shipped misfit
    `1.37e-2`), so the conjugate-union hypothesis was wrong and the limit is the

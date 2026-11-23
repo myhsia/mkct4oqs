@@ -18,9 +18,9 @@ This is a front end to ``mkct.py``: that module owns the run list, the case
 styles and the archive writing, and ``-method cdfit`` is the same code path.
 Run from ``./source`` with the ``mkct`` environment active::
 
-    python cdfit.py                    # the whole RUNLIST, all moments
-    python cdfit.py -prefix A_base_line   # one config
-    python cdfit.py -prefix A_base_line -nmax 18   # consume 18 moments
+    python cdfit.py                               # whole RUNLIST, all moments
+    python cdfit.py -prefix A-base_line           # one config
+    python cdfit.py -prefix A-base_line -nmax 18  # consume 18 moments
 
 The single parameter is ``-nmax``, the number of moments consumed; the
 denominator degree is chosen inside the family (``library/mkct_cdfit/PLAN.md``).

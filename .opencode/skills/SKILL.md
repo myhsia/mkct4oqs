@@ -529,7 +529,7 @@ moment-only route was implemented and measured, and it is dead for this generato
   keeps its convergents' poles on the negative real axis only for a Stieltjes
   (Herglotz) sequence, whose moment Hankel is positive semidefinite.  Measured
   (`diagnose.py`, finding 7), the Hankel is indefinite (`-4.2e-2` on
-  `CF-verification`, `-2.7e-1` on `A_base_line`) and both projections carry
+  `CF-verification`, `-2.7e-1` on `A-base_line`) and both projections carry
   right-half-plane poles whose count grows with depth (`12/24` scalar, `49/96`
   matrix at depth 25).  The pole placement is unconstrained because the sequence
   has no positivity: the failure is the class, not the truncation.
