@@ -525,14 +525,22 @@ moment-only route was implemented and measured, and it is dead for this generato
   `r_n = |Omega_n|^(1/n)`) buys only `5.45 -> 4.37 %` on the verification model,
   against a stop condition of `1 %`, and leaves `A-base_line` unrepresentable
   (`max Re lambda +10.3 ... +12.5`);
-- and the reason no terminator can work is the **function class**: the J-fraction
-  keeps its convergents' poles on the negative real axis only for a Stieltjes
-  (Herglotz) sequence, whose moment Hankel is positive semidefinite.  Measured
-  (`diagnose.py`, finding 7), the Hankel is indefinite (`-4.2e-2` on
-  `CF-verification`, `-2.7e-1` on `A-base_line`) and both projections carry
-  right-half-plane poles whose count grows with depth (`12/24` scalar, `49/96`
-  matrix at depth 25).  The pole placement is unconstrained because the sequence
-  has no positivity: the failure is the class, not the truncation.
+- and the *class* is **not** what limits it — the earlier record was wrong there and the
+  correction is measured.  The archived moments satisfy `Omega_n = i^n R_n` with `R_n` real
+  (`max|Im R_n| = 0`), so in the frequency variable `nu_n = (-i)^n Omega_n` the sequence is a
+  genuine Stieltjes/Hamburger sequence: its Hankel is Hermitian positive semidefinite
+  (`min eig -3e-17` relative, `0/13` negative) and every `beta_n` is real and positive at 60
+  digits, in both projections.  The old verdict ("Hankel indefinite `-4.2e-2` / `-2.7e-1`, so no
+  terminator exists") applied `numpy.linalg.eigvalsh` to the **unrotated** Hankel, which is
+  complex *symmetric* (`||H - H^T|| = 0`) and therefore outside that routine's contract, and read
+  the poles in `s` instead of in the frequency, where they are `s = i*node` and sit on the
+  imaginary axis by construction.  What limits the route is **conditioning and resolution**: from
+  25 moments only ~5-11 quadrature levels survive the moment-to-recurrence map, and a finite Gauss
+  rule of a positive measure reproduces `C(t)` at short times but cannot represent the decay —
+  measured (`jf_scan.py`, `library/mkct_cdfit/jfraction.py`) `264-505 %` on the scalar
+  autocorrelation over the eleven scenarios and `318 %` on `CF-verification`, non-monotone in the
+  depth, against the fitted denominator's `0.600 %` on the matrix metric.  A terminator is
+  legitimate; it is not the missing ingredient, the node count is.
 
 The numbers, including the rejected variants, are in
 `source/library/mkct_cdfit/PLAN.md` ("Rejected: the direct moment-only route").
@@ -584,6 +592,94 @@ the error only at its ninth or tenth significant digit (`[6/6]`: `1.0184155e7` a
 system with `rcond` down to `7e-20`.  Both statements are true: the linear system is ill-conditioned,
 and the ill-conditioning does not matter, because the diagonal family is simply a bad approximant of
 this moment sequence.  Precision is therefore not the lever to look for; the construction is.
+
+### 11b. The continued fraction that does exist, and the generator unit
+
+`library/mkct_cdfit/jfraction.py` builds the real J-fraction, in the frequency variable, with three
+conventions that must not be guessed:
+
+- **The variable is `z = i s`.** `nu_n = (-i)^n Omega_n` is real and positive-definite; built from
+  `Omega_n` in `s` the fraction is a *complex* Jacobi fraction and owes no positivity.
+- **The correlation is level 0, the kernel is level 1.** Mori's recursion gives
+  `K~(s) = -beta_1 C~_1(s)`, i.e. the kernel's Gauss mass is `-beta_1`, and that is exactly the
+  hierarchy's own `K(0) = Omega_2 - Omega_1**2` (checked to `4e-15` on the archives).  The sign is
+  the one thing an off-by-one in the level index gets wrong while every curve still looks plausible.
+- **The quadrature nodes are the spectrum.** The poles are `s = i*node` with `node` real, so the
+  right-half-plane count of the older record was a variable artefact, not a property of the sequence.
+
+**Shift-and-scale is a change of the generator's unit and origin, and nothing more.**  With
+`M -> (M - a) / sigma` the moments are `sigma^{-n} sum_k C(n,k) (-a)^{n-k} m_k`, i.e. the Taylor
+coefficients of the resolvent at `z = a`: a Möbius (fractional-linear) transform of the spectral
+variable.  Measured on the archived sequence, shifting by `a = 2` and `a = 2.8` moves every Gauss node
+by exactly `a` and leaves the error identical to six significant digits (`135.265 %` at three levels,
+all three shifts) — so it buys **conditioning** (which is why the growth rescaling is needed at all)
+and never accuracy.  The one member of the family that changes the *class* is `sigma = i`, the
+rotation that makes the generator Hermitian; a real `sigma` or a shift off the spectral axis cannot
+do it.  For the Liouvillian (eigenvalues `i omega`) the physical shift to a transition frequency is
+`a = i omega_0` — imaginary in the Liouvillian, real in frequency — and the operator that *sifts* to
+`omega_0` is the resolvent `(M - a)^{-1}`, not the shifted power: `(M - a)^n` amplifies the band
+**edges** (`|lambda - a|` largest) unless `a` is an exact eigenvalue, which is why the two-level
+example `(A - 3)^n` works only because `3` is a root.
+
+**The stable way to get the coefficients is on the vectors.**  `lanczos_coefficients` runs the
+two-sided recursion `w_n = p_n(M) b`, `u_n = p_n(M^T) ell` (two products per level, no Hankel solve).
+On a six-atom measure it reproduces `coefficients`' `alpha` and `beta` to `3e-14` and terminates with
+`beta_6 = 1e-28`; on the dressed hierarchy it agrees with the moment route to `1e-15` for the levels
+the moments can supply and keeps returning positive `beta` past the point where the moment route
+stops.  So the moment-only wall is the moment matrix, not the continued fraction.
+
+**What the fraction cannot do is decay — unless it is terminated.**  A finite Gauss rule of a
+positive measure is a sum of undamped oscillators; the physical `C(t)` decays because its measure
+is absolutely continuous over an unbounded band, and that decay appears only as the node count
+grows.  On the dressed hierarchy with a 4-mode bath the rule matches the direct propagation at
+`t = 0.5` to four digits and misses the intermediate-time revival (`0.89` against `0.36` at
+`t = 2`), converging only at a node count the available moments cannot supply.
+
+**The terminator supplies the decay, and it is the largest single improvement the route has.**
+Extending the ladder past the last measured level by a **constant tail** turns the tail into a
+square-root branch point: the truncated fraction then has a cut, not poles, so its density
+`rho = -Im F(omega + i eta)/pi` is continuous and `C(t)` decays.  Because the tail reads its
+`alpha_L, beta_L` from the last measured coefficients, the depth stays the single knob.  Measured
+on the twelve scenarios (relative L2, percent):
+
+| config | no terminator | constant tail |
+|---|---:|---:|
+| A-base_line | 414.9 | 51.6 |
+| B-slow_system | 292.1 | 10.9 |
+| C-no_bias | 292.4 | 7.2 |
+| E-fast_bath | 456.1 | 77.3 |
+| J-strong_coupling | 385.2 | 15.5 |
+| CF-verification | 318.5 | 135.0 |
+
+with `int rho = 0.9997` on every scenario and `rho >= 0` on eleven of twelve; `K-linear_quad`
+(two usable levels) reports `min rho = -7e-3` and so invalidates its own terminator instead of
+pretending.  A quadratic (`beta_n ~ n**2`) tail is worse everywhere (118-247 %).  The closed-form
+check is a semicircle: a constant ladder `alpha = 0`, `beta_n = R**2/4` must give
+`sqrt(4 beta - omega**2)/(2 pi beta)`, recovered to `6.3e-3` L1.
+
+So the honest summary of the route is: the class was never the obstruction, the moment matrix is
+(conditioning), the Gauss rule is (resolution), and the terminator is what buys the decay back —
+`400 % -> 7-137 %`, still short of the fitted denominator's `0.600 %`, which remains why `cdfit`
+is the production method and the fraction is the low-order/spectral one.  The published `N ~ 8`
+claim is a *frequency-domain*, narrow-band statement (`Delta / omega_D = 20`), not a time-domain
+one.
+
+**The basis does not change the fraction — the truncation does.**  The chain (Lanczos) representation
+of the bath is unitarily equivalent to the star, and measured on a 12-mode Ohmic bath the chain
+reproduces the star's correlation moments to `1.7e-15` (`star_to_chain` + `chain_weights`).  So the
+dressed/product basis and the chain basis give the *same* `alpha, beta` wherever both apply; what
+differs is the knob that truncates them.  The product basis truncates by total degree, which is the
+documented degree wall (43 % at the reference coupling); the chain truncates by the mode or bond
+count, and its Gram is tridiagonal — which is why the Hilbert-Schmidt metric route died
+(`cond(S) 3e8` to `7e16`) while the chain does not.  The measurement that would settle the chain's
+advantage is the finite-temperature LPTN/TDVP propagation, which is not built; at the moment the
+honest statement is that the chain is the better *architecture* and the same fraction.
+
+**The matrix case needs one more thing.**  Only a diagonal element is an autocorrelation; a cross
+element's moment sequence carries no positive measure (measured: `beta_1 < 0`, flagged `-1` by
+`jf_from_moments`), and the 4x4 moment matrices are real but not symmetric after the rotation
+(`16.6 %` on the reference scenario).  A matrix-valued fraction needs the Hermitian (doubled/Kubo)
+basis, which is the dressed or chain representation, not the present moment basis.
 
 
 

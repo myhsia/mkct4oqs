@@ -39,7 +39,10 @@ Two measurements shape the construction (see ``PLAN.md`` beside this file):
 This is a *rational reconstruction*: the numerators are the moment Pade equations,
 but the denominator is fitted (see the module docstring above), so it is not a
 continued fraction despite the tag.  The moment-only route is measured dead in
-``PLAN.md``.
+``PLAN.md`` — for accuracy and resolution, not for the function class: the class
+objection recorded there is withdrawn, and the real J-fraction (frequency
+variable, level-1 kernel, guarded Hankel, vector recursion) lives in
+:mod:`mkct_cdfit.jfraction`.
 
 Every routine works in double precision on ``complex128``/``float64`` arrays;
 the module prints nothing and writes nothing.
