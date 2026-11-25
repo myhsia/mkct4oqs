@@ -197,3 +197,141 @@ The rejected reconstructions were measured with scripts that lived on unmerged
 branches; the archives they read (`output/data/<prefix>/moments.*.npz`) are unchanged,
 and every construction is described above well enough to rebuild in an afternoon from
 that data. That is the deliberate trade: the numbers stay, the code does not.
+
+---
+
+## 10. The Cayley moments as a third engine
+
+**What it was.** Instead of the ordinary moments `Omega_n = <A, L^n A>`, use the
+moments of the Cayley transform `U_gamma = (L + gamma)(L - gamma)^{-1}`, i.e.
+`mu_n = <A, U_gamma^n A>`. Built two independent ways: from the stored moment
+sequence, by the `[M-1/M]` Pade resolvent `F(z)` and the binomial identity
+`mu_n = sum_k C(n,k) (-2 gamma)^k R_k` with
+`R_k = (-1)^{k-1} F^{(k-1)}(gamma)/(k-1)!`; and directly, one shifted solve
+`(L - gamma) B_{n+1} = (L + gamma) B_n` per order on the block-sparse Liouvillian.
+The dream was a bounded coefficient vector (`|mu_n| <= 1`) and a norm-conserving
+time step.
+
+**Why it failed, in two independent ways.**
+
+1. *The conversion is ill conditioned.* A finite set of ordinary moments does not
+   determine Cayley moments: the stored sequences reach `|Omega_25| ~ 3e21`, and the
+   Hankel system that turns them into `R_k` carries condition `~1e19` (scalar) and
+   `~1e59` (operator basis) at `M = 12`. Above `M ~ 8` the digits are gone.
+2. *The shifted solves are exact; the spectrum is not.* The bath-string truncation is
+   oblique, so the compressed generator is not skew (`||L + L^dag||/||L|| = 1.0`,
+   measured at `K = 6` and `K = 10`) and carries spurious eigenvalues with
+   `Re lambda > 0`. The Cayley map sends those to `|(lambda + gamma)/(lambda - gamma)| > 1`,
+   so the moment sequence grows geometrically and the reconstruction diverges.
+
+**Measured** (`A-base_line`, depth 16, `gamma = 1`, `output/data/A_base_line/cayley_meta.json`
+and `output/cayley_report.md`; residuals are the shifted-solve residuals):
+
+| case | residual | `max abs mu` (operator basis) | growth `max abs(w)` | Laguerre error vs HEOM |
+|---|---:|---:|---:|---:|
+| qhm | 1.4e-13 | 4.6e14 | 10.8 | 6.1e15 % |
+| qah | 2.0e-13 | 6.6e14 | 16.8 | 1.0e16 % |
+| chm | 3.3e-15 | 2.3e21 | 23.7 | 3.4e22 % |
+| cah | 3.8e-03 | 9.8e26 | 46.5 | 1.5e28 % |
+
+A scan of the Cayley scale `gamma = 1, 5, 10, 20, 50` does not help (moments reach
+`1e17`-`1e31`), and truncating the reconstruction to the first four moments still
+misses HEOM by more than 6. The solver is not at fault -- residuals are at round-off
+and the binomial identity is exact to `7e-15` when the shifted inverse moments are
+used directly; the *representation* is.
+
+**Lessons that survive.**
+
+* A resolvent evaluated at a finite shift is only as good as the half-plane location
+  of the spectrum. Cayley makes the moment problem a trigonometric one (Schur
+  parameters bounded by 1), which is the right variable for a dissipative generator --
+  and it says precisely why the truncated generator fails: `Re lambda > 0` puts the
+  poles outside the unit disc.
+* The cure is therefore a representation whose truncation is orthogonal (the
+  Hilbert-Schmidt metric, section 12), not an algebraic rewriting.
+* Cayley is the right scheme for **imaginary time**, where the propagator is not
+  unitary and A-stability is what matters.
+
+**Where the code is.** Commit `82df281` (`feat(cayley)`), kept in history on `main`:
+`source/library/mkct_cayley/` (Pade resolvent, binomial transform, reconstructions,
+discrete recursion), `source/library/moment/block_sp/block_cayley.py` (the engine),
+`source/cayley.py` and `source/check_cayley.py`. The Jacobi recurrence
+(`jacobi_coeffs`) was *not* deleted with it: the surviving `cdfit` method needs it, so
+it moved to `library/mkct_cdfit/recurrence.py` (the same commit that deleted the
+rest).
+
+---
+
+## 11. The thermally dressed hierarchy (the stable variant, still not accurate)
+
+**What it was.** `F_alpha = O_alpha P_alpha(q,p) rho_B` in a thermally dressed,
+Hilbert-Schmidt-orthonormal doubled-oscillator basis: because `rho_B^2 ~ rho_B(2 beta)`,
+the overlaps are Gaussian averages at **2 beta**, which makes `G = i[H,.]` exactly
+anti-Hermitian and the Cayley step a contraction (`~1e-15` norm defect). This is the
+variant the supervision notes proposed as the cure for the instability of section 10.
+
+**It is exactly right where it can be checked, and useless at the reference coupling.**
+
+* Exact for the Gaussian bath: two-mode diagonalisation gives `2.4e-2 / 4.4e-3 / 7.9e-4`
+  at total degree `K = 4 / 6 / 8`; `C(0) = I` to `1e-10`, `max abs C = 1`, so it is
+  bounded, unlike section 10.
+* On `A-base_line` the 4x4 matrix at `N = 12, K = 3` is **43 %** off HEOM (25.5 % over
+  `t <= 4`); on `I-weak_coupling` (lambda = 0.25) **41 %**. The degree scan is not
+  monotone (`N = 8`: 76 / 60 / 69 % for `K = 2 / 3 / 4`).
+* The truncated hierarchy relaxes to a **non-thermal** stationary state (population
+  0.33/0.47 against HEOM's 0.25/0.75), which is why the long-time curve cannot match.
+  Bath resolution is secondary: the discrete-bath dephasing error is `5.9e-2` at `N = 12`.
+* Cost: the dimension is `4 C(2N+K, K)` -- `N = 12, K = 4` is 81 900, `K = 6` is 1e8.
+  Converging requires both `N` and `K`, and the product is out of reach.
+
+**Lesson.** Stability and accuracy are different properties. The Gaussian dressing buys
+the first (exact skewness, exact norm conservation) and not the second: a *total-degree*
+cutoff discards exactly the multi-phonon terms that carry long-time memory and detailed
+balance. It remains a short-time, few-mode diagnostic.
+
+**Where the code is.** Commit `82df281`:
+`source/library/moment/dressed/`, the `-corrmat` mode of `source/dressed.py`, and the
+`--dressed` group of `source/check_cayley.py`.
+
+---
+
+## 12. Three compressed representations, and why none of them shipped
+
+All three were attempts to make the truncation orthogonal without paying for the full
+basis. Each failed for its own reason; the measurements are the point.
+
+**(a) The Hilbert-Schmidt metric in the collective continuum basis.** Keep the compact
+collective-monomial basis, build the Gram `S_ab = <P_a, P_b>_{2 beta}` and the
+full-overlap generator `D` (including out-of-basis strings), then solve
+`(D - gamma S) b' = (D + gamma S) b`. The Gram is right -- Hermitian and positive,
+verified against Fock-space traces, with the row monomials daggered (reversing the mode
+order, without which the Gram is not Hermitian) -- and `D` is anti-Hermitian to `~5e-4`
+at `K = 5`. But `cond(S) = 3.3e8 / 4.9e12 / 7.4e16` at `K = 4 / 5 / 6`: the
+orthogonalisation destroys the skewness (relative defect 0.46 at `K = 4`, 1.0 at `K = 6`)
+and the Cayley norm is not conserved. Dead in double precision past `K ~ 5`, and the
+reference scenario needs `K = 16`-`25`. Same conditioning wall as section 10, one layer
+up.
+
+**(b) Star-to-chain.** The Lanczos tridiagonalisation of the single-excitation matrix
+`diag(omega)` from the coupling vector is exact: resolvent, moments and orthonormality
+all agree to `~1e-15` for a random bath, and for the reference Ohmic bath it gives
+`||c|| = 1.79`, on-site energies `[8.0, 41.7]`, hoppings `[5.3, 12.8]`. This part is
+sound and reusable.
+
+**(c) MPS/TEBD on the chain.** The T = 0 kernel is correct -- state overlap with exact
+diagonalisation `8.3e-7` at `chi = 64` (`dt = 0.01`, `t = 1`), converging with the bond
+dimension (`0.99998522 -> 0.99999917` from `chi = 16` to 64). What was never built is the
+finite-temperature layer: a thermofield double is maximally entangled at `beta -> 0`
+(bond dimension `d^N`), so the finite-T path must be a vectorised density-matrix (LPTN)
+with ket/bra gates. Without it there is no production result, and the rest largely
+duplicates `dmrg4oqs`'s tDMRG.
+
+**Lesson.** Each attempt failed at a *different* layer -- conditioning (a), thermal
+representation (c) -- and none of them at the algebra, which was verified every time.
+That is the diagnostic worth keeping: when a method is exact on small systems and wrong
+on the reference scenario, look for the truncation that is not a projection, or for the
+temperature that was never built in.
+
+**Where the code is.** Commit `82df281`:
+`source/library/moment/{metric,chain,chain_model,mps}.py`, with their checks in
+`source/check_cayley.py` (`--unit`, `--dressed`, `--chain`, `--mps`).
