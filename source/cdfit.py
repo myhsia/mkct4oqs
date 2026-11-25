@@ -39,7 +39,12 @@ import mkct
 def main(prefixes = None, moments = mkct.CDFIT_MOMENTS, nmax = None):
     """Solve each config and write ``corrmat_cdfit.npz`` beside its moments."""
     for prefix in (prefixes or mkct.RUNLIST):
-        mkct.main(prefix = prefix, variants = mkct.VARIANTS, method = "cdfit",
+        names = [n for n in mkct.VARIANTS
+                 if n in mkct.cases_present(prefix, moments, "matrix")]
+        if not names:
+            print(f"[cdfit] {prefix}: no matrix moments, skipped", flush = True)
+            continue
+        mkct.main(prefix = prefix, variants = names, method = "cdfit",
                   moments_method = moments, nmax = nmax)
 
 

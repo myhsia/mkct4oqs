@@ -26,6 +26,7 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from mkct_pade.mkct_solver import MKCT_solver
 from mkct_cayley import (laguerre_reconstruct, prepend_unit,
                          reduced_dynamics)
+from mkct_cdfit.baryfit import fraction_from_moments as bary_from_moments
 from mkct_cdfit.solver import CDFConvolution
 from corrmat import BASIS
 from pltools import parse_xlims
@@ -41,6 +42,9 @@ METHOD = "block_sp"    # moment engine read by default; -method overrides
 ## The moment engine whose archive the CF kernel consumes ('cf' is a kernel
 ## construction, not a moment engine).
 CDFIT_MOMENTS = "block_sp"
+## The moment archive the shared barycentric kernel consumes (also a kernel
+## construction, not a moment engine).
+BARY_MOMENTS = "block_sp"
 ##: Shallowest CF depth that still leaves a denominator degree to choose.
 MIN_NMOM = 6
 MATRIX_SOLVE = dict(conv_domain = "time", pade_backend = "scipy", rtol = 1e-8)
@@ -73,6 +77,39 @@ def load_and_solve_cdfit(params, prefix, name, projection, tf, tfout, dt,
         moments = moments[:nmax]
     solver = MKCT_solver.init(moments, rescale = params["scale"],
                               engine = CDFConvolution())
+    return solver.solve_pade(
+        tf = tf, tfout = tfout, dt = dt, kernel_order = 1,
+        pade_order = solver.max_pade_order(1), conv_domain = "time",
+        rtol = MATRIX_SOLVE["rtol"])
+
+
+def load_and_solve_bary(params, prefix, name, projection, tf, tfout, dt,
+                        moments_method = BARY_MOMENTS, nmax = None,
+                        degree = None):
+    """Solve with the shared barycentric kernel: one denominator for the matrix.
+
+    Identical pipeline to :func:`load_and_solve_cdfit` -- same moments, same
+    ``MoriGQMESolver`` march, same ``CDFConvolution`` -- but the shared denominator
+    comes from ``mkct_cdfit.baryfit`` (vector AAA in barycentric form) instead of
+    the fitted family.  The matrix projection is required: the fraction
+    reconstructs the 4x4 kernel.
+    """
+    if projection != "matrix":
+        raise ValueError("the barycentric kernel reconstructs the matrix memory "
+                         "kernel only; a scalar-only prefix has no bary path")
+    moments = load_moments("./output/data/" + prefix + "/" +
+                           moments_filename(moments_method, projection))[name]
+    if nmax is not None:
+        nmax = int(nmax)
+        if nmax < MIN_NMOM or nmax > moments.shape[0]:
+            raise ValueError(f"-nmax must lie in [{MIN_NMOM}, "
+                             f"{moments.shape[0]}] for {prefix}, got {nmax}")
+        moments = moments[:nmax]
+    scale = params["scale"]
+    fraction = bary_from_moments(moments, rescale = scale,
+                                 tau_ref = tfout / scale, degree = degree)
+    solver = MKCT_solver.init(moments, rescale = scale,
+                              engine = CDFConvolution(fraction))
     return solver.solve_pade(
         tf = tf, tfout = tfout, dt = dt, kernel_order = 1,
         pade_order = solver.max_pade_order(1), conv_domain = "time",
@@ -168,6 +205,22 @@ def _reduced_growth(mu, gamma):
     return max(growth) if growth else None
 
 
+def cases_present(prefix: str, moments_method: str = METHOD,
+                  projection: str = "matrix") -> set:
+    """The case names an archive actually holds.
+
+    The four cases are not always present: the verification config ships only
+    ``qhm`` with symbolic moments, so a driver that iterates the full run list
+    raises ``KeyError`` on the second case.  Filter the list through this.
+    """
+    path = ("./output/data/" + prefix + "/" +
+            moments_filename(moments_method, projection))
+    if not os.path.exists(path):
+        return set()
+    with np.load(path) as f:
+        return set(f.files)
+
+
 def resolve_mode(prefix: str, cases, method: str = METHOD) -> str:
     """Return ``"matrix"`` if any matrix moments exist, else ``"scalar"``.
 
@@ -195,7 +248,7 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
     The scalar projection writes its autocorrelation in ``corr_mkct.npz``.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
-    tag = method if method in ("cayley", "cdfit") else "mkct"
+    tag = method if method in ("cayley", "cdfit", "bary") else "mkct"
     corr, cmat = {}, {}
     for name in names:
         if method == "cayley":
@@ -204,6 +257,9 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
         elif method == "cdfit":
             t, C = load_and_solve_cdfit(params, prefix, name, projection,
                                      TF * T, T, DT, moments_method, nmax)
+        elif method == "bary":
+            t, C = load_and_solve_bary(params, prefix, name, projection,
+                                       TF * T, T, DT, moments_method, nmax)
         else:
             t, C = load_and_solve(params, prefix, name, projection,
                                   TF * T, T, DT, method, **solve)
@@ -226,7 +282,7 @@ def main(prefix: str, variants: np.array, method: str = METHOD,
     names  = list(variants)
     params = load_config(prefix)
     T      = parse_xlims(params["xlims"], reorder = True)[0][1]
-    mode_method = moments_method if method == "cdfit" else method
+    mode_method = moments_method if method in ("cdfit", "bary") else method
     run(prefix, names, params, T, resolve_mode(prefix, names, mode_method),
         method, moments_method, nmax)
 
@@ -254,9 +310,11 @@ RUNLIST = [
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description = "MKCT solver.")
     ap.add_argument("-method", type = str, default = METHOD,
-                    choices = ["symbolic", "block_sp", "cayley", "cdfit"],
-                    help = "moment engine to read, or 'cdfit' for the "
-                           "common-denominator kernel (default: %(default)s)")
+                    choices = ["symbolic", "block_sp", "cayley", "cdfit",
+                               "bary"],
+                    help = "moment engine to read, 'cdfit' for the "
+                           "common-denominator kernel or 'bary' for the shared "
+                           "barycentric one (default: %(default)s)")
     ap.add_argument("-prefix", type = str, default = None,
                     help = "run a single config (default: the whole RUNLIST)")
     ap.add_argument("-moments", type = str, default = CDFIT_MOMENTS,
