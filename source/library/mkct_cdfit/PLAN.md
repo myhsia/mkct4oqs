@@ -152,6 +152,19 @@ to `8.5e-12`, Padé equations to `6.0e-15`, reconstruction to `3.9e-12`);
 
 ## Rejected: the direct moment-only route (measured)
 
+> **Correction (2026-11-23).**  The *class* part of this rejection — "the moment Hankel is
+> indefinite, so no Herglotz terminator exists, the failure is the class" — is withdrawn.  The
+> archived moments satisfy `Omega_n = i^n R_n` with `R_n` real, so in the frequency variable
+> `nu_n = (-i)^n Omega_n` the Hankel is Hermitian positive semidefinite (`min eig -3e-17`
+> relative) and every `beta_n` is real and positive at 60 digits.  The indefinite number came from
+> `eigvalsh` applied to the unrotated Hankel, which is complex *symmetric* and outside that
+> routine's contract, and the right-half-plane poles were the mirror image of the same set under
+> the variable change.  The route is still not the production method, but for the measured reason
+> — conditioning and resolution (`jf_scan.py`: 264-505 % on the scalar autocorrelation, and a
+> finite Gauss rule cannot represent the decay) — and the real J-fraction lives in
+> `jfraction.py`.  The measurements below stand; only the sentence that attributes them to
+> positivity is retracted.
+
 What the memo calls the intended construction — the truncated hierarchy / block
 J-fraction, one shared pole set by construction — was implemented and measured.
 `K_1(tau) = [exp(M tau) v]_1` with `M` the hierarchy from the moments and `v` the

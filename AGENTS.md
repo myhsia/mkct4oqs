@@ -26,7 +26,9 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
 
 ## Project layout
 
-The user-facing README is at the repository root (`README.md`; the code underneath is
+`REJECTED.md` at the root records every rejected method -- what was tried, the mechanism of
+failure, the measured numbers -- and it is what a removed method may not take with it.  The
+user-facing README is at the repository root (`README.md`; the code underneath is
 described there with root-relative links, and the drivers run from `./source`). Running
 scripts in `./source`:
 
@@ -93,8 +95,9 @@ scripts in `./source`:
   not, the vector fit recovers the common pole set, the shared denominator reproduces the kernel and
   satisfies the Pade equations), `--engine` (the Taylor vector against `deriv_Kn_recursive`,
   `K(0) = Omega_2 - Omega_1**2`, the elementwise denominator's Pade equations, the active support,
-  the growth/terminator read-out, the rescaling round trip) and `--prefix NAME` (archive integrity,
-  `C(0) = 1`, HEOM error).
+  the growth/terminator read-out, the rescaling round trip), `--jfraction` (the class correction: the
+  rotation, the guarded Hankel, `beta > 0`, and the synthetic three-atom Gauss rule) and `--prefix
+  NAME` (archive integrity, `C(0) = 1`, HEOM error, the rotation defect and the level count).
 - `dressed.py` — thermally dressed Cayley hierarchy for the quantum harmonic case: discretizes
   the Ohmic bath (`-N` nodes, `-factor * omega_C` cutoff), builds the Hilbert-Schmidt
   orthonormal doubled-oscillator hierarchy (`-K` total degree), and compares the direct
@@ -349,6 +352,12 @@ Library in `./source/library`:
   kept only as the object `diagnose.py` compares against.  `PLAN.md` is the design record: the
   rejected constructions, every defect found with its number, and the measured gate table.
   `diagnose.py` recomputes the diagnostics of skill section 11 from the archives.
+  `jfraction.py` keeps the **class correction** only: `frequency_moments` (the rotation
+  `nu_n = (-i)^n Omega_n`, which makes the sequence real), `hankel_eigenvalues` (which **refuses** a
+  non-Hermitian Hankel: the unrotated one is complex symmetric, so `eigvalsh` on it is invalid),
+  `usable_levels`, `coefficients` and `gauss_rule` (whose real nodes say the poles sit on
+  `s = i*node`).  The fraction *as a solver*, its terminator and the vector recursion were rejected
+  on measurement and their code is deleted; the numbers are in `REJECTED.md`.
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
@@ -527,10 +536,27 @@ Library in `./source/library`:
   (`max|K| 1e187`), the stable-half projection gives `5.45 %` on `CF-verification` and is unusable
   on `A-base_line`, and a modelled tail reaches only `4.37 %` against a `1 %` stop condition.  The
   numbers and the rejected variants are in `source/library/mkct_cdfit/PLAN.md`.
-  The class itself rules the route out: the moment Hankel is indefinite (`-4.2e-2` and
-  `-2.7e-1`) and both projections carry right-half-plane poles in growing number (`12/24`
-  scalar, `49/96` matrix at depth 25), so no Herglotz tail terminator exists; `diagnose.py`
-  finding 7 reproduces all of it.
+  The class itself does **not** rule the route out, and the earlier record was wrong on that
+  point: the archived moments satisfy `Omega_n = i^n R_n` with `R_n` real, so after the rotation
+  `nu_n = (-i)^n Omega_n` the moment Hankel is Hermitian positive semidefinite (`min eig -3e-17`
+  relative, `0/13` negative) and every `beta_n` is real and positive at 60 digits, in both
+  projections — the sequence *is* Stieltjes, and a terminator is legitimate.  The old "indefinite
+  Hankel (`-4.2e-2`, `-2.7e-1`)" came from applying `eigvalsh` to the **unrotated** Hankel, which is
+  complex *symmetric* (`||H - H^T|| = 0`) and outside that routine's contract, and the
+  right-half-plane pole count was the mirror image of the same set under the variable change.
+  What actually limits the route is **conditioning and resolution**: from 25 moments only ~5-11
+  quadrature levels survive the moment-to-recurrence map, and a finite Gauss rule of a positive
+  measure reproduces `C(t)` at short times but cannot represent the decay (264-505 % on the scalar
+  autocorrelation over the eleven scenarios and `318 %` on `CF-verification`, non-monotone in the
+  depth).  Those numbers and every other rejected construction are collected in `REJECTED.md`, and
+  the fraction's solver code was deleted with them.  The **terminator is the missing piece and it
+  works**: extending the ladder past the last measured level by a constant tail turns the tail's
+  poles into a square-root cut, the density becomes continuous, and the same curve drops to
+  7-137 % (`A-base_line` 51.6, `B-slow_system` 10.9, `C-no_bias` 7.2, `J-strong_coupling` 15.5,
+  `CF-verification` 135) with `int rho = 0.9997` and `rho >= 0` on eleven of twelve scenarios; the
+  twelfth (`K-linear_quad`, two levels) flags itself with `min rho = -7e-3` rather than pretending.
+  Still not the fitted denominator's `0.600 %`, but the best the fraction has, and it shows the
+  class permits a terminator.  See the bullet on `library/mkct_cdfit/jfraction.py` below.
   Five things are load-bearing:
   the denominator must be the **long** one (the good pairs are `14/9` at 25 moments and `12/6` at
   20; the opposite regime, forced by "the numerator eats the rest of the series" for small degrees,
@@ -761,6 +787,7 @@ production `corrmat_cdfit.npz` and its per-method figure come from `cdfit.py`:
 
 ```bash
 python check_cdfit.py --unit --engine                        # family, pole finder, moment algebra
+python check_cdfit.py --jfraction                            # class correction: rotation, guarded Hankel
 python check_cdfit.py --prefix A-base_line                   # archive, C(0) = 1, HEOM error
 python cdfit_scan.py -prefix A-base_line CF-verification E-fast_bath   # -> output/cdfit_scan.{json,md}
 python cdfit_scan.py --baseline -prefix A-base_line CF-verification E-fast_bath \
@@ -1023,8 +1050,9 @@ dependency set:
   resolution through `load_config` + `parse_xlims` with the required keys.
 - `cayley` restores that environment and runs `python check_cayley.py --unit --engine --dressed
   --chain --mps`, the algebra/engine/dressed-hierarchy/chain/MPS checks.
-- `cdfit` restores that environment and runs `python check_cdfit.py --unit --engine`, the
-  common-denominator family, the pole finder and the moment algebra.
+- `cdfit` restores that environment and runs `python check_cdfit.py --unit --engine --jfraction`:
+  the common-denominator family, the pole finder, the moment algebra, and the class correction
+  (rotation, guarded Hankel, positivity).
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
 `fsutils.py`/`pltools.py` to `config`; `check_cayley.py`, `library/mkct_cayley/**`,
