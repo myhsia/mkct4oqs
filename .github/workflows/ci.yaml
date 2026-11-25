@@ -60,12 +60,12 @@ jobs:
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
             # The imports of check_cdfit.py: the common-denominator family, the
-            # frequency-variable J-fraction and the Cayley algebra it builds on,
-            # the production Padé algebra it reuses, and the matrix GQME engine.
+            # frequency-variable J-fraction (whose recurrence lives in this
+            # package), the production Padé algebra it reuses, and the matrix
+            # GQME engine.
             cdfit:
               - "source/check_cdfit.py"
               - "source/library/mkct_cdfit/**"
-              - "source/library/mkct_cayley/**"
               - "source/library/mkct_pade/**"
               - "source/library/qutils.py"
               - "source/environment.yaml"

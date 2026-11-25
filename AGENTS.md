@@ -643,7 +643,10 @@ Library in `./source/library`:
   (`growth`/`terminator`), the Pade algebra, the elementwise reference, the common-denominator
   vector fit (`pole_fit`, Sanathanan-Koerner sweeps, optional real denominator), its polish against
   the *shipped* misfit (`polish_denominator`), the degree rule (`degree_floor`/`degree_ceiling`,
-  `choose_degree`) and the evaluator (`Fraction`, `fraction_from_moments`).
+  `choose_degree`) and the evaluator (`Fraction`, `fraction_from_moments`).  `recurrence.py` holds
+  the Jacobi (J-fraction) coefficients of a moment sequence -- the Stieltjes recurrence, its
+  growth rescaling and the `precise` (mpmath) path -- because this package is their only consumer;
+  they moved here out of the Cayley algebra when that was deleted (`REJECTED.md`, section 10).
   `solver.py` holds `CFConvolution`, the engine `MKCT_solver` delegates to (same signature as
   `GQMEConvolution`, `conv_domain = 'time'` only), plus the original Thron-type prototype, which is
   kept only as the object `diagnose.py` compares against.  `PLAN.md` is the design record: the
@@ -658,7 +661,7 @@ Library in `./source/library`:
   `jfraction.py` is the **frequency-variable J-fraction** — the real continued fraction, as opposed
   to the fitted denominator above: `frequency_moments` (the rotation `nu_n = (-i)^n Omega_n`, which
   makes the sequence real), `coefficients` (the Stieltjes/Gautschi recurrence, delegated to
-  `mkct_cayley.jacobi_coeffs`), `usable_levels`, `gauss_rule` (the kernel's rule drops level 0 and
+  `mkct_cdfit.recurrence.jacobi_coeffs`), `usable_levels`, `gauss_rule` (the kernel's rule drops level 0 and
   carries `-beta_1`, since `K(0) = Omega_2 - Omega_1**2 = -beta_1`), `hankel_eigenvalues` (which
   **refuses** a non-Hermitian Hankel: the unrotated one is complex symmetric and `eigvalsh` on it
   is invalid), `jf_from_moments` (the `JFrac` object the march consumes, one rule per element) and

@@ -43,7 +43,7 @@ The module prints nothing and writes nothing.
 import numpy as np
 from numpy.typing import NDArray
 
-from mkct_cayley import jacobi_coeffs
+from mkct_cdfit.recurrence import jacobi_coeffs
 
 #: Relative tolerance on the rotation and on the coefficients' reality.
 REAL_TOL = 1e-10
@@ -139,7 +139,7 @@ def coefficients(
     """``(alpha, beta, norms)`` of the J-fraction of ``nu`` (delegates).
 
     ``levels`` counts coefficient pairs, so ``2 * levels`` moments are read.
-    ``mkct_cayley.jacobi_coeffs`` carries the Stieltjes/Gautschi recurrence and the
+    :mod:`mkct_cdfit.recurrence` carries the Stieltjes/Gautschi recurrence and the
     growth rescaling the spin-boson sequences need; it is the one implementation and
     this wrapper only exists to state the convention.
     """
