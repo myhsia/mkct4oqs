@@ -1,0 +1,199 @@
+# Rejected methods, and what they taught
+
+Every reconstruction tried on this generator is recorded here with its measured
+failure, because the record is what survives when the code does not. The rule this
+file exists for:
+
+> **A rejected method's code may be deleted. Its lesson may not.**
+> What was tried, the mechanism of failure, the measured numbers and where they came
+> from stay here in full. Nothing that was not authored in this repository is deleted
+> on the strength of a failure recorded here.
+
+Numbers are the matrix Frobenius error in percent over the config window unless a
+row says otherwise, measured through the production march (`MoriGQMESolver`,
+`conv_domain = "time"`), on `A-base_line` / `E-fast_bath` / `CF-verification`.
+The surviving method is `cdfit` (fitted shared denominator) and `bary`
+(shared barycentric denominator); their numbers are in `AGENTS.md`.
+
+---
+
+## 1. The continued fraction as a solver
+
+**What it was.** The moment sequence's Jacobi continued fraction: rotate
+`nu_n = (-i)^n Omega_n`, build `alpha_n, beta_n` by Stieltjes/Gautschi, and read the
+kernel or the correlation from the convergent.
+
+**Why it failed, in two independent ways.**
+
+1. *Conditioning*: the moment-to-recurrence map loses digits like the moment problem
+   does. From 25 moments only **5-11 quadrature levels** survive (`usable_levels`),
+   and the nodes they supply span `+/-100`, i.e. the whole band rather than the
+   region the dynamics occupies.
+2. *Resolution*: a finite Gauss rule of a positive measure is a sum of **undamped**
+   oscillators. The physical `C(t)` decays because its measure is absolutely
+   continuous over an unbounded band; that decay appears only as the node count grows,
+   and the node count is exactly what the moments cannot buy.
+
+**Measured.** No terminator: `415 / 456 / 318 %`. With a constant (square-root) tail:
+`50.2 / 74.7 / 135 %`. With a linear tail, worse. On exact objects (dressed two-mode
+hierarchy, Gaussian): the rule matches the direct propagation at `t = 0.5` to four
+digits and misses the revival (`0.89` against `0.36` at `t = 2`).
+
+**The terminator was a real gain and is still not the method**: extending the ladder
+by `alpha_n = alpha_L`, `beta_n = beta_L` turns the tail's poles into a square-root
+branch point, the density becomes continuous, and the error drops by a factor of five
+to thirty (`400 % -> 7-137 %`), with `int rho = 0.9997` and `rho >= 0` on eleven of
+twelve scenarios (`K-linear_quad` flags itself: `min rho = -7e-3`). The closed-form
+gate was the semicircle, recovered to `6.3e-3` L1.
+
+**What would revive it.** A node count the archived moments cannot supply, i.e.
+either many more moments or a functional that measures the band adaptively.
+
+---
+
+## 2. The class verdict that was wrong (kept, because it was a *correction*)
+
+Not a rejected method but the opposite, recorded here because it began as a rejection.
+
+The earlier record said the sequence is not Stieltjes, so no terminator exists and the
+route is closed permanently. That is false. The archived moments satisfy
+`Omega_n = i^n R_n` with `R_n` real exactly, so in the frequency variable
+`nu_n = (-i)^n Omega_n` the Hankel is Hermitian positive semidefinite
+(`min eig -3e-17` relative, `0/13` negative) and every `beta_n` is real and positive
+at 60 digits, in both projections. The old number came from `numpy.linalg.eigvalsh`
+on the **unrotated** Hankel, which is complex *symmetric* and outside that routine's
+contract; the "right-half-plane poles" were the mirror image of the same set under the
+variable change, since the poles are `s = i*node`.
+
+The code that establishes this is **kept** (`library/mkct_cdfit/jfraction.py`,
+`diagnose.py` finding 7, `check_cdfit.py --jfraction`): deleting it would restore a
+false claim in the manuscript.
+
+---
+
+## 3. Maximum entropy
+
+**What it was.** `rho = Z^-1 exp(-sum lam_n (omega/W)^n)` on a band, maximising
+`-int rho ln rho` subject to the moments: unique, positive by construction, continuous,
+and convex to solve. The algorithm worked — the Gaussian is recovered to `4.7e-14`,
+the archives converge to `1e-5`, and the band is a domain (`3.6e-7` L1 between
+`W = 6` and `W = 20`).
+
+**Why it failed.** The information saturates after about four constraints. The ladder
+is `93.5, 45.3, 45.2, 45.4, 45.8, 45.9 %` at `N = 6, 10, 14, 18, 22, 25`: the knob
+stops being a convergence parameter and becomes a tuning parameter, which fails the
+admissibility rule.
+
+**Measured.** `45.9 / 76.4 / 42.4 %`.
+
+**Implementation note worth keeping**: the exponent must be written in the **scaled**
+power `(omega/W)^n`. The raw monomial reaches `W^N` and the moment-orthonormal basis
+explodes at the band edge; with either, the Newton diverges near `N ~ 10`
+(residuals `1e1` to `1e4`). This was the difference between a working solver and a
+silent failure, and it cost several iterations to find.
+
+---
+
+## 4. The other direct reconstructors of `C`
+
+All of these reconstruct the correlation from **its own moments**, with no memory
+kernel and no march. They are grouped because they failed for one reason: the moment
+set does not determine `C` on this window.
+
+| method | measured | mechanism |
+|---|---|---|
+| diagonal Pade `[L/L]` | `3.9e3 / 2.2e3 / 5.5e3` | a bad approximant of this sequence, not an arithmetic problem (80-digit repeat changes the 9th digit) |
+| ESPRIT / Prony, rank `N/2` | `100 - 350` | `d_n = n! c_n` grows factorially; the Hankel is catastrophically ill conditioned even after growth rescaling |
+| Borel-Pade | `92.6 / 63.0 / 427` | the classical cure for an asymptotic series, and still two orders above the gate |
+| Wynn epsilon | `1e11 - 6e11` | per-`t` acceleration diverges on this coefficient growth |
+| AAA on dense window samples | `33.2 / 66.5 / 42.4` | converges *on the samples*, not on the shipped object; forcing the pole count destroys the apparent gain |
+| rational Krylov / multi-point Pade | `26 - 190` (on **exact** objects) | 64 shifted samples over a support of width 12 cannot resolve a density with features of width 1 |
+
+**The ceiling.** Seven independent reconstructors of `C` from its own moments land in
+`33 - 93 %`. This is a property of the data: the moments are local jets at one point
+and the window is a sixty-fold extrapolation (Taylor radius `0.198` against a
+reporting window of `12`). It is why an error below one percent requires the
+kernel-then-GQME structure, not a better interpolant.
+
+---
+
+## 5. Sharing the denominator the wrong way
+
+**Clustering the elementwise Pade poles** into a common pole set — i.e. `cdfit`
+without its fit — gives `22.9 / 38.2 %` against `0.6 %`. The elementwise denominators
+are ill conditioned by construction (`rcond 1e-20`), so their poles are garbage even
+when their cluster centres look plausible. **Deriving the poles instead of fitting
+them costs a factor of 57.** This is the single strongest piece of evidence that the
+fit is not a defect of `cdfit` but the well-conditioned way to place poles.
+
+---
+
+## 6. Bounded-moment spectral methods (Chebyshev / KPM)
+
+**What it was.** `mu_n = <ell|T_n(Mhat)|b>` with `Mhat = (M - a)/sigma`, reconstructed
+with Jackson damping: bounded moments, no rational model, one monotone knob.
+
+**What worked.** The moments are genuinely bounded (`max|mu_n| = 1.00` at every order
+when the band covers the spectrum) and the convergence is monotone on a Gaussian toy
+(`76, 55, 28, 9.9, 2.8 %` at `N = 20, 40, 80, 160, 320`). The conditioning wall that
+kills Taylor moments does not exist here.
+
+**Why it still failed.** Resolution is `sigma_spurious / N`. The band must contain the
+*operator's* spectrum, not the correlation's support: on the dressed two-mode object
+the weight-carrying support is `+/-7.3` while the truncated generator's spectrum is
+`+/-31.2`, so `sigma` is set by eigenvalues that carry no weight. Taking the band from
+the support instead makes the recurrence diverge (`max|mu_n| = 5.1e5` at `n = 30`,
+`3.9e23` at `n = 60`).
+
+**Measured.** `86 %` on the dressed object at `N <= 120`; a percent would need
+`N ~ 300 - 1000`.
+
+**What would revive it.** A generator without the spurious high-frequency modes — the
+dissipative/orthonormal representation — which lowers `sigma_spurious/support`
+(measured `31.2/7.3 = 4.3`) and with it the order needed. That is a new project, not a
+tuning of this one.
+
+---
+
+## 7. Shift, scale, and what they cannot do
+
+Not a rejected method, a **lemma** that keeps being rediscovered. With
+`M -> (M - a)/sigma` the moments become the Taylor coefficients of the resolvent at
+`z = a`: a Mobius change of the spectral variable. Measured on the archived sequence,
+shifting by `a = 2` and `a = 2.8` moves every Gauss node by exactly `a` and leaves the
+result identical to six significant digits (`135.265 %` at three levels, all three
+shifts). So shift and scale buy **conditioning** and never accuracy.
+
+The one class-changing member is `sigma = i`, the rotation that makes the generator
+Hermitian. For the Liouvillian the physical shift is `a = i omega_0` (imaginary in
+`L`, real in frequency), and the operator that *sifts* to `omega_0` is the resolvent
+`(M - a)^-1`, not the shifted power: `(M - a)^n` amplifies the band **edges** unless
+`a` is an exact eigenvalue.
+
+---
+
+## 8. What the four cases can and cannot claim
+
+`qhm` is accurate against HEOM. `qah`, `chm`, `cah` have **no reference**:
+`reference.py` computes the quantum-harmonic matrix and nothing else. They are drawn,
+and their reference-free self-consistency at the deepest depth is
+`qah 3.3e-2, chm 9.0e-3, cah 1.1e-1` (`A-base_line`) against the `qhm`
+reconstruction's own movement. The anharmonic moment growth is faster
+(`|Omega_n|^(1/n)` reaches `16.2` for `qah` against `10.4` for `qhm` at `n = 25`), so
+`qah` is the hardest of the four cases. A verdict needs an `extDEOM` reference.
+
+---
+
+## 9. Reproducing these numbers
+
+| numbers | source |
+|---|---|
+| class correction, positivity, poles on `i*node` | `python library/mkct_cdfit/diagnose.py -prefix A-base_line` (finding 7) |
+| rotation, guarded Hankel, Gauss rule, positivity | `python check_cdfit.py --jfraction` |
+| the surviving method and the degree/depth ladders | `python bary_scan.py`, `FIG8`/`FIG9`/`FIG10`, `output/bary_*.md` |
+| the fitted method it is compared with | `python check_cdfit.py --prefix <name>`, `output/cdfit_scan.*` |
+
+The rejected reconstructions were measured with scripts that lived on unmerged
+branches; the archives they read (`output/data/<prefix>/moments.*.npz`) are unchanged,
+and every construction is described above well enough to rebuild in an afternoon from
+that data. That is the deliberate trade: the numbers stay, the code does not.

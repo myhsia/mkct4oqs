@@ -12,11 +12,12 @@ Modes:
   ``deriv_Kn_recursive`` (whose last coefficient is deliberately not normalised),
   ``K(0) = Omega_2 - Omega_1**2``, the Pade equations on the fitted denominator,
   and the growth/terminator read-out.
-- ``--jfraction``: the Jacobi continued fraction in the frequency variable — the
-  moment rotation ``nu_n = (-i)^n Omega_n`` (which makes the sequence real), the
-  Hull-and-nodes recovery of a synthetic three-point measure, the positivity of
-  every ``beta_n``, the guarded Hankel (``eigvalsh`` is refused on the unrotated,
-  complex-symmetric matrix), and the kernel's ``K(0) = -beta_1``.
+- ``--jfraction``: the class correction in the frequency variable — the moment
+  rotation ``nu_n = (-i)^n Omega_n`` (which makes the sequence real), the guarded
+  Hankel (``eigvalsh`` is refused on the unrotated, complex-symmetric matrix), the
+  positivity of every ``beta_n``, and the Gauss rule of a synthetic three-point
+  measure.  The fraction *as a solver* was rejected on measurement; its numbers are
+  in ``REJECTED.md`` at the repository root.
 - ``--prefix NAME``: archive integrity and the HEOM error for a config's
   moments, through the production convolution engine, plus the rotation defect
   and the quadrature level count of the archived sequence.
@@ -39,9 +40,7 @@ from mkct_cdfit.fraction import (active, build_fraction, choose_degree,
                               fraction_from_moments, growth, kernel_series,
                               pade_denominator, terminator, window_samples)
 from mkct_cdfit.jfraction import (coefficients, frequency_moments, gauss_rule,
-                                  hankel_eigenvalues, jf_from_moments,
-                                  lanczos_coefficients, real_defect,
-                                  spectral_density)
+                                  hankel_eigenvalues, real_defect)
 from mkct_pade.core import (deriv_Kn_recursive, get_Kn_initial,
                             tilde_Omega_from_Omega_recursive)
 
@@ -248,63 +247,10 @@ def jfraction_checks(rep: Report):
                                      for k in range(6)]) - nu[:6]).max()),
               1e-12, "n = 0..5")
 
-    frac = jf_from_moments(om, kernel = True)
-    k0 = om[1] - om[0] ** 2
-    rep.close("the kernel's rule carries K(0) = Omega_2 - Omega_1**2",
-              abs(complex(frac.weights[0, 0].sum()) - k0) / abs(k0), 1e-10,
-              f"K(0) = {k0.real:+.6f}")
-
-    # a cross element is not an autocorrelation: its sequence carries no positive
-    # measure, and the builder must flag it instead of fitting it
-    grid = np.zeros((7, 2, 2), np.complex128)
-    grid[:, 0, 0] = grid[:, 1, 1] = om
-    grid[:, 0, 1] = grid[:, 1, 0] = (1j ** np.arange(1, 8)) * np.cos(np.arange(1, 8))
-    built = jf_from_moments(grid, kernel = False)
-    levels = built.state["levels_per_element"]
-    rep.check("a cross element with no positive measure is flagged, not fitted",
-              levels[0][1] == -1 and levels[0][0] >= 2,
-              f"levels per element {levels[0]}")
-
-    # the same coefficients from the vectors: exact on the same sequence, and it
-    # terminates at the atom count where the moment route runs out of precision
-    rng = np.random.default_rng(11)
-    freqs = np.sort(rng.uniform(-4.0, 4.0, 6))
-    weights = rng.uniform(0.1, 1.0, 6)
-    weights = weights / weights.sum()
-    mat = np.diag(freqs).astype(np.complex128)
-    a_v, b_v = lanczos_coefficients(mat, weights.astype(np.complex128),
-                                    np.ones(6, dtype = np.complex128), 6)
-    nu_m = np.array([float(np.sum(weights * freqs ** k)) for k in range(11)])
-    a_m, b_m, _ = coefficients(nu_m, 5)
-    scale_m = float(np.abs(b_m[1:]).max())
-    rep.close("the vector recursion reproduces the moment coefficients",
-              float(np.abs(a_v[:a_m.size] - a_m).max()
-                    + np.abs(b_v[1:b_m.size] - b_m[1:]).max()) / scale_m,
-              1e-10, "alpha_0..4 and beta_1..4")
-    rep.close("the vector recursion terminates at the atom count (beta_6 = 0)",
-              abs(b_v[6]) / scale_m, 1e-12, f"{freqs.size} atoms, levels = 6")
-    rep.check("every vector-recursion beta is positive",
-              bool(np.all(b_v[1:6].real > 0)),
-              "beta_1..5 = " + np.array2string(b_v[1:6].real, precision = 4))
-
-    # the terminator: a constant ladder is exactly a semicircular density, and it
-    # is what turns the finite Gauss rule (poles) into a cut (decay)
-    radius = 2.0
-    b_inf = radius ** 2 / 4.0
-    omega = np.linspace(-radius + 1e-3, radius - 1e-3, 2001)
-    a_c = np.zeros(4)
-    b_c = np.concatenate(([1.0], np.full(4, b_inf)))
-    rho = spectral_density(a_c, b_c, omega, 0.01, levels = 4)
-    exact = np.sqrt(np.maximum(4.0 * b_inf - omega ** 2, 0.0)) / (2 * np.pi * b_inf)
-    dw = omega[1] - omega[0]
-    rep.close("the constant tail reproduces the semicircular density",
-              float(np.abs(rho - exact).sum() / exact.sum()), 2e-2,
-              "relative L1 over the band")
-    rep.close("the terminated density conserves the mass",
-              abs(float(rho.sum()) * dw - 1.0), 1e-2)
-    rep.check("the terminated density is non-negative",
-              bool(np.all(np.greater_equal(rho, -1e-12))),
-              f"min rho = {rho.min():.2e}")
+    # the poles of a positive sequence sit on the imaginary axis: the nodes are real
+    rep.check("the Gauss nodes are real, so the poles are s = i*node",
+              bool(np.all(np.isreal(nodes))),
+              "nodes " + np.array2string(np.real(nodes), precision = 4))
 
 
 # %% -------------------------------------------------------------- engine checks
