@@ -160,7 +160,7 @@ to `8.5e-12`, Padé equations to `6.0e-15`, reconstruction to `3.9e-12`);
 > `eigvalsh` applied to the unrotated Hankel, which is complex *symmetric* and outside that
 > routine's contract, and the right-half-plane poles were the mirror image of the same set under
 > the variable change.  The route is still not the production method, but for the measured reason
-> — conditioning and resolution (`jf_scan.py`: 264-505 % on the scalar autocorrelation, and a
+> — conditioning and resolution (264-505 % on the scalar autocorrelation, and a
 > finite Gauss rule cannot represent the decay) — and the real J-fraction lives in
 > `jfraction.py`.  The measurements below stand; only the sentence that attributes them to
 > positivity is retracted.

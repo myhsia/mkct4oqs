@@ -202,7 +202,7 @@ jobs:
         working-directory: source
         run: |
           conda activate mkct
-          python check_cdfit.py --unit --engine --jfraction
+          python check_cdfit.py --unit --engine --bary --jfraction
 
   cayley:
     name: Cayley algebra and dressed hierarchy
