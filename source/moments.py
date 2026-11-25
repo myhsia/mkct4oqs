@@ -12,10 +12,7 @@ tensorial, the four matrix units ``E_ij``):
   Wick expectation values);
 - ``-method block_sp``: the block-sparse Liouvillian (normally ordered bath
   strings with Wick expectation values, plus a global scipy CSR matrix for
-  ``x <- L x``; the projection is inferred from the shape);
-- ``-method cayley``: the Cayley moments of the same block-sparse Liouvillian,
-  one shifted solve ``(L - gamma) B_{n+1} = (L + gamma) B_n`` per order (see
-  ``library/moment/block_sp/block_cayley.py`` and ``cayley_meta.json``).
+  ``x <- L x``; the projection is inferred from the shape).
 
 The four cases of each projection (scalar first, then tensorial) run as
 ``-nproc`` independent processes (default 4), each using ``-njobs`` inner
@@ -31,7 +28,7 @@ the bath kernels to ``output/data/<prefix>/bathker.npz``.  ``-nmax`` and
 archives stay untouched.
 
 Usage:
-    python moments.py [-method {symbolic,block_sp,cayley}]
+    python moments.py [-method {symbolic,block_sp}]
                       [-prefix SPEC ...] [-config-dir DIR]
                       [-time]
                       [-nmax N] [-outdir DIR]
@@ -39,7 +36,7 @@ Usage:
 """
 # %%
 # 1. Requirements
-import os, sys, argparse, json, multiprocessing
+import os, sys, argparse, multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 # single-threaded BLAS in the (process-parallel) moment workers
 for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
@@ -59,7 +56,6 @@ from qutils import spin_boson, Pauli, basis, ohmic_J, parse_coeffs
 from moment.symbolic.poly_moments     import poly_moments
 from moment.symbolic.expval_bath_poly import expval_BathPoly as expval_symbolic
 from moment.block_sp.block_moments    import block_moments
-from moment.block_sp.block_cayley     import block_cayley
 from moment.block_sp.expval_bath_poly import expval_BathPoly as expval_block
 from moment.memory import memory_cache
 
@@ -78,7 +74,7 @@ parser.add_argument("-njobs", type = int, default = -1,
 parser.add_argument("-inner_max_num_threads", type = int, default = 1,
                     help = "Max number of threads per inner job")
 parser.add_argument("-method", type = str, default = METHOD,
-                    choices = ["symbolic", "block_sp", "cayley"],
+                    choices = ["symbolic", "block_sp"],
                     help = "moment engine (default: %(default)s)")
 parser.add_argument("-time", action = "store_true",
                     help = "record the per-order CPU/wall time in the archive "
@@ -180,8 +176,6 @@ def _run_case(case):
         lambda bp_str: wrapper(bp_str, quantum = _quantum),
         quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"],
         **_JOB.get("kwargs", {}), timing = timing)
-    if _JOB["has_diagnostics"]:
-        return result[0], timing, result[1]
     return result, timing, None
 
 
@@ -194,10 +188,7 @@ def main(source: str, method: str = METHOD, name: str = None):
     linear      = params["linear"]
     quadratic   = params["quadratic"]
     Nmax_kernel = params["Pade_m"] + params["Pade_n"] + 2
-    # The Cayley engine may ask for fewer moments than the Padé order needs;
-    # the bath-kernel archive keeps the Padé-derived order either way.
-    Nmax_Omega  = (int(params.get("Cayley_orders", Nmax_kernel))
-                   if method == "cayley" else Nmax_kernel)
+    Nmax_Omega  = Nmax_kernel
     # Diagnostic override for high-order scans; the production order stays the
     # Padé-derived one, and the bath-kernel archive keeps Nmax_kernel.
     if args.nmax is not None:
@@ -263,13 +254,6 @@ def main(source: str, method: str = METHOD, name: str = None):
         # Default bath-string truncation K_max
         kmax       = params.get("depth", (len(poly_coeffs) - 1) * Nmax_Omega)
         solve      = block_moments
-    elif method == "cayley":
-        # Cayley moments use the block-sparse generator; the bath-string
-        # truncation is the same unless Cayley_depth overrides it.
-        kmax       = params.get("Cayley_depth",
-                                params.get("depth",
-                                           (len(poly_coeffs) - 1) * Nmax_Omega))
-        solve      = block_cayley
     else:
         solve      = poly_moments
     # The projection mode is inferred from the shapes of _A and _sigma_0.
@@ -292,13 +276,7 @@ def main(source: str, method: str = METHOD, name: str = None):
         cases = [c for c in cases if _case_tag(c[0], c[1]) in wanted]
     _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
                 theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
-                beta = beta, has_diagnostics = (method == "cayley"))
-    ## 5.1 Cayley settings (evaluated in the rescaled units of the generator)
-    cayley_gamma = float(params.get("Cayley_gamma", 1.0)) * rescale
-    cayley_conv  = str(params.get("Cayley_convention", "U"))
-    cayley_solve = str(params.get("Cayley_solver", "auto"))
-    cayley_rtol  = float(params.get("Cayley_rtol", 1e-11))
-    cayley_eigs  = bool(params.get("Cayley_eigs", True))
+                beta = beta)
     # the four scalar cases, then the four tensorial cases, as processes
     groups = (("scalar", [c for c in cases if c[2].ndim == 2]),
               ("matrix", [c for c in cases if c[2].ndim == 3]))
@@ -306,7 +284,6 @@ def main(source: str, method: str = METHOD, name: str = None):
     # projection, so no two processes ever write the same file.
     series = {"scalar": {}, "matrix": {}}
     timings = {"scalar": {}, "matrix": {}}
-    diagnostics = {"scalar": {}, "matrix": {}}
     for projection, group in groups:
         if not group:
             continue
@@ -318,13 +295,6 @@ def main(source: str, method: str = METHOD, name: str = None):
         if method == "block_sp":
             _JOB["settings"] = (Nmax_Omega, kmax, n_inner, t_inner)
             _JOB["kwargs"] = {}
-        elif method == "cayley":
-            _JOB["settings"] = (Nmax_Omega, kmax, n_inner, t_inner)
-            _JOB["kwargs"] = dict(gamma = cayley_gamma,
-                                  convention = cayley_conv,
-                                  solver = cayley_solve,
-                                  rtol = cayley_rtol,
-                                  eigs_check = cayley_eigs)
         else:
             _JOB["settings"] = (Nmax_Omega, n_inner, t_inner)
             _JOB["kwargs"] = {}
@@ -342,8 +312,6 @@ def main(source: str, method: str = METHOD, name: str = None):
             if args.time:
                 timings[projection][tag] = \
                     np.asarray(timing, dtype = float).reshape(-1, 3)
-            if diag is not None:
-                diagnostics[projection][tag] = diag
 
     outdir = args.outdir or ("./output/data/" + name)
     ensure_dir(outdir)
@@ -355,39 +323,6 @@ def main(source: str, method: str = METHOD, name: str = None):
                              moments_filename(method, projection)),
                 series[projection],
                 timing = timings[projection] if args.time else None)
-
-    # 6.1 Cayley diagnostics (shift, convention, residuals, growth factors)
-    if method == "cayley":
-        meta = {
-            "gamma_scaled":   cayley_gamma,
-            "gamma_physical": cayley_gamma / rescale,
-            "convention":     cayley_conv,
-            "solver":         cayley_solve,
-            "rtol":           cayley_rtol,
-            "K_max":          kmax,
-            "diagnostics":    {
-                projection: {
-                    case: {
-                        "gamma":          d["gamma"],
-                        "convention":     d["convention"],
-                        "n_strings":      d["n_strings"],
-                        "dimension":      d["dimension"],
-                        "nnz":            d["nnz"],
-                        "max_residual":   d["max_residual"],
-                        "norm_growth":    d["norm_growth"],
-                        "moment_growth":  d["moment_growth"],
-                        "cayley_growth":  d["cayley_growth"],
-                        "mu0_absmax":     float(np.max(np.abs(d["mu0"]))),
-                    }
-                    for case, d in diagnostics[projection].items()
-                }
-                for projection in ("scalar", "matrix")
-                if diagnostics[projection]
-            },
-        }
-        with open(os.path.join(outdir, "cayley_meta.json"), "w") as f:
-            json.dump(meta, f, indent = 2)
-
 
     # 7. Bath kernels
     ns       = np.arange(Nmax_kernel)

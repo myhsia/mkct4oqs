@@ -35,8 +35,7 @@ scripts in `./source`:
 - `moments.py` — compute the moments for the four cases in both projections
   (`moments.<method>.{mat,scl}.npz`, one array per case under its case name) with either
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
-  truncated bath-string basis), `symbolic` (the symbolic hierarchy), or `cayley` (Cayley
-  moments of the same block-sparse generator, by one shifted solve per order); all engines write
+  truncated bath-string basis) or `symbolic` (the symbolic hierarchy); all engines write
   into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
   glob patterns such as `'config/*.yaml'`, expanded by the driver — and `-config-dir DIR` says
   where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
@@ -54,30 +53,11 @@ scripts in `./source`:
   (benchmark mode) forces a serial engine and stores the per-order timing as
   `timing_<case>` `(n_orders+1, 3)` = `[order, cpu_s, wall_s]` (order 0 the setup).  It also
   writes the four bath-kernel families to
-  `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`); the
-  Cayley engine additionally writes its diagnostics to
-  `output/data/<prefix>/cayley_meta.json` (shift, convention, solve residuals, moment and
-  Cayley growth factors).
+  `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
 - `check.py` — compares `output/data/<prefix>/moments.block_sp.{scl,mat}.npz` against
   `moments.symbolic.{scl,mat}.npz` in the same directory, over the four cases and both
   projections, using the scale-invariant per-order relative error; both archives are made
   with `python moments.py -prefix <p>` (one per `-method`).
-- `cayley.py` — Cayley reconstruction driver: reads a moments archive (`-method`), builds the
-  Cayley moments (from the `[M-1/M]` Padé resolvent for the ordinary engines, or takes the
-  stored ones for `-method cayley`), reconstructs the correlation function by the reduced
-  generator `G_M = gamma (T_M + I)(T_M - I)^{-1}` and by the Laguerre series, and writes
-  `output/data/<prefix>/cayley_red.npz` (`red_<case>`/`lag_<case>`) plus
-  `output/cayley_report.{json,md}` with the errors against HEOM and against the Padé MKCT
-  matrix.  `-gamma` sets the physical Cayley scale, `-M` the reduced order, `-dt` the time
-  step.
-- `check_cayley.py` — Cayley regressions: `--unit` (closed-form algebra against a synthetic
-  three-pole resolvent), `--engine` (the block-sparse Cayley moments: normalisation, the
-  binomial identity with the exact shifted inverse moments, the `W_tau = -U_gamma` relation,
-  the large-`gamma` asymptotics, the resolvent-route convergence and the growth diagnostic),
-  `--dressed` (the dressed hierarchy and its 4x4 basis matrix against exact diagonalization),
-  `--chain` (the star-to-chain mapping), `--mps` (the MPS/TEBD kernel against exact
-  diagonalization: round trip, canonical form, compression, and the chain quench) and
-  `--prefix NAME` (archive integrity: `C(0) = 1`, finiteness, HEOM error).
 - `cdfit.py` — CDF driver: solves the matrix GQME with the memory kernel reconstructed as **one**
   rational function of time for the whole 4x4 kernel (one shared pole set, numerators from the Pade
   equations) and writes `corrmat_cdfit.npz` in the usual grouped schema; a front end to
@@ -125,31 +105,6 @@ scripts in `./source`:
   Hankel, the synthetic three-atom Gauss rule, the kernel's `K(0) = -beta_1`, the unordered-element
   flag, and the vector recursion against the moment coefficients) and `--prefix NAME` (archive
   integrity, `C(0) = 1`, HEOM error, the rotation defect and the level count).
-- `dressed.py` — thermally dressed Cayley hierarchy for the quantum harmonic case: discretizes
-  the Ohmic bath (`-N` nodes, `-factor * omega_C` cutoff), builds the Hilbert-Schmidt
-  orthonormal doubled-oscillator hierarchy (`-K` total degree), and compares the direct
-  propagation, the Cayley reduced-generator reconstruction and the Laguerre reconstruction of
-  the `sigma_x` autocorrelation against HEOM and against the Padé MKCT.  Writes
-  `output/data/<prefix>/corr_cayley_dressed.npz` (`qhm`) and
-  `output/dressed_report@<prefix>.{json,md}`.  ``-corrmat`` builds the full 4x4 basis correlation matrix
-  (the four initial states `phi_k^dagger` and the four readouts `Tr[phi_j .]`, normalised to
-  `C(0) = I` in the `reference.py` convention), writes `corrmat_cayley_dressed.npz` (the `qhm`
-  page for `FIG0`/`FIG3`) and the Frobenius error against HEOM; the bath discretization error
-  is part of the residual, so the direct and reconstructed columns are the meaningful
-  comparison.  Only the quantum harmonic case is covered (the anharmonic and classical baths
-  are not Gaussian), and the method is registered as `cayley_dressed` (drawn by `FIG0` and, on
-  the QHM body, by `FIG3`; `FIG4` skips it because it requires all four cases).  At N=12, K=3
-  the 4x4 matrix is 43 % off HEOM on the reference scenario (20 % over t <= 4)
-  and 41 % on `I-weak_coupling` (lambda = 0.25, 20 % over t <= 4); the two-mode
-  exact-diagonalization errors are 2.4e-2 / 4.4e-3 / 7.9e-4 at K = 4 / 6 / 8.  The residual is
-  dominated by the **total-degree truncation**, not by the bath resolution: the
-  discrete-bath pure-dephasing deviation from the exact continuum is 5.9e-2 at N=12
-  (the long-time recoil reaches 0.37 for the weaker coupling, where N modes alias the
-  continuum), and the truncated hierarchy relaxes to a non-thermal stationary state
-  (0.33/0.47 versus the HEOM 0.25/0.75).  The method is therefore a short-time/few-mode
-  diagnostic; `cayley_dressed` is deliberately absent from `compare@` and is drawn only as the
-  standalone `corrmat-cayley_dressed@` page.  The degree wall is what the star-to-chain mapping
-  (`moment/chain.py`, validated) prepares for a bond-dimension (MPS/TDVP) truncation.
 - `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
   `library/corrmat_page.py`, shared with `FIG9`): reads
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
@@ -192,7 +147,7 @@ scripts in `./source`:
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
-  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,cayley,cdfit}` selects the engine
+  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,cdfit}` selects the engine
   (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  `-method cdfit` keeps
   the default engine's moments (`-moments` chooses between `block_sp` and `symbolic`) and replaces
   the Pade kernel by the CF fraction, writing `corrmat_cdfit.npz`; `cdfit.py` is its front end.  Both paths solve
@@ -215,10 +170,8 @@ scripts in `./source`:
   directory is drawn and `-ref DIR` is the HEOM/extDEOM reference overlaid on each.  This
   repository keeps the canonical copy and draws `mkct` only; the public repos run their
   synced copy for their own method groups.  Every curve is rebuilt from the
-  `corrmat_*.npz` archives with `library/corrmat.py`.  A group that holds only some of the
-  four cases (e.g. `cayley_dressed`, quantum harmonic only) draws its reduced pages from the
-  cases present, with the HEOM reference overlaid and the population pairing falling back to
-  the case's own style.  A **scalar-only** prefix
+  `corrmat_*.npz` archives with `library/corrmat.py`.  A quantity is drawn when every case
+  carries it.  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - The surface-hopping accuracy is reported as a table, not a figure: the runner
@@ -228,14 +181,13 @@ scripts in `./source`:
   from the same metric's inputs in each method's own repository.
 - `FIG3@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
-  page 3 the quantum-family body (HEOM plus the MKCT, Cayley and FSSH archives that exist, for
+  page 3 the quantum-family body (HEOM plus the MKCT and FSSH archives that exist, for
   `qhm`/`qah`); page 4 the classical-family body (the same for `chm`/`cah`); pages 5–6 the two
   coherence± bodies; page 7 the bath kernels.
-  Colour encodes the case and linestyle the method (MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid), with one
+  Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
   legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A method enters
   only when its `corrmat_<method>.npz` is present: the current `A-base_line` data hold MKCT and
-  FSSH, so the drawn figure has those two and HEOM, and `mkct.py -method cayley` adds the Cayley
-  curves.  All curves are rebuilt from the `corrmat_*.npz` archives
+  FSSH, so the drawn figure has those two and HEOM.  All curves are rebuilt from the `corrmat_*.npz` archives
   (`library/corrmat.py`).  A scalar-only prefix gets a reduced one-page MKCT-autocorrelation figure instead.
 - `FIG2@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
@@ -357,31 +309,6 @@ scripts in `./source`:
   Hankel, the synthetic three-atom Gauss rule, the kernel's `K(0) = -beta_1`, the unordered-element
   flag, and the vector recursion against the moment coefficients) and `--prefix NAME` (archive
   integrity, `C(0) = 1`, HEOM error, the rotation defect and the level count).
-- `dressed.py` — thermally dressed Cayley hierarchy for the quantum harmonic case: discretizes
-  the Ohmic bath (`-N` nodes, `-factor * omega_C` cutoff), builds the Hilbert-Schmidt
-  orthonormal doubled-oscillator hierarchy (`-K` total degree), and compares the direct
-  propagation, the Cayley reduced-generator reconstruction and the Laguerre reconstruction of
-  the `sigma_x` autocorrelation against HEOM and against the Padé MKCT.  Writes
-  `output/data/<prefix>/corr_cayley_dressed.npz` (`qhm`) and
-  `output/dressed_report@<prefix>.{json,md}`.  ``-corrmat`` builds the full 4x4 basis correlation matrix
-  (the four initial states `phi_k^dagger` and the four readouts `Tr[phi_j .]`, normalised to
-  `C(0) = I` in the `reference.py` convention), writes `corrmat_cayley_dressed.npz` (the `qhm`
-  page for `FIG0`/`FIG3`) and the Frobenius error against HEOM; the bath discretization error
-  is part of the residual, so the direct and reconstructed columns are the meaningful
-  comparison.  Only the quantum harmonic case is covered (the anharmonic and classical baths
-  are not Gaussian), and the method is registered as `cayley_dressed` (drawn by `FIG0` and, on
-  the QHM body, by `FIG3`; `FIG4` skips it because it requires all four cases).  At N=12, K=3
-  the 4x4 matrix is 43 % off HEOM on the reference scenario (20 % over t <= 4)
-  and 41 % on `I-weak_coupling` (lambda = 0.25, 20 % over t <= 4); the two-mode
-  exact-diagonalization errors are 2.4e-2 / 4.4e-3 / 7.9e-4 at K = 4 / 6 / 8.  The residual is
-  dominated by the **total-degree truncation**, not by the bath resolution: the
-  discrete-bath pure-dephasing deviation from the exact continuum is 5.9e-2 at N=12
-  (the long-time recoil reaches 0.37 for the weaker coupling, where N modes alias the
-  continuum), and the truncated hierarchy relaxes to a non-thermal stationary state
-  (0.33/0.47 versus the HEOM 0.25/0.75).  The method is therefore a short-time/few-mode
-  diagnostic; `cayley_dressed` is deliberately absent from `compare@` and is drawn only as the
-  standalone `corrmat-cayley_dressed@` page.  The degree wall is what the star-to-chain mapping
-  (`moment/chain.py`, validated) prepares for a bond-dimension (MPS/TDVP) truncation.
 - `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
   `library/corrmat_page.py`, shared with `FIG9`): reads
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
@@ -424,7 +351,7 @@ scripts in `./source`:
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
-  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,cayley,cdfit}` selects the engine
+  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,cdfit}` selects the engine
   (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  `-method cdfit` keeps
   the default engine's moments (`-moments` chooses between `block_sp` and `symbolic`) and replaces
   the Pade kernel by the CF fraction, writing `corrmat_cdfit.npz`; `cdfit.py` is its front end.  Both paths solve
@@ -447,10 +374,8 @@ scripts in `./source`:
   directory is drawn and `-ref DIR` is the HEOM/extDEOM reference overlaid on each.  This
   repository keeps the canonical copy and draws `mkct` only; the public repos run their
   synced copy for their own method groups.  Every curve is rebuilt from the
-  `corrmat_*.npz` archives with `library/corrmat.py`.  A group that holds only some of the
-  four cases (e.g. `cayley_dressed`, quantum harmonic only) draws its reduced pages from the
-  cases present, with the HEOM reference overlaid and the population pairing falling back to
-  the case's own style.  A **scalar-only** prefix
+  `corrmat_*.npz` archives with `library/corrmat.py`.  A quantity is drawn when every case
+  carries it.  A **scalar-only** prefix
   (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
   (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - The surface-hopping accuracy is reported as a table, not a figure: the runner
@@ -460,14 +385,13 @@ scripts in `./source`:
   from the same metric's inputs in each method's own repository.
 - `FIG3@reference.py` — the consolidated reference-scenario comparison figure
   `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
-  page 3 the quantum-family body (HEOM plus the MKCT, Cayley and FSSH archives that exist, for
+  page 3 the quantum-family body (HEOM plus the MKCT and FSSH archives that exist, for
   `qhm`/`qah`); page 4 the classical-family body (the same for `chm`/`cah`); pages 5–6 the two
   coherence± bodies; page 7 the bath kernels.
-  Colour encodes the case and linestyle the method (MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid), with one
+  Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
   legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A method enters
   only when its `corrmat_<method>.npz` is present: the current `A-base_line` data hold MKCT and
-  FSSH, so the drawn figure has those two and HEOM, and `mkct.py -method cayley` adds the Cayley
-  curves.  All curves are rebuilt from the `corrmat_*.npz` archives
+  FSSH, so the drawn figure has those two and HEOM.  All curves are rebuilt from the `corrmat_*.npz` archives
   (`library/corrmat.py`).  A scalar-only prefix gets a reduced one-page MKCT-autocorrelation figure instead.
 - `FIG2@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
@@ -590,53 +514,9 @@ Library in `./source/library`:
   - `block_sp/` — the block-sparse Liouvillian: the truncated bath-string basis
     (`bath_basis.py`, BFS to `K_max`), one structured iLv application with `I`/`Hs`/`V` operator
     labels (`apply_iLv_blocks.py`), the CSR assembly (`block_L.py`), the unified scalar/matrix
-    moment iteration (`block_moments.py`), the Cayley moments of the same generator by one shifted
-    solve per order (`block_cayley.py`), and the fast Wick/hafnian expectation
+    moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
     (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
     classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
-- `mkct_cayley/` — the Cayley algebra, independent of the moment representation:
-  `resolvent.py` (the `[M-1/M]` scalar and block matrix Padé of the resolvent, the shifted
-  inverse moments `R_k`, the Cayley moments of `U_gamma` and `W_tau`, the Jacobi/continued-
-  fraction coefficients, and `generator_from_reduced`), `reconstruct.py` (Laguerre coefficients
-  and reconstruction, the reduced generator `G_M` with the leading-zero shift of the
-  off-diagonal matrix elements), `discrete.py` (the discrete Cayley-MKCT memory kernel and
-  recurrence).  The moment sequences are rescaled by their growth rate before the Padé/Jacobi
-  recurrences, which is required for the spin-boson moments.
-- `moment/metric.py` — the Hilbert-Schmidt metric prototype for the truncated
-  bath-string basis (continuum, no discretization): the ordered Gaussian overlap of two bath
-  monomials (daggering the row reverses the mode order, which makes the Gram Hermitian; verified
-  against Fock-space traces), the full-overlap generator `D` including out-of-basis strings, and
-  `B = S^{-1}D` with the intended `B^dag S + S B = 0`.  **Negative result:** the
-  collective-monomial Gram is catastrophically ill conditioned (`cond(S) = 3.3e8, 4.9e12,
-  7.4e16` at `K = 4, 5, 6`), so the orthogonalisation destroys the skewness and the Cayley norm
-  is not conserved; the route is not viable in double precision beyond `K ~ 5`.  Kept as the
-  documented prototype of the feasibility study; not wired into any driver or CI check.
-- `moment/mps.py` — the MPS/TEBD kernel for the chain: open-boundary MPS with SVD
-  canonicalisation and bond-dimension compression, one/two-site gate application, transfer-matrix
-  expectations and overlaps, and a second-order Strang TEBD step (complex `dt` gives imaginary
-  time).  The chain Hamiltonian sits on the `(spin, chain...)` ordering.
-- `moment/chain_model.py` — the spin-boson chain terms in that ordering (one- and two-site
-  Hamiltonians for TEBD, and the sparse full Hamiltonian for the ED reference).
-- `moment/chain.py` — the star-to-chain mapping: Lanczos tridiagonalisation of
-  `diag(omega)` from the coupling vector, giving the chain on-site energies and hoppings,
-  the coupling norm and the first-orbital spectral weights; exact for a discrete bath
-  (resolvent and moments reproduced to ~1e-15) and the prerequisite for a tensor-network
-  (MPS/TDVP) truncation that replaces the per-mode total-degree cutoff.  The MPS/TEBD kernel
-  (`moment/mps.py`, `moment/chain_model.py`) is validated for the pure-state (T = 0) chain:
-  state overlap with exact diagonalization 8.3e-7 and convergence in the bond dimension
-  (`chi = 16 -> 64`).  The finite-temperature layer must use the vectorized density-matrix
-  (LPTN) formulation with ket/bra gates, not a thermofield double (the infinite-temperature TFD
-  is maximally entangled and its bond dimension is `d^N`); the Cayley integrator is the layer
-  after that.
-- `moment/dressed/` — the thermally dressed (Hilbert-Schmidt orthonormal) hierarchy for the
-  quantum harmonic bath: the doubled-oscillator basis with `nbar(2 beta omega)`, the
-  anti-Hermitian generator `G = i[H,.]`, the initial vector and trace readout, the shifted Cayley
-  moments, the sparse exponential action, the full 4x4 basis correlation matrix, and the exact
-  two-mode diagonalization (energies and correlation matrix) and discretized pure-dephasing
-  references.  Exact for the Gaussian bath; the anharmonic and classical branches are not
-  Gaussian and are not implemented in the dressed engine.  Validated against exact
-  diagonalization: the 4x4 matrix reaches 2.4e-2 / 4.4e-3 / 7.9e-4 at K = 4 / 6 / 8 on the
-  two-mode model.
 - `mkct_cdfit/` — the continued-fraction (CF) kernel, one shared-denominator rational function of
   time for the whole 4x4 kernel.  `fraction.py` holds the family: the Taylor vector
   (`kernel_series`, every coefficient divided by its factorial), the growth instrument
@@ -813,93 +693,12 @@ Library in `./source/library`:
   kernels carry `Omega_n^s = s^n Omega_n` and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers
   physical values via `Omega/s` and `Kt/s^2` (i.e. `Omega_n = Omega_n^s / s^n`). Do not treat `scale` as a
   physical parameter.
-- **Cayley moments (`moments.py -method cayley`, `library/mkct_cayley/`, `block_sp/block_cayley.py`).**
-  The engine builds the same truncated block-sparse Liouvillian as `block_sp` and replaces the
-  power iteration by one shifted solve per order,
-  `(G - gamma I) B_{n+1} = (G + gamma I) B_n`, so `mu_n = phi . B_n` is the moment of
-  `U_gamma = (G + gamma)(G - gamma)^{-1}` (convention `U`; `W` returns the moments of
-  `W_tau = -U_gamma`, which are `(-1)^n mu_n`).  The projector and the initial state are those
-  of `block_moments`, so `mu_0 = 1` (the identity matrix for the operator basis).  The archive
-  `moments.cayley.{scl,mat}.npz` stores `mu_1 .. mu_N` exactly like the other engines, and
-  `cayley_meta.json` records the physical and rescaled `gamma`, the convention, the solve
-  residuals and the growth factors.  The Cayley moments are **scale invariant** (the shift
-  scales with the generator), so they are stored in physical units and must not be rescaled by
-  `scale` again.  The shifted solve is done inside the truncated space, i.e. it is the
-  hard-cutoff variant: the bath-string basis is not orthonormal and the compressed generator is
-  not skew, so the iteration amplifies modes with `Re lambda > 0` (the engine reports
-  `cayley_growth = max |(lambda + gamma)/(lambda - gamma)|`).  At the production order this
-  makes the direct moments and any moment-only reconstruction numerically unusable; the stable
-  realization is the dressed hierarchy.  The engine settings are the optional config keys
-  `Cayley_depth` (default: the moments' `K_max`), `Cayley_orders` (default:
-  `Pade_m + Pade_n + 2`; the bath-kernel archive keeps the Padé-derived order either way),
-  `Cayley_gamma` (physical, default 1), `Cayley_convention` (`U`/`W`), `Cayley_solver`
-  (`auto`/`splu`/`gmres`; `auto` uses the LU below 20000 projected unknowns and GMRES above),
-  `Cayley_rtol` and `Cayley_eigs`.  At `Cayley_depth = D` the ordinary moments are exact only
-  through order `D` (linear coupling), so `Cayley_orders <= Cayley_depth` is the
-  self-consistent choice; the reference scenario uses `16/16`.
-- **Cayley reconstruction (`cayley.py`).**  From ordinary moments the Cayley moments come from
-  the `[M-1/M]` Pade of the resolvent (`R_k = (-1)^{k-1} F^{(k-1)}(gamma)/(k-1)!`, then the
-  binomial sum); the scalar and block matrix versions are both implemented (the matrix one is
-  needed because the off-diagonal `Omega_0` vanish).  Two physical-time routes are available:
-  the reduced generator `G_M = gamma (T_M + I)(T_M - I)^{-1}` from the Jacobi/continued-fraction
-  coefficients (matrix elements with leading vanishing moments are shifted, `F(z) = z^{-m}
-  F_s(z)`, and integrated `m` times), and the Laguerre series with the Abel damping.  The
-  moment-to-resolvent route is exponentially ill-conditioned on the spin-boson moment sequences
-  (the stored `|Omega_n|` span ~20 orders of magnitude); the Padé/Jacobi recurrences are built
-  on the growth-rescaled moments to remain usable, and the report records the condition number
-  and the errors.  At the production order this route is a diagnostic, not a production solver.
-- **CDF kernel (`library/mkct_cdfit/`, `cdfit.py`, `cdfit_scan.py`).**  One scalar denominator shared by the
-  whole 4x4 kernel, `K_1(tau) = P(tau)/q(tau)` with `deg q = L >= deg P = M`, `L + M = N_mom - 2`.
-  The **numerators** are the moment Pade equations (`P = q . c` truncated); the **denominator is
-  fitted**, so this is a common-denominator rational reconstruction and not a continued fraction —
-  the tag `cdfit` names what it is, a common-denominator fit.  The moment-only route (the truncated hierarchy or
-  block J-fraction, one pole set by construction) was implemented and measured dead: the truncation
-  has right-half-plane eigenvalues (`max Re lambda +3.1 ... +10.2`), `expm` of it overflows
-  (`max|K| 1e187`), the stable-half projection gives `5.45 %` on `CF-verification` and is unusable
-  on `A-base_line`, and a modelled tail reaches only `4.37 %` against a `1 %` stop condition.  The
-  numbers and the rejected variants are in `source/library/mkct_cdfit/PLAN.md`.
-  The class itself does **not** rule the route out, and the earlier record was wrong on that
-  point: the archived moments satisfy `Omega_n = i^n R_n` with `R_n` real, so after the rotation
-  `nu_n = (-i)^n Omega_n` the moment Hankel is Hermitian positive semidefinite (`min eig -3e-17`
-  relative, `0/13` negative) and every `beta_n` is real and positive at 60 digits, in both
-  projections — the sequence *is* Stieltjes, and a terminator is legitimate.  The old "indefinite
-  Hankel (`-4.2e-2`, `-2.7e-1`)" came from applying `eigvalsh` to the **unrotated** Hankel, which is
-  complex *symmetric* (`||H - H^T|| = 0`) and outside that routine's contract, and the
-  right-half-plane pole count was the mirror image of the same set under the variable change.
-  What limits the route is **conditioning and resolution** (5-11 usable quadrature levels from 25
-  moments; a finite Gauss rule of a positive measure cannot represent the decay), and the constant-
-  tail terminator bought 400 % -> 7-137 % without reaching the fitted method.  The fraction *as a
-  solver* was therefore rejected on measurement: every number, the terminator included, is in
-  `REJECTED.md` at the repository root, and its code is gone.  The **correction** above is a result
-  and its code stays (`library/mkct_cdfit/jfraction.py`, `diagnose.py` finding 7,
-  `check_cdfit.py --jfraction`).
-  Five things are load-bearing:
-  the denominator must be the **long** one (the good pairs are `14/9` at 25 moments and `12/6` at
-  20; the opposite regime, forced by "the numerator eats the rest of the series" for small degrees,
-  fills the window with poles and gave `1e3`-`1e140 %`); the Pade solve must be **direct**
-  (`lstsq`'s minimum-norm member is a different, much worse approximant: `0.73 %` against `40.9 %`);
-  the denominator comes from a **well-conditioned fit** (one scalar `q` plus a free numerator per
-  element, Sanathanan-Koerner sweeps) which only places the poles — a borrowed or least-squares
-  denominator leaves residues that explode; the degree is chosen by the **shipped** misfit (a free
-  numerator reproduces the samples to `1e-13` while the moment numerator misses by `1e11`); and the
-  engine samples the kernel on `[0, tfout]`, the interval the march needs.  Measured against the
-  corrected-series baselines at 25 moments: `A-base_line` `0.600 %` (envelope `0.658 %`),
-  `E-fast_bath` `0.841 %` (envelope `0.741 %`), `CF-verification` `0.256 %` (diagonal `0.598 %`).
-  `converged` is `false` at every depth available: the reconstructed matrix still moves ~`1e-2`
-  between depths.  The single parameter is `-nmax`, the number of moments consumed
-  (`cdfit.py`/`mkct.py -method cdfit`/`check_cdfit.py --prefix`); the scan sweeps the same quantity as
-  `N_mom`.  Note the two time steps: `cdfit_scan.py` scores at `dt = 1e-2` (the Padé scan's convention)
-  while `cdfit.py` runs at `mkct.py`'s `DT = 1e-3`, so the same depth scores `0.580 %` through the
-  driver against `0.600 %` in the scan on `A-base_line` — the time step, not the depth.
-- **Thermally dressed hierarchy (`library/moment/dressed/`, `dressed.py`).**  The Hilbert-Schmidt
-  orthonormal doubled-oscillator basis with `nbar(2 beta omega)`; the generator `G = i[H,.]` is
-  anti-Hermitian (asserted at build), the Cayley coefficient norm is conserved
-  (`norm_defect ~ 1e-15`) and the reduced reconstruction reproduces the direct propagation at
-  the same `K` (2.5e-3 at `K = 6` on the two-mode benchmark, where the Laguerre route gives
-  ~1e-2).  It is exact for the quantum harmonic bath; the anharmonic and classical branches are
-  not Gaussian and are not implemented in the dressed engine.  `check_cayley.py --dressed`
-  reproduces the two-mode benchmark (pure dephasing `K = 4,6,8 -> 1.6e-2, 2.3e-3, 2.7e-4`;
-  full spin sector against exact diagonalization `2.5e-3` at `K = 6`).
+- **Cayley moments: rejected.**  A third engine (moments of `U_gamma`, built from the Padé
+  resolvent or by one shifted solve per order) and three descendants -- the thermally dressed
+  hierarchy, the Hilbert-Schmidt metric, the star-to-chain MPS -- were implemented, measured and
+  abandoned.  `REJECTED.md` sections 10-12 carry the mechanisms and the numbers; the code is in
+  history at commit `82df281`.  Do not reintroduce them: the failure is the oblique truncation
+  (poles at `Re lambda > 0`) and the degree wall, not the algebra.
 - **Four cases**: `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM` (classical harmonic),
   `CAH` (classical anharmonic). `anharmon` is the quartic (Morse-truncation) coefficient `a'`, with the
   physical coefficient `a = anharmon * sqrt(7/6)`.
@@ -1038,17 +837,12 @@ python moments.py -prefix A-base_line -method symbolic     # -> same directory
 python check.py --prefix A-base_line                       # block_sp vs symbolic
 ```
 
-Cayley moments (the third engine) and the algebra checks:
+The CF corrections and their regressions:
 
 ```bash
-python moments.py -prefix A-base_line -method cayley   # -> moments.cayley.* + cayley_meta.json
-python check_cayley.py --unit --engine --dressed --chain --mps   # algebra/engine/dressed/chain/mps
-python cayley.py -prefix A-base_line -method cayley    # -> cayley_report.{json,md}
-python mkct.py -prefix A-base_line -method cayley      # -> corrmat_cayley.npz
-python dressed.py -prefix A-base_line                  # -> dressed_report@A-base_line.{json,md}
-python dressed.py -prefix A-base_line -corrmat         # -> corrmat_cayley_dressed.npz (qhm)
-python FIG0@corrmat.py                                 # -> corrmat-cayley_dressed@<prefix>.pdf
-python FIG3@reference.py                               # -> compare@<prefix>.pdf (MKCT, Cayley, FSSH)
+python mkct.py -prefix A-base_line -method cdfit       # -> corrmat_cdfit.npz
+python check_cdfit.py --unit --engine --bary --jfraction
+python FIG3@reference.py                               # -> compare@<prefix>.pdf (MKCT, FSSH, HEOM)
 ```
 
 CPU-time benchmark of the two engines (same archives, `-time`):
@@ -1199,12 +993,10 @@ config's cut `xlims`). The
 reference scenario (`A-base_line`) is additionally consolidated by
 `FIG3@reference.py` into a single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
 the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus the methods whose
-archives exist, MKCT/Cayley/FSSH, for QHM/QAH; the reference data hold MKCT and FSSH), page 4 the
+archives exist, MKCT/FSSH, for QHM/QAH; the reference data hold MKCT and FSSH), page 4 the
 **classical-family body** (the same for CHM/CAH), pages 5–6 the two
 **coherence± bodies**, page 7 the **bath kernels**. Colour encodes the case and linestyle the method
-(MKCT solid, Cayley dash-dot, FSSH dashed, HEOM black solid), with one legend per family. The thermally
-dressed Cayley result is not in `compare@`: it is not converged at the reference coupling and stays a
-standalone `corrmat-cayley_dressed@` diagnostic. `FIG4@robustness.py` still writes the per-method
+(MKCT solid, FSSH dashed, HEOM black solid), with one legend per family. `FIG4@robustness.py` still writes the per-method
 `mkct@A-base_line.pdf`, because its `RUNLIST` is shared with the sibling repositories, whose only
 scenario is the reference one; the manuscript uses the consolidated pages for that figure. The
 legend bar is included once per LaTeX figure via `\legendbar{X}` (page 1), while `\benchfig{X}` includes
@@ -1314,9 +1106,8 @@ The in-repository regressions, run from `./source`:
 
 ```bash
 python check.py --prefix A-base_line             # block_sp moments against the symbolic engine
-python check_cayley.py --unit --engine           # Cayley algebra and engine diagnostics
-python check_cayley.py --dressed --chain --mps   # dressed hierarchy, star-to-chain, MPS/TEBD
-python check_cayley.py --prefix A-base_line      # archive integrity: C(0) = 1, finiteness, HEOM error
+python check_cdfit.py --unit --engine --bary --jfraction   # the CF regressions
+python check_cdfit.py --prefix A-base_line       # archive integrity: C(0) = I, HEOM error
 python reference.py -prefix K-linear_quad        # extended DEOM, quadratic coupling
 ```
 
@@ -1335,10 +1126,7 @@ harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  It
 every stored moment array is `float64`/`complex128`, and that gate runs on the produced archive even
 when no reference archive exists: a prefix with only `block_sp` moments (for instance `C-no_bias`)
 is dtype-checked but can never be compared, and the run then exits 1 after `nothing to compare`.
-`check_cayley.py
---dressed` reproduces the two-mode benchmarks quoted above (pure dephasing `K = 4,6,8 ->
-1.6e-2, 2.3e-3, 2.7e-4`; full spin sector `2.5e-3` at `K = 6`), and `--mps` matches exact
-diagonalization to `8.3e-7`.  The surface-hopping regression suite lives in `sh4oqs`
+The surface-hopping regression suite lives in `sh4oqs`
 (`python library/surface_hopping/validation.py`, run from its `source/`).
 
 The reference solver is gated four ways, all from `./source` and all reported as
@@ -1378,20 +1166,17 @@ dependency set:
 - `build_env` creates or restores the cached `mkct` environment once (composite action
   `.github/actions/mkct-env`); `config` restores that environment and checks the `config/*.yaml`
   resolution through `load_config` + `parse_xlims` with the required keys.
-- `cayley` restores that environment and runs `python check_cayley.py --unit --engine --dressed
-  --chain --mps`, the algebra/engine/dressed-hierarchy/chain/MPS checks.
 - `cdfit` restores that environment and runs `python check_cdfit.py --unit --engine --bary
   --jfraction`: the common-denominator family, the pole finder, the moment algebra, the shared
   barycentric denominator, and the class correction (rotation, guarded Hankel, positivity).
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
-`fsutils.py`/`pltools.py` to `config`; `check_cayley.py`, `library/mkct_cayley/**`,
-`library/moment/**` and `qutils.py` to `cayley`, and `check_cdfit.py`, `library/mkct_cdfit/**`,
+`fsutils.py`/`pltools.py` to `config`; `check_cdfit.py`, `library/mkct_cdfit/**`,
 `library/mkct_pade/**` and `qutils.py` to `cdfit` (the `check_cdfit.py` imports it exercises, so an
 unrelated driver edit does not pay for it; its `--prefix` archive branch, which also uses
 `corrmat`/`fsutils`/`pltools`, is not run in CI); any `environment.yaml`, `requirements.txt`, or `.github/`
-change re-runs everything. `need_env` mirrors the `config`/`cayley` gates rather than `config`
-alone: `cayley` depends on `build_env`, so a cayley-only change must still build the environment
+change re-runs everything. `need_env` mirrors the `config`/`cdfit` gates rather than `config`
+alone: `cdfit` depends on `build_env`, so a cdfit-only change must still build the environment
 or the job would be skipped. A new method is added the same way: a
 filter, its `need_env` term, and a job (e.g. `moments`/`mkct`). The composite action caches the
 conda package dir, pip, and the built environment (`$CONDA/envs`, refreshed weekly), following

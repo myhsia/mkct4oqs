@@ -4,18 +4,15 @@
 Unlike the per-method PDFs of ``FIG4@robustness.py``, the reference scenario is drawn
 as one figure comparing the methods within each bath family:
 
-  page 1  the quantum-bath legend bar  (QHM/QAH for MKCT, Cayley and FSSH, plus HEOM);
-  page 2  the classical-bath legend bar (CHM/CAH for MKCT, Cayley and FSSH);
-  page 3  the quantum-family body  (HEOM plus the MKCT/Cayley/FSSH archives present, QHM/QAH);
+  page 1  the quantum-bath legend bar  (QHM/QAH for MKCT and FSSH, plus HEOM);
+  page 2  the classical-bath legend bar (CHM/CAH for MKCT and FSSH);
+  page 3  the quantum-family body  (HEOM plus the MKCT/FSSH archives present, QHM/QAH);
   page 4  the classical-family body (the same archives present, CHM/CAH);
   pages 5-6  the two coherence +/- bodies;
   page 7  the bath kernels.
 
-Colour encodes the case and linestyle the method (MKCT solid, Cayley dash-dot,
-FSSH dashed, HEOM black solid).  The thermally dressed Cayley result is not
-included: it is not converged at the reference coupling and is kept as the
-standalone ``corrmat-cayley_dressed@`` diagnostic (see ``dressed.py``).  The
-manuscript interleaves the pages as
+Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed,
+HEOM black solid).  The manuscript interleaves the pages as
 legend / quantum body / classical body / legend and includes page 7 in the
 appendix.
 """
@@ -39,8 +36,7 @@ CASE_STYLE = {
     "cah":  ("C2", 1.8, 0.5),
     "heom": ("k",  1.2, 1.0),
 }
-METHOD_LS = {"mkct": "-", "cayley": "-.", "cdfit": (0, (4, 1)),
-             "cayley_dressed": ":", "fssh": "--", "heom": "-"}
+METHOD_LS = {"mkct": "-", "cdfit": (0, (4, 1)), "fssh": "--", "heom": "-"}
 # The surface-hopping matrices of this repository's reference scenario live in
 # the sibling ``sh4oqs`` checkout (no links in ``output/data``).
 SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
@@ -51,18 +47,14 @@ SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
 COMPARE_GROUPS = [
     ("quantum",   [("heom", "qhm"),
                    ("mkct", "qhm"), ("mkct", "qah"),
-                   ("cayley", "qhm"), ("cayley", "qah"),
                    ("fssh", "qhm"), ("fssh", "qah")]),
     ("classical", [("mkct", "chm"), ("mkct", "cah"),
-                   ("cayley", "chm"), ("cayley", "cah"),
                    ("fssh", "chm"), ("fssh", "cah")]),
 ]
 # Legend entries per family: (colour, linestyle, label).
 LEGEND_QUANTUM = [
     ("C3", "-",  "QHM (MKCT)"),
     ("C0", "-",  "QAH (MKCT)"),
-    ("C3", "-.", "QHM (Cayley)"),
-    ("C0", "-.", "QAH (Cayley)"),
     ("C3", "--", "QHM (FSSH)"),
     ("C0", "--", "QAH (FSSH)"),
     ("k",  "-",  "HEOM"),
@@ -70,8 +62,6 @@ LEGEND_QUANTUM = [
 LEGEND_CLASSICAL = [
     ("C4", "-",  "CHM (MKCT)"),
     ("C2", "-",  "CAH (MKCT)"),
-    ("C4", "-.", "CHM (Cayley)"),
-    ("C2", "-.", "CAH (Cayley)"),
     ("C4", "--", "CHM (FSSH)"),
     ("C2", "--", "CAH (FSSH)"),
 ]
@@ -124,8 +114,8 @@ MKCT_QUANTITIES = ("pop", "cohe+", "cohe-", "corr", "xorr")
 def _load_method(d: str, method: str = "mkct") -> dict:
     """Rebuild a matrix method's observables from ``corrmat_<method>.npz``.
 
-    Returns ``{case: {quantity: (t, y)}}`` with each case's own ``t``.  Both
-    ``mkct`` and ``cayley`` store the basis correlation matrix.
+    Returns ``{case: {quantity: (t, y)}}`` with each case's own ``t``.  The
+    matrix methods (``mkct``, ``cdfit``, ``bary``) share the archive layout.
     """
     out = {}
     path = d + f"corrmat_{method}.npz"
@@ -144,7 +134,7 @@ def _load_method(d: str, method: str = "mkct") -> dict:
 
 def _has(d: str, method: str, case: str, loaded: dict) -> bool:
     """Whether one ``(method, case)`` pair carries its five observables."""
-    if method in ("mkct", "cayley", "cayley_dressed"):
+    if method in ("mkct", "cdfit", "bary"):
         return all(q in loaded[method].get(case, {}) for q in MKCT_QUANTITIES)
     if method == "heom":
         return bool(load_corrmat(d, "heom"))
@@ -162,7 +152,7 @@ def main(prefix: str = "A-base_line"):
     """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
     d = "./output/data/" + prefix + "/"
     loaded   = {m: _load_method(d, m)
-                for m in ("mkct", "cayley", "cayley_dressed")}
+                for m in ("mkct", "cdfit", "bary")}
     mkct     = loaded["mkct"]
     # Draw the methods a directory actually holds: a group keeps only its
     # available (method, case) pairs, so adding a method to COMPARE_GROUPS does
@@ -198,7 +188,7 @@ def main(prefix: str = "A-base_line"):
         return
     results = {}
     for m, c in entries:
-        if m in ("mkct", "cayley", "cayley_dressed"):
+        if m in ("mkct", "cdfit", "bary"):
             results[(m, c)] = dict(loaded[m][c])
         else:
             results[(m, c)] = _load_case(d, m, c)

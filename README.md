@@ -11,10 +11,7 @@ and Anharmonic Baths from Memory Kernel Coupling Theory*. It implements memory k
 coupling theory (MKCT) for the spin-boson model with quantum or classical baths and
 harmonic or quartic-anharmonic potentials: the moments are computed by independent
 engines — a symbolic hierarchy of higher-order moments (`moment/symbolic`), a block-sparse
-Liouvillian in the truncated bath-string basis (`block_sp`), and the Cayley moments of that
-Liouvillian (`-method cayley`, with a thermally dressed orthonormal hierarchy for the quantum
-harmonic bath, which also provides a bounded 4x4 basis correlation matrix as the
-`cayley_dressed` method) — and the resulting
+Liouvillian in the truncated bath-string basis (`block_sp`) — and the resulting
 generalized quantum master equation yields the populations and the auto- and
 cross-correlation functions, benchmarked against hierarchical equations of motion (HEOM)
 and fewest-switches surface hopping (FSSH).
@@ -43,12 +40,9 @@ Repository layout
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
 │   ├── tools/               # link_heom.sh: link the reference data from dmrg4oqs
-│   ├── moments.py           # compute the moments (-method block_sp, symbolic or cayley)
+│   ├── moments.py           # compute the moments (-method block_sp or symbolic)
 │   ├── check.py             # compare moments.block_sp.* vs moments.symbolic.*
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
-│   ├── cayley.py            # Cayley reconstruction from any moment archive
-│   ├── check_cayley.py      # Cayley algebra/engine/dressed/chain/MPS regressions
-│   ├── dressed.py           # thermally dressed hierarchy degree scan
 │   ├── reference.py         # reference correlation matrix (HEOM / extended DEOM)
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
 │   ├── FIG0@corrmat.py      # basis correlation matrix C_ij(t) per method
@@ -85,23 +79,13 @@ library/moment
     ├── apply_iLv_blocks.py  # one structured iLv application with I/Hs/V operator labels
     ├── bath_basis.py        # the truncated bath-string basis (BFS to K_max)
     ├── block_L.py           # the block-sparse Liouvillian and its CSR assembly
-    ├── block_cayley.py      # the Cayley moments of the same Liouvillian (shifted solves)
     ├── block_moments.py     # the moment iteration and scalar/matrix projection
     └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
 ```
 
-The Cayley algebra lives in [`source/library/mkct_cayley`](./source/library/mkct_cayley) (the
-Pade resolvent of the moment sequence, the shifted inverse moments, the Cayley moments, the
-Jacobi/continued-fraction coefficients, the Laguerre and reduced-generator reconstruction, and
-the discrete Cayley-MKCT kernel), and the thermally dressed orthonormal hierarchy of the
-quantum harmonic bath in
-[`source/library/moment/dressed`](./source/library/moment/dressed) (including the full 4x4
-basis matrix and its exact-diagonalization reference); the star-to-chain mapping that prepares a
-tensor-network truncation lives in
-[`source/library/moment/chain.py`](./source/library/moment/chain.py).  The drivers are
-`cayley.py` (reconstruction from any moment archive, with the errors against HEOM and the
-Pade MKCT), `dressed.py` (the dressed hierarchy degree scan) and `check_cayley.py` (the
-closed-form algebra, engine and dressed regressions; also run in CI).
+A Cayley-moment engine and its descendants were tried and rejected; `REJECTED.md` (sections
+10-12) records what failed and why, with the measurements, and the code is kept in history at
+commit `82df281`.
 
 Two notes on the moment modules:
 
@@ -113,7 +97,7 @@ Two notes on the moment modules:
 
 The moments are stored under `output/data/<prefix>/` in one native `.npz` archive per
 engine and projection (`moments.<method>.mat.npz`, `moments.<method>.scl.npz`, with
-`method` = `block_sp`/`symbolic`/`cayley`), with one array per case under its case
+`method` = `block_sp`/`symbolic`), with one array per case under its case
 name (qhm/qah/chm/cah): the matrix projection is a complex `(n_moments, d, d)` array and the
 scalar projection a complex `(n_moments,)` array, replacing the former flat-text `.dat` files.
 `moments.py -time` additionally stores `timing_<case>`, the per-order CPU/wall time.
@@ -146,8 +130,6 @@ The remaining modules in [`source/library`](./source/library) are:
 ```text
 library
 ├── moment                # moment engines: shared bath modules + symbolic/ and block_sp/
-├── mkct_cayley           # Cayley algebra: resolvent Pade, shifted inverse moments, Laguerre and
-│                         #   reduced-generator reconstruction, discrete kernel
 ├── mkct_pade             # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
 │                         #   shared algebra (core), matrix GQME (matrix_gqme),
 │                         #   legacy scalar functions (scalar_gqme)
@@ -162,12 +144,9 @@ library
 The running scripts at the top level are:
 
 ```text
-moments.py         # compute the moments (-method block_sp, symbolic or cayley)
+moments.py         # compute the moments (-method block_sp or symbolic)
 check.py           # compare moments.block_sp.* vs moments.symbolic.*
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
-cayley.py          # Cayley reconstruction from a moment archive (errors vs HEOM and Padé MKCT)
-check_cayley.py    # algebra, engine, dressed-hierarchy, chain and MPS regressions
-dressed.py         # thermally dressed hierarchy degree scan
 reference.py       # reference correlation matrix (HEOM / extended DEOM)
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
 FIG0@corrmat.py    # basis correlation matrix C_ij(t) per method, one page per case
@@ -188,7 +167,7 @@ All running demos for the paper are stored in this single workspace, driven by t
 [`source/config`](./source/config) list:
 
 - `A-base_line`: the reference scenario; its consolidated `compare@A-base_line.pdf` compares the
-  methods (HEOM, MKCT and FSSH; Cayley joins when its archive exists) across the quantum and
+  methods (HEOM, MKCT and FSSH) across the quantum and
   classical bath families.
 - `B-slow_system`, `C-no_bias`, `D-strong_tunneling`: bias and tunnelling regimes (robustness).
 - `E-fast_bath`, `F-slow_bath`: bath timescale (robustness).
@@ -313,7 +292,7 @@ HEOM/extDEOM matrix of the shared reference in `source/output/data/<prefix>/`, s
 references are available when plotting.
 
 The moment engine is chosen with `-method` (default `block_sp`; the alternatives are
-`symbolic` and `cayley`), for a single prefix with `-prefix`. Every engine writes into
+`symbolic`), for a single prefix with `-prefix`. Every engine writes into
 `output/data/<prefix>/` (`moments.<method>.{mat,scl}.npz`), and `check.py` compares the
 block-sparse and symbolic archives:
 
@@ -331,8 +310,8 @@ This project uses [GitHub Actions](https://github.com/features/actions) as a hos
 continuous integration service, and the local setup and CI build the same `mkct`
 environment from [`source/environment.yaml`](./source/environment.yaml). The `ci` workflow
 ([`.github/workflows/ci.yaml`](./.github/workflows/ci.yaml)) is path-filtered into parallel
-jobs that byte-compile `source/`, run the config-resolution check, and run the Cayley
-algebra/engine/dressed-hierarchy/chain/MPS regressions (`check_cayley.py`). The `data` workflow
+jobs that byte-compile `source/`, run the config-resolution check, and run the CF
+regressions (`check_cdfit.py`). The `data` workflow
 ([`.github/workflows/data.yaml`](./.github/workflows/data.yaml)) generates heavy data
 (moments, MKCT) for chosen configs and uploads per-config artifacts.
 
