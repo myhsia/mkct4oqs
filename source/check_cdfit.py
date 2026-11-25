@@ -39,6 +39,8 @@ from mkct_cdfit.fraction import (active, build_fraction, choose_degree,
                               elementwise_kernel, fit_denominator,
                               fraction_from_moments, growth, kernel_series,
                               pade_denominator, terminator, window_samples)
+from mkct_cdfit.baryfit import (BaryFraction, active_elements, build_bary,
+                                default_degree)
 from mkct_cdfit.jfraction import (coefficients, frequency_moments, gauss_rule,
                                   hankel_eigenvalues, real_defect)
 from mkct_pade.core import (deriv_Kn_recursive, get_Kn_initial,
@@ -253,6 +255,37 @@ def jfraction_checks(rep: Report):
               "nodes " + np.array2string(np.real(nodes), precision = 4))
 
 
+# %% ------------------------------------------------------------ barycentric checks
+def bary_checks(rep: Report):
+    """The shared barycentric denominator on the synthetic three-pole kernel."""
+    series = unit_series(9)
+    tau = np.linspace(0.0, UNIT_WINDOW, 97)
+    exact = unit_kernel(tau)
+    live = active_elements(series)
+    rep.check("every live element of the synthetic kernel is found",
+              len(live) == 16, f"{len(live)} of 16")
+
+    frac = build_bary(series, live, 3, UNIT_WINDOW)
+    rep.close("one shared denominator reproduces the whole matrix kernel",
+              _rel(frac(tau), exact), 1e-6,
+              f"degree {frac.degree}, {frac.support.size} support points")
+    rep.check("the denominator is shared: one weight vector for all elements",
+              frac.weights.shape == (frac.support.size,)
+              and frac.values.shape[0] == len(live),
+              f"w {frac.weights.shape}, values {frac.values.shape}")
+    rep.check("the recovered degree matches the synthetic pole count",
+              frac.degree == UNIT_POLES.size,
+              f"degree {frac.degree} of {UNIT_POLES.size} poles")
+    short = build_bary(series, live, 2, UNIT_WINDOW)
+    rep.check("a degree one short does not reproduce the kernel",
+              _rel(short(tau), exact) > 1e-2,
+              f"relative error {_rel(short(tau), exact):.2e}")
+    rep.check("the default degree leaves a numerator behind it",
+              default_degree(series.shape[0]) < series.shape[0] - 2,
+              f"degree {default_degree(series.shape[0])} for "
+              f"{series.shape[0]} coefficients")
+
+
 # %% -------------------------------------------------------------- engine checks
 def engine_checks(rep: Report):
     """The moment algebra and the construction on a moment sequence."""
@@ -353,6 +386,43 @@ def prefix_checks(rep: Report, prefix: str, method: str = "block_sp",
               jf.levels >= 3, f"{jf.levels} nodes on the scalar projection")
 
 
+# %% -------------------------------------------------------- archive (bary) checks
+def bary_archive_checks(rep: Report, prefix: str):
+    """The written ``corrmat_bary.npz``: C(0) = I and the HEOM error.
+
+    Local only: it needs ``output/data``, so it is not part of the CI job (which
+    runs the closed-form modes).  It is the check that the *artefact* the figures
+    read matches the number the scan reports.
+    """
+    import os
+    from corrmat import observables
+    from fsutils import load_config, load_group, parse_xlims
+    import mre
+
+    d = os.path.join("./output/data", prefix) + os.sep
+    path = d + "corrmat_bary.npz"
+    if not os.path.exists(path):
+        rep.check(f"{prefix}: corrmat_bary.npz exists", False,
+                  "run `python bary.py -prefix " + prefix + "`")
+        return
+    t, C = load_group(path)[0]["qhm"]
+    rep.check(f"{prefix}: corrmat_bary.npz exists", True, f"{t.size} samples")
+    rep.close(f"{prefix}/bary: C(0) = I", _rel(C[0], np.eye(4)), 1e-10)
+    t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0]["qhm"]
+    tf = mre.parse_xlims(load_config(prefix)["xlims"], reorder = True)[0][1]
+    win = t_ref <= tf * (1.0 + 1e-9)
+    rep.close(f"{prefix}/bary: HEOM error (matrix)",
+              100.0 * mre._corrmat_error(C, mre._interp_mat(c_ref[win],
+                                                            t_ref[win], t)),
+              5.0, "percent, over the config's window")
+    ref = observables(c_ref)["corr"][win]
+    got = observables(C)["corr"]
+    got = np.interp(t_ref[win], t, got.real) + 1j * np.interp(t_ref[win], t, got.imag)
+    rep.close(f"{prefix}/bary: HEOM error (scalar)", 
+              100.0 * float(np.linalg.norm(got - ref) / np.linalg.norm(ref)),
+              5.0, "percent")
+
+
 # %% ------------------------------------------------------------------- entry
 def main(argv = None) -> int:
     parser = argparse.ArgumentParser(
@@ -361,30 +431,40 @@ def main(argv = None) -> int:
                         help = "run the synthetic common-denominator checks")
     parser.add_argument("--engine", action = "store_true",
                         help = "run the moment-algebra and construction checks")
+    parser.add_argument("--bary", action = "store_true",
+                        help = "run the shared barycentric denominator checks")
     parser.add_argument("--jfraction", action = "store_true",
                         help = "run the continued-fraction checks: rotation, "
                                "Gauss rule, positivity, guarded Hankel")
     parser.add_argument("--prefix", type = str, default = None,
                         help = "validate a config's moments against HEOM")
+    parser.add_argument("--bary-prefix", type = str, default = None,
+                        help = "validate a config's written corrmat_bary.npz "
+                               "(needs output/data)")
     parser.add_argument("-method", type = str, default = "block_sp",
                         help = "moment engine of the archive (default: %(default)s)")
     parser.add_argument("-nmax", type = int, default = None,
                         help = "CF depth: consume the first N moments "
                                "(default: the whole archive)")
     args = parser.parse_args(argv)
-    if not (args.unit or args.engine or args.jfraction or args.prefix):
-        parser.error("nothing to do: pass --unit, --engine, --jfraction "
-                     "and/or --prefix")
+    if not (args.unit or args.engine or args.bary or args.jfraction
+            or args.prefix or args.bary_prefix):
+        parser.error("nothing to do: pass --unit, --engine, --bary, "
+                     "--jfraction, --prefix and/or --bary-prefix")
 
     rep = Report()
     if args.unit:
         unit_checks(rep)
     if args.engine:
         engine_checks(rep)
+    if args.bary:
+        bary_checks(rep)
     if args.jfraction:
         jfraction_checks(rep)
     if args.prefix is not None:
         prefix_checks(rep, args.prefix, method = args.method, nmax = args.nmax)
+    if args.bary_prefix is not None:
+        bary_archive_checks(rep, args.bary_prefix)
     print(f"\n{len(rep.rows) - len(rep.failed)} / {len(rep.rows)} checks passed")
     return 1 if rep.failed else 0
 

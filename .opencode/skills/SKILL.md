@@ -447,241 +447,160 @@ matching exact diagonalization to 8.3e-7 and converging in `chi = 16 -> 64`; `ch
 gates (the infinite-temperature thermofield double is maximally entangled, bond dimension
 `d^N`), and the Cayley step is the integrator layer after that.
 
-### 11. Continued-fraction route (closed: the moment-only route is measured dead)
+### 11. Rejected methods: what died, and the one correction that survived
 
-The prototype `library/mkct_cdfit/solver.py` expands the kernel's Taylor series into a Thron-type
-continued fraction, and it was recorded here as a dead end.  That verdict does not survive
-`library/mkct_cdfit/diagnose.py`, which recomputes every number below from the archives: the prototype
-answers a different question than the article (*J. Chem. Phys.* **164**, 174118 (2026),
-Sec. II D) asks.  Run the diagnostic from `./source`:
+Every reconstruction tried on this generator is recorded, with its mechanism and its
+numbers, in **`REJECTED.md` at the repository root**.  That file is the rule: a
+rejected method's code may be deleted, its lesson may not, and nothing authored
+outside this repository is deleted on the strength of a failure recorded there.
 
-```bash
-python library/mkct_cdfit/diagnose.py -prefix A-base_line
+The five that matter, in one line each:
+
+- **Continued fraction as a solver** -- 415/456/318 %, and 50/75/135 % with the
+  constant-tail terminator; 5-11 usable quadrature levels from 25 moments
+  (conditioning), and a finite Gauss rule cannot represent the decay (resolution).
+- **Maximum entropy** -- 45.9/76.4/42.4 %, with the ladder flat after four
+  constraints, i.e. the knob stops being a convergence parameter.
+- **ESPRIT, Borel-Pade, Wynn, rational Krylov, AAA on the scalar series** -- 26 to
+  1e11 %; all reconstruct `C` from its own moments, and seven such methods plateau at
+  **33-93 %** because the moments are local jets and the window is a sixty-fold
+  extrapolation.
+- **Chebyshev / KPM** -- bounded moments work, but the resolution is
+  `sigma_spurious / N`, set by the truncated generator's spectrum (`+/-31`) rather
+  than the weight (`+/-7.3`).
+- **cdfit without its fit** (poles clustered from the elementwise Pade systems) --
+  22.9 % against 0.6 %: deriving the poles instead of fitting them costs a factor of
+  57, which is the evidence that the fit is the conditioning, not the method.
+
+**The one correction, kept as a result.**  The sequence *is* Stieltjes in the
+frequency variable: `Omega_n = i^n R_n` with `R_n` real, so `nu_n = (-i)^n Omega_n` has
+a Hermitian positive semidefinite Hankel (`min eig -3e-17` relative, `0/13` negative)
+and every `beta_n` real and positive at 60 digits.  The earlier verdict to the contrary
+applied `eigvalsh` to the complex-*symmetric* unrotated Hankel.  `jfraction.py`,
+`diagnose.py` finding 7 and `check_cdfit.py --jfraction` exist to keep that correction
+reproducible, and they are the only survivors of the continued-fraction family.
+
+
+### 12. A shared barycentric denominator: parity with the fit, without the order pair
+
+The fitted method's advantage is not magic and not the Pad\'e order pair; it is that a
+denominator has to be *placed from dense multi-element data*, and every well-conditioned
+way of placing it is a least-squares problem.  What can be removed is the conditioning of
+the **model**: `library/mkct_cdfit/baryfit.py` builds the same shared-`q` object with
+**vector AAA**,
+
+```
+K_e(z) = sum_j w_j f_e(z_j)/(z - z_j) / sum_j w_j/(z - z_j),      z = tau/tau_ref in (0,1)
 ```
 
-The measurements, on the reference scenario (25 moments, 12 prototype levels):
+one shared weight vector `w` for every live element (the support points are chosen by the
+**stacked** Loewner residual over the whole matrix, so the pole set is chosen for the
+matrix), and per-element values at those points.  No monomial basis, no degree-scaled
+coefficient (`tau**14` reaches `40**14` on the reference scenario), no SK sweep and no
+Levenberg polish.
 
-- **The prototype is not the article's fraction.**  The article's `P_{N-1}/Q_N` reproduces the
-  hierarchy resolvent `[(s I - M)^{-1} K(0)]_1` (its identity `det(s I - M) = Q_N` holds to
-  `1.1e-13` at `s = 2+i`), while the prototype differs from that resolvent by `1.00` in relative
-  terms at `s = 2+i`, `1+5i` and `0.5+12i`.  A rejection measured on the prototype therefore says
-  nothing about the article's method.
-- **The prototype cannot produce a decaying kernel at all.**  Its diagonals are exactly imaginary
-  (`max |Re a_n| = 0`) and its numerators exactly real, so all 12 poles lie on the imaginary axis
-  (`max |Re pole| = 3.4e-12`).  That is structural, not a numerical accident: a finite Gauss-type
-  fraction carries a frequency at every level and a dephasing rate at none, and the GQME
-  reconstruction built on it is about 100 % off HEOM whatever the order.
-- **The article's two forms are different rational functions.**  Eqs. (27)-(28) as printed (the
-  `Delta_n` recursion, with the moments in the diagonal slots) are numerically sound, but neither
-  reading of the diagonal sign reproduces the resolvent of eqs. (15)-(16): `-0.590+0.040i` against
-  `-6.892+87.363i` at `s = 2+i`, and the two forms also differ in how many coefficients they match.
-  The implementation follows eqs. (15)-(16), which are the verified object.
-- **The hierarchy truncation does not converge either.**  Its poles form a ring whose edge follows
-  `|Omega_N|^(1/N)` and grows with the depth: `11.3, 17.1, 22.9, 28.8, 34.6` at `N = 9, 13, 17, 21,
-  25`, split between the half-planes (`48 / 47` at `N = 25` for the matrix projection).  No
-  physical rate is approached, so keeping the stable half (the projection route) cannot converge
-  either, and the block eigenproblem is meaningless at the `1e36` scale of `Omega_25`.
-- **The order scan chooses between continuations, not between accuracies.**  The kernel's Taylor
-  coefficients grow with `|c_n|^(1/n)` approaching `5.2`, a Taylor radius of `0.198` against a
-  reporting window of `12`: a 60-fold extrapolation of the same series, by every interpolant.
-  `scipy.pade` reports an ill-conditioned denominator system for 8 of the 16 matrix elements at the
-  reference order.
+Measured with the production march and the matrix Frobenius metric:
 
-### 11a. What the code does now
+| config | shared barycentric | fitted (cdfit) | best elementwise pair |
+|---|---:|---:|---:|
+| A-base_line | 0.634 | 0.600 | 0.634 |
+| E-fast_bath | **0.727** | 0.841 | 0.731 |
+| CF-verification | 0.338 | 0.256 | 0.180 |
 
-The construction is a common-denominator rational function of the **time** variable, the single
-parameter being the number of moments consumed (`-nmax` on the drivers; the scan sweeps the same
-quantity as `N_mom`): `K_1(tau) = P(tau)/q(tau)` with `deg q = L >=
-deg P = M`, `L + M = N_mom - 2`, one scalar `q` for the whole 4x4 kernel and `P = q . c` truncated
-(the Padé equations, `c_n = K_1^(n)(0)/n!`).  It is never a fraction per element, and the
-denominator is the *long* one.  `library/mkct_cdfit/fraction.py` holds the pieces and
-`library/mkct_cdfit/PLAN.md` the record; `cdfit.py` drives it, `cdfit_scan.py` measures it and
-`check_cdfit.py --unit --engine` regresses it.
+Parity on the first, better on the second, and the closed-form gate recovers a synthetic
+three-pole matrix kernel to `3.4e-12` with the degree correctly identified (`--bary`).
 
-The denominator is **not** obtained by inverting the Padé equations: those systems are ill
-conditioned (`|q|` reaching `1e15` with near-cancelling pole/zero pairs) and their denominators are
-element-specific, so a borrowed or least-squares `q` leaves residues that diverge on the other
-elements (measured `1e3`-`1e140 %`).  It comes from a common-denominator **vector fit** of the
-elementwise family on the reporting window — one scalar `q`, a free numerator per element, solved
-by Sanathanan-Koerner-iterated least squares and then polished against the *shipped* misfit — and
-the degree is the smallest one within 20 % of the best shipped misfit over the proper regime.
+Two measured conventions, both counter-intuitive:
 
-**It is a rational reconstruction, not a continued fraction.**  The numerators
-come from the moments (the Pade equations), the denominator does **not**: it comes
-from the vector fit.  The tag `cdfit` is the honest name for it.  The
-moment-only route was implemented and measured, and it is dead for this generator:
+- **The sample source must be the elementwise Pad\'e family.**  Feeding the truncated
+  *Taylor* series instead fails outright (`max|K| ~ 1e32`, no finite error at any degree) —
+  the series is asymptotic.
+- **The numerator is the fitted one, not `p = q . c`.**  Converting the barycentric
+  denominator to a `tau` polynomial and rebuilding the moment numerators destroys the
+  construction (`1e11`-`1e19` %).  With a shared *barycentric* denominator the fitted
+  numerator is the object that generalises, so the usual "only the moments may fix the
+  numerators" rule does not transfer to this basis.
 
-- the truncated hierarchy carries **right-half-plane** eigenvalues (`max Re
-  lambda` `+3.1 -> +10.2` with depth on the reference scenario, `+0.6` on the
-  verification model), so its semigroup grows over the window whatever the
-  evaluator: `exp(M tau)` through `scipy.linalg.expm` (no residues formed) gives
-  `max|K| ~ 1e187` and no usable error on either config;
-- keeping the stable half (invariant subspace, orthonormalised, block
-  exponentiated) converges on `CF-verification` — `40.8, 14.6, 5.45 %` at depth
-  9, 17, 25 — but is twenty times worse than the fitted route, and on
-  `A-base_line` the invariance defect grows to `1e-6` and the projected initial
-  condition blows up to `1e11`;
-- a modelled tail (the moment sequence extended by a fitted growth,
-  `r_n = |Omega_n|^(1/n)`) buys only `5.45 -> 4.37 %` on the verification model,
-  against a stop condition of `1 %`, and leaves `A-base_line` unrepresentable
-  (`max Re lambda +10.3 ... +12.5`);
-- and the *class* is **not** what limits it — the earlier record was wrong there and the
-  correction is measured.  The archived moments satisfy `Omega_n = i^n R_n` with `R_n` real
-  (`max|Im R_n| = 0`), so in the frequency variable `nu_n = (-i)^n Omega_n` the sequence is a
-  genuine Stieltjes/Hamburger sequence: its Hankel is Hermitian positive semidefinite
-  (`min eig -3e-17` relative, `0/13` negative) and every `beta_n` is real and positive at 60
-  digits, in both projections.  The old verdict ("Hankel indefinite `-4.2e-2` / `-2.7e-1`, so no
-  terminator exists") applied `numpy.linalg.eigvalsh` to the **unrotated** Hankel, which is
-  complex *symmetric* (`||H - H^T|| = 0`) and therefore outside that routine's contract, and read
-  the poles in `s` instead of in the frequency, where they are `s = i*node` and sit on the
-  imaginary axis by construction.  What limits the route is **conditioning and resolution**: from
-  25 moments only ~5-11 quadrature levels survive the moment-to-recurrence map, and a finite Gauss
-  rule of a positive measure reproduces `C(t)` at short times but cannot represent the decay —
-  measured (`jf_scan.py`, `library/mkct_cdfit/jfraction.py`) `264-505 %` on the scalar
-  autocorrelation over the eleven scenarios and `318 %` on `CF-verification`, non-monotone in the
-  depth, against the fitted denominator's `0.600 %` on the matrix metric.  A terminator is
-  legitimate; it is not the missing ingredient, the node count is.
+**The degree ladder has an optimum, and that is the honest shape of the convergence.**
+Measured at the full moment set (`bary_scan.py`, `FIG8@bary_conv.py`):
 
-The numbers, including the rejected variants, are in
-`source/library/mkct_cdfit/PLAN.md` ("Rejected: the direct moment-only route").
+| `L` | 9 | 10 | 11 | 12 | 13 | **14** | 15 | 16 | 18 | 20 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| A-base_line (%) | | | | 7.09 | 2.06 | **0.634** | 1.05 | 1.31 | 5.53 | 13.2 |
+| E-fast_bath (%) | | | | 44.6 | 2.04 | **0.727** | 3.01 | 8.53 | 14.3 | 27.4 |
 
-Measured at 25 moments against the elementwise pairs rebuilt from the same Taylor convention
-(`cdfit_scan.py --baseline`): `A-base_line` `0.600 %` against the best pair's `0.634 %` (and the
-diagonal's `39 %`), `E-fast_bath` `0.841 %` against `0.741 %`, `CF-verification` `0.256 %` against
-the diagonal's `0.598 %` and the best pair's `0.180 %`.  The family says so itself, from the moments
-alone: `converged` is false at every depth available, because the reconstructed matrix still moves
-about `1e-2` between consecutive depths and the chosen degree still moves (the growth instrument
-`|Omega_n|^(1/n)` reports the series as asymptotic on the reference scenario).
+It falls to a minimum and then rises: past the optimum more poles fit the samples and
+extrapolate worse, because the moment Hankel's effective rank is only `5`-`9`.  So `L` is
+**not** a trajectory count in the FSSH sense — it has an interior optimum, and a degree
+rule is unavoidable.  What does grow monotonically is the chosen degree as the data grows
+(`L* = 5, 7, 9, 9, 10, 11, 12, 14` for `N_mom = 10 ... 25`) together with a fall of the
+error from `24.1` to `0.63 %`, with the intermediate excursions the fitted scan also has.
+The default degree is `n_coef - 10`, measured on the ladder's minimum for both production
+scenarios.
 
-Two further measurements decide what such a method can promise, and both are reproachable from the
-archives.
+**One knob, and the control-variable discipline.**  `N` (moments consumed) is the
+only free parameter; the denominator degree is a **deterministic function of it**,
+`L = N - 11` (clamped), i.e. the numerator degree is held at 9 and every extra moment
+goes to the denominator.
 
-**The same machinery converges in the published regime.**  On `config/CF-verification.yaml` (the
-article's model: coupling diagonal in the energy basis, `epsilon: 10`, `Delta: 0`, `wC: 1`, `beta: 5`,
-`lambd: 1/pi`, 25 symbolic moments, HEOM reference from `reference.py`) the diagonal Padé converges
-monotonically, `33.8, 17.7, 10.5, 6.5, 4.1, 2.6, 1.6, 1.1, 0.78, 0.62 %` for `[m/m]` with
-`m = 2..11`, best pair `(7, 13)` at `0.18 %`.  The reference scenario gives `101.9 %` at `[6/6]`,
-`109 %` at `[8/8]`, `89.0 %` at `[9/9]`: no trend.  The implementation is therefore sound and the
-regime is what differs.
+Because of that coupling, a ladder drawn with the rule moves **two** quantities at
+once and is not a controlled comparison.  The figures therefore come in three, each
+with one thing moving; the key is its own page (`GridPlt._legend_bar`) whose **title
+is the control**, so no label says "fixed" and no label carries an error:
 
-**What differs is whether the moment series is asymptotic at the available order.**  The Ohmic
-cutoff makes `|Omega_n|^(1/n)` grow like `omega_C * n / e` (factorial moments), so a higher moment
-is increasingly dominated by the bath tail; the system's own frequency only wins while it exceeds
-the cutoff.  On the reference scenario `|Omega_n|^(1/n)` climbs `2.0, 3.6, 4.1, 5.8, 6.3, 8.4, 8.9,
-11.2` and the hierarchy ring edge `34.6` at `N = 25` matches `omega_C * N / e = 36.8`, against a
-system transition frequency of `2.8`: the series is asymptotic by `N ~ 25`, and no rational
-interpolant of it is systematically convergent.  On the verification case the transition frequency
-(`20`) exceeds the cutoff (`1`), `|Omega_n|^(1/n)` sits at `21` from `N = 9` onward, and the
-diagonal Padé converges.  A one-parameter method can therefore be monotone only where this ratio
-allows it, and it must be able to *say so* from the moments alone; `|Omega_n|^(1/n)` versus `n` is
-that instrument.
+| figure | varies | title of the key | cache |
+|---|---|---|---|
+| `corrmat-bary-fixedL@<prefix>.pdf` | `N` = 16, 18, 20, 22, 24 | `L = 13` | `corrmat_bary_fixedL.npz` |
+| `corrmat-bary-depth-rule@<prefix>.pdf` | `N` | `L = N - 11` (coupled) | `corrmat_bary_orders.npz` |
+| `corrmat-bary-degree@<prefix>.pdf` | `L` = 12, 13, 14, 18, 20 | `N = 25` | `corrmat_bary_degrees.npz` |
 
-**The truncated hierarchy cannot be decomposed into modes.**  Keeping the stable half of the ring
-and exponentiating needs the residues, and they cancel catastrophically: with the hierarchy
-normalised by the similarity `D = diag(lambda^{-i})` (which balances every entry to `O(1)`) the
-reconstruction still overflows (`1e19` and worse) because the eigenvector matrix is ill-conditioned
-by construction.  The continued fraction must therefore be *evaluated* as a rational function on the
-imaginary axis and transformed back, as the article does, never split into a mode sum.  The
-projection of Sec. II C is a statement about the exact object, not a numerical procedure on the
-truncation.
+Page map for all three: page 1 the 16:1 legend bar (no title, house height), then **one
+body page per case** (`qhm`, `qah`, `chm`, `cah`), each with `Re` solid and `Im` at 45 %
+opacity.  The cases are physical, not methods; `corrmat_heom.npz` holds `qhm` only, so
+the overlay and the error exist on that page alone and the other three are drawn bare.  The bar's entries are only the
+moving value and `{\ttfamily HEOM}`; the control is the page tag in typewriter
+(`\texttt{L = 13}`, `\texttt{N = 25}`), which is where `Re` used to sit.  The
+solid/faded convention therefore lives in the **caption**, not in the figure.
 
-**The failure on the reference scenario is the approximant, not the arithmetic.**  Repeating the
-whole coefficient solve in `mpmath` at 80 digits and evaluating the same `[m/m]` fraction changes
-the error only at its ninth or tenth significant digit (`[6/6]`: `1.0184155e7` against `1.0184155e7`;
-`[9/9]`: `1.015897646e11` against `1.015897644e11`), while `scipy.pade` does flag a denominator
-system with `rcond` down to `7e-20`.  Both statements are true: the linear system is ill-conditioned,
-and the ill-conditioning does not matter, because the diagonal family is simply a bad approximant of
-this moment sequence.  Precision is therefore not the lever to look for; the construction is.
+Measured at `L = 13`: `A-base_line` 46.9, 3.64, 4.70, 2.75, 0.740 % and `E-fast_bath`
+45.8, 18.4, 8.79, 5.79, 0.923 % for `N = 16 ... 24`.  **The depth ladder is a step,
+not a ramp**: at `L = 12` it falls from 46.9 % to 5.56 % between `N = 15` and `N = 16`
+and barely moves after, because at `N = L + 3` the elementwise sample source has a
+single numerator coefficient.  So a fixed-`L` figure can show at most one knee plus a
+cluster, and the error table carries the progression; five *visibly* distinct curves
+exist only in the degree ladder.
 
-### 11b. The continued fraction that does exist, and the generator unit
+`L` at `N = 25`: `A-base_line` 7.09, 2.07, **0.615**, 6.15, 13.7 % and `E-fast_bath`
+44.6, 2.05, **0.763**, 14.7, 28.4 % for `L = 12, 13, 14, 18, 20` -- a V, so `L` is not
+a knob and no figure may claim it converges.
 
-`library/mkct_cdfit/jfraction.py` builds the real J-fraction, in the frequency variable, with three
-conventions that must not be guessed:
+**The other three cases have no reference, and must not be called successful.**  With
+`L = 13` and `N` running, the reference-free self-consistency at the deepest depth is
+`A-base_line` `qah` 3.3e-2, `chm` 9.0e-3, `cah` 1.1e-1 and `E-fast_bath` `qah` 8.0e-2,
+`chm` 1.6e-2, `cah` 3.7e-2 -- one to two orders above the `qhm` reconstruction's own
+movement, and the anharmonic moment growth is faster (`|Omega_n|^(1/n)` reaches 16.2 for
+`qah` against 10.4 for `qhm` at `n = 25`).  So the honest statement is that the method
+*runs and is drawn* on all four cases, that `qhm` is accurate, and that a verdict for
+`qah`/`cah` needs an `extDEOM` reference -- a separate computation.
 
-- **The variable is `z = i s`.** `nu_n = (-i)^n Omega_n` is real and positive-definite; built from
-  `Omega_n` in `s` the fraction is a *complex* Jacobi fraction and owes no positivity.
-- **The correlation is level 0, the kernel is level 1.** Mori's recursion gives
-  `K~(s) = -beta_1 C~_1(s)`, i.e. the kernel's Gauss mass is `-beta_1`, and that is exactly the
-  hierarchy's own `K(0) = Omega_2 - Omega_1**2` (checked to `4e-15` on the archives).  The sign is
-  the one thing an off-by-one in the level index gets wrong while every curve still looks plausible.
-- **The quadrature nodes are the spectrum.** The poles are `s = i*node` with `node` real, so the
-  right-half-plane count of the older record was a variable artefact, not a property of the sequence.
+**The artefact.**  `bary.py` writes `corrmat_bary.npz` (same grouped schema, `C(0) = I`
+exactly), and `bary` is in `corrmat.METHODS`, so the standard figures pick it up with no
+edits: `FIG0@corrmat.py` gives the 4x4 `C_ij(t)` grid against HEOM dashed
+(`corrmat-bary@<prefix>.pdf`) and `FIG4@robustness.py` gives populations, coherences and
+the `corr`/`xorr` panels (`bary@<prefix>.pdf`).  Read back from the archives at the
+production `dt = 1e-3` the errors are 0.615 / 0.763 / 0.368 % (matrix Frobenius) and
+0.434 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
+and 0.400 / 2.176 / 1.347 -- the same ordering as the probe, shifted slightly by the
+smaller time step.  `check_cdfit.py --bary-prefix NAME` verifies the written archive
+(existence, `C(0) = I`, both HEOM errors); it needs `output/data`, so it is a local check,
+not a CI one.
 
-**Shift-and-scale is a change of the generator's unit and origin, and nothing more.**  With
-`M -> (M - a) / sigma` the moments are `sigma^{-n} sum_k C(n,k) (-a)^{n-k} m_k`, i.e. the Taylor
-coefficients of the resolvent at `z = a`: a Möbius (fractional-linear) transform of the spectral
-variable.  Measured on the archived sequence, shifting by `a = 2` and `a = 2.8` moves every Gauss node
-by exactly `a` and leaves the error identical to six significant digits (`135.265 %` at three levels,
-all three shifts) — so it buys **conditioning** (which is why the growth rescaling is needed at all)
-and never accuracy.  The one member of the family that changes the *class* is `sigma = i`, the
-rotation that makes the generator Hermitian; a real `sigma` or a shift off the spectral axis cannot
-do it.  For the Liouvillian (eigenvalues `i omega`) the physical shift to a transition frequency is
-`a = i omega_0` — imaginary in the Liouvillian, real in frequency — and the operator that *sifts* to
-`omega_0` is the resolvent `(M - a)^{-1}`, not the shifted power: `(M - a)^n` amplifies the band
-**edges** (`|lambda - a|` largest) unless `a` is an exact eigenvalue, which is why the two-level
-example `(A - 3)^n` works only because `3` is a root.
-
-**The stable way to get the coefficients is on the vectors.**  `lanczos_coefficients` runs the
-two-sided recursion `w_n = p_n(M) b`, `u_n = p_n(M^T) ell` (two products per level, no Hankel solve).
-On a six-atom measure it reproduces `coefficients`' `alpha` and `beta` to `3e-14` and terminates with
-`beta_6 = 1e-28`; on the dressed hierarchy it agrees with the moment route to `1e-15` for the levels
-the moments can supply and keeps returning positive `beta` past the point where the moment route
-stops.  So the moment-only wall is the moment matrix, not the continued fraction.
-
-**What the fraction cannot do is decay — unless it is terminated.**  A finite Gauss rule of a
-positive measure is a sum of undamped oscillators; the physical `C(t)` decays because its measure
-is absolutely continuous over an unbounded band, and that decay appears only as the node count
-grows.  On the dressed hierarchy with a 4-mode bath the rule matches the direct propagation at
-`t = 0.5` to four digits and misses the intermediate-time revival (`0.89` against `0.36` at
-`t = 2`), converging only at a node count the available moments cannot supply.
-
-**The terminator supplies the decay, and it is the largest single improvement the route has.**
-Extending the ladder past the last measured level by a **constant tail** turns the tail into a
-square-root branch point: the truncated fraction then has a cut, not poles, so its density
-`rho = -Im F(omega + i eta)/pi` is continuous and `C(t)` decays.  Because the tail reads its
-`alpha_L, beta_L` from the last measured coefficients, the depth stays the single knob.  Measured
-on the twelve scenarios (relative L2, percent):
-
-| config | no terminator | constant tail |
-|---|---:|---:|
-| A-base_line | 414.9 | 51.6 |
-| B-slow_system | 292.1 | 10.9 |
-| C-no_bias | 292.4 | 7.2 |
-| E-fast_bath | 456.1 | 77.3 |
-| J-strong_coupling | 385.2 | 15.5 |
-| CF-verification | 318.5 | 135.0 |
-
-with `int rho = 0.9997` on every scenario and `rho >= 0` on eleven of twelve; `K-linear_quad`
-(two usable levels) reports `min rho = -7e-3` and so invalidates its own terminator instead of
-pretending.  A quadratic (`beta_n ~ n**2`) tail is worse everywhere (118-247 %).  The closed-form
-check is a semicircle: a constant ladder `alpha = 0`, `beta_n = R**2/4` must give
-`sqrt(4 beta - omega**2)/(2 pi beta)`, recovered to `6.3e-3` L1.
-
-So the honest summary of the route is: the class was never the obstruction, the moment matrix is
-(conditioning), the Gauss rule is (resolution), and the terminator is what buys the decay back —
-`400 % -> 7-137 %`, still short of the fitted denominator's `0.600 %`, which remains why `cdfit`
-is the production method and the fraction is the low-order/spectral one.  The published `N ~ 8`
-claim is a *frequency-domain*, narrow-band statement (`Delta / omega_D = 20`), not a time-domain
-one.
-
-**The basis does not change the fraction — the truncation does.**  The chain (Lanczos) representation
-of the bath is unitarily equivalent to the star, and measured on a 12-mode Ohmic bath the chain
-reproduces the star's correlation moments to `1.7e-15` (`star_to_chain` + `chain_weights`).  So the
-dressed/product basis and the chain basis give the *same* `alpha, beta` wherever both apply; what
-differs is the knob that truncates them.  The product basis truncates by total degree, which is the
-documented degree wall (43 % at the reference coupling); the chain truncates by the mode or bond
-count, and its Gram is tridiagonal — which is why the Hilbert-Schmidt metric route died
-(`cond(S) 3e8` to `7e16`) while the chain does not.  The measurement that would settle the chain's
-advantage is the finite-temperature LPTN/TDVP propagation, which is not built; at the moment the
-honest statement is that the chain is the better *architecture* and the same fraction.
-
-**The matrix case needs one more thing.**  Only a diagonal element is an autocorrelation; a cross
-element's moment sequence carries no positive measure (measured: `beta_1 < 0`, flagged `-1` by
-`jf_from_moments`), and the 4x4 moment matrices are real but not symmetric after the rotation
-(`16.6 %` on the reference scenario).  A matrix-valued fraction needs the Hermitian (doubled/Kubo)
-basis, which is the dressed or chain representation, not the present moment basis.
-
-
+**What this closes.**  Across the sweep of this session, seven reconstructors of `C` from
+its own moments all plateaued at 33-93 %, while the pooled, well-conditioned *fit* reaches
+0.4-0.8 %.  The plateau is a property of the data, not of the reconstructors: the moments
+of `C` are local jets and the window is a 60-fold extrapolation.  What works is the
+structure the group already had — moments, then the kernel, then the GQME — with the
+denominator placed from dense pooled samples.
 
 ## Conventions
 
