@@ -64,29 +64,31 @@
 \date \today
 
 \begin{abstract}
-  Memory kernel coupling theory (MKCT) yields non-Markovian dynamics from a
-  hierarchy of higher-order moments, without propagating the composite system,
-  but its existing formulations assume a harmonic bath. Here the tensorial
-  formulation is extended to \emph{quantum} and \emph{classical} baths with
-  \emph{harmonic} and \emph{quartic-anharmonic} potentials, the system and its
-  coupling remaining quantum. The four cases share a single structure:
+  Memory kernel coupling theory (MKCT) recasts the generalized quantum master
+  equation into a hierarchy of higher-order moments for non-Markovian dynamics,
+  without propagating the composite system, but its existing formulations
+  assume a harmonic bath. Here
+  the tensorial formulation is extended, for the spin-boson model, to
+  \emph{quantum} and \emph{classical} baths with \emph{harmonic} and
+  \emph{quartic-anharmonic} potentials, the system and its coupling remaining
+  quantum. The four cases share a single structure:
   contracting the quartic residual with the first moment of the bath coordinate
   collapses it onto the harmonic action, so that one thermal variance, the
   zero-point fluctuations of a quantum bath or their absence in a classical
-  one, carries the entire distinction and renormalizes each bath frequency in
-  proportion to the anharmonicity. That relative shift saturates at low
-  temperature quantum mechanically and vanishes classically, and it accounts
-  for the observed trend that the anharmonic correction is pronounced in the
-  populations while the correlation functions are almost insensitive to it.
-  Because the moments remain matrices in a system Liouville basis, one basis
-  correlation matrix delivers both the populations and the auto- and
-  cross-correlation functions. Results for the four cases across parameter
-  regimes agree with hierarchical equations of motion and with surface hopping,
-  which confirms the description of anharmonic and classical environments at
-  the cost of the harmonic case.
-  \keywords{Memory kernel coupling theory, generalized quantum master
-    equation, anharmonicity, quantum-classical dynamics, spin-boson model,
-    surface hopping}
+  one, carries the entire quantum-classical distinction and renormalizes each
+  bath frequency in proportion to the anharmonicity. That relative shift
+  saturates at low temperature quantum mechanically and vanishes classically,
+  and it accounts for the observed trend that the anharmonic correction is
+  pronounced in the populations while the correlation functions are almost
+  insensitive to it. Because the moments remain matrices in a system Liouville
+  basis, one basis correlation matrix delivers both the populations and the
+  auto- and cross-correlation functions. Results for the four cases across
+  parameter regimes agree with hierarchical equations of motion and with
+  surface hopping, which confirms the description of anharmonic and classical
+  environments at the cost of the harmonic case.
+  \keywords{Memory kernel coupling theory, generalized quantum master equation,
+    spin-boson model, anharmonicity, quantum-classical dynamics,
+    non-Markovian dynamics}
 \end{abstract}
 
 \maketitle
@@ -159,7 +161,7 @@ hierarchical equations of motion (HEOM) \cite{tanimura1989heom,wang2022DEOM}
 where available for linear coupling, and against an independent classical-nuclei
 reference, fewest-switches surface hopping (FSSH) \cite{tully90fssh}.
 
-The article is organised as follows. Section~\zref{sec:theory} presents the
+The article is organized as follows. Section~\zref{sec:theory} presents the
 Hamiltonian, the action of the Liouvillian for the four cases, the thermal
 bath averages, and the tensorial MKCT/GQME workflow.
 Section~\ref{sec:num} presents numerical results, first the reference
@@ -396,11 +398,11 @@ pairwise,
   = 3 \expval*{\hat q_j^2} \expval*{\hat q_j\hat A},
 \end{equation}
 where the factor $3$ counts the pairings of the three coordinates. By
-Eq.~\eqref{eq:wick}, the residual is therefore linearised as
+Eq.~\eqref{eq:wick}, the residual is therefore linearized as
 $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ in the spirit of the Gaussian
 decoupling of Ref.~\cite{bi2025universal}. \emph{The entire difference between the quantum and
 classical anharmonic cases resides in the thermal variance}:
-\begin{equation}\label{eq:anharm.linearised}
+\begin{equation}\label{eq:anharm.linearized}
   \begin{aligned}
     \text{QAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
       & = -\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1},\\
@@ -432,7 +434,7 @@ Eqs.~\eqref{eq:order_P_prod_Q}--\eqref{eq:order_prod_P_Q} reappear with
 mixed families. For the classical case the correction
 $-(3a^2/\beta)Q_n$ is purely real and carries the bare family only.
 
-Equation~\eqref{eq:anharm.linearised}, obtained from
+Equation~\eqref{eq:anharm.linearized}, obtained from
 Eqs.~\eqref{eq:anharmonic.bath} and~\eqref{eq:anharm.P} together with the
 unchanged coordinate action of
 Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, is the central
@@ -462,7 +464,7 @@ the temperature is raised.
 
 \subsection{Thermal bath averages and weight families}
 
-The Mori product of Eq.~\eqref{eq:mori_product} factorises into a system trace
+The Mori product of Eq.~\eqref{eq:mori_product} factorizes into a system trace
 and a bath average,
 \begin{equation}\label{eq:gen_mori_product}
   \ab\big(\hat G,\hat A) = \Tr\ab\big(\hat O\hat A^\dagger)
@@ -792,7 +794,7 @@ we use the Ohmic density\cite{Leggett1984,Garg1985},
 \begin{equation}\label{eq:ohmic}
   J(\omega) = \pi \frac\lambda{\omega_C}\omega \upe^{-\omega/\omega_C},
 \end{equation}
-whose linear factor $\omega$ is the Ohmic low-frequency behaviour and whose
+whose linear factor $\omega$ is the Ohmic low-frequency behavior and whose
 exponential $\upe^{-\omega/\omega_C}$ is the high-frequency cutoff that makes
 the bath memory time finite, $\tau_c \sim \omega_C^{-1}$.
 The prefactor $\pi/\omega_C$ is fixed by the reorganization energy
@@ -851,11 +853,11 @@ function of Eq.~\eqref{eq:genfunc} and projecting each resulting bath
 polynomial \cite{bi2025universal,bi2026gqme}. Here they are instead evaluated
 from a block-sparse representation of the same Liouvillian. The bath is
 described by normally ordered strings of the collective modes $\hat Q_n$ and
-$\hat P_n$, labelled by the sorted powers of the position and momentum modes
+$\hat P_n$, labeled by the sorted powers of the position and momentum modes
 and truncated at a maximum string length $K$ (the number of mode operators).
 One application of $\iu\mathcal L$ is propagated symbolically through the
 system-operator slots $\identity$, $\hat H_\text{sys}$, and $\hat V$, so that
-the system operator is never materialised while the basis is built; the
+the system operator is never materialized while the basis is built; the
 resulting sparse matrix is then applied to the initial vector, and each order
 is projected onto the basis of Eq.~\eqref{eq:basis}. The same operator yields
 both the scalar and the matrix moments, and only Gaussian thermal averages of
@@ -927,8 +929,8 @@ the quantum lines (QHM, QAH) and the classical lines (CHM, CAH).
 
 The quantum group settles at a large population splitting, whereas the
 classical group settles at a noticeably smaller splitting; equivalently,
-the classical bath relaxes closer to the unpolarised state, underestimating the
-equilibrium polarisation.
+the classical bath relaxes closer to the unpolarized state, underestimating the
+equilibrium polarization.
 
 \begin{figure}[htbp]
   \centering
@@ -950,7 +952,7 @@ The classical populations also show noticeably more oscillations during the
 approach to the stationary value.
 This is the familiar zero-point deficit of a classical bath: it lacks the
 fluctuation strength of the quantum bath, Eq.~\eqref{eq:eta_quantum} versus
-Eq.~\eqref{eq:eta_classical}, and therefore renormalises the adiabatic bias
+Eq.~\eqref{eq:eta_classical}, and therefore renormalizes the adiabatic bias
 less strongly.
 
 The surface-hopping references reproduce the overall timescale and the quantum
@@ -1002,7 +1004,7 @@ this model. Compared with the linear coupling, all four
 variants converge markedly more slowly, the classical case slowest of all
 because its classical-nuclei fluctuations persist longest. The two populations
 \emph{never cross} within the simulated window: the equilibrium is strongly
-$\ket|0>$-polarised, so the population splitting never changes sign. Finally,
+$\ket|0>$-polarized, so the population splitting never changes sign. Finally,
 the separation between the quantum and classical groups is the largest of all
 cases considered.
 
@@ -1062,7 +1064,7 @@ raises the cutoff frequency and the slow-bath scenario lowers it, so the bath
 memory time $\tau_c \sim \omega_C^{-1}$ is correspondingly shortened or
 lengthened. The fast bath has little effect on the quantum group, whose
 stationary splitting is essentially the same as in the reference case, but it
-pushes the classical group strongly toward the unpolarised value, and the
+pushes the classical group strongly toward the unpolarized value, and the
 classical populations fluctuate more before converging. High-frequency modes
 carry the largest zero-point energy, so the classical variance
 $(\beta\omega)^{-1}$ underestimates their fluctuations most severely.
@@ -1122,7 +1124,7 @@ and both classical cases narrow; the classical lines again fluctuate more than
 the quantum ones. Remarkably, the large QAH--QHM shift appears almost
 exclusively in the populations and barely at all in the auto- and
 cross-correlation functions. This is a direct consequence of the fact that the
-anharmonic term acts through the frequency renormalisation \eqref{eq:dw2}: to
+anharmonic term acts through the frequency renormalization \eqref{eq:dw2}: to
 leading order it rescales the bath reorgani\-sation energy, which enters the
 equilibrium populations exponentially through the adiabatic bias, whereas the
 auto- and cross-correlation functions probe the fluctuation spectrum about that
@@ -1172,7 +1174,7 @@ and grows more slowly with the moment order (Appendix~\ref{app:cost}), while
 reproducing the symbolic
 evaluation of Refs.~\cite{bi2025universal,bi2026gqme}.
 The four cases share the same operator algebra and differ only in the bath
-Liouvillian and in the thermal bath average: the quartic residual is linearised
+Liouvillian and in the thermal bath average: the quartic residual is linearized
 with the first moment of the bath coordinate, whose quantum zero-point weight
 $\coth(\beta\omega/2)$ and classical weight $(\beta\omega)^{-1}$ encode the
 entire quantum-classical distinction through the relative frequency shift
@@ -1182,7 +1184,7 @@ functions on a common footing for the four baths, including the anharmonic
 environments of molecular settings, at a cost set by the moment order rather
 than by the size of the bath.
 
-This single relation rationalises the numerical trends: the collapse of the
+This single relation rationalizes the numerical trends: the collapse of the
 quantum and classical lines at high temperature and their divergence at low
 temperature, and the survival of the quantum anharmonic shift and the
 suppression of the classical one at low temperature. It also accounts for the
@@ -1485,8 +1487,8 @@ and~\eqref{eq:app:omega4blocks} (QAH). Here $\eta^{\text{(q)}}(n;f_a,f_b)$ is th
 family-resolved kernel of Eq.~\eqref{eq:eta_fam_q}: $n$ is the power of
 $\omega$, and the pair $(f_a,f_b)$ counts the factors of the thermal weight
 $g(\omega) = \coth(\beta\omega/2)$ in the average. The correction carries a
-single such factor, inherited from the thermal weight of the linearised
-residual $\hat R_{n+1}$ in Eq.~\eqref{eq:anharm.linearised}; the two family
+single such factor, inherited from the thermal weight of the linearized
+residual $\hat R_{n+1}$ in Eq.~\eqref{eq:anharm.linearized}; the two family
 labels are interchangeable in Eq.~\eqref{eq:eta_fam_q}, so the pair is written
 in ascending order as $(f_a,f_b) = (0,1)$, and its lowest surviving pairing has
 $n = 2$; the corresponding family-$(0,1)$ kernel is plotted in
@@ -1514,7 +1516,7 @@ matrices are those of Eqs.~\eqref{eq:app:Theta_q} and \eqref{eq:app:Theta_c},
 evaluated with the bath moment $\theta_1$ of Eq.~\eqref{eq:theta}.
 
 The anharmonicity enters only through the momentum modes,
-Eq.~\eqref{eq:anharm.linearised}. At third order this correction is linear in
+Eq.~\eqref{eq:anharm.linearized}. At third order this correction is linear in
 the bath coordinate and averages to zero; at fourth order it survives only in
 the coherence blocks, where the momentum mode $\hat P_1$ first appears (through
 the $2\iu\hat\phi_{1,2}\hat Q_0$ terms of $\iu\mathcal L\hat\phi_{1,2}$). Hence
@@ -1531,14 +1533,14 @@ The recursion above is the symbolic algorithm of
 Refs.~\cite{bi2025universal,bi2026gqme}: it carries the full list of terms
 $\hat O\prod_m\hat Q_m\prod_n\hat P_n$, whose number grows with the moment
 order. The block-sparse implementation represents the same operator once in a
-truncated basis of normally ordered bath strings. A string is labelled by the
+truncated basis of normally ordered bath strings. A string is labeled by the
 sorted powers of its position and momentum modes, and the basis collects the
 strings reachable from the empty one by repeated application of
 $\iu\mathcal L$ up to a total length $K$ and up to $N$ applications. One
 application of $\iu\mathcal L$ is stored as a set of coefficients acting as
 $\hat O \to \hat A\hat O\hat B$ with
 $\hat A,\hat B \in \{\identity,\hat H_\text{sys},\hat V\}$, so the system
-operator is never materialised. Iterating the resulting sparse matrix from the
+operator is never materialized. Iterating the resulting sparse matrix from the
 empty string and projecting each order onto the basis of Eq.~\eqref{eq:basis}
 reproduces Eqs.~\eqref{eq:app:omega1}--\eqref{eq:app:omega4}. Because one
 application raises the string length by at most $d = \deg U(\hat q)$, the
@@ -1558,7 +1560,7 @@ reference parameters of Eq.~\eqref{eq:app:params} gives the kernels plotted in
 Fig.~\zref{fig:kernels}, which are used throughout this appendix; here $n$ is
 the power of $\omega$ in the kernel, not the order of the moment. The
 family-$(0,1)$ quantum kernel $\eta_n^{\text{(q)}}(0,1)$ diverges at $n = 0$, owing
-to the infrared $\omega^{-1}$ behaviour of its integrand, so it is plotted only
+to the infrared $\omega^{-1}$ behavior of its integrand, so it is plotted only
 from $n = 1$. The moments $\bm\Omega_1$--$\bm\Omega_4$ derived here require
 $n \le 2$, while the full solution uses higher orders.
 
@@ -1578,7 +1580,7 @@ quantum variance are present; QAH adds the quartic correction
 $-(3a^2/2)\hat R_{n+1}$ to the action on $\hat P_n$; CHM sets
 $\theta_n \equiv 0$ and uses $\eta_n^{\text{(c)}}$; CAH additionally uses
 $-(3a^2/\beta)Q_n$ on $P_n$. These corrections are those of
-Eq.~\eqref{eq:anharm.linearised}.
+Eq.~\eqref{eq:anharm.linearized}.
 
 Substituting the corresponding kernels into the moment matrices derived above
 reproduces them: $\bm\Omega_1$ of Eq.~\eqref{eq:app:omega1} is common to all;
@@ -1694,7 +1696,7 @@ reported separately).
   \includegraphics[width = \linewidth, page = 2]{cpu@A-base_line.pdf}
   \caption{Accumulated CPU time of the moment iterations against the number of
     moments $N$ for the four cases of the reference scenario (matrix
-    projection); the one-time basis construction is excluded. Colour
+    projection); the one-time basis construction is excluded. Color
     distinguishes the four cases, and marker and linestyle distinguish the
     symbolic (dashed, squares) from the block-sparse (solid, circles)
     evaluations. The block-sparse iteration grows linearly with $N$, whereas
