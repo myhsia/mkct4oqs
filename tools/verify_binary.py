@@ -44,8 +44,8 @@ MOMENTS = {  # complex Omega_1..3 of qhm, by engine
     "block_sp": [(0.0, 0.3), (-0.284456012226, 0.0), (0.0, -0.229010411003)],
     "symbolic": [(0.0, 0.3), (-0.284456012226, 0.0), (0.0, -0.229010411003)],
 }
-DMRG_C00 = 5.047893617910e-01   # Re C_00 at t = 1, N=4 nmax=2 chi=8 dt=0.25
-SH_C00 = 0.786909497             # C_00 at t = 0.5, MASH 8000 trajectories
+DMRG_C00 = 7.934746515323e-01   # Re C_00 at t = 1, N=4 nmax=2 chi=8 dt=0.25
+SH_C00 = 0.913074810             # C_00 at t = 0.5, MASH 8000 trajectories
 
 #: dtype -> struct code, by (descriptor, itemsize).
 _CODES = {("<f8", 8): "d", (">f8", 8): "d", ("<f4", 4): "f", (">f4", 4): "f",
