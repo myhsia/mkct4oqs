@@ -521,7 +521,10 @@ Library in `./source/library`:
   the cluster's network home every store costs about 0.5 s. Measured on `douwj`, the same `n = 24`
   symbolic run took 640 s from `$HOME` and 184 s from `/tmp`, and the `n = 36` block run fell from
   11.5 h to 28 min. Start the job in `cd /tmp/<tag>` (outputs still go to `$HOME` through
-  `-outdir`), never from the home directory.
+  `-outdir`), never from the home directory.  At `A-base_line` (N = 25, four cases, both
+  projections, `-nproc 4 -njobs 1`, 8 cores) the block-sparse engine took 5 m 29 s and the
+  symbolic engine **82 m 49 s** (2 h 15 m user): the symbolic engine is the long pole and is worth
+  `-njobs -1` on a full node.
 - **Figure boxes** (`library/pltools.py`): `GridPlt.round_box` draws a `FancyBboxPatch` whose
   corners stay circular in display space: it measures the display scale per axis and sets
   `mutation_aspect`, because `boxstyle="round,rounding_size=r"` measures `r` in the patch's own
