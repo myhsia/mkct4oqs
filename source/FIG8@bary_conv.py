@@ -3,7 +3,7 @@
 
 Three panels, one page map:
 
-- page 1 -- the legend bar (the house convention of the ``cdfit`` figures);
+- page 1 -- the legend bar (the house convention of the other figures);
 - page 2 -- the body, three panels:
     (a) error against the denominator degree ``L`` at the full moment set.  This is
         the curve the one-parameter claim rests on, and it has a **minimum**: past it
@@ -79,7 +79,7 @@ def _clipped(x, y, ax, color, marker):
 def _reference(ax, data):
     """Horizontal mark for the fitted method's own error, per configuration."""
     for prefix, ref in data.get("reference", {}).items():
-        e = ref.get("cdfit_E")
+        e = ref.get("reference_E")
         if e and np.isfinite(e) and ERR_LO < e < ERR_HI:
             ax.axhline(e, color = COLOR.get(prefix, "k"), ls = ":", lw = 1.0,
                        alpha = 0.75)
@@ -148,6 +148,10 @@ def panel_curves(ax, data):
 
 
 def main(scan_path = SCAN):
+    if not os.path.exists(scan_path):
+        raise FileNotFoundError(
+            f"{scan_path} is missing; run `python bary_scan.py` first (it writes "
+            "the degree and depth ladders this figure reads)")
     with open(scan_path) as f:
         data = json.load(f)
     fig, axs = plt.subplots(1, 3, figsize = (16.0, 4.6), constrained_layout = True)

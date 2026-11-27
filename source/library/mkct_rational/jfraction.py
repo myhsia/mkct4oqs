@@ -18,7 +18,7 @@ whose moments are ``nu_n = (-i)**n Omega_n``.
 
 Why this module exists
 ----------------------
-``library/mkct_cdfit/diagnose.py``'s finding 7 once judged the sequence by
+The removed `diagnose.py` (finding 7) once judged the sequence by
 ``numpy.linalg.eigvalsh`` of the Hankel matrix of ``Omega_n`` and concluded it was not
 Stieltjes, so that the continued fraction was closed permanently.  That matrix is
 complex *symmetric* (``||H - H^T|| = 0``) and ``eigvalsh`` reads one triangle as if it
@@ -43,7 +43,7 @@ The module prints nothing and writes nothing.
 import numpy as np
 from numpy.typing import NDArray
 
-from mkct_cdfit.recurrence import jacobi_coeffs
+from mkct_rational.recurrence import jacobi_coeffs
 
 #: Relative tolerance on the rotation and on the coefficients' reality.
 REAL_TOL = 1e-10
@@ -139,7 +139,7 @@ def coefficients(
     """``(alpha, beta, norms)`` of the J-fraction of ``nu`` (delegates).
 
     ``levels`` counts coefficient pairs, so ``2 * levels`` moments are read.
-    :mod:`mkct_cdfit.recurrence` carries the Stieltjes/Gautschi recurrence and the
+    :mod:`mkct_rational.recurrence` carries the Stieltjes/Gautschi recurrence and the
     growth rescaling the spin-boson sequences need; it is the one implementation and
     this wrapper only exists to state the convention.
     """

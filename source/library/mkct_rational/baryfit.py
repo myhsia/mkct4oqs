@@ -1,7 +1,7 @@
 # %%
 """Barycentric shared-denominator reconstruction of the MKCT memory kernel.
 
-The construction is the same object as :mod:`mkct_cdfit.fraction` -- one rational
+The construction is the same object as :mod:`mkct_rational.fraction` -- one rational
 function of the rescaled time shared by the whole 4x4 kernel, one scalar knob, the
 moments consumed -- but the denominator is found by **vector AAA** in its
 barycentric form instead of a monomial Sanathanan--Koerner fit followed by a
@@ -48,7 +48,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from numpy.typing import NDArray
 
-from mkct_cdfit.fraction import (kernel_series, pade_denominator, pade_numerator)
+from mkct_rational.algebra import (kernel_series, pade_denominator, pade_numerator)
 
 #: Samples per fitted pole: the sample grid density of the elementwise family.
 SAMPLES_PER_POLE = 8
@@ -186,7 +186,7 @@ def bar_eval(
 class BaryFraction:
     """The shared-denominator fraction, evaluated in its barycentric form.
 
-    Duck-typed for ``mkct_cdfit.solver.CDFConvolution``: ``__call__(tau)`` returns
+    Duck-typed for ``mkct_rational.engine.KernelConvolution``: ``__call__(tau)`` returns
     ``(nt, d, d)`` on the **stored** (rescaled) time axis, and ``degree``/``state``
     carry the report.
     """

@@ -37,8 +37,8 @@ from matplotlib.lines import Line2D
 
 from corrmat_page import page
 from fsutils import ensure_dir, load_config, load_group, parse_xlims
-from mkct_cdfit.baryfit import default_degree
-from mkct_cdfit.fraction import kernel_series
+from mkct_rational.baryfit import default_degree
+from mkct_rational.algebra import kernel_series
 from pltools import GridPlt
 import mre as core
 

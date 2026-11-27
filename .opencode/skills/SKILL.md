@@ -428,7 +428,8 @@ The five that matter, in one line each:
 - **Chebyshev / KPM** -- bounded moments work, but the resolution is
   `sigma_spurious / N`, set by the truncated generator's spectrum (`+/-31`) rather
   than the weight (`+/-7.3`).
-- **cdfit without its fit** (poles clustered from the elementwise Pade systems) --
+- **the fitted denominator without its fit** (poles clustered from the elementwise Pade
+  systems) --
   22.9 % against 0.6 %: deriving the poles instead of fitting them costs a factor of
   57, which is the evidence that the fit is the conditioning, not the method.
 
@@ -437,8 +438,8 @@ frequency variable: `Omega_n = i^n R_n` with `R_n` real, so `nu_n = (-i)^n Omega
 a Hermitian positive semidefinite Hankel (`min eig -3e-17` relative, `0/13` negative)
 and every `beta_n` real and positive at 60 digits.  The earlier verdict to the contrary
 applied `eigvalsh` to the complex-*symmetric* unrotated Hankel.  `jfraction.py`,
-`diagnose.py` finding 7 and `check_cdfit.py --jfraction` exist to keep that correction
-reproducible, and they are the only survivors of the continued-fraction family.
+`jfraction.py` and `check_bary.py --jfraction` exist to keep that correction reproducible,
+and they are the only survivors of the continued-fraction family.
 
 
 ### 12. A shared barycentric denominator: parity with the fit, without the order pair
@@ -446,7 +447,7 @@ reproducible, and they are the only survivors of the continued-fraction family.
 The fitted method's advantage is not magic and not the Pad\'e order pair; it is that a
 denominator has to be *placed from dense multi-element data*, and every well-conditioned
 way of placing it is a least-squares problem.  What can be removed is the conditioning of
-the **model**: `library/mkct_cdfit/baryfit.py` builds the same shared-`q` object with
+the **model**: `library/mkct_rational/baryfit.py` builds the same shared-`q` object with
 **vector AAA**,
 
 ```
@@ -461,11 +462,15 @@ Levenberg polish.
 
 Measured with the production march and the matrix Frobenius metric:
 
-| config | shared barycentric | fitted (cdfit) | best elementwise pair |
-|---|---:|---:|---:|
-| A-base_line | 0.634 | 0.600 | 0.634 |
-| E-fast_bath | **0.727** | 0.841 | 0.731 |
-| CF-verification | 0.338 | 0.256 | 0.180 |
+| config | shared barycentric | retired fitted denominator |
+|---|---:|---:|
+| A-base_line | 0.634 | 0.600 |
+| E-fast_bath | **0.727** | 0.841 |
+| CF-verification | 0.338 | 0.256 |
+
+The fitted column is the **retired** method, kept here because it was more accurate on two
+of three configs; it was removed at the user's call for one method instead of two, and
+`REJECTED.md` section 9 records it with its defects.
 
 Parity on the first, better on the second, and the closed-form gate recovers a synthetic
 three-pole matrix kernel to `3.4e-12` with the degree correctly identified (`--bary`).
@@ -551,7 +556,7 @@ the `corr`/`xorr` panels (`bary@<prefix>.pdf`).  Read back from the archives at 
 production `dt = 1e-3` the errors are 0.615 / 0.763 / 0.368 % (matrix Frobenius) and
 0.434 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
 and 0.400 / 2.176 / 1.347 -- the same ordering as the probe, shifted slightly by the
-smaller time step.  `check_cdfit.py --bary-prefix NAME` verifies the written archive
+smaller time step.  `check_bary.py --bary-prefix NAME` verifies the written archive
 (existence, `C(0) = I`, both HEOM errors); it needs `output/data`, so it is a local check,
 not a CI one.
 

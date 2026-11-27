@@ -58,31 +58,20 @@ scripts in `./source`:
   `moments.symbolic.{scl,mat}.npz` in the same directory, over the four cases and both
   projections, using the scale-invariant per-order relative error; both archives are made
   with `python moments.py -prefix <p>` (one per `-method`).
-- `cdfit.py` — CDF driver: solves the matrix GQME with the memory kernel reconstructed as **one**
-  rational function of time for the whole 4x4 kernel (one shared pole set, numerators from the Pade
-  equations) and writes `corrmat_cdfit.npz` in the usual grouped schema; a front end to
-  `mkct.py -method cdfit`, which owns the run list, the case styles and the archive writing.  `-prefix`
-  restricts it to one config, `-moments` selects the moment archive (`block_sp` by default) and
-  `-nmax N` is the **single CF parameter**: consume the first `N` moments (default: the whole
-  archive), the denominator degree being chosen inside the family.
-- `cdfit_scan.py` — the CF convergence scan: one solve per number of moments consumed, scored like the
-  Pade scan, writing `output/cdfit_scan.{json,md}` (`{prefix: [{N_mom, E, tf, converged, degree,
-  delta, pole_shift, stationary}]}`, `E` null when infeasible).  `--baseline` regenerates the
-  reference pair scan under the same series convention into `output/cdfit_baseline.{json,md}`;
-  `FIG6@cf_conv.py -scan PATH` reads either (its default stays the production cache).
 - `bary.py` — the **shared barycentric kernel driver**: a front end to `mkct.py` (`-method bary`,
   same run list, case styles and archive writing), writing `output/data/<prefix>/corrmat_bary.npz`
   in the grouped schema so `FIG0`/`FIG4`/`FIG3` pick it up once `bary` is in `corrmat.METHODS`.
   `-degrees L1 L2 ...` caches `corrmat_bary_degrees.npz` at the full moment set (one `(t, C)` under
   `L<degree>`), and `-depths ... -fixed-l L` caches `corrmat_bary_fixedL.npz` with the denominator
   held instead of following the rule.  `-depths N1 N2 ...` instead caches the matrix at those depths as `corrmat_bary_orders.npz`
-  (one `(t, C)` under `N<depth>`, the `corr_cdfit_orders.npz` convention) for `FIG9`, without
+  (one `(t, C)` under `N<depth>`, the `corr_<method>_orders.npz` convention) for `FIG9`, without
   touching the production archive.  `-nmax` is the single knob and `-moments symbolic` is needed for
   `CF-verification`, whose archive
-  ships only `qhm` in the symbolic engine (both `bary.py` and `cdfit.py` filter the run list through
-  `mkct.cases_present`, or they raise `KeyError` on the second case).  Measured read back from the
-  archives at the production `dt = 1e-3`: `A-base_line` 0.615 % (fitted 0.580), `E-fast_bath`
-  0.763 % (0.876), `CF-verification` 0.368 % (0.282), with `C(0) = I` exactly.
+  ships only `qhm` in the symbolic engine (`bary.py` filters the run list through
+  `mkct.cases_present`, or it raises `KeyError` on the second case).  Measured read back from the
+  archives at the production `dt = 1e-3`: `A-base_line` 0.615 %, `E-fast_bath` 0.763 %,
+  `CF-verification` 0.368 %, with `C(0) = I` exactly.  The fitted denominator these were once compared
+  with was retired; its 0.580 / 0.876 / 0.282 and its defects are in `REJECTED.md`.
 - `bary_scan.py` — the scan of the shared barycentric denominator: the **degree ladder**
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
@@ -91,20 +80,13 @@ scripts in `./source`:
   `CF-verification` 0.198 % at `L = 19`), and past it the error rises — more poles fit the samples
   and extrapolate worse.  The depth ladder falls from `86.9 %` at `N = 20` to `0.755 %` at `N = 24`
   on the reference scenario while the chosen degree grows (`L = 3 -> 14`).
-- `check_cdfit.py` — CF regressions: `--unit` (a synthetic common-denominator matrix kernel with three
-  poles and a quadratic numerator: the Pade denominator recovers the poles, a degree one short does
-  not, the vector fit recovers the common pole set, the shared denominator reproduces the kernel and
-  satisfies the Pade equations), `--engine` (the Taylor vector against `deriv_Kn_recursive`,
-  `K(0) = Omega_2 - Omega_1**2`, the elementwise denominator's Pade equations, the active support,
-  the growth/terminator read-out, the rescaling round trip), `--bary` (the shared
-  barycentric denominator: every live element found, the single weight vector, the
-  recovered degree against a synthetic three-pole kernel, and a degree one short
-  failing), `--bary-prefix NAME` (the written `corrmat_bary.npz`: existence, `C(0) = I`
-  and the matrix/scalar HEOM errors; it needs `output/data`, so it is a local check and is not in
-  CI), `--jfraction` (the rotation, the guarded
-  Hankel, the synthetic three-atom Gauss rule, the kernel's `K(0) = -beta_1`, the unordered-element
-  flag, and the vector recursion against the moment coefficients) and `--prefix NAME` (archive
-  integrity, `C(0) = 1`, HEOM error, the rotation defect and the level count).
+- `check_bary.py` — the surviving method's regressions and the class correction: `--bary` (a
+  synthetic common-denominator matrix kernel with three poles and a quadratic numerator: every live
+  element is found, one shared denominator reproduces the whole matrix, the recovered degree matches
+  the pole count, and a degree one short does not), `--jfraction` (the class correction: the rotation,
+  the guarded Hankel, `beta > 0`, and the synthetic three-atom Gauss rule) and `--bary-prefix NAME`
+  (the written `corrmat_bary.npz`: existence, `C(0) = I`, both HEOM errors; local, since it needs
+  `output/data`).
 - `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
   `library/corrmat_page.py`, shared with `FIG9`): reads
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
@@ -147,10 +129,11 @@ scripts in `./source`:
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
-  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,cdfit}` selects the engine
-  (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  `-method cdfit` keeps
+  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,bary}` selects the engine
+  (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  `-method bary` keeps
   the default engine's moments (`-moments` chooses between `block_sp` and `symbolic`) and replaces
-  the Pade kernel by the CF fraction, writing `corrmat_cdfit.npz`; `cdfit.py` is its front end.  Both paths solve
+  the Pade kernel by the shared barycentric fraction, writing `corrmat_bary.npz`; `bary.py` is its
+  front end.  Both paths solve
   via the unified `mkct_pade/mkct_solver.py`.  Only the correlation matrix is written, as
   `corrmat_mkct.npz` (one `(t, C)` pair per case under the case name, the time axis as
   `t_<case>`, `C` the `(nt, 4, 4)` basis matrix with `branch = component =
@@ -199,233 +182,6 @@ scripts in `./source`:
   auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
   its colour bar (right; best pair starred, selected orders boxed), all overlaying the HEOM
   reference.
-- `FIG6@cdfit_conv.py` — convergence of the memory kernel against the number of moments consumed: reads
-  the cached scan (`output/pade_scan_results.json`, no solve is repeated) and draws, per
-  configuration, the diagonal Padé `[m/m]` and the *best-so-far* envelope (the smallest error any
-  admissible pair reaching at most `N` moments achieves, i.e. what the two-parameter scan buys when
-  it may look at the answer), on a log error axis capped at the scan's own `1e3 %` cutoff with the
-  off-scale diagonal points counted in the axes.  When `output/cdfit_scan_results.json` exists (written
-  by `cdfit_scan.py`) the cdfit curve joins the same axes, one series per configuration.  Page 1 the
-  16:1 legend bar, page 2 the 16:9 body, written as `output/figures/cdfit_conv@<first-prefix>.pdf`;
-  `-prefix`/`-prefix2` choose the two configurations (default `A-base_line`, `E-fast_bath`) and
-  `-scan PATH` the Padé cache the diagonal and envelope are read from (default the production scan;
-  `output/cdfit_baseline_results.json` is the corrected-series one, the like-for-like comparison).  The
-  name is `cdfit_conv@`, not `cdfit@`: `FIG4@robustness.py` names every per-method figure
-  `<method>@<prefix>.pdf` and the method is registered as `cdfit`.
-- `FIG7@cdfit_bench.py` — the CF benchmark page, the one-dimensional analogue of `FIG2@pade_conv.py`:
-  the auto-/cross-correlation Re/Im grid at a few depths (left, HEOM underneath) beside the **error
-  against the moments consumed** (right, a curve rather than a heatmap, with the corrected-series
-  diagonal and two-parameter envelope on the same abscissa and the selected depths starred).  The
-  depths are the `PICKS` list or, when it is None, the best plus two others spanning the observed
-  error (`-picks` overrides both); the curves are re-solved and cached as
-  `corr_cdfit_orders.npz`/`xorr_cdfit_orders.npz`, one `(t, y)` pair per depth under `N<depth>`.  Page 1
-  the 16:1 legend bar (the correlation curves only, as in `FIG2`; the error curves are labelled
-  inside their panel), page 2 the 16:9 body, written as `output/figures/cdfit_bench@<prefix>.pdf`.
-  `-prefix`/`-method` choose the config (default `A-base_line`) and the moment archive.
-- `FIG8@bary_conv.py` — the shared barycentric denominator's convergence, three panels on one page:
-  (a) error against the degree `L` at the full moment set (the ladder has a **minimum**, starred,
-  with the fitted method's error as a dotted reference), (b) error against the moments consumed with
-  the degree the rule chose printed at the last depth, and (c) the deviation of the scalar
-  autocorrelation from HEOM at `L = 13, 14, 18` — below, at and above the optimum — which is the
-  visual form of (a).  Reads `output/bary_scan.json`, repeats no solve.  The error panels are clipped
-  to `ERR_LO..ERR_HI` with out-of-band points pinned to the edge and ringed, because the shallow end of
-  the ladder spans ten decades and an unclipped axis flattens the region the figure is about.
-  Page 1 the 16:1 legend bar, page 2 the body, written as `output/figures/bary_conv.pdf`.
-- `FIG10@bary_degree.py` — the **degree ladder in the `corrmat` page format**: the same 4x4 grid
-  with one curve per denominator degree at the full moment set, `L = 12, 14, 20` on the reference
-  scenario (7.09 %, **0.615 %**, 13.7 %) and on the fast bath (44.6 %, **0.763 %**, 28.4 %).  It
-  exists to state the opposite of `FIG9` on purpose: the error has an interior optimum in `L`, so
-  `L` is not a knob -- the method carries one parameter, `N`, and the rule `L = N - 11` places the
-  degree.  The legend leads with `N = 25 (fixed)`, so the control is stated inside the figure.  Two pages
-  (Re, Im), written as `output/figures/corrmat-bary-degree@<prefix>.pdf`, and
-  `output/bary_degree@<prefix>.md` also carries the third measurement: `L` fixed at 14 with `N`
-  growing, which is monotone on the fast bath (19.4, 12.8, 9.24, 0.851, 0.763 % for
-  `N = 18 ... 25`) and nearly so on the reference scenario (4.88, 5.31, 4.30, 1.27, 0.615).  That
-  separates "more information" from "the rule catching up": at `N = 20` the rule picks `L = 9`
-  (86.8 %) where `L = 14` gives 5.3 %, so the coarse end of `FIG9` is rule-driven, not
-  information-driven.
-- `FIG9@bary_depth.py` — the **depth ladder in the `corrmat` page format**, drawn twice because the
-  rule `L = N - 11` couples the two quantities:
-  - default (controlled): `N` runs and the denominator is held at `-fixed-l` (13); draws `N = 16,
-    18, 20, 22, 24` and the table keeps `N = 25` too.  Reads `corrmat_bary_fixedL.npz`, writes
-    `output/figures/corrmat-bary-fixedL@<prefix>.pdf` and `output/bary_depth@<prefix>.md` (one table
-  section per case; `E` against HEOM for `qhm`, self-consistency `sc` -- the relative change of `C`
-  between consecutive depths, reference-free and **not** an error -- for the rest).
-  - `-rule` (coupled, the shipped behaviour): `N` runs and `L` follows the rule.  Reads
-    `corrmat_bary_orders.npz`, writes `output/figures/corrmat-bary-depth-rule@<prefix>.pdf`.
-  **Page map: page 1 the 16:1 legend bar (`pltools.GridPlt._legend_bar`, no title, so its height is
-  the house `W/16` of the other figures), then one body page per case (`qhm`, `qah`, `chm`, `cah`),
-  each with `Re` solid and `Im` at `corrmat_page.IM_ALPHA` (0.45).**  The four cases are the physical
-  ones, not four methods; `corrmat_heom.npz` holds `qhm` only -- `reference.py` computes the
-  quantum-harmonic matrix and nothing else -- so the `HEOM` overlay and the `E` column exist on the
-  `qhm` page only, and the other three carry the five curves alone.  The entries are only the moving value (`N = 16`) plus
-  `{\ttfamily HEOM}`, with no error and no word "fixed"; the **control is the page tag**, in
-  typewriter where `Re` used to sit (`\texttt{L = 13}`, or `\texttt{L = N - 11}` for the coupled
-  case).  Because both parts share the body page, the *caption* must state the solid/faded convention
-  — the figure no longer carries a Re/Im key.  The numbers live in the table, one source for the
-  caption.  Measured at `L = 13`: `A-base_line` 46.9, 3.64, 4.70, 2.75,
-  0.740 % and `E-fast_bath` 45.8, 18.4, 8.79, 5.79, 0.923 %.  The ladder is a **step then flat**, not
-  a gradual convergence: at `L = 12` it drops from 46.9 % to 5.56 % between `N = 15` and `N = 16` and
-  barely moves after, because at `N = L + 3` the elementwise sample source has a single numerator
-  coefficient.  That is why only the knee separates visually and the table carries the rest.
-- `FIG10@bary_degree.py` — the **degree ladder in the `corrmat` page format**: `L` runs at fixed `N`
-  on the same grid, same page map (bar without title, then one combined Re/Im page per case),
-  entries `L = 12, 13, 14, 18, 20`, tag `\texttt{<case>} $\cdot$ $N$ = 25`.  Measured `A-base_line` 7.09, 2.07, **0.615**, 6.15, 13.7 % and
-  `E-fast_bath` 44.6, 2.05, **0.763**, 14.7, 28.4 %: the error has an interior minimum, so `L` is not
-  a knob.  This is the figure with five visibly distinct curves; the depth figure cannot have them.
-  `output/bary_degree@<prefix>.md` also carries the `L = 13`, `N`-varying table.
-- `bary.py` — the **shared barycentric kernel driver**: a front end to `mkct.py` (`-method bary`,
-  same run list, case styles and archive writing), writing `output/data/<prefix>/corrmat_bary.npz`
-  in the grouped schema so `FIG0`/`FIG4`/`FIG3` pick it up once `bary` is in `corrmat.METHODS`.
-  `-degrees L1 L2 ...` caches `corrmat_bary_degrees.npz` at the full moment set (one `(t, C)` under
-  `L<degree>`), and `-depths ... -fixed-l L` caches `corrmat_bary_fixedL.npz` with the denominator
-  held instead of following the rule.  `-depths N1 N2 ...` instead caches the matrix at those depths as `corrmat_bary_orders.npz`
-  (one `(t, C)` under `N<depth>`, the `corr_cdfit_orders.npz` convention) for `FIG9`, without
-  touching the production archive.  `-nmax` is the single knob and `-moments symbolic` is needed for
-  `CF-verification`, whose archive
-  ships only `qhm` in the symbolic engine (both `bary.py` and `cdfit.py` filter the run list through
-  `mkct.cases_present`, or they raise `KeyError` on the second case).  Measured read back from the
-  archives at the production `dt = 1e-3`: `A-base_line` 0.615 % (fitted 0.580), `E-fast_bath`
-  0.763 % (0.876), `CF-verification` 0.368 % (0.282), with `C(0) = I` exactly.
-- `bary_scan.py` — the scan of the shared barycentric denominator: the **degree ladder**
-  (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
-  degree rule applied), both through the production march and the matrix Frobenius metric, plus the
-  scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Measured: the ladder has
-  an optimum (`A-base_line` 0.634 % at `L = 14`, `E-fast_bath` 0.727 % at `L = 14`,
-  `CF-verification` 0.198 % at `L = 19`), and past it the error rises — more poles fit the samples
-  and extrapolate worse.  The depth ladder falls from `86.9 %` at `N = 20` to `0.755 %` at `N = 24`
-  on the reference scenario while the chosen degree grows (`L = 3 -> 14`).
-- `check_cdfit.py` — CF regressions: `--unit` (a synthetic common-denominator matrix kernel with three
-  poles and a quadratic numerator: the Pade denominator recovers the poles, a degree one short does
-  not, the vector fit recovers the common pole set, the shared denominator reproduces the kernel and
-  satisfies the Pade equations), `--engine` (the Taylor vector against `deriv_Kn_recursive`,
-  `K(0) = Omega_2 - Omega_1**2`, the elementwise denominator's Pade equations, the active support,
-  the growth/terminator read-out, the rescaling round trip), `--bary` (the shared
-  barycentric denominator: every live element found, the single weight vector, the
-  recovered degree against a synthetic three-pole kernel, and a degree one short
-  failing), `--bary-prefix NAME` (the written `corrmat_bary.npz`: existence, `C(0) = I`
-  and the matrix/scalar HEOM errors; it needs `output/data`, so it is a local check and is not in
-  CI), `--jfraction` (the rotation, the guarded
-  Hankel, the synthetic three-atom Gauss rule, the kernel's `K(0) = -beta_1`, the unordered-element
-  flag, and the vector recursion against the moment coefficients) and `--prefix NAME` (archive
-  integrity, `C(0) = 1`, HEOM error, the rotation defect and the level count).
-- `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
-  `library/corrmat_page.py`, shared with `FIG9`): reads
-  `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
-  archive written by the surface-hopping driver) and draws the 4x4 grid of `C_ij(t)` elements,
-  real (blue) and imaginary (red), one page per case, as
-  `output/figures/corrmat-<method>@<prefix>.pdf` (the supporting-
-  information figure style of the tensorial MKCT); every method whose matrix is present in
-  the data directory is drawn (`mkct`, `fssh`, `mash`, `dmrg`; grouped or per-case), and
-  methods without an archive are skipped.  This repository keeps the canonical copy and
-  draws `mkct` only (the SH/DMRG data are not linked here); the public repos run their
-  synced copy for their own methods.  Each panel
-  carries its `C_ij(t)` tag in the same rounded box as the `\Re`/`\Im` tags, at the
-  south-east corner.  `-label TAG` selects a tagged run and `-tmax T` overrides the axis
-  window (default: the config `tf`), which is how a run that stops earlier — or one extended
-  beyond `tf` — is drawn on its own range; the file is then suffixed `_t<T>`.
-  The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
-  y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
-  y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
-  full computed window `[0, xlims[0][1]]`, not the cut of the dynamics figures.  The `qhm`
-  page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
-  read from `-ref DIR` (default `.`, the same data directory) in dashed black when it
-  exists; the other pages stay method-only.  `-prefix NAME` restricts the run to one
-  config.
-- `FIG1@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
-  (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
-  body; colour = case, marker = engine).  It reads the `timing_<case>` arrays of
-  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz`, produced by
-  `python moments.py -prefix A-base_line -time` (one per `-method`), and plots the
-  accumulated iteration cost with the basis construction excluded.  The source of
-  `fig:cputime`.
-- `FIG5@stability.py` — the high-order cross-engine check: reads the
-  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz` written at the **same**
-  `-nmax` (normally one cluster job per case, `-case` and `-outdir`), collects the cases
-  across the per-case archives, and draws `err_n = ||Omega_n^bs - Omega_n^sym||_F /
-  ||Omega_n^sym||_F` on a `$\lg$` axis, one 2x2 panel set for the four cases.  The moments
-  alternate parity (real at even `n`, purely imaginary at odd `n`), so the two curves are
-  the real and the imaginary content: `Re` on the even orders (blue), `Im` on the odd ones
-  (red).  Page 1 the 16:1 legend bar, page 2 the 16:9 body;
-  `output/figures/stability@A-base_line.pdf`.
-- `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
-  auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
-  otherwise the **scalar** path (autocorrelation only) when only the scalar moments
-  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,cdfit}` selects the engine
-  (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  `-method cdfit` keeps
-  the default engine's moments (`-moments` chooses between `block_sp` and `symbolic`) and replaces
-  the Pade kernel by the CF fraction, writing `corrmat_cdfit.npz`; `cdfit.py` is its front end.  Both paths solve
-  via the unified `mkct_pade/mkct_solver.py`.  Only the correlation matrix is written, as
-  `corrmat_mkct.npz` (one `(t, C)` pair per case under the case name, the time axis as
-  `t_<case>`, `C` the `(nt, 4, 4)` basis matrix with `branch = component =
-  ("00", "01", "10", "11")` for its two axes), via `fsutils.save_group`.  The scalar path
-  writes its single autocorrelation in `corr_mkct.npz`.  The populations, coherences and
-  auto-/cross-correlations are contractions of `C` and are rebuilt on the fly by the
-  plotting and comparison scripts from `library/corrmat.py`.
-- `pade_scan.py` — Padé-order scan driver (QHM vs HEOM): owns the `RUNLIST`, the solver
-  settings and the output paths, and calls `mre.py::run` to score
-  every admissible order and write `output/pade_scan.{md,json}`.
-- Surface-hopping reference: implemented and documented in the companion `sh4oqs`
-  repository; `FIG3@reference.py` reads the reference scenario's FSSH matrix from that
-  checkout (`-sh`, default `../../sh4oqs/source/output/data`, or `SH_REF_DATA`).  No SH
-  data are linked into this repository (the SH figures are drawn in `sh4oqs`).
-- `FIG4@robustness.py` — per-method comparison figures, one `<group>@<prefix>.pdf` per
-  (`mkct`, `fssh`, `mash`, `dmrg`) group and config; every group present in the data
-  directory is drawn and `-ref DIR` is the HEOM/extDEOM reference overlaid on each.  This
-  repository keeps the canonical copy and draws `mkct` only; the public repos run their
-  synced copy for their own method groups.  Every curve is rebuilt from the
-  `corrmat_*.npz` archives with `library/corrmat.py`.  A quantity is drawn when every case
-  carries it.  A **scalar-only** prefix
-  (only `corr_mkct.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
-  (`mkct@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
-- The surface-hopping accuracy is reported as a table, not a figure: the runner
-  `../sh4oqs/source/sh_error.py` writes `output/sh_error.json` / `.md` with the relative
-  Frobenius error (`||C - C'||_F / ||C'||_F`, %, over `[0, tf]`) of every method against
-  HEOM, per demo.  The per-method figures (`mkct@`, `fssh@`, `mash@`, `dmrg@`) are drawn
-  from the same metric's inputs in each method's own repository.
-- `FIG3@reference.py` — the consolidated reference-scenario comparison figure
-  `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
-  page 3 the quantum-family body (HEOM plus the MKCT and FSSH archives that exist, for
-  `qhm`/`qah`); page 4 the classical-family body (the same for `chm`/`cah`); pages 5–6 the two
-  coherence± bodies; page 7 the bath kernels.
-  Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
-  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A method enters
-  only when its `corrmat_<method>.npz` is present: the current `A-base_line` data hold MKCT and
-  FSSH, so the drawn figure has those two and HEOM.  All curves are rebuilt from the `corrmat_*.npz` archives
-  (`library/corrmat.py`).  A scalar-only prefix gets a reduced one-page MKCT-autocorrelation figure instead.
-- `FIG2@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
-  from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
-  back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
-  range), solves the QHM GQME at those orders, saves
-  `output/data/<prefix>/{corr,xorr}_pade.npz` (one array per displayed order under the key `"m/n"`,
-  via `save_group`), and writes
-  `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
-  auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
-  its colour bar (right; best pair starred, selected orders boxed), all overlaying the HEOM
-  reference.
-- `FIG6@cdfit_conv.py` — convergence of the memory kernel against the number of moments consumed: reads
-  the cached scan (`output/pade_scan_results.json`, no solve is repeated) and draws, per
-  configuration, the diagonal Padé `[m/m]` and the *best-so-far* envelope (the smallest error any
-  admissible pair reaching at most `N` moments achieves, i.e. what the two-parameter scan buys when
-  it may look at the answer), on a log error axis capped at the scan's own `1e3 %` cutoff with the
-  off-scale diagonal points counted in the axes.  When `output/cdfit_scan_results.json` exists (written
-  by `cdfit_scan.py`) the cdfit curve joins the same axes, one series per configuration.  Page 1 the
-  16:1 legend bar, page 2 the 16:9 body, written as `output/figures/cdfit_conv@<first-prefix>.pdf`;
-  `-prefix`/`-prefix2` choose the two configurations (default `A-base_line`, `E-fast_bath`) and
-  `-scan PATH` the Padé cache the diagonal and envelope are read from (default the production scan;
-  `output/cdfit_baseline_results.json` is the corrected-series one, the like-for-like comparison).  The
-  name is `cdfit_conv@`, not `cdfit@`: `FIG4@robustness.py` names every per-method figure
-  `<method>@<prefix>.pdf` and the method is registered as `cdfit`.
-- `FIG7@cdfit_bench.py` — the CF benchmark page, the one-dimensional analogue of `FIG2@pade_conv.py`:
-  the auto-/cross-correlation Re/Im grid at a few depths (left, HEOM underneath) beside the **error
-  against the moments consumed** (right, a curve rather than a heatmap, with the corrected-series
-  diagonal and two-parameter envelope on the same abscissa and the selected depths starred).  The
-  depths are the `PICKS` list or, when it is None, the best plus two others spanning the observed
-  error (`-picks` overrides both); the curves are re-solved and cached as
-  `corr_cdfit_orders.npz`/`xorr_cdfit_orders.npz`, one `(t, y)` pair per depth under `N<depth>`.  Page 1
-  the 16:1 legend bar (the correlation curves only, as in `FIG2`; the error curves are labelled
-  inside their panel), page 2 the 16:9 body, written as `output/figures/cdfit_bench@<prefix>.pdf`.
-  `-prefix`/`-method` choose the config (default `A-base_line`) and the moment archive.
 - `FIG8@bary_conv.py` — the shared barycentric denominator's convergence, three panels on one page:
   (a) error against the degree `L` at the full moment set (the ladder has a **minimum**, starred,
   with the fitted method's error as a dotted reference), (b) error against the moments consumed with
@@ -517,41 +273,25 @@ Library in `./source/library`:
     moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
     (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
     classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
-- `mkct_cdfit/` — the continued-fraction (CF) kernel, one shared-denominator rational function of
-  time for the whole 4x4 kernel.  `fraction.py` holds the family: the Taylor vector
-  (`kernel_series`, every coefficient divided by its factorial), the growth instrument
-  (`growth`/`terminator`), the Pade algebra, the elementwise reference, the common-denominator
-  vector fit (`pole_fit`, Sanathanan-Koerner sweeps, optional real denominator), its polish against
-  the *shipped* misfit (`polish_denominator`), the degree rule (`degree_floor`/`degree_ceiling`,
-  `choose_degree`) and the evaluator (`Fraction`, `fraction_from_moments`).  `recurrence.py` holds
-  the Jacobi (J-fraction) coefficients of a moment sequence -- the Stieltjes recurrence, its
-  growth rescaling and the `precise` (mpmath) path -- because this package is their only consumer;
-  they moved here out of the Cayley algebra when that was deleted (`REJECTED.md`, section 10).
-  `solver.py` holds `CFConvolution`, the engine `MKCT_solver` delegates to (same signature as
-  `GQMEConvolution`, `conv_domain = 'time'` only), plus the original Thron-type prototype, which is
-  kept only as the object `diagnose.py` compares against.  `PLAN.md` is the design record: the
-  rejected constructions, every defect found with its number, and the measured gate table.
-  `diagnose.py` recomputes the class correction of skill section 11 from the archives.
-  `baryfit.py` is the **shared barycentric denominator** — the same shared-`q`
-  object built by vector AAA instead of the two-stage monomial fit: one weight
-  vector for all live elements, evaluated in barycentric form (`BaryFraction`,
-  duck-typed for `CDFConvolution`), with the elementwise Padé family as its sample
-  source.  One knob, no Padé order pair, no polish; measured 0.634 / 0.727 / 0.338 %
-  on the three scenarios against the fitted method's 0.600 / 0.841 / 0.256.
-  `jfraction.py` is the **frequency-variable J-fraction** — the real continued fraction, as opposed
-  to the fitted denominator above: `frequency_moments` (the rotation `nu_n = (-i)^n Omega_n`, which
-  makes the sequence real), `coefficients` (the Stieltjes/Gautschi recurrence, delegated to
-  `mkct_cdfit.recurrence.jacobi_coeffs`), `usable_levels`, `gauss_rule` (the kernel's rule drops level 0 and
-  carries `-beta_1`, since `K(0) = Omega_2 - Omega_1**2 = -beta_1`), `hankel_eigenvalues` (which
-  **refuses** a non-Hermitian Hankel: the unrotated one is complex symmetric and `eigvalsh` on it
-  is invalid), `jf_from_moments` (the `JFrac` object the march consumes, one rule per element) and
-  `lanczos_coefficients` (the same coefficients from a two-sided vector recursion instead of the
-  moment matrix, which is where they are stable), and the **terminator**
-  (`terminator_ladder`, `spectral_density`): the ladder extended past the last measured level by a
-  constant tail, whose fraction has a square-root branch point instead of poles, so the density
-  `rho = -Im F(omega + i eta)/pi` is continuous and the curve decays.  A cross element's moment
-  sequence carries no positive measure, so it is flagged (`-1`) rather than fitted; the
-  matrix-valued (block) fraction needs the Hermitian doubled basis and is not built.
+- `mkct_rational/` — the rational reconstruction: the **moment algebra**, the **march engine**
+  and the **shared barycentric denominator** that survived.  `algebra.py` holds three primitives and
+  nothing else -- `kernel_series` (the Taylor vector `c_n = K_1^(n)(0)/n!`, every coefficient divided
+  by its factorial), `pade_denominator` and `pade_numerator` (the elementwise Pade family that is the
+  sample source).  `engine.py` holds `KernelConvolution`, the engine `MKCT_solver` delegates to
+  (`conv_domain = 'time'` only): it samples a kernel object on the convolution's own axis and runs
+  the same `MoriGQMESolver`, and it builds no rational function of its own.  `baryfit.py` is the
+  surviving construction -- the same shared-`q` object built by vector AAA in barycentric form, one
+  weight vector for all live elements, support points chosen by the stacked Loewner residual.  One
+  knob, no Pade order pair, no polish; measured 0.615 / 0.763 / 0.368 % on the three scenarios.
+  `recurrence.py` holds the Jacobi coefficients of a moment sequence -- the Stieltjes recurrence,
+  its growth rescaling and the `precise` (mpmath) path -- because this package is their only
+  consumer.  `jfraction.py` keeps only the **class correction**: `frequency_moments` (the rotation
+  `nu_n = (-i)^n Omega_n`, which makes the sequence real), `hankel_eigenvalues` (which **refuses** a
+  non-Hermitian Hankel: the unrotated one is complex symmetric, so `eigvalsh` on it is invalid),
+  `usable_levels`, `coefficients` and `gauss_rule` (whose real nodes say the poles sit on
+  `s = i*node`).  The continued fraction as a solver, the fitted shared denominator and the
+  `diagnose.py` archive tables were all retired at the user's call; their numbers, mechanisms and
+  defects are in `REJECTED.md`, sections 1 and 9.
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
@@ -825,7 +565,6 @@ published article's model, its populations do not move, and the symbolic engine 
 ```bash
 python moments.py -prefix CF-verification -case qhm -method symbolic   # ~1 min at 25 moments
 python reference.py -prefix CF-verification                            # HEOM reference
-python library/mkct_cdfit/diagnose.py -prefix CF-verification -method symbolic
 ```
 
 
@@ -837,11 +576,11 @@ python moments.py -prefix A-base_line -method symbolic     # -> same directory
 python check.py --prefix A-base_line                       # block_sp vs symbolic
 ```
 
-The CF corrections and their regressions:
+The surviving method and its regressions:
 
 ```bash
-python mkct.py -prefix A-base_line -method cdfit       # -> corrmat_cdfit.npz
-python check_cdfit.py --unit --engine --bary --jfraction
+python mkct.py -prefix A-base_line -method bary         # -> corrmat_bary.npz
+python check_bary.py --bary --jfraction
 python FIG3@reference.py                               # -> compare@<prefix>.pdf (MKCT, FSSH, HEOM)
 ```
 
@@ -880,7 +619,6 @@ ring, the `Delta_n` recursion, the Taylor radius, the two production defects) an
 It writes nothing:
 
 ```bash
-python library/mkct_cdfit/diagnose.py -prefix A-base_line
 ```
 
 Padé-convergence figure for the reference scenario (QHM at three scan-selected orders + HEOM),
@@ -890,25 +628,14 @@ writes `output/figures/pade@A-base_line.pdf`:
 python FIG2@pade_conv.py
 ```
 
-cdfit: the kernel, the scan, the reference curves and the regressions.  The scan writes the
-curve, `--baseline` regenerates the elementwise reference under the same series convention, and
-`FIG6 -scan` draws the like-for-like figure (`cdfit_conv@`, page 1 the legend bar, page 2 the body); the
-production `corrmat_cdfit.npz` and its per-method figure come from `cdfit.py`:
+The surviving method: the kernel, its ladders, its figures and the regressions.
 
 ```bash
-python check_cdfit.py --unit --engine                        # family, pole finder, moment algebra
-python check_cdfit.py --bary                                  # shared barycentric denominator
-python check_cdfit.py --jfraction                            # class correction: rotation, guarded Hankel
-python check_cdfit.py --prefix A-base_line                   # archive, C(0) = 1, HEOM error
-python cdfit_scan.py -prefix A-base_line CF-verification E-fast_bath   # -> output/cdfit_scan.{json,md}
-python cdfit_scan.py --baseline -prefix A-base_line CF-verification E-fast_bath \
-                                                  # -> output/cdfit_baseline.{json,md}
-python FIG6@cdfit_conv.py -scan output/cdfit_baseline_results.json        # -> cdfit_conv@A-base_line.pdf
-python FIG7@cdfit_bench.py                           # -> cdfit_bench@A-base_line.pdf
-python FIG7@cdfit_bench.py -picks 10 14 25           # explicit depths
+python check_bary.py --bary                                  # shared barycentric denominator
+python check_bary.py --jfraction                             # class correction: rotation, guarded Hankel
 python bary.py -prefix A-base_line                   # -> corrmat_bary.npz
 python bary.py -prefix CF-verification -moments symbolic
-python check_cdfit.py --bary-prefix A-base_line       # the written archive, C(0) and HEOM error
+python check_bary.py --bary-prefix A-base_line        # the written archive, C(0) and HEOM error
 python FIG0@corrmat.py -prefix A-base_line           # -> corrmat-bary@A-base_line.pdf (4x4 grid)
 python FIG4@robustness.py -prefix A-base_line        # -> bary@A-base_line.pdf (pop/cohe/corr/xorr)
 python bary_scan.py                                  # -> output/bary_scan.json (degree + depth ladders)
@@ -919,10 +646,10 @@ python FIG9@bary_depth.py -prefix A-base_line -rule  # -> corrmat-bary-depth-rul
 python bary.py -degrees 12 13 14 18 20 -prefix A-base_line   # -> corrmat_bary_degrees.npz
 python bary.py -depths 16 18 20 22 24 25 -fixed-l 13 -prefix A-base_line  # -> corrmat_bary_fixedL.npz
 python FIG10@bary_degree.py -prefix A-base_line      # -> corrmat-bary-degree@A-base_line.pdf
-python cdfit.py -prefix A-base_line                  # -> corrmat_cdfit.npz (all moments)
-python cdfit.py -prefix A-base_line -nmax 18         # the single CF parameter
-python FIG0@corrmat.py                            # -> corrmat-cdfit@A-base_line.pdf
-python FIG4@robustness.py                         # -> cdfit@A-base_line.pdf
+python bary.py -prefix A-base_line                   # -> corrmat_bary.npz (all moments)
+python bary.py -prefix A-base_line -nmax 18          # the single knob
+python FIG0@corrmat.py                            # -> corrmat-bary@A-base_line.pdf
+python FIG4@robustness.py                         # -> bary@A-base_line.pdf
 ```
 
 ## Manuscript (`./context`)
@@ -1116,8 +843,8 @@ The in-repository regressions, run from `./source`:
 
 ```bash
 python check.py --prefix A-base_line             # block_sp moments against the symbolic engine
-python check_cdfit.py --unit --engine --bary --jfraction   # the CF regressions
-python check_cdfit.py --prefix A-base_line       # archive integrity: C(0) = I, HEOM error
+python check_bary.py --bary --jfraction            # the surviving method and the correction
+python check_bary.py --bary-prefix A-base_line    # archive integrity: C(0) = I, HEOM error
 python reference.py -prefix K-linear_quad        # extended DEOM, quadratic coupling
 ```
 
@@ -1176,17 +903,16 @@ dependency set:
 - `build_env` creates or restores the cached `mkct` environment once (composite action
   `.github/actions/mkct-env`); `config` restores that environment and checks the `config/*.yaml`
   resolution through `load_config` + `parse_xlims` with the required keys.
-- `cdfit` restores that environment and runs `python check_cdfit.py --unit --engine --bary
-  --jfraction`: the common-denominator family, the pole finder, the moment algebra, the shared
-  barycentric denominator, and the class correction (rotation, guarded Hankel, positivity).
+- `kernel` restores that environment and runs `python check_bary.py --bary --jfraction`: the
+  shared barycentric denominator and the class correction (rotation, guarded Hankel, positivity).
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
-`fsutils.py`/`pltools.py` to `config`; `check_cdfit.py`, `library/mkct_cdfit/**`,
-`library/mkct_pade/**` and `qutils.py` to `cdfit` (the `check_cdfit.py` imports it exercises, so an
+`fsutils.py`/`pltools.py` to `config`; `check_bary.py`, `bary.py`, `library/mkct_rational/**`,
+`library/mkct_pade/**` and `qutils.py` to `kernel` (the `check_bary.py` imports it exercises, so an
 unrelated driver edit does not pay for it; its `--prefix` archive branch, which also uses
 `corrmat`/`fsutils`/`pltools`, is not run in CI); any `environment.yaml`, `requirements.txt`, or `.github/`
-change re-runs everything. `need_env` mirrors the `config`/`cdfit` gates rather than `config`
-alone: `cdfit` depends on `build_env`, so a cdfit-only change must still build the environment
+change re-runs everything. `need_env` mirrors the `config`/`kernel` gates rather than `config`
+alone: `kernel` depends on `build_env`, so a kernel-only change must still build the environment
 or the job would be skipped. A new method is added the same way: a
 filter, its `need_env` term, and a job (e.g. `moments`/`mkct`). The composite action caches the
 conda package dir, pip, and the built environment (`$CONDA/envs`, refreshed weekly), following

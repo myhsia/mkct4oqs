@@ -32,7 +32,7 @@ jobs:
     outputs:
       source: ${{ steps.filter.outputs.source }}
       config: ${{ steps.filter.outputs.config }}
-      cdfit: ${{ steps.filter.outputs.cdfit }}
+      kernel: ${{ steps.filter.outputs.kernel }}
       need_env: ${{ steps.need.outputs.need_env }}
     steps:
       - name: Checkout repository
@@ -58,13 +58,14 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
-            # The imports of check_cdfit.py: the common-denominator family, the
-            # frequency-variable J-fraction (whose recurrence lives in this
-            # package), the production Padé algebra it reuses, and the matrix
-            # GQME engine.
-            cdfit:
-              - "source/check_cdfit.py"
-              - "source/library/mkct_cdfit/**"
+            # The imports of check_bary.py: the shared barycentric denominator and
+            # the moment algebra and march engine it builds on, the frequency-
+            # variable class correction (whose recurrence lives in this package),
+            # and the matrix GQME engine.
+            kernel:
+              - "source/check_bary.py"
+              - "source/bary.py"
+              - "source/library/mkct_rational/**"
               - "source/library/mkct_pade/**"
               - "source/library/qutils.py"
               - "source/environment.yaml"
@@ -76,10 +77,10 @@ jobs:
         id: need
         run: |
           # The env is needed by every job that activates it, so `need_env`
-          # mirrors their gates: a cdfit-only change must still build it,
-          # or `cdfit` would be skipped through its `build_env` dependency.
+          # mirrors their gates: a kernel-only change must still build it,
+          # or `kernel` would be skipped through its `build_env` dependency.
           if [ "${{ steps.filter.outputs.config }}" = "true" ] \
-            || [ "${{ steps.filter.outputs.cdfit }}" = "true" ]; then
+            || [ "${{ steps.filter.outputs.kernel }}" = "true" ]; then
             echo "need_env=true" >> "$GITHUB_OUTPUT"
           else
             echo "need_env=false" >> "$GITHUB_OUTPUT"
@@ -169,10 +170,10 @@ jobs:
           PY
 
 
-  cdfit:
-    name: CDF rational family and pole finder
+  kernel:
+    name: Barycentric kernel and class correction
     needs: [changes, build_env]
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.cdfit == 'true'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.kernel == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -189,4 +190,4 @@ jobs:
         working-directory: source
         run: |
           conda activate mkct
-          python check_cdfit.py --unit --engine --bary --jfraction
+          python check_bary.py --bary --jfraction

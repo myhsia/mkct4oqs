@@ -12,8 +12,10 @@ file exists for:
 Numbers are the matrix Frobenius error in percent over the config window unless a
 row says otherwise, measured through the production march (`MoriGQMESolver`,
 `conv_domain = "time"`), on `A-base_line` / `E-fast_bath` / `CF-verification`.
-The surviving method is `cdfit` (fitted shared denominator) and `bary`
-(shared barycentric denominator); their numbers are in `AGENTS.md`.
+The surviving method is `bary` (shared barycentric denominator); its numbers are in
+`AGENTS.md`.  The fitted shared denominator (`cdfit`) was **retired at the user's
+call** -- see the section below, which records that it was *more* accurate than the
+survivor on two of three configs.
 
 ---
 
@@ -184,21 +186,45 @@ reconstruction's own movement. The anharmonic moment growth is faster
 
 ---
 
-## 9. Reproducing these numbers
+## 9. Retired: the fitted shared denominator (`cdfit`)
 
-| numbers | source |
-|---|---|
-| class correction, positivity, poles on `i*node` | `python library/mkct_cdfit/diagnose.py -prefix A-base_line` (finding 7) |
-| rotation, guarded Hankel, Gauss rule, positivity | `python check_cdfit.py --jfraction` |
-| the surviving method and the degree/depth ladders | `python bary_scan.py`, `FIG8`/`FIG9`/`FIG10`, `output/bary_*.md` |
-| the fitted method it is compared with | `python check_cdfit.py --prefix <name>`, `output/cdfit_scan.*` |
+**Retired on the user's call, not on a measurement.**  This is the one entry in this
+file whose numbers do **not** justify its removal: the fitted shared denominator was
+**more accurate than the surviving method on two of three configs**.
 
-The rejected reconstructions were measured with scripts that lived on unmerged
-branches; the archives they read (`output/data/<prefix>/moments.*.npz`) are unchanged,
-and every construction is described above well enough to rebuild in an afternoon from
-that data. That is the deliberate trade: the numbers stay, the code does not.
+| config | fitted (`cdfit`) | surviving (`bary`) |
+|---|---:|---:|
+| A-base_line | **0.580** | 0.615 |
+| E-fast_bath | 0.876 | **0.763** |
+| CF-verification | **0.282** | 0.368 |
 
----
+Matrix Frobenius error through the production march.  The reason for the retirement is
+architectural: one method instead of two, and a construction with no monomial fit and
+no Levenberg polish.  A reader who needs the extra 6 % and 30 % on two configs should
+restore it rather than trust this file for it.
+
+**What it was.** The same shared-`q` object the survivor builds, with the denominator
+found by a common-denominator **vector fit** on the reporting window (one scalar `q`,
+a free numerator per element, Sanathanan-Koerner-iterated least squares), then polished
+against the *shipped* misfit; the shipped numerators were the moment Pade equations
+`P = q . c`, so the low-order moments were matched exactly.
+
+**The defects that shaped it**, each found by a measurement and kept here because they
+are what any future rational reconstruction will hit again:
+
+| symptom | measurement | fix |
+|---|---|---|
+| the Pade solve returns a poor approximant | direct solve 0.73 % where the minimum-norm least-squares solve gives 40.9 % | solve the square system directly |
+| the family blows up at the window end | built in the window variable: 1e31 at `z = 1`; built in `tau` and changed afterwards: exact | build in `tau`, fit in `z` |
+| the reconstruction leaves its window | a rational fit means nothing past its interval, and the memory-length estimate reads the sampled array | sample on the interval the march consumes |
+| poisoned by the top coefficient | keeping the highest Taylor coefficient costs 0.598 -> 0.726 % | removed by the regime inversion, not by dropping it |
+| 100 % error with every step healthy | the engine divides by the scale internally | hand the engine stored moments and stored kernels |
+| a plateau-based degree rule is unstable | the shipped misfit is not monotone in the degree | evaluate the ladder, take the smallest within 20 % of the best |
+| a free numerator is a poor objective | it reproduces samples to 1e-13 while the shipped numerator misses by 1e11 | only the poles may come from a fit |
+
+**What survives of it** and is still used: the moment algebra
+(`kernel_series`, `pade_denominator`, `pade_numerator`) and the march engine, both
+kept under `library/mkct_rational/`, because the barycentric reconstruction needs them.
 
 ## 10. The Cayley moments as a third engine
 
@@ -335,3 +361,23 @@ temperature that was never built in.
 **Where the code is.** Commit `82df281`:
 `source/library/moment/{metric,chain,chain_model,mps}.py`, with their checks in
 `source/check_cayley.py` (`--unit`, `--dressed`, `--chain`, `--mps`).
+
+## 13. Reproducing these numbers
+
+| numbers | source |
+|---|---|
+| rotation, guarded Hankel, Gauss rule, positivity | `python check_bary.py --jfraction` |
+| the surviving method and the degree/depth ladders | `python bary_scan.py`, `FIG8`/`FIG9`/`FIG10` |
+| the written archive of the surviving method | `python check_bary.py --bary-prefix <name>` |
+
+The archive-based class tables were produced by a `diagnose.py` that has since been
+removed with the fitted family; the closed-form gate above covers the same statements
+(`nu` real, `H >= 0`, `beta > 0`, real nodes) on a synthetic measure and on any
+sequence passed to it.
+
+The rejected reconstructions were measured with scripts that lived on unmerged
+branches; the archives they read (`output/data/<prefix>/moments.*.npz`) are unchanged,
+and every construction is described above well enough to rebuild in an afternoon from
+that data. That is the deliberate trade: the numbers stay, the code does not.
+
+---
