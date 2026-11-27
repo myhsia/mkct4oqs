@@ -169,7 +169,7 @@ All running demos for the paper are stored in this single workspace, driven by t
 - `A-base_line`: the reference scenario; its consolidated `compare@A-base_line.pdf` compares the
   methods (HEOM, MKCT and FSSH) across the quantum and
   classical bath families.
-- `B-slow_system`, `C-no_bias`, `D-strong_tunneling`: bias and tunnelling regimes (robustness).
+- `C-no_bias`: the completely unbiased regime (robustness).
 - `E-fast_bath`, `F-slow_bath`: bath timescale (robustness).
 - `G-lowT`, `H-highT`: temperature (robustness).
 - `I-weak_coupling`, `J-strong_coupling`: coupling strength (robustness).

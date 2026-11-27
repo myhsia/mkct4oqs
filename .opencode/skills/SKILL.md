@@ -142,8 +142,8 @@ from my labmates are stored [here](../../../bibliography) first, and some of the
 The running demos (for publication) are stored in [this workspace](../../source), driven by the YAML
 configurations in [`./source/config`](../../source/config):
 
-- `A-base_line` and `B–J`: the linear coupling case, both for the base parameters and for the extreme
-  parameter regimes used to test the robustness of MKCT.
+- `A-base_line` and the robustness cases `C`, `E`–`J`: the linear coupling case, both for the base
+  parameters and for the extreme parameter regimes used to test the robustness of MKCT.
 - `K-linear_quad`: the combined linear and quadratic coupling case.
 - `A-base_line_tf6`: an out-of-band window of the reference scenario (`xlims` cut to `[0, 6]`,
   everything else inherited from `A-base_line`), used for the converged MPS/tDMRG comparison.  It
@@ -160,8 +160,8 @@ config: `HEOM` on the linear panels, `extDEOM` on the `K-linear_quad` panel.
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
 surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
-reference parameters (`A-base_line`): `epsilon=Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
+reference parameters (`A-base_line`): `epsilon=1`, `Delta=0.5`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
 

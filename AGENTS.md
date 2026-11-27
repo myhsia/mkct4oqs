@@ -358,7 +358,7 @@ Library in `./source/library`:
   `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`, and `A-base_line` runs at
   `epsilon = 1`, `Delta = 0.5`, `lambd = 0.4` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
-  quoted for it below are the new measurements.  `B`–`K`, `A-base_line_tf6` and `CF-verification`
+  quoted for it below are the new measurements.  `C` and `E`–`K`, `A-base_line_tf6` and `CF-verification`
   data still carry the doubled convention and their quoted numbers are the pre-migration ones until
   those scenarios are regenerated; `CF-verification`'s config also moved to `epsilon = 20` (see its
   bullet), so its existing archive is no longer what that config produces.
@@ -689,7 +689,7 @@ latexmk -pdf -synctex=1 mkct4oqs.tex
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
 (`A-base_line`): `epsilon=1`, `Delta=0.5`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K`
+scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K`
 (linear–quadratic).
 
 **Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath
@@ -1043,7 +1043,7 @@ Each job uploads a `data-<config>-<leg>` artifact holding
 `data/<config>/` (the moments land there too). The workflow runs:
 
 - manually (`workflow_dispatch`) for a chosen `methods` value and `configs` list (default: the whole
-  A–K `RUNLIST`); and
+  `RUNLIST`); and
 - automatically on any `source/config/*.yaml` change (`push`/`pull_request`), running **all methods
   but only for the changed configs**.
 

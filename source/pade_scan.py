@@ -37,9 +37,7 @@ def main(rescan = False, method = "block_sp", prefixes = None):
 # Define the running demo list
 RUNLIST = [
     "A-base_line",
-    "B-slow_system",
     "C-no_bias",
-    "D-strong_tunneling",
     "E-fast_bath",
     "F-slow_bath",
     "G-lowT",
