@@ -224,10 +224,10 @@
   \begin{tikzpicture}
     \coordinate (dn-left) at (0,0);
     \draw[level] (dn-left) --++ (2,0)
-     node [font = \large, right = .5ex] (dn) {$\ket|\downarrow>$};
+     node [font = \large, right = .5ex] (dn) {$\ket|0>$};
     \coordinate (up-left) at ([yshift = 1.8cm] dn-left);
     \draw[level] (up-left) --++ (2,0)
-     node [font = \large, right = .5ex] (up) {$\ket|\uparrow>$};
+     node [font = \large, right = .5ex] (up) {$\ket|1>$};
     \draw[<->, dashed, sysdark, line width = 1.2pt]
      ([xshift = -1em] dn-left) to[bend left = 37]
      node [font = \Large, text = sysdark, right = .5ex] {$\Delta$}
