@@ -18,8 +18,8 @@ Project-specific figure layout:
   The one exception is `context/figures/abstract.tex`, the hand-drawn TikZ teaser for the conference
   abstract: no script generates it, it stays local rather than tracked, it is built with
   `latexmk -pdf abstract.tex` from `./context/figures`, and it follows the modular TikZ convention of
-  the global `repo-rules` skill (a module per part, both panels measured from their content so they
-  share a height and a top edge, placement by anchor, and each bath oscillator drawn as the article's
+  the global `repo-rules` skill (a module per part, both panels fitted, the shorter one also to the taller
+  body's far edge, so they share a height and a top edge, placement by anchor, and each bath oscillator drawn as the article's
   quartic potential with its first-order levels, both derived from `\anharmon`). Its middle column is
   the interaction (the two Hamiltonians and the `\hat H_\text{int}` box on one line at one measured
   height, with three springs from the titles' centre dividing the gap into two equal spaces, the
