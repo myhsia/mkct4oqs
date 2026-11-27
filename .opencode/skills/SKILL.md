@@ -20,7 +20,7 @@ Project-specific figure layout:
   `latexmk -pdf abstract.tex` from `./context/figures`, and it follows the modular TikZ convention of
   the global `repo-rules` skill (a module per part, both panels fitted, the shorter one also to the taller
   body's far edge, so they share a height and a top edge, placement by anchor, and each bath oscillator drawn as the article's
-  quartic potential with its first-order levels, both derived from `\anharmon`). Its middle column is
+  quartic potential with its first-order levels, both derived from `\anharmon`; `\nmax` follows from the well's depth `\Etop`). Its middle column is
   the interaction (the two Hamiltonians and the `\hat H_\text{int}` box on one line at one measured
   height, with three springs from the titles' centre dividing the gap into two equal spaces, the
   `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each

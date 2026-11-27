@@ -39,14 +39,16 @@
 % (first order: 0.6 mm off the exact levels on the drawn well)
 \def\anharmon{.4}
 \edef\aq{\fpeval{\anharmon*sqrt(7/6)}}
-\def\nmax{3}         % the last level drawn
+\edef\cquartic{\fpeval{3*\aq*\aq/16}}  % the quartic coefficient of E_n
+\def\Etop{5.25}                         % the well's depth at the rim, in omega
+% the last level that fits under the rim
+\edef\nmax{\fpeval{floor((-(1 + 2*\cquartic)
+  + sqrt((1 + 2*\cquartic)^2 + 8*\cquartic*(\Etop - .5 - \cquartic)))/(4*\cquartic))}}
 \def\wellbase{.06}   % the well's bottom in the module frame
 \def\rimx{.67}       % the rim's half-width
 \def\rimy{1.35}      % the rim's height
-% the rim sits a little above the highest level
-\edef\Emax{\fpeval{1.2*((\nmax + .5) + (3/16)*\aq*\aq*(2*\nmax*\nmax + 2*\nmax + 1))}}
-\edef\qtop{\fpeval{sqrt((-1 + sqrt(1 + 4*\aq*\aq*\Emax))/(\aq*\aq))}}
-\edef\vscale{\fpeval{(\rimy - \wellbase)/\Emax}}
+\edef\qtop{\fpeval{sqrt((-1 + sqrt(1 + 4*\aq*\aq*\Etop))/(\aq*\aq))}}
+\edef\vscale{\fpeval{(\rimy - \wellbase)/\Etop}}
 \edef\hscale{\fpeval{\rimx/\qtop}}
 
 % the mode frame: the well's extent, with the label below it
@@ -226,10 +228,10 @@
     \coordinate (up-left) at ([yshift = 1.8cm] dn-left);
     \draw[level] (up-left) --++ (2,0)
      node [font = \large, right = .5ex] (up) {$\ket|\uparrow>$};
-    \draw[<->, sysdark, line width = 1.8pt]
-     ([xshift = -6mm, yshift = 3mm] dn-left) to[bend left = 37]
+    \draw[<->, dashed, sysdark, line width = 1.8pt]
+     ([xshift = -1em] dn-left) to[bend left = 37]
      node [font = \Large, text = sysdark, right = .5ex] {$\Delta$}
-     ([xshift = -6mm, yshift = -3mm] up-left);
+     ([xshift = -1em] up-left);
     \draw[|<->|, sysdark, line width = 1.4pt]
      ([xshift = 5mm] dn.east) --
      node [font = \large, text = sysdark, right = .5ex] {$\epsilon$}
@@ -257,8 +259,8 @@
 % ==============================================================================
 % Module: the bath panel
 % ==============================================================================
-\node[tight, anchor = north west] (bathbody)
-at ([xshift = 30mm] sysbody.north east) {%
+\node[tight, anchor = north west] (bathbody) at
+  ([xshift = 30mm] sysbody.north east) {%
   \begin{tikzpicture}[baseline = (ham.center), node distance = \vgap]
     \node[block, draw = bath] (ham) {\batheq};
     \node[panel title, fill = bathlight, draw = bath, above = of ham] (title)
@@ -306,7 +308,7 @@ at ([xshift = 30mm] sysbody.north east) {%
 
 \node[tight, anchor = center] (spec) at ([yshift = -2\blockspace]blockline)
  {\spectral}
- node [below left] at (spec.north east) {Ohmic};
+ node [inner ysep = 0pt, below left] at (spec.north east) {Ohmic};
 
 \end{tikzpicture}
 

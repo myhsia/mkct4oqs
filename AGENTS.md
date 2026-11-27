@@ -767,7 +767,7 @@ each oscillator have their own frame), both panels fitted — the shorter one al
 taller body's far edge — so they share a height and a top edge, every placement by anchor rather than by coordinate, each bath oscillator
 drawn as the article's quartic potential `V = q²/2 + a²q⁴/4` with its first-order levels
 `E_n = (n+½) + (3/16)a²(2n²+2n+1)`, all derived from the file's `\anharmon` (a' of the reference
-scenario), so changing that number re-renders the well and its ladder. The middle column is the
+scenario) and `\Etop`, the well's depth at the rim, which decides how many levels fit (`\nmax` is the floor of the inverted spectrum), so changing either number re-renders the well and its ladder. The middle column is the
 interaction: the two Hamiltonians and the `\hat H_\text{int}` box share one measured height
 (`\blockh`, from the two formula macros) and stand on one line, and three coupling springs hang from
 that line — the first at the centre of the two titles, `\blockspace` further out each time — so the
