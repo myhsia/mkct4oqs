@@ -16,7 +16,7 @@ optimum exists.  Writes ``output/bary_scan.json``:
     {"ladder":  {prefix: [{L, E, E_scalar}]},
      "depth":   {prefix: [{N_mom, n_coef, L, E, E_scalar}]},
      "curves":  {prefix: {"t", "heom", "series": {L: [...]}}},
-     "reference": {prefix: {"cdfit_E", "cdfit_E_scalar"}}}
+     "reference": {prefix: {"reference_E", "reference_E_scalar"}}}
 
 Run from ``./source`` with the ``mkct`` environment active:
 
@@ -35,10 +35,10 @@ import numpy as np
 
 from corrmat import observables
 from fsutils import (ensure_dir, load_config, load_group, moments_filename)
-from mkct_cdfit.baryfit import (build_bary, active_elements, degree_ladder,
+from mkct_rational.baryfit import (build_bary, active_elements, degree_ladder,
                                 default_degree, fraction_from_moments)
-from mkct_cdfit.fraction import kernel_series
-from mkct_cdfit.solver import CDFConvolution
+from mkct_rational.algebra import kernel_series
+from mkct_rational.engine import KernelConvolution
 from mkct_pade.mkct_solver import MKCT_solver
 import mre as core
 
@@ -56,7 +56,7 @@ def march(prefix, mom):
     tf = core.parse_xlims(params["xlims"], reorder = True)[0][1]
     frac = fraction_from_moments(mom, rescale = scale, tau_ref = tf / scale)
     solver = MKCT_solver.init(mom, rescale = scale,
-                              engine = CDFConvolution(frac))
+                              engine = KernelConvolution(frac))
     t, corr = solver.solve_pade(tf = TF_FACTOR * tf, tfout = tf, dt = DT,
                                 kernel_order = 1,
                                 pade_order = solver.max_pade_order(1),
@@ -98,7 +98,7 @@ def curve_at(prefix, mom, degree):
     live = active_elements(series)
     frac = build_bary(series, live, degree, tf / scale)
     solver = MKCT_solver.init(mom, rescale = scale,
-                              engine = CDFConvolution(frac))
+                              engine = KernelConvolution(frac))
     t, corr = solver.solve_pade(tf = TF_FACTOR * tf, tfout = tf, dt = DT,
                                 kernel_order = 1,
                                 pade_order = solver.max_pade_order(1),
@@ -123,7 +123,7 @@ def scan_prefix(prefix):
             live = active_elements(series)
             frac = build_bary(series, live, degree, tf / scale)
             solver = MKCT_solver.init(mom, rescale = scale,
-                                      engine = CDFConvolution(frac))
+                                      engine = KernelConvolution(frac))
             t, corr = solver.solve_pade(tf = TF_FACTOR * tf, tfout = tf, dt = DT,
                                         kernel_order = 1,
                                         pade_order = solver.max_pade_order(1),
@@ -168,14 +168,14 @@ def scan_prefix(prefix):
         print(f"[{prefix}] curves skipped: {exc}", flush = True)
 
     reference = {}
-    base = f"./output/data/{prefix}/corrmat_cdfit.npz"
+    base = f"./output/data/{prefix}/corrmat_bary.npz"
     if os.path.exists(base):
         t_ref, c_ref = load_group(f"./output/data/{prefix}/corrmat_heom.npz")[0]["qhm"]
         tc, cc = load_group(base)[0]["qhm"]
         tf = core.parse_xlims(load_config(prefix)["xlims"], reorder = True)[0][1]
         win = t_ref <= tf * (1.0 + 1e-9)
         err, esc = score(prefix, tc, cc, tf)
-        reference = {"cdfit_E": float(err), "cdfit_E_scalar": float(esc)}
+        reference = {"reference_E": float(err), "reference_E_scalar": float(esc)}
 
     return rows, depth, curves, reference
 

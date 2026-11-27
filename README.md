@@ -310,8 +310,8 @@ This project uses [GitHub Actions](https://github.com/features/actions) as a hos
 continuous integration service, and the local setup and CI build the same `mkct`
 environment from [`source/environment.yaml`](./source/environment.yaml). The `ci` workflow
 ([`.github/workflows/ci.yaml`](./.github/workflows/ci.yaml)) is path-filtered into parallel
-jobs that byte-compile `source/`, run the config-resolution check, and run the CF
-regressions (`check_cdfit.py`). The `data` workflow
+jobs that byte-compile `source/`, run the config-resolution check, and run the kernel
+regressions (`check_bary.py`). The `data` workflow
 ([`.github/workflows/data.yaml`](./.github/workflows/data.yaml)) generates heavy data
 (moments, MKCT) for chosen configs and uploads per-config artifacts.
 

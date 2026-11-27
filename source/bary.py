@@ -5,7 +5,7 @@ A front end to :mod:`mkct` -- that module owns the run list, the case styles and
 archive writing, and ``-method bary`` is the same code path.  The memory kernel is
 reconstructed as **one** rational function of time shared by the whole 4x4 kernel
 (one denominator, hence one pole set), with the denominator placed by vector AAA in
-barycentric form: see ``library/mkct_cdfit/baryfit.py``.  The moments are the default
+barycentric form: see ``library/mkct_rational/baryfit.py``.  The moments are the default
 engine's archive (``bary`` is a kernel construction, not a moment engine), the march
 is the same ``MoriGQMESolver``, and the result is written as ``corrmat_bary.npz`` in
 the usual grouped schema, so ``FIG0``/``FIG3``/``FIG4`` pick the method up unchanged
@@ -13,7 +13,7 @@ once ``bary`` is in ``corrmat.METHODS``.
 
 The single parameter is ``-nmax``, the number of moments consumed; the denominator
 degree is chosen inside the family (``n_coef - 10``, see
-:func:`mkct_cdfit.baryfit.default_degree`).
+:func:`mkct_rational.baryfit.default_degree`).
 
 Run from ``./source`` with the ``mkct`` environment active::
 
@@ -46,7 +46,7 @@ def write_orders(prefix, depths, moments = mkct.BARY_MOMENTS, degree = None,
                  cases = None):
     """Cache the matrix at several depths for **every** case: ``<case>:N<depth>``.
 
-    One ``(t, C)`` per case and depth, the ``corr_cdfit_orders.npz`` convention, so
+    One ``(t, C)`` per case and depth, the ``corr_<method>_orders.npz`` convention, so
     ``FIG9`` draws one curve per depth without re-solving and without touching the
     production archive.  The cases are the four physical ones the moment archive
     holds, not ``qhm`` alone: only the *reference* is quantum-harmonic, so the other

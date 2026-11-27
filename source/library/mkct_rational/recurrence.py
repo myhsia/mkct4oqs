@@ -11,7 +11,7 @@ whose tridiagonal matrix is the reduced generator behind the J-fraction.
 
 This module was moved here from the Cayley algebra when that programme was
 deleted (`REJECTED.md`, section 10): the recurrence is a general device, and
-this package -- the surviving `cdfit` method -- is its only consumer.
+this package -- the surviving `bary` method -- is its only consumer.
 
 The moment array convention follows the rest of the library: the archives store
 ``Omega_1 .. Omega_N`` (no ``Omega_0``), so a caller restores ``Omega_0 = 1``

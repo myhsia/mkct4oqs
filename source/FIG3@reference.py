@@ -36,7 +36,7 @@ CASE_STYLE = {
     "cah":  ("C2", 1.8, 0.5),
     "heom": ("k",  1.2, 1.0),
 }
-METHOD_LS = {"mkct": "-", "cdfit": (0, (4, 1)), "fssh": "--", "heom": "-"}
+METHOD_LS = {"mkct": "-", "bary": (0, (4, 1)), "fssh": "--", "heom": "-"}
 # The surface-hopping matrices of this repository's reference scenario live in
 # the sibling ``sh4oqs`` checkout (no links in ``output/data``).
 SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
@@ -115,7 +115,7 @@ def _load_method(d: str, method: str = "mkct") -> dict:
     """Rebuild a matrix method's observables from ``corrmat_<method>.npz``.
 
     Returns ``{case: {quantity: (t, y)}}`` with each case's own ``t``.  The
-    matrix methods (``mkct``, ``cdfit``, ``bary``) share the archive layout.
+    matrix methods (``mkct``, ``bary``) share the archive layout.
     """
     out = {}
     path = d + f"corrmat_{method}.npz"
@@ -134,7 +134,7 @@ def _load_method(d: str, method: str = "mkct") -> dict:
 
 def _has(d: str, method: str, case: str, loaded: dict) -> bool:
     """Whether one ``(method, case)`` pair carries its five observables."""
-    if method in ("mkct", "cdfit", "bary"):
+    if method in ("mkct", "bary"):
         return all(q in loaded[method].get(case, {}) for q in MKCT_QUANTITIES)
     if method == "heom":
         return bool(load_corrmat(d, "heom"))
@@ -152,7 +152,7 @@ def main(prefix: str = "A-base_line"):
     """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
     d = "./output/data/" + prefix + "/"
     loaded   = {m: _load_method(d, m)
-                for m in ("mkct", "cdfit", "bary")}
+                for m in ("mkct", "bary")}
     mkct     = loaded["mkct"]
     # Draw the methods a directory actually holds: a group keeps only its
     # available (method, case) pairs, so adding a method to COMPARE_GROUPS does
@@ -188,7 +188,7 @@ def main(prefix: str = "A-base_line"):
         return
     results = {}
     for m, c in entries:
-        if m in ("mkct", "cdfit", "bary"):
+        if m in ("mkct", "bary"):
             results[(m, c)] = dict(loaded[m][c])
         else:
             results[(m, c)] = _load_case(d, m, c)
