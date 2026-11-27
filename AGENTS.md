@@ -358,7 +358,8 @@ Library in `./source/library`:
   `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`, and `A-base_line` runs at
   `epsilon = 1`, `Delta = 0.5`, `lambd = 0.4` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
-  quoted for it below are the new measurements.  `C` and `E`–`K`, `A-base_line_tf6` and `CF-verification`
+  quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
+  still the old-convention plots until the text is migrated.  `C` and `E`–`K`, `A-base_line_tf6` and `CF-verification`
   data still carry the doubled convention and their quoted numbers are the pre-migration ones until
   those scenarios are regenerated; `CF-verification`'s config also moved to `epsilon = 20` (see its
   bullet), so its existing archive is no longer what that config produces.
