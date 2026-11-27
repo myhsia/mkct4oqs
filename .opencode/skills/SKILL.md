@@ -160,7 +160,7 @@ config: `HEOM` on the linear panels, `extDEOM` on the `K-linear_quad` panel.
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
 surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
-reference parameters (`A-base_line`): `epsilon=1`, `Delta=0.5`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+reference parameters (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
@@ -468,7 +468,7 @@ Levenberg polish.
 
 **Convention migration (2026-11-28).**  The `A-base_line` numbers in this section are
 remeasured under `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`,
-`Delta = 0.5`, `lambd = 0.4` (the reorganization energy of this coupling); the
+`epsilon = 2`, `Delta = 1`, `lambd = 0.4` (the reorganization energy of this coupling); the
 `E-fast_bath`/`CF-verification` numbers are the pre-migration measurements until those
 scenarios are regenerated (see `AGENTS.md`, *Convention migration*).
 

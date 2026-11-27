@@ -356,7 +356,7 @@ Library in `./source/library`:
 
 - **Convention migration (2026-11-28).**  The code now builds the manuscript's Hamiltonian,
   `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`, and `A-base_line` runs at
-  `epsilon = 1`, `Delta = 0.5`, `lambd = 0.4` (the reorganization energy of this coupling).  Its
+  `epsilon = 2`, `Delta = 1`, `lambd = 0.4` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
   quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
   still the old-convention plots until the text is migrated.  `C` and `E`–`K`, `A-base_line_tf6` and `CF-verification`
@@ -692,7 +692,7 @@ latexmk -pdf -synctex=1 mkct4oqs.tex
 (`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
-(`A-base_line`): `epsilon=1`, `Delta=0.5`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+(`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K`
 (linear–quadratic).
 
