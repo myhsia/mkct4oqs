@@ -4,8 +4,11 @@
 % The figure is a composition of modules.  A leaf module lives in its own
 % tikzpicture (used as a node's text), so it carries its own local frame and
 % is placed by an anchor; each panel box is measured from its content and
-% placed by its north edge, so the two titles sit on one line.  Only lengths
-% appear outside a module, never a position.
+% placed by its north edge, so the two titles sit on one line.  The middle
+% column is the interaction, the bath panel lists the four cases and carries
+% the thermal variance that distinguishes them, and the strip below the
+% panels is the robustness sweep.  Only lengths appear outside a module,
+% never a position.
 % ============================================================
 
 \documentclass[tikz]{standalone}
@@ -13,7 +16,8 @@
 % ============================================================
 % Packages
 % ============================================================
-\usepackage{mathtools, libertine, newtxmath, physics3}
+\usepackage{mathtools, physics3, anyfontsize, newtxmath}
+\usepackage[mono = false]{libertine}
 \usephxmodu{ab, ab.braket}
 
 \usetikzlibrary{
@@ -50,7 +54,7 @@
 \newlength{\bathwidth}
 \newlength{\probe}
 \setlength{\panelpad}{10pt}
-\setlength{\panelgap}{21mm}
+\setlength{\panelgap}{33mm}
 
 % The bath-mode frame (cm): half the well's width, the well's top, the row of
 % balls, the mode label's baseline and the frame's bottom.  The mode and the
@@ -167,6 +171,14 @@
       fill = violet!10,
       draw = couplepurple,
       font = \Large
+  },
+  case/.style = {
+      rounded corners = 3pt,
+      line width = 0.6pt,
+      draw = bathdark!45,
+      fill = bathlight,
+      font = \ttfamily\small,
+      inner sep = 3pt
   }
 }
 
@@ -230,6 +242,70 @@
 }
 
 % ============================================================
+% Module: the four cases, the potential (columns) against the statistics
+% (rows); each row carries the thermal variance that distinguishes it.
+% ============================================================
+\newcommand{\fourcases}{%
+    \begin{tikzpicture}
+
+        % column headers: the potential
+        \node[font = \sffamily\small, text = black!55] (harm) {harmonic};
+        \node[font = \sffamily\small, text = black!55, right = 8mm of harm]
+        (anh) {anharmonic};
+
+        % the four cases, each under its potential
+        \node[case, below = 3mm of harm] (qhm) {QHM};
+        \node[case, below = 3mm of anh]  (qah) {QAH};
+        \node[case, below = 2mm of qhm]  (chm) {CHM};
+        \node[case, below = 2mm of qah]  (cah) {CAH};
+
+        % row labels: the statistics
+        \node[font = \sffamily\small, text = black!55, left = 3mm of qhm]
+        (qm) {quantum};
+        \node[font = \sffamily\small, text = black!55, left = 3mm of chm]
+        (cl) {classical};
+
+        % the thermal variance that distinguishes them
+        \node[font = \footnotesize, right = 4mm of qah]
+        (vq) {$\expval{q^2} = \frac12\coth(\beta\omega/2)$};
+        \node[font = \footnotesize, right = 4mm of cah]
+        (vc) {$\expval{q^2} = 1/(\beta\omega)$};
+
+    \end{tikzpicture}%
+}
+
+% ============================================================
+% Module: the Ohmic spectral density, J(w) proportional to w exp(-w/w_C),
+% whose peak stands at omega_C; drawn in units of omega_C and of its peak.
+% ============================================================
+\newcommand{\spectral}{%
+    \begin{tikzpicture}
+
+        % axes
+        \draw[->, black!45, line width = 0.6pt] (0,0) -- (2.00,0);
+        \draw[->, black!45, line width = 0.6pt] (0,0) -- (0,1.15);
+        \node[font = \scriptsize, anchor = north east, inner sep = 1pt]
+        at (2.00,0) {$\omega$};
+        \node[font = \scriptsize, anchor = south east, inner sep = 1pt]
+        at (0,1.15) {$J$};
+
+        % the density, in units of its peak value; the compressed axis puts
+        % 7.5 omega_C inside it, where the tail is 1 % of the peak
+        \draw[couplepurple, line width = 1.3pt]
+        plot[domain = 0:7.5, samples = 121] ({\x*0.25}, {1.00*\x*exp(1-\x)});
+
+        % the peak marks omega_C
+        \draw[black!35, dashed, line width = 0.5pt] (0.25,0) -- (0.25,1.00);
+        \node[font = \scriptsize, below, inner sep = 2pt] at (0.25,0) {$\omega_C$};
+
+        % the name of the density
+        \node[font = \footnotesize, anchor = west, inner sep = 1pt]
+        at (0.75,0.62) {Ohmic};
+
+    \end{tikzpicture}%
+}
+
+% ============================================================
 % Module: the two energy levels.  Local frame: the origin is the left end of
 % the lower rail; the states sit to the rail's right, the tunnelling arrow to
 % its left and the bare gap to the right of the states.
@@ -254,7 +330,7 @@
         % Bare gap
         \draw[<->, sysdark, line width = 1.4pt]
         ([xshift = 5mm] dn.east) --
-        node[font = \large, text = sysdark, right = 1mm] {$2\epsilon$}
+        node[font = \large, text = sysdark, right = 1mm] {$\epsilon$}
         ([xshift = 5mm] up.east);
 
     \end{tikzpicture}%
@@ -279,10 +355,15 @@
 
         \node[sys eq, below = 3mm of title] (ham)
         {$\displaystyle
-            \hat H_\text{sys} = \epsilon\hat\sigma_z + \Delta\hat\sigma_x$};
+            \hat H_\text{sys}
+          = \frac\epsilon2\hat\sigma_z + \Delta\hat\sigma_x$};
 
-        \node[inner sep = 0pt, outer sep = 0pt, below = 5mm of ham] (levels)
+        \node[inner sep = 0pt, outer sep = 0pt, below = 11mm of ham] (levels)
         {\energylevels};
+
+        % the observables the theory delivers
+        \node[font = \sffamily\scriptsize, text = black!55, below = 6mm of levels]
+        (obs) {Populations \textperiodcentered\ Coherences \textperiodcentered\ Correlations};
 
     \end{tikzpicture}};
 
@@ -297,7 +378,10 @@ at ([xshift = \panelgap] sysbody.north east) {%
         \node[panel title, fill = bathlight, draw = bathblue] (title)
         {\textcolor{bathdark}{Anharmonic Bath}};
 
-        \node[bath eq, below = 3mm of title] (ham)
+        \node[inner sep = 0pt, outer sep = 0pt, below = 2.5mm of title] (cases)
+        {\fourcases};
+
+        \node[bath eq, below = 2.5mm of cases] (ham)
         {$\displaystyle
             \hat H_\text{bath}^\text{anh}
             = \sum_j \ab[
@@ -347,10 +431,13 @@ at ([xshift = \panelgap] sysbody.north east) {%
 % ============================================================
 % Module: the system-bath coupling
 % ============================================================
-\draw[coupling] (sys.east) -- (bath.west);
+\draw[coupling] ([yshift = 4mm]sys.east) -- ([yshift = 4mm]bath.west);
 
-\node[coupling label, above = 6mm of {$(sys.east)!0.5!(bath.west)$}] (int)
+\node[coupling label, above = 5mm of {$(sys.east)!0.5!(bath.west)$}] (int)
 {$\hat H_\text{int}$};
+
+\node[inner sep = 0pt, outer sep = 0pt,
+      below = 4mm of {$(sys.east)!0.5!(bath.west)$}] (spec) {\spectral};
 
 \end{tikzpicture}
 
