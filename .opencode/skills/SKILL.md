@@ -102,10 +102,12 @@ See the published article
 [Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../../../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
 to learn more.
 
-In the code (`source/library/qutils.py`) `spin_boson(..., nohalf=True)` doubles the system and interaction, so the
-implemented Hamiltonians are `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z` (LSBM) and
-`H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (QSBM). The spectral density used throughout is the Ohmic
-`J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`.
+In the code (`source/library/qutils.py`) `spin_boson` builds exactly that convention: the
+implemented Hamiltonians are `H_sys = (epsilon/2)*sigma_z + Delta*sigma_x`, `V = sigma_z/2` (LSBM) and
+`H_sys = epsilon*|1><1| + Delta*sigma_x`, `V = |1><1|` (QSBM, whose `sigma_z` part already carries the `1/2`).
+The config's `epsilon` is the gap and `Delta` the off-diagonal element (unbiased splitting `2*Delta`).
+The spectral density used throughout is the Ohmic `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`,
+with `lambd` the reorganization energy of this coupling.
 
 ## Former Work
 
@@ -361,7 +363,7 @@ moments through a different representation and is validated against the symbolic
   `moments.block_sp.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
   default).
 - **Driver and validation**: `moments.py -method block_sp` (the default) uses the Ohmic
-  `J`, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
+  `J`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
   four tensorial cases as `-nproc` processes (default 4, `min(nproc, #cases)` workers per
   group; inner `-njobs` workers, default share the cores over the group's cases
   (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `check.py` compares

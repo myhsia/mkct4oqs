@@ -115,7 +115,7 @@ the projection inferred from the shape of the operator(s), and writes the same
 with joblib; the CSR assembly and iteration remain serial, which bounds the speedup.
 
 The block-sparse engine is selected with `python moments.py -method block_sp` (the
-default) for a prefix (e.g. `A-base_line`; Ohmic density, `nohalf = True`,
+default) for a prefix (e.g. `A-base_line`; Ohmic density,
 `Nmax_Omega = Pade_m + Pade_n + 2`) and writes
 `output/data/<prefix>/moments.<method>.{scl,mat}.npz`.
 [`source/check.py`](./source/check.py) compares the block-sparse archive with the symbolic

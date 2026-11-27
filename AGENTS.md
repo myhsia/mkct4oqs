@@ -412,12 +412,16 @@ Library in `./source/library`:
 - **`CF-verification`** is an out-of-band config, absent from every `RUNLIST` and from every
   manuscript figure: it is the model of the published CF-MKCT article (coupling diagonal in the
   energy basis, so the populations do not move), used only to show that the continued-fraction
-  machinery reaches a known converged answer and that the `nohalf`/Ohmic conventions are mapped
-  correctly.  It inherits `A-base_line` and overrides `wC = 1`, `epsilon = 10` (bias `20/2`),
-  `Delta = 0` (no tunnelling), `beta = 5` and `lambd = 1/pi`.  Its moments come from the symbolic
-  engine (`-method symbolic`, about a minute for `qhm` at 25 moments) and its reference from
-  `reference.py`.  The diagonal Padé converges there and not on the reference scenario; the numbers
-  are in `REJECTED.md` at the repository root.
+  machinery reaches a converged answer against the same solver's reference.  It inherits
+  `A-base_line` and overrides `wC = 1`, `epsilon = 20` (`epsilon/2 = 10` is the article's
+  `Delta/2`), `Delta = 0` (no tunnelling), `beta = 5` and `lambd = 1/pi` (the article's
+  `J = 2*gamma*omega*exp(-omega/omega_D)`).  Because this repository's `V = sigma_z/2` carries a
+  `1/2` that the article's `Q = sigma_x` does not, the model coupling is one quarter of the
+  article's at that `lambd`: the config is a self-consistent continued-fraction-versus-reference
+  check, not a quantitative reproduction of the article's curve.  Its moments come from the
+  symbolic engine (`-method symbolic`, about a minute for `qhm` at 25 moments) and its reference
+  from `reference.py`.  The diagonal Padé converges there and not on the reference scenario; the
+  numbers are in `REJECTED.md` at the repository root.
 - **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
   `xlims[0][1]` is the calculation/output time `tfout` used by `mkct.py`, so
@@ -457,10 +461,14 @@ Library in `./source/library`:
   stay serial.
   `check.py` compares `output/data/<prefix>/moments.block_sp.*` with
   `moments.symbolic.*` (same directory) by `||new-ref||/||ref||` per order.
-- **Coded Hamiltonians (`nohalf=True`)**: every driver calls `spin_boson(..., nohalf=True)`, so the `1/2`
-  factors of the papers are doubled — `LSBM` has `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z`; `QSBM`
-  (config `K-linear_quad`) has `H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|`. The config keys
-  `epsilon` (bias) and `Delta` (tunnelling) match the paper symbols.
+- **Coded Hamiltonians**: `spin_boson` builds the manuscript's convention directly. `LSBM`:
+  `H_sys = (epsilon/2)*sigma_z + Delta*sigma_x`, `V = sigma_z/2`; `QSBM` (config
+  `K-linear_quad`): `H_sys = epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (whose `sigma_z` part
+  already carries the `1/2`). The config keys are the physical ones: `epsilon` is the gap
+  (`E_+ - E_- = epsilon` at `Delta = 0`) and `Delta` the off-diagonal element (unbiased splitting
+  `2*Delta`). The former `nohalf=True` doubling was removed: under it `lambd` was not the model's
+  reorganization energy (the actual `E_r` was `4*lambd`), and the reference scenario ran at
+  `E_r = 1.6` instead of `0.4`.
 - **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `I-weak_coupling` uses
   `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
 - **Ohmic conventions**: `lambd` is the *reorganization energy*, fixed by
@@ -472,9 +480,6 @@ Library in `./source/library`:
   constants are therefore not supposed to agree.  The derivation of both, and of the
   `V = sigma_z/2` versus `V = sigma_z` bookkeeping in the two benchmark codes, is in
   `bibliography/01-scalar_MKCT/drafts/spectrum.tex`.
-- **Doubled Hamiltonian stays out of the manuscript**: the `nohalf=True` convention above is a
-  property of the code, recorded here for maintainers; the manuscript states no remark about
-  omitted `1/2` factors.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Figure side labels** (`library/pltools.py`): the side labels (the left/right y-labels and the
@@ -666,7 +671,7 @@ latexmk -pdf -synctex=1 mkct4oqs.tex
 (`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
-(`A-base_line`): `epsilon=Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+(`A-base_line`): `epsilon=1`, `Delta=0.5`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K`
 (linear–quadratic).
 

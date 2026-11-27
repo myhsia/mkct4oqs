@@ -209,7 +209,7 @@ def main(source: str, method: str = METHOD, name: str = None):
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     Hs, V = spin_boson(
         model   = "QSBM" if quadratic else "LSBM",
-        epsilon = epsilon, Delta = Delta, nohalf = True)
+        epsilon = epsilon, Delta = Delta)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
