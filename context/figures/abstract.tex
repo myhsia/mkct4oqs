@@ -1,16 +1,8 @@
 % ============================================================
-% Abstract figure: a spin-boson system coupled to an anharmonic bath.
-%
-% The figure is a composition of modules.  A leaf module lives in its own
-% tikzpicture (used as a node's text), so it carries its own local frame and
-% is placed by an anchor; each panel box is measured from its content and
-% placed by its north edge, so the two titles sit on one line.  The middle
-% column is the interaction and the bath panel lists the four cases with the
-% thermal variance that distinguishes them.  Only lengths appear outside a
-% module, never a position.
+% Abstract figure: spin-boson system, coupling and anharmonic bath.
 % ============================================================
 
-\documentclass[tikz]{standalone}
+\documentclass[tikz, border = 3pt]{standalone}
 
 % ============================================================
 % Packages
@@ -53,28 +45,26 @@
 \newlength{\bathwidth}
 \newlength{\probe}
 \newlength{\caselen}
-\setlength{\panelpad}{10pt}
-\setlength{\panelgap}{33mm}
+\newlength{\eqpad}
+\newlength{\titleh}
+\newlength{\blockh}
+\newlength{\blockd}
+\newlength{\blockt}
+\newlength{\blockspace}
+\setlength{\panelpad}{6pt}
+\setlength{\panelgap}{30mm}
+\setlength{\eqpad}{6pt}
 
-% The bath-mode frame (cm): half the well's width, the well's top, the row of
-% balls, the mode label's baseline and the frame's bottom.  The mode and the
-% gap share it, so the two rows of the mode ladder line up whatever the label
-% says.
+% the bath-mode frame (cm): half width, top, ball row, label, bottom
 \def\bathHalf{.69}
 \def\bathTop{1.37}
 \def\bathMid{.7}
 \def\bathLabel{-.73}
 \def\bathBottom{-.92}
 
-% The well is the quartic potential of the bath Hamiltonian,
-% V(q) = q^2/2 + a^2 q^4/4, with the article's a = anharmon*sqrt(7/6)
-% (a' = 0.4 for the reference scenario), and the mesh lines stand at its
-% first-order levels, in units of omega,
-%   E_n = (n + 1/2) + (3/16) a^2 (2n^2 + 2n + 1).
-% The quartic has no closed-form spectrum; these first-order values lie 0.8,
-% 1.8, 3.6 and 5.7 % above the exact ones for n = 0..3 at a' = 0.4, i.e. under
-% 0.6 mm on the drawn well.  Everything below is derived from \anharmon and
-% \nmax: change one of them and the well, its levels and their widths follow.
+% the well V(q) = q^2/2 + a^2 q^4/4 and its first-order levels
+%   E_n = (n + 1/2) + (3/16) a^2 (2n^2 + 2n + 1),  a = anharmon*sqrt(7/6)
+% (first order: 0.6 mm off the exact levels on the drawn well)
 \def\anharmon{.4}
 \edef\aq{\fpeval{\anharmon*sqrt(7/6)}}
 \def\nmax{3}         % the last level drawn
@@ -87,8 +77,23 @@
 \edef\vscale{\fpeval{(\rimy - \wellbase)/\Emax}}
 \edef\hscale{\fpeval{\rimx/\qtop}}
 
-% The total height and width of a named node, written into the length
-% register #2.
+% the two Hamiltonians, measured so the three blocks share one height
+\def\syseq{$\displaystyle
+  \hat H_\text{sys} = \frac\epsilon2\hat\sigma_z + \Delta\hat\sigma_x$}
+\def\batheq{$\displaystyle
+  \hat H_\text{bath}^\text{anh}
+  = \sum_j \ab[\frac12\omega_j(\hat p_j^2 + \hat q_j^2)
+  + \frac{a^2}4\omega_j\hat q_j^4]$}
+\settoheight{\blockh}{\Large\batheq}
+\settodepth{\blockd}{\Large\batheq}
+\advance\blockh by \blockd
+\settoheight{\blockt}{\Large\syseq}
+\settodepth{\blockd}{\Large\syseq}
+\advance\blockt by \blockd
+\ifdim\blockt>\blockh \blockh=\blockt \fi
+\advance\blockh by 2\eqpad
+
+% total height and width of a named node
 \newcommand{\nodeheight}[2]{%
   \pgfextracty{#2}{\pgfpointanchor{#1}{north}}%
   \pgfextracty{\probe}{\pgfpointanchor{#1}{south}}%
@@ -103,54 +108,35 @@
 % ============================================================
 \tikzset{
   > = stealth',
+  tight/.style = {inner sep = 0pt, outer sep = 0pt},
   panel/.style = {
     drop shadow = {opacity = .13, shadow xshift = 2pt, shadow yshift = -3pt},
-    rounded corners = 13pt,
-    line width = 1.1pt,
-    inner sep = \panelpad,
-    outer sep = 0pt
-  },
-  sys panel/.style = {
-    panel,
-    draw = sysred,
+    rounded corners = 12pt,
+    line width = 2pt,
     shade,
-    top color = syslight,
     bottom color = white
   },
-  bath panel/.style = {
-    panel,
-    draw = bathblue,
-    shade,
-    top color = bathlight,
-    bottom color = white
-  },
-  titlebox/.style = {
+  panel title/.style = {
     drop shadow = {opacity = .12, shadow xshift = 1pt, shadow yshift = -2pt},
     rounded corners = 8pt,
     line width = 1pt,
     font = \sffamily\bfseries\Large,
     align = center,
-    inner sep = 7pt
+    inner sep = 6pt,
+    inner ysep = 0pt,
+    minimum height = 2em
   },
-  % A panel title: the text box is set in em, so a descender (the p of
-  % "Spin") does not make one title box taller than the other.
-  panel title/.style = {
-    titlebox,
-    text height = .68em,
-    text depth = .22em
-  },
-  equationbox/.style = {
+  block/.style = {
     rounded corners = 7pt,
     draw = none,
     fill = white,
     fill opacity = .83,
     text opacity = 1,
-    inner sep = 10pt,
+    inner sep = \eqpad,
     font = \Large,
-    align = center
+    align = center,
+    minimum height = \blockh
   },
-  sys eq/.style = {equationbox, draw = sysred},
-  bath eq/.style = {equationbox, draw = bathblue},
   level/.style = {
     sysdark,
     line width = 2.3pt,
@@ -166,12 +152,6 @@
     line width = 2pt,
     couplepurple
   },
-  coupling label/.style = {
-    titlebox,
-    fill = violet!10,
-    draw = couplepurple,
-    font = \Large
-  },
   case/.style = {
     rounded corners = 3pt,
     line width = .6pt,
@@ -183,15 +163,16 @@
 }
 
 % ============================================================
-% Module: one anharmonic oscillator with its mode label, drawn in the shared
-% bath-mode frame.  The well is the quartic potential and the mesh lines are
-% its levels, so the ladder shows the anharmonicity of \anharmon.
+% Module: one oscillator and its mode label
 % ============================================================
 \newcommand{\oscillator}[1]{%
   \begin{tikzpicture}
     \useasboundingbox (-\bathHalf,\bathBottom) rectangle (\bathHalf,\bathTop);
-    % Quartic potential well, kept sampled rather than smoothed: the levels
-    % stand at the analytic turning points and must end on the drawn wall
+    % the ball and its ground shadow
+    \shade[inner color = bathdark!25, outer color = white, opacity = .35]
+     (0,-.04) ellipse (.43 and .1);
+    \shade[ball color = blue!75!violet] (0,.3) circle (.17);
+    % the well (sampled: the levels end on it)
     \path[shade,
           top color = cyan!15,
           bottom color = wellblue!85,
@@ -200,8 +181,7 @@
      plot[domain = -\qtop:\qtop, samples = 81]
      ({\x*\hscale}, {\wellbase + \vscale*(.5*\x*\x + .25*\aq*\aq*\x*\x*\x*\x)})
      -- cycle;
-    % Mesh: every level stretched between its own turning points, so the line
-    % meets the wall at both ends
+    % the levels, between their turning points
     \foreach \nn in {0,...,\nmax} {
       \edef\En{\fpeval{(\nn + .5) + (3/16)*\aq*\aq*(2*\nn*\nn + 2*\nn + 1)}}
       \edef\qn{\fpeval{sqrt((-1 + sqrt(1 + 4*\aq*\aq*\En))/(\aq*\aq))}}
@@ -209,18 +189,13 @@
        (-\qn*\hscale, \wellbase + \vscale*\En) --
        (\qn*\hscale, \wellbase + \vscale*\En);
     }
-    % Ground shadow, then the particle above it
-    \shade[inner color = bathdark!25, outer color = white, opacity = .35]
-     (0,-.04) ellipse (.43 and .1);
-    \shade[ball color = blue!75!violet] (0,.3) circle (.17);
-    % Mode label
+    % the mode label
     \node[font = \large, anchor = center] at (0,\bathLabel) {#1};
   \end{tikzpicture}%
 }
 
 % ============================================================
-% Module: the omitted modes, one \cdots in the row of balls and one in the row
-% of labels, inside the same frame as a mode.
+% Module: the omitted modes, one in each row
 % ============================================================
 \newcommand{\bathgap}{%
   \begin{tikzpicture}
@@ -232,39 +207,40 @@
 }
 
 % ============================================================
-% Module: the four cases, the potential (columns) against the statistics
-% (rows); each row carries the thermal variance that distinguishes it.
+% Module: the four cases
 % ============================================================
 \newcommand{\fourcases}{%
-  % the cells are as wide as the widest header, so the grid is even
-  \settowidth{\caselen}{\sffamily\small anharmonic}%
-  \begin{tikzpicture}
-    % the four cases, a cell per (potential, statistics)
+  % cells as wide as the widest header
+  \settowidth{\caselen}{\sffamily\small Anharmonic}%
+  \begin{tikzpicture}[node distance = 3pt]
+    % the four cases
     \node[case, minimum width = \caselen] (qhm) {QHM};
-    \node[case, minimum width = \caselen, right = 2mm of qhm] (qah) {QAH};
-    \node[case, minimum width = \caselen, below = 2mm of qhm] (chm) {CHM};
-    \node[case, minimum width = \caselen, below = 2mm of qah] (cah) {CAH};
-    % the column headers, centred over the cells
-    \node[font = \sffamily\small, text = black!55, inner sep = 0pt,
-          above = 2.5mm of qhm] (harm) {harmonic};
-    \node[font = \sffamily\small, text = black!55, inner sep = 0pt,
-          above = 2.5mm of qah] (anh) {anharmonic};
-    % row labels: the statistics
-    \node[font = \sffamily\small, text = black!55, left = 2.5mm of qhm] (qm)
-     {quantum};
-    \node[font = \sffamily\small, text = black!55, left = 2.5mm of chm] (cl)
-     {classical};
-    % the thermal variance that distinguishes them
-    \node[font = \footnotesize, right = 3mm of qah] (vq)
+    \node[case, minimum width = \caselen, right = of qhm] (qah) {QAH};
+    \node[case, minimum width = \caselen, below = of qhm] (chm) {CHM};
+    \node[case, minimum width = \caselen, below = of qah] (cah) {CAH};
+    % the statistics
+    \node[font = \sffamily\small, text = black!55, left = 1.5ex of qhm] (qm)
+     {Quantum};
+    \node[font = \sffamily\small, text = black!55, left = 1.5ex of chm] (cl)
+     {Classical};
+    % their thermal variance
+    \node[font = \footnotesize, right = 1em of qah] (vq)
      {$\expval{q^2} = \frac12\coth(\beta\omega/2)$};
-    \node[font = \footnotesize, right = 3mm of cah] (vc)
+    \node[font = \footnotesize, right = 1em of cah] (vc)
      {$\expval{q^2} = 1/(\beta\omega)$};
+    % headers on one baseline
+    \coordinate (headline) at ([yshift = 1.5ex]qhm.north);
+    \node[font = \sffamily\small, text = black!55, inner sep = 0pt,
+          anchor = south] (harm) at (headline -| qhm) {Harmonic};
+    \node[font = \sffamily\small, text = black!55, inner sep = 0pt,
+          anchor = south] (anh) at (headline -| qah) {Anharmonic};
+    \node[font = \sffamily\small, text = black!55, inner sep = 0pt,
+          anchor = south west] (vh) at (headline -| vq.west) {Variance};
   \end{tikzpicture}%
 }
 
 % ============================================================
-% Module: the Ohmic spectral density, J(w) proportional to w exp(-w/w_C),
-% whose peak stands at omega_C; drawn in units of omega_C and of its peak.
+% Module: the Ohmic density, peak at omega_C
 % ============================================================
 \newcommand{\spectral}{%
   \begin{tikzpicture}
@@ -275,36 +251,33 @@
     % the peak marks omega_C
     \draw[black!35, dashed, line width = .5pt] (.25, 1) --++ (0,-1)
      node [below = .5ex, black, font = \small] at (.25,0) {$\omega_C$};
-    % the density, in units of its peak value; the compressed axis puts
-    % 7.2 omega_C inside it, where the tail is 1 % of the peak
+    % the density, in units of its peak
     \draw[couplepurple, line width = 1.3pt]
      plot[domain = 0:7.2, smooth] ({\x*.25}, {\x*exp(1-\x)});
   \end{tikzpicture}%
 }
 
 % ============================================================
-% Module: the two energy levels.  Local frame: the origin is the left end of
-% the lower rail; the states sit to the rail's right, the tunnelling arrow to
-% its left and the bare gap to the right of the states.
+% Module: the two energy levels
 % ============================================================
 \newcommand{\energylevels}{%
   \begin{tikzpicture}
-    % Rails with their state labels
+    % the rails and their states
     \coordinate (dn-left) at (0,0);
     \draw[level] (dn-left) --++ (2,0)
-     node [font = \large, right = 1mm] (dn) {$\ket|\downarrow>$};
+     node [font = \large, right = .5ex] (dn) {$\ket|\downarrow>$};
     \coordinate (up-left) at ([yshift = 1.8cm] dn-left);
     \draw[level] (up-left) --++ (2,0)
-     node [font = \large, right = 1mm] (up) {$\ket|\uparrow>$};
-    % Tunnelling coupling
+     node [font = \large, right = .5ex] (up) {$\ket|\uparrow>$};
+    % the tunnelling coupling
     \draw[<->, sysdark, line width = 1.8pt]
      ([xshift = -6mm, yshift = 3mm] dn-left) to[bend left = 37]
-     node [font = \Large, text = sysdark, right = 1mm] {$\Delta$}
+     node [font = \Large, text = sysdark, right = .5ex] {$\Delta$}
      ([xshift = -6mm, yshift = -3mm] up-left);
-    % Bare gap
+    % the bare gap
     \draw[<->, sysdark, line width = 1.4pt]
      ([xshift = 5mm] dn.east) --
-     node [font = \large, text = sysdark, right = 1mm] {$\epsilon$}
+     node [font = \large, text = sysdark, right = .5ex] {$\epsilon$}
      ([xshift = 5mm] up.east);
   \end{tikzpicture}%
 }
@@ -317,59 +290,44 @@
 \begin{tikzpicture}
 
 % ============================================================
-% Module: the spin-boson system panel.  The body is content only; its panel
-% box is measured from it below.
+% Module: the system panel
 % ============================================================
-\node[inner sep = 0pt, outer sep = 0pt] (sysbody) {%
-  \begin{tikzpicture}
-    \node[panel title, fill = syslight, draw = sysred] (title)
+\node[tight] (sysbody) {%
+  \begin{tikzpicture}[baseline = (ham.center)]
+    \node[block, draw = sysred] (ham) {\syseq};
+    \node[panel title, fill = syslight, draw = sysred, above = 2ex of ham] (title)
      {\textcolor{sysdark}{Spin-Boson System}};
-    \node[sys eq, below = 3mm of title] (ham)
-     {$\displaystyle
-       \hat H_\text{sys}
-      = \frac\epsilon2\hat\sigma_z + \Delta\hat\sigma_x$};
-    \node[inner sep = 0pt, outer sep = 0pt, below = 11mm of ham] (levels)
-     {\energylevels};
-    % the observables the theory delivers
-    \node[font = \sffamily\scriptsize, text = black!55, below = 6mm of levels]
+    \nodeheight{title}{\titleh}
+    \global\titleh=\titleh
+    \node[tight, below = 3em of ham] (levels) {\energylevels};
+    % the observables
+    \node[font = \sffamily\small, text = black!55, below = 1.5em of levels]
      (obs) {Populations \textperiodcentered\ Coherences \textperiodcentered\ Correlations};
   \end{tikzpicture}};
 
 % ============================================================
-% Module: the anharmonic bath panel, its body's north edge on the same line as
-% the system body's.
+% Module: the bath panel
 % ============================================================
-\node[inner sep = 0pt, outer sep = 0pt, anchor = north west] (bathbody)
+\node[tight, anchor = north west] (bathbody)
 at ([xshift = \panelgap] sysbody.north east) {%
-  \begin{tikzpicture}
-    \node[panel title, fill = bathlight, draw = bathblue] (title)
+  \begin{tikzpicture}[baseline = (ham.center)]
+    \node[block, draw = bathblue] (ham) {\batheq};
+    \node[panel title, fill = bathlight, draw = bathblue, above = 2ex of ham] (title)
      {\textcolor{bathdark}{Anharmonic Bath}};
-    \node[inner sep = 0pt, outer sep = 0pt, below = 2.5mm of title] (cases)
-     {\fourcases};
-    \node[bath eq, below = 2.5mm of cases] (ham)
-     {$\displaystyle
-       \hat H_\text{bath}^\text{anh}
-       = \sum_j \ab[
-       \frac12\omega_j(\hat p_j^2 + \hat q_j^2)
-       + \frac{a^2}4\omega_j\hat q_j^4]$};
-    % Module: the ladder of bath modes
-    \node[inner sep = 0pt, outer sep = 0pt, below = 5mm of ham] (modes) {%
-      \begin{tikzpicture}
-        \node[inner sep = 0pt, outer sep = 0pt] (m1) {\oscillator{$j = 1$}};
-        \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of m1] (m2)
-         {\oscillator{$j = 2$}};
-        \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of m2] (m3)
-         {\oscillator{$j = 3$}};
-        \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of m3] (gap)
-         {\bathgap};
-        \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of gap] (m4)
-         {\oscillator{$j = N$}};
+    \node[tight, below = 1.5ex of ham] (cases) {\fourcases};
+    % the ladder of modes
+    \node[tight, below = 3ex of cases] (modes) {%
+      \begin{tikzpicture}[node distance = 1em]
+        \node[tight] (m1) {\oscillator{$j = 1$}};
+        \node[tight, right = of m1] (m2) {\oscillator{$j = 2$}};
+        \node[tight, right = of m2] (m3) {\oscillator{$j = 3$}};
+        \node[tight, right = of m3] (gap) {\bathgap};
+        \node[tight, right = of gap] (m4) {\oscillator{$j = N$}};
       \end{tikzpicture}};
   \end{tikzpicture}};
 
 % ============================================================
-% The two panel boxes: the width is each body's, the height is the taller
-% body's, and both are placed by their north edge so the titles share a line.
+% the panel boxes: equal height, shared top
 % ============================================================
 \nodeheight{sysbody}{\sysheight}
 \nodeheight{bathbody}{\bathheight}
@@ -382,22 +340,30 @@ at ([xshift = \panelgap] sysbody.north east) {%
 \advance\bathwidth by 2\panelpad
 
 \begin{scope}[on background layer]
-  \node[sys panel, minimum width = \syswidth, minimum height = \sysheight,
+  \node[panel, draw = sysred, top color = syslight,
+        minimum width = \syswidth, minimum height = \sysheight,
         anchor = north] (sys) at ([yshift = \panelpad] sysbody.north) {};
-  \node[bath panel, minimum width = \bathwidth, minimum height = \sysheight,
+  \node[panel, draw = bathblue, top color = bathlight,
+        minimum width = \bathwidth, minimum height = \sysheight,
         anchor = north] (bath) at ([yshift = \panelpad] bathbody.north) {};
 \end{scope}
 
 % ============================================================
-% Module: the system-bath coupling
+% Module: the coupling, on the block line of the two Hamiltonians
 % ============================================================
-\draw[coupling] ([yshift = 4mm]sys.east) -- ([yshift = 4mm]bath.west);
+\setlength{\blockspace}{\dimexpr .5\blockh + 2ex + .5\titleh\relax}
+\coordinate (gapmid) at ($(sys.east)!0.5!(bath.west)$);
+\coordinate (blockline) at (sysbody.base -| gapmid);
+\foreach \k in {1,-1,-3} {
+  \coordinate (spring) at ([yshift = \k\blockspace]blockline);
+  \draw[coupling] (spring -| sys.east) -- (spring -| bath.west);
+}
 
-\node[coupling label, above = 5mm of {$(sys.east)!0.5!(bath.west)$}] (int)
+\node[block, draw = couplepurple, fill = violet!10] (int) at (blockline)
  {$\hat H_\text{int}$};
 
-\node[inner sep = 0pt, outer sep = 0pt,
-      below = 4mm of {$(sys.east)!0.5!(bath.west)$}] (spec) {\spectral}
+\node[tight, anchor = center] (spec) at ([yshift = -2\blockspace]blockline)
+ {\spectral}
  node [below left] at (spec.north east) {Ohmic};
 
 \end{tikzpicture}

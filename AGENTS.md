@@ -768,10 +768,13 @@ height and a top edge, every placement by anchor rather than by coordinate, each
 drawn as the article's quartic potential `V = q²/2 + a²q⁴/4` with its first-order levels
 `E_n = (n+½) + (3/16)a²(2n²+2n+1)`, all derived from the file's `\anharmon` (a' of the reference
 scenario), so changing that number re-renders the well and its ladder. The middle column is the
-interaction: the `\hat H_\text{int}` box on the coupling line and the `J(ω)` inset, an Ohmic curve
-whose peak is marked at `ω_C` and whose axis is compressed until the tail reaches it. The bath
-panel lists the four cases (`QHM`/`QAH`/`CHM`/`CAH` in typewriter, against `harmonic`/`anharmonic`
-and `quantum`/`classical`) with the thermal variance of each statistics.
+interaction: the two Hamiltonians and the `\hat H_\text{int}` box share one measured height
+(`\blockh`, from the two formula macros) and stand on one line, and three coupling springs hang from
+that line — the first at the centre of the two titles, `\blockspace` further out each time — so the
+interaction term sits centred in the upper space and the `J(ω)` inset, an Ohmic curve whose peak is
+marked at `ω_C`, centred in the lower one. The bath panel runs title, Hamiltonian, the four cases
+(`QHM`/`QAH`/`CHM`/`CAH` in typewriter, against `Harmonic`/`Anharmonic` and `Quantum`/`Classical`)
+with the thermal variance of each statistics, then the ladder.
 
 **Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
 `context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph

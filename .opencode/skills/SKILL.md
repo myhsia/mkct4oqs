@@ -21,8 +21,10 @@ Project-specific figure layout:
   the global `repo-rules` skill (a module per part, both panels measured from their content so they
   share a height and a top edge, placement by anchor, and each bath oscillator drawn as the article's
   quartic potential with its first-order levels, both derived from `\anharmon`). Its middle column is
-  the interaction (`\hat H_\text{int}` and the `J(ω)` inset, an Ohmic curve with its peak marked at
-  `ω_C`), and its bath panel lists the four cases with the thermal variance of each statistics.
+  the interaction (the two Hamiltonians and the `\hat H_\text{int}` box on one line at one measured
+  height, with three springs from the titles' centre dividing the gap into two equal spaces, the
+  `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
+  statistics' thermal variance, then the ladder.
   For a single-window (2-entry `xlims`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
