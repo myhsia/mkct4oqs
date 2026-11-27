@@ -69,7 +69,7 @@ scripts in `./source`:
   `CF-verification`, whose archive
   ships only `qhm` in the symbolic engine (`bary.py` filters the run list through
   `mkct.cases_present`, or it raises `KeyError` on the second case).  Measured read back from the
-  archives at the production `dt = 1e-3`: `A-base_line` 1.286 %, `E-fast_bath` 0.763 %,
+  archives at the production `dt = 1e-3`: `A-base_line` 1.779 %, `E-fast_bath` 0.763 %,
   `CF-verification` 0.368 %, with `C(0) = I` exactly.  (`A-base_line` is remeasured under the
   2026-11-28 convention; `E`/`CF` still carry the doubled one, see *Convention migration*.)  The fitted denominator these were once compared
   with was retired; its 0.580 / 0.876 / 0.282 and its defects are in `REJECTED.md`.
@@ -77,10 +77,10 @@ scripts in `./source`:
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
   scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Measured: the ladder has
-  an optimum (`A-base_line` 1.083 % at `L = 15`, `E-fast_bath` 0.727 % at `L = 14`,
+  an optimum (`A-base_line` 1.771 % at `L = 15`, `E-fast_bath` 0.727 % at `L = 14`,
   `CF-verification` 0.198 % at `L = 19`), and past it the error rises — more poles fit the samples
-  and extrapolate worse.  The depth ladder falls from `27.6 %` at `N = 20` to `1.23 %` at `N = 24`
-  on the reference scenario while the chosen degree grows (`L = 9 -> 13`), and `1.29 %` at
+  and extrapolate worse.  The depth ladder falls from `73.3 %` at `N = 20` to `1.79 %` at `N = 24`
+  on the reference scenario while the chosen degree grows (`L = 9 -> 13`), and `1.78 %` at
   `N = 25` (`L = 14`).
 - `check_bary.py` — the surviving method's regressions and the class correction: `--bary` (a
   synthetic common-denominator matrix kernel with three poles and a quadratic numerator: every live
@@ -197,16 +197,16 @@ scripts in `./source`:
   Page 1 the 16:1 legend bar, page 2 the body, written as `output/figures/bary_conv.pdf`.
 - `FIG10@bary_degree.py` — the **degree ladder in the `corrmat` page format**: the same 4x4 grid
   with one curve per denominator degree at the full moment set, `L = 12, 14, 20` on the reference
-  scenario (5.553 %, **1.286 %**, 8.562 %) and on the fast bath (44.6 %, **0.763 %**, 28.4 %).  It
+  scenario (7.945 %, **1.779 %**, 5.899 %) and on the fast bath (44.6 %, **0.763 %**, 28.4 %).  It
   exists to state the opposite of `FIG9` on purpose: the error has an interior optimum in `L`, so
   `L` is not a knob -- the method carries one parameter, `N`, and the rule `L = N - 11` places the
   degree.  The legend leads with `N = 25 (fixed)`, so the control is stated inside the figure.  Two pages
   (Re, Im), written as `output/figures/corrmat-bary-degree@<prefix>.pdf`, and
   `output/bary_degree@<prefix>.md` also carries the third measurement: `L` fixed at 13 with `N`
   growing, which is monotone on the fast bath (19.4, 12.8, 9.24, 0.851, 0.763 % for
-  `N = 18 ... 25`) and nearly so on the reference scenario (7.01, 2.46, 1.56, 1.31, 1.67).  That
+  `N = 18 ... 25`) and nearly so on the reference scenario (4.46, 2.28, 2.19, 1.80, 4.85).  That
   separates "more information" from "the rule catching up": at `N = 20` the rule picks `L = 9`
-  (27.6 %) where `L = 13` gives 2.46 %, so the coarse end of `FIG9` is rule-driven, not
+  (73.3 %) where `L = 13` gives 4.46 %, so the coarse end of `FIG9` is rule-driven, not
   information-driven.
 - `FIG9@bary_depth.py` — the **depth ladder in the `corrmat` page format**, drawn twice because the
   rule `L = N - 11` couples the two quantities:
@@ -218,10 +218,10 @@ scripts in `./source`:
     `output/bary_depth_rule@<prefix>.md`, whose table carries the degree of every depth.
   The legend's first entry states the control (`L = 13 (fixed)` / `coupled: L = N-11`) and every
   other entry is the moving value with its measured error, so the figure carries its own comparison.
-  Two pages (Re, Im).  Measured: controlled `A-base_line` 7.01, 2.46, 1.56, 1.31, 1.67 % and
+  Two pages (Re, Im).  Measured: controlled `A-base_line` 4.46, 2.28, 2.19, 1.80, 4.85 % and
   `E-fast_bath` 19.4, 12.8, 9.24, 0.851, 0.763 % for `N = 18 ... 25`; coupled `A-base_line`
-  27.6, 2.31, 1.29 % at `N = 20, 22, 25`.  The coupled sweep is not the figure to present: at `N = 20`
-  the rule picks `L = 9` (27.6 %) where `L = 13` gives 2.46 %, so its coarse end is the rule
+  73.3, 4.49, 1.78 % at `N = 20, 22, 25`.  The coupled sweep is not the figure to present: at `N = 20`
+  the rule picks `L = 9` (73.3 %) where `L = 13` gives 4.46 %, so its coarse end is the rule
   catching up rather than information.
 
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
@@ -286,7 +286,7 @@ Library in `./source/library`:
   the same `MoriGQMESolver`, and it builds no rational function of its own.  `baryfit.py` is the
   surviving construction -- the same shared-`q` object built by vector AAA in barycentric form, one
   weight vector for all live elements, support points chosen by the stacked Loewner residual.  One
-  knob, no Pade order pair, no polish; measured 1.286 / 0.763 / 0.368 % on the three scenarios.
+  knob, no Pade order pair, no polish; measured 1.779 / 0.763 / 0.368 % on the three scenarios.
   `recurrence.py` holds the Jacobi coefficients of a moment sequence -- the Stieltjes recurrence,
   its growth rescaling and the `precise` (mpmath) path -- because this package is their only
   consumer.  `jfraction.py` keeps only the **class correction**: `frequency_moments` (the rotation
@@ -363,10 +363,10 @@ Library in `./source/library`:
   data still carry the doubled convention and their quoted numbers are the pre-migration ones until
   those scenarios are regenerated; `CF-verification`'s config also moved to `epsilon = 20` (see its
   bullet), so its existing archive is no longer what that config produces.
-- **`A-base_line` Padé order is `[9/14]` at 25 moments.**  The 25-moment scan scores `[7/12]`
-  (1.282 %) slightly better than the production `[9/14]` (1.553 %), but `[7/12]` needs only
-  21 moments; the config keeps the 25-moment budget for the barycentric method and the production
-  pair the manuscript quotes.
+- **`A-base_line` Padé order is `[10/13]` at 25 moments.**  At this scale the 25-moment scan's
+  best pair is `[10/13]` (1.538 % at the scan's `dt = 1e-2`, 1.554 % at the production
+  `dt = 1e-3`), and it fills the budget (`10 + 13 + 2 = 25`), so it is the production order too;
+  `[9/14]` gives 2.02 %.
 
 - **The classical coherence plateaus; it does not decay.**  `CHM`/`CAH` relax their populations but
   keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `C-no_bias`
@@ -392,7 +392,7 @@ Library in `./source/library`:
   the factorial.
 - **`conv_domain = 'frequency'` is unusable for matrix moments.**  `GQMEConvolution` defaults to
   it, but on the reference scenario it returns a correlation matrix about `1e9` times too large
-  where `'time'` gives `1.553 %`, and every driver passes `'time'` explicitly (`mkct.py`
+  where `'time'` gives `1.554 %`, and every driver passes `'time'` explicitly (`mkct.py`
   `MATRIX_SOLVE`, `pade_scan.py` `SOLVE`, `FIG2@pade_conv.py`).  The scalar engine's frequency
   route is a different implementation and is fine.  Do not rely on the default.
 - **Error-metric window.**  `pade_scan.py` and the `dmrg4oqs`/`sh4oqs` comparisons
@@ -523,9 +523,9 @@ Library in `./source/library`:
   symbolic run took 640 s from `$HOME` and 184 s from `/tmp`, and the `n = 36` block run fell from
   11.5 h to 28 min. Start the job in `cd /tmp/<tag>` (outputs still go to `$HOME` through
   `-outdir`), never from the home directory.  At `A-base_line` (N = 25, four cases, both
-  projections, `-nproc 4 -njobs 1`, 8 cores) the block-sparse engine took 5 m 29 s and the
-  symbolic engine **82 m 49 s** (2 h 15 m user): the symbolic engine is the long pole and is worth
-  `-njobs -1` on a full node.
+  projections) the block-sparse engine takes **5 m 36 s** (`-nproc 4 -njobs 1`) and the symbolic
+  engine **50 m 17 s** at `-nproc 4 -njobs 2` (it was 82 m 49 s at `-njobs 1`): the symbolic
+  engine is the long pole and the inner workers are worth using.
 - **Figure boxes** (`library/pltools.py`): `GridPlt.round_box` draws a `FancyBboxPatch` whose
   corners stay circular in display space: it measures the display scale per axis and sets
   `mutation_aspect`, because `boxstyle="round,rounding_size=r"` measures `r` in the patch's own
