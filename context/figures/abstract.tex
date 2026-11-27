@@ -7,7 +7,7 @@
 % ============================================================
 % Packages
 % ============================================================
-\usepackage{mathtools, physics3, anyfontsize, newtxmath}
+\usepackage{calc, mathtools, physics3, anyfontsize, newtxmath}
 \usepackage[mono = false]{libertine}
 \usephxmodu{ab, ab.braket}
 
@@ -16,6 +16,7 @@
   backgrounds,
   calc,
   decorations.pathmorphing,
+  fit,
   positioning,
   shadows
 }
@@ -37,22 +38,10 @@
 % ============================================================
 % Lengths and frame constants
 % ============================================================
-\newlength{\panelpad}
-\newlength{\panelgap}
-\newlength{\sysheight}
-\newlength{\bathheight}
-\newlength{\syswidth}
-\newlength{\bathwidth}
-\newlength{\probe}
-\newlength{\caselen}
 \newlength{\eqpad}
-\newlength{\titleh}
 \newlength{\blockh}
-\newlength{\blockd}
-\newlength{\blockt}
+\newlength{\scratch}
 \newlength{\blockspace}
-\setlength{\panelpad}{6pt}
-\setlength{\panelgap}{30mm}
 \setlength{\eqpad}{6pt}
 
 % the bath-mode frame (cm): half width, top, ball row, label, bottom
@@ -84,24 +73,10 @@
   \hat H_\text{bath}^\text{anh}
   = \sum_j \ab[\frac12\omega_j(\hat p_j^2 + \hat q_j^2)
   + \frac{a^2}4\omega_j\hat q_j^4]$}
-\settoheight{\blockh}{\Large\batheq}
-\settodepth{\blockd}{\Large\batheq}
-\advance\blockh by \blockd
-\settoheight{\blockt}{\Large\syseq}
-\settodepth{\blockd}{\Large\syseq}
-\advance\blockt by \blockd
-\ifdim\blockt>\blockh \blockh=\blockt \fi
+\settototalheight{\blockh}{\Large\batheq}
+\settototalheight{\scratch}{\Large\syseq}
+\ifdim\scratch>\blockh \blockh=\scratch \fi
 \advance\blockh by 2\eqpad
-
-% total height and width of a named node
-\newcommand{\nodeheight}[2]{%
-  \pgfextracty{#2}{\pgfpointanchor{#1}{north}}%
-  \pgfextracty{\probe}{\pgfpointanchor{#1}{south}}%
-  \advance#2 by -\probe}
-\newcommand{\nodewidth}[2]{%
-  \pgfextractx{#2}{\pgfpointanchor{#1}{east}}%
-  \pgfextractx{\probe}{\pgfpointanchor{#1}{west}}%
-  \advance#2 by -\probe}
 
 % ============================================================
 % TikZ styles
@@ -113,6 +88,7 @@
     drop shadow = {opacity = .13, shadow xshift = 2pt, shadow yshift = -3pt},
     rounded corners = 12pt,
     line width = 2pt,
+    inner sep = 6pt,
     shade,
     bottom color = white
   },
@@ -210,14 +186,12 @@
 % Module: the four cases
 % ============================================================
 \newcommand{\fourcases}{%
-  % cells as wide as the widest header
-  \settowidth{\caselen}{\sffamily\small Anharmonic}%
   \begin{tikzpicture}[node distance = 3pt]
     % the four cases
-    \node[case, minimum width = \caselen] (qhm) {QHM};
-    \node[case, minimum width = \caselen, right = of qhm] (qah) {QAH};
-    \node[case, minimum width = \caselen, below = of qhm] (chm) {CHM};
-    \node[case, minimum width = \caselen, below = of qah] (cah) {CAH};
+    \node[case, minimum width = 5em] (qhm) {QHM};
+    \node[case, minimum width = 5em, right = of qhm] (qah) {QAH};
+    \node[case, minimum width = 5em, below = of qhm] (chm) {CHM};
+    \node[case, minimum width = 5em, below = of qah] (cah) {CAH};
     % the statistics
     \node[font = \sffamily\small, text = black!55, left = 1.5ex of qhm] (qm)
      {Quantum};
@@ -275,7 +249,7 @@
      node [font = \Large, text = sysdark, right = .5ex] {$\Delta$}
      ([xshift = -6mm, yshift = -3mm] up-left);
     % the bare gap
-    \draw[<->, sysdark, line width = 1.4pt]
+    \draw[|<->|, sysdark, line width = 1.4pt]
      ([xshift = 5mm] dn.east) --
      node [font = \large, text = sysdark, right = .5ex] {$\epsilon$}
      ([xshift = 5mm] up.east);
@@ -293,12 +267,10 @@
 % Module: the system panel
 % ============================================================
 \node[tight] (sysbody) {%
-  \begin{tikzpicture}[baseline = (ham.center)]
+  \begin{tikzpicture}[baseline = (ham.center), node distance = 2ex]
     \node[block, draw = sysred] (ham) {\syseq};
-    \node[panel title, fill = syslight, draw = sysred, above = 2ex of ham] (title)
+    \node[panel title, fill = syslight, draw = sysred, above = of ham] (title)
      {\textcolor{sysdark}{Spin-Boson System}};
-    \nodeheight{title}{\titleh}
-    \global\titleh=\titleh
     \node[tight, below = 3em of ham] (levels) {\energylevels};
     % the observables
     \node[font = \sffamily\small, text = black!55, below = 1.5em of levels]
@@ -309,12 +281,12 @@
 % Module: the bath panel
 % ============================================================
 \node[tight, anchor = north west] (bathbody)
-at ([xshift = \panelgap] sysbody.north east) {%
-  \begin{tikzpicture}[baseline = (ham.center)]
+at ([xshift = 30mm] sysbody.north east) {%
+  \begin{tikzpicture}[baseline = (ham.center), node distance = 2ex]
     \node[block, draw = bathblue] (ham) {\batheq};
-    \node[panel title, fill = bathlight, draw = bathblue, above = 2ex of ham] (title)
+    \node[panel title, fill = bathlight, draw = bathblue, above = of ham] (title)
      {\textcolor{bathdark}{Anharmonic Bath}};
-    \node[tight, below = 1.5ex of ham] (cases) {\fourcases};
+    \node[tight, below = of ham] (cases) {\fourcases};
     % the ladder of modes
     \node[tight, below = 3ex of cases] (modes) {%
       \begin{tikzpicture}[node distance = 1em]
@@ -329,29 +301,19 @@ at ([xshift = \panelgap] sysbody.north east) {%
 % ============================================================
 % the panel boxes: equal height, shared top
 % ============================================================
-\nodeheight{sysbody}{\sysheight}
-\nodeheight{bathbody}{\bathheight}
-\ifdim\bathheight>\sysheight \sysheight=\bathheight \fi
-\advance\sysheight by 2\panelpad
-
-\nodewidth{sysbody}{\syswidth}
-\nodewidth{bathbody}{\bathwidth}
-\advance\syswidth by 2\panelpad
-\advance\bathwidth by 2\panelpad
+\coordinate (panelbase) at (bathbody.south -| sysbody.west);
 
 \begin{scope}[on background layer]
   \node[panel, draw = sysred, top color = syslight,
-        minimum width = \syswidth, minimum height = \sysheight,
-        anchor = north] (sys) at ([yshift = \panelpad] sysbody.north) {};
+        fit = (sysbody) (panelbase)] (sys) {};
   \node[panel, draw = bathblue, top color = bathlight,
-        minimum width = \bathwidth, minimum height = \sysheight,
-        anchor = north] (bath) at ([yshift = \panelpad] bathbody.north) {};
+        fit = (bathbody)] (bath) {};
 \end{scope}
 
 % ============================================================
 % Module: the coupling, on the block line of the two Hamiltonians
 % ============================================================
-\setlength{\blockspace}{\dimexpr .5\blockh + 2ex + .5\titleh\relax}
+\setlength{\blockspace}{\dimexpr .5\blockh + 2ex + 1em\relax}
 \coordinate (gapmid) at ($(sys.east)!0.5!(bath.west)$);
 \coordinate (blockline) at (sysbody.base -| gapmid);
 \foreach \k in {1,-1,-3} {
