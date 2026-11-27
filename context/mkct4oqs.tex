@@ -87,7 +87,7 @@
   surface hopping, which confirms the description of anharmonic and classical
   environments at the cost of the harmonic case.
   \keywords{Memory kernel coupling theory, generalized quantum master equation,
-    spin-boson model, anharmonicity}
+    anharmonicity}
 \end{abstract}
 
 \maketitle
@@ -174,7 +174,7 @@ in Sec.~\ref{sec:conclusion}.
 The Hamiltonian is partitioned into system, bath, and interaction terms,
 \begin{equation}\label{eq:tot.hamiltonian}
   \begin{aligned}
-    \hat H & = \hat H_\text{sys} + \hat H_\text{bath} + \hat H_\text{sys-bath}\\
+    \hat H & = \hat H_\text{sys} + \hat H_\text{bath} + \hat H_\text{int}\\
   & = \hat H_\text{sys}
       + \sum_j \frac{\hbar \omega_j}2 (\hat p_j^2 + \hat q_j^2)
       + \hat V U(\hat q).
@@ -325,7 +325,7 @@ condition $\mathcal L\hat\rho_\text{eq} = 0$ for the equilibrium state
 
 The resulting Heisenberg action is
 \begin{equation}\label{eq:classical.system-bath}
-  \iu\mathcal L_\text{sys-bath}\hat A
+  \iu\mathcal L_\text{int}\hat A
 = \iu\ab\big[\hat V,\hat A]U(q) - \hat V\ab\big\{U(q),\hat A\},
 \end{equation}
 so that $\hat V$ multiplies on the left; this ordering is essential for
@@ -337,7 +337,7 @@ For a general generator $\hat G$, using
 \]
 with the bath moment $\theta_n$ of Eq.~\eqref{eq:theta}, the Poisson part reads
 \begin{multline*}
-    \iu\mathcal L_\text{sys-bath}\hat G
+    \iu\mathcal L_\text{int}\hat G
   = \iu\ab\big[\hat V,\hat O]U(q) \prod_j Q_{m_j} \prod_k P_{n_k}\\
     - \hat V\hat O U'(q) \prod_j Q_{m_j}
     \sum_k\theta_{n_k} \prod_{\alpha\neq k} P_{n_\alpha}.

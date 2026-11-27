@@ -1,0 +1,357 @@
+% ============================================================
+% Abstract figure: a spin-boson system coupled to an anharmonic bath.
+%
+% The figure is a composition of modules.  A leaf module lives in its own
+% tikzpicture (used as a node's text), so it carries its own local frame and
+% is placed by an anchor; each panel box is measured from its content and
+% placed by its north edge, so the two titles sit on one line.  Only lengths
+% appear outside a module, never a position.
+% ============================================================
+
+\documentclass[tikz]{standalone}
+
+% ============================================================
+% Packages
+% ============================================================
+\usepackage{mathtools, libertine, newtxmath, physics3}
+\usephxmodu{ab, ab.braket}
+
+\usetikzlibrary{
+    arrows,
+    backgrounds,
+    calc,
+    decorations.pathmorphing,
+    positioning,
+    shadows
+}
+
+% ============================================================
+% Colors
+% ============================================================
+\definecolor{sysred}{RGB}{230,105,112}
+\definecolor{syslight}{RGB}{255,226,227}
+\definecolor{sysdark}{RGB}{145,35,40}
+
+\definecolor{bathblue}{RGB}{90,145,235}
+\definecolor{bathlight}{RGB}{225,237,255}
+\definecolor{bathdark}{RGB}{30,75,155}
+
+\definecolor{couplepurple}{RGB}{125,80,205}
+\definecolor{wellblue}{RGB}{65,145,225}
+
+% ============================================================
+% Lengths and frame constants
+% ============================================================
+\newlength{\panelpad}
+\newlength{\panelgap}
+\newlength{\sysheight}
+\newlength{\bathheight}
+\newlength{\syswidth}
+\newlength{\bathwidth}
+\newlength{\probe}
+\setlength{\panelpad}{10pt}
+\setlength{\panelgap}{21mm}
+
+% The bath-mode frame (cm): half the well's width, the well's top, the row of
+% balls, the mode label's baseline and the frame's bottom.  The mode and the
+% gap share it, so the two rows of the mode ladder line up whatever the label
+% says.
+\def\bathHalf{0.69}
+\def\bathTop{1.37}
+\def\bathMid{0.70}
+\def\bathLabel{-0.73}
+\def\bathBottom{-0.92}
+
+% The well is the quartic potential of the bath Hamiltonian,
+% V(q) = q^2/2 + a^2 q^4/4, with the article's a = anharmon*sqrt(7/6)
+% (a' = 0.4 for the reference scenario), and the mesh lines stand at its
+% first-order levels, in units of omega,
+%   E_n = (n + 1/2) + (3/16) a^2 (2n^2 + 2n + 1).
+% The quartic has no closed-form spectrum; these first-order values lie 0.8,
+% 1.8, 3.6 and 5.7 % above the exact ones for n = 0..3 at a' = 0.4, i.e. under
+% 0.6 mm on the drawn well.  Everything below is derived from \anharmon and
+% \nmax: change one of them and the well, its levels and their widths follow.
+\def\anharmon{0.4}
+\edef\aq{\fpeval{\anharmon*sqrt(7/6)}}
+\def\nmax{3}          % the last level drawn
+\def\wellbase{0.06}   % the well's bottom in the module frame
+\def\rimx{0.67}       % the rim's half-width
+\def\rimy{1.35}       % the rim's height
+% the rim sits a little above the highest level
+\edef\Emax{\fpeval{1.2*((\nmax + 0.5) + (3/16)*\aq*\aq*(2*\nmax*\nmax + 2*\nmax + 1))}}
+\edef\qtop{\fpeval{sqrt((-1 + sqrt(1 + 4*\aq*\aq*\Emax))/(\aq*\aq))}}
+\edef\vscale{\fpeval{(\rimy - \wellbase)/\Emax}}
+\edef\hscale{\fpeval{\rimx/\qtop}}
+
+% The total height and width of a named node, written into the length
+% register #2.
+\newcommand{\nodeheight}[2]{%
+    \pgfextracty{#2}{\pgfpointanchor{#1}{north}}%
+    \pgfextracty{\probe}{\pgfpointanchor{#1}{south}}%
+    \advance#2 by -\probe}
+\newcommand{\nodewidth}[2]{%
+    \pgfextractx{#2}{\pgfpointanchor{#1}{east}}%
+    \pgfextractx{\probe}{\pgfpointanchor{#1}{west}}%
+    \advance#2 by -\probe}
+
+% ============================================================
+% TikZ styles
+% ============================================================
+\tikzset{
+  > = stealth',
+  panel/.style = {
+      drop shadow = {opacity = 0.13, shadow xshift = 2pt, shadow yshift = -3pt},
+      rounded corners = 13pt,
+      line width = 1.1pt,
+      inner sep = \panelpad,
+      outer sep = 0pt
+  },
+  sys panel/.style = {
+      panel,
+      draw = sysred,
+      shade,
+      top color = syslight,
+      bottom color = white
+  },
+  bath panel/.style = {
+      panel,
+      draw = bathblue,
+      shade,
+      top color = bathlight,
+      bottom color = white
+  },
+  titlebox/.style = {
+      drop shadow = {opacity = 0.12, shadow xshift = 1pt, shadow yshift = -2pt},
+      rounded corners = 8pt,
+      line width = 1pt,
+      font = \sffamily\bfseries\Large,
+      align = center,
+      inner sep = 7pt
+  },
+  % A panel title: the text box is set in em, so a descender (the p of
+  % "Spin") does not make one title box taller than the other.
+  panel title/.style = {
+      titlebox,
+      text height = 0.68em,
+      text depth = 0.22em
+  },
+  equationbox/.style = {
+      rounded corners = 7pt,
+      draw = none,
+      fill = white,
+      fill opacity = 0.83,
+      text opacity = 1,
+      inner sep = 10pt,
+      font = \Large,
+      align = center
+  },
+  sys eq/.style = {equationbox, draw = sysred},
+  bath eq/.style = {equationbox, draw = bathblue},
+  level/.style = {
+      sysdark,
+      line width = 2.3pt,
+      line cap = round
+  },
+  coupling/.style = {
+      decorate,
+      decoration = {
+          snake,
+          amplitude = 2.2pt,
+          segment length = 9pt
+      },
+      line width = 2pt,
+      couplepurple
+  },
+  coupling label/.style = {
+      titlebox,
+      fill = violet!10,
+      draw = couplepurple,
+      font = \Large
+  }
+}
+
+% ============================================================
+% Module: one anharmonic oscillator with its mode label, drawn in the shared
+% bath-mode frame.  The well is the quartic potential and the mesh lines are
+% its levels, so the ladder shows the anharmonicity of \anharmon.
+% ============================================================
+\newcommand{\oscillator}[1]{%
+    \begin{tikzpicture}
+
+        \useasboundingbox (-\bathHalf,\bathBottom) rectangle (\bathHalf,\bathTop);
+
+        % Quartic potential well
+        \path[
+            shade,
+            top color = cyan!15,
+            bottom color = wellblue!85,
+            draw = bathdark,
+            line width = 1.1pt
+        ]
+        plot[domain = -\qtop:\qtop, samples = 81]
+        ({\x*\hscale}, {\wellbase + \vscale*(0.5*\x*\x + 0.25*\aq*\aq*\x*\x*\x*\x)})
+        -- cycle;
+
+        % Mesh: every level stretched between its own turning points, so the
+        % line meets the wall at both ends
+        \foreach \nn in {0,...,\nmax} {
+            \edef\En{\fpeval{(\nn + 0.5) + (3/16)*\aq*\aq*(2*\nn*\nn + 2*\nn + 1)}}
+            \edef\qn{\fpeval{sqrt((-1 + sqrt(1 + 4*\aq*\aq*\En))/(\aq*\aq))}}
+            \draw[bathdark, opacity = 0.25, line width = 0.45pt]
+            (-\qn*\hscale, \wellbase + \vscale*\En) --
+            (\qn*\hscale, \wellbase + \vscale*\En);
+        }
+
+        % Ground shadow, then the particle above it
+        \shade[inner color = bathdark!25, outer color = white, opacity = 0.35]
+        (0,-0.04) ellipse (0.43 and 0.10);
+        \shade[ball color = blue!75!violet] (0,0.30) circle (0.17);
+
+        % Mode label
+        \node[font = \large, anchor = center] at (0,\bathLabel) {#1};
+
+    \end{tikzpicture}%
+}
+
+% ============================================================
+% Module: the omitted modes, one \cdots in the row of balls and one in the row
+% of labels, inside the same frame as a mode.
+% ============================================================
+\newcommand{\bathgap}{%
+    \begin{tikzpicture}
+
+        \useasboundingbox (-\bathHalf,\bathBottom) rectangle (\bathHalf,\bathTop);
+
+        \node[font = \Large, text = bathdark, anchor = center]
+        at (0,\bathMid) {$\cdots$};
+        \node[font = \large, anchor = center] at (0,\bathLabel) {$\cdots$};
+
+    \end{tikzpicture}%
+}
+
+% ============================================================
+% Module: the two energy levels.  Local frame: the origin is the left end of
+% the lower rail; the states sit to the rail's right, the tunnelling arrow to
+% its left and the bare gap to the right of the states.
+% ============================================================
+\newcommand{\energylevels}{%
+    \begin{tikzpicture}
+
+        % Rails with their state labels
+        \coordinate (dn-left) at (0,0);
+        \draw[level] (dn-left) -- ++(2.00,0)
+        node[font = \large, right = 1mm] (dn) {$\ket|\downarrow>$};
+        \coordinate (up-left) at ([yshift = 1.80cm] dn-left);
+        \draw[level] (up-left) -- ++(2.00,0)
+        node[font = \large, right = 1mm] (up) {$\ket|\uparrow>$};
+
+        % Tunnelling coupling
+        \draw[<->, sysdark, line width = 1.8pt]
+        ([xshift = -6mm, yshift = 3mm] dn-left) to[bend left = 37]
+        node[font = \Large, text = sysdark, right = 1mm] {$\Delta$}
+        ([xshift = -6mm, yshift = -3mm] up-left);
+
+        % Bare gap
+        \draw[<->, sysdark, line width = 1.4pt]
+        ([xshift = 5mm] dn.east) --
+        node[font = \large, text = sysdark, right = 1mm] {$2\epsilon$}
+        ([xshift = 5mm] up.east);
+
+    \end{tikzpicture}%
+}
+
+% ============================================================
+% Document
+% ============================================================
+\begin{document}
+
+\begin{tikzpicture}
+
+% ============================================================
+% Module: the spin-boson system panel.  The body is content only; its panel
+% box is measured from it below.
+% ============================================================
+\node[inner sep = 0pt, outer sep = 0pt] (sysbody) {%
+    \begin{tikzpicture}
+
+        \node[panel title, fill = syslight, draw = sysred] (title)
+        {\textcolor{sysdark}{Spin-Boson System}};
+
+        \node[sys eq, below = 3mm of title] (ham)
+        {$\displaystyle
+            \hat H_\text{sys} = \epsilon\hat\sigma_z + \Delta\hat\sigma_x$};
+
+        \node[inner sep = 0pt, outer sep = 0pt, below = 5mm of ham] (levels)
+        {\energylevels};
+
+    \end{tikzpicture}};
+
+% ============================================================
+% Module: the anharmonic bath panel, its body's north edge on the same line as
+% the system body's.
+% ============================================================
+\node[inner sep = 0pt, outer sep = 0pt, anchor = north west] (bathbody)
+at ([xshift = \panelgap] sysbody.north east) {%
+    \begin{tikzpicture}
+
+        \node[panel title, fill = bathlight, draw = bathblue] (title)
+        {\textcolor{bathdark}{Anharmonic Bath}};
+
+        \node[bath eq, below = 3mm of title] (ham)
+        {$\displaystyle
+            \hat H_\text{bath}^\text{anh}
+            = \sum_j \ab[
+            \frac12\omega_j(\hat p_j^2 + \hat q_j^2)
+            + \frac14\omega_j a^2\hat q_j^4]$};
+
+        % Module: the ladder of bath modes
+        \node[inner sep = 0pt, outer sep = 0pt, below = 5mm of ham] (modes) {%
+            \begin{tikzpicture}
+
+                \node[inner sep = 0pt, outer sep = 0pt] (m1)
+                {\oscillator{$j = 1$}};
+                \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of m1] (m2)
+                {\oscillator{$j = 2$}};
+                \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of m2] (m3)
+                {\oscillator{$j = 3$}};
+                \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of m3] (gap)
+                {\bathgap};
+                \node[inner sep = 0pt, outer sep = 0pt, right = 4mm of gap] (m4)
+                {\oscillator{$j = N$}};
+
+            \end{tikzpicture}};
+
+    \end{tikzpicture}};
+
+% ============================================================
+% The two panel boxes: the width is each body's, the height is the taller
+% body's, and both are placed by their north edge so the titles share a line.
+% ============================================================
+\nodeheight{sysbody}{\sysheight}
+\nodeheight{bathbody}{\bathheight}
+\ifdim\bathheight>\sysheight \sysheight=\bathheight \fi
+\advance\sysheight by 2\panelpad
+
+\nodewidth{sysbody}{\syswidth}
+\nodewidth{bathbody}{\bathwidth}
+\advance\syswidth by 2\panelpad
+\advance\bathwidth by 2\panelpad
+
+\begin{scope}[on background layer]
+    \node[sys panel, minimum width = \syswidth, minimum height = \sysheight,
+          anchor = north] (sys) at ([yshift = \panelpad] sysbody.north) {};
+    \node[bath panel, minimum width = \bathwidth, minimum height = \sysheight,
+          anchor = north] (bath) at ([yshift = \panelpad] bathbody.north) {};
+\end{scope}
+
+% ============================================================
+% Module: the system-bath coupling
+% ============================================================
+\draw[coupling] (sys.east) -- (bath.west);
+
+\node[coupling label, above = 6mm of {$(sys.east)!0.5!(bath.west)$}] (int)
+{$\hat H_\text{int}$};
+
+\end{tikzpicture}
+
+\end{document}
