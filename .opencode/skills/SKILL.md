@@ -466,11 +466,17 @@ matrix), and per-element values at those points.  No monomial basis, no degree-s
 coefficient (`tau**14` reaches `40**14` on the reference scenario), no SK sweep and no
 Levenberg polish.
 
+**Convention migration (2026-11-28).**  The `A-base_line` numbers in this section are
+remeasured under `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`,
+`Delta = 0.5`, `lambd = 0.4` (the reorganization energy of this coupling); the
+`E-fast_bath`/`CF-verification` numbers are the pre-migration measurements until those
+scenarios are regenerated (see `AGENTS.md`, *Convention migration*).
+
 Measured with the production march and the matrix Frobenius metric:
 
 | config | shared barycentric | retired fitted denominator |
 |---|---:|---:|
-| A-base_line | 0.634 | 0.600 |
+| A-base_line | 1.286 | 0.600 |
 | E-fast_bath | **0.727** | 0.841 |
 | CF-verification | 0.338 | 0.256 |
 
@@ -495,9 +501,9 @@ Two measured conventions, both counter-intuitive:
 **The degree ladder has an optimum, and that is the honest shape of the convergence.**
 Measured at the full moment set (`bary_scan.py`, `FIG8@bary_conv.py`):
 
-| `L` | 9 | 10 | 11 | 12 | 13 | **14** | 15 | 16 | 18 | 20 |
+| `L` | 9 | 10 | 11 | 12 | 13 | 14 | **15** | 16 | 18 | 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A-base_line (%) | | | | 7.09 | 2.06 | **0.634** | 1.05 | 1.31 | 5.53 | 13.2 |
+| A-base_line (%) | 4.1e11 | 1.1e4 | 226.7 | 5.553 | 1.665 | 1.286 | **1.083** | 2.435 | 5.029 | 8.562 |
 | E-fast_bath (%) | | | | 44.6 | 2.04 | **0.727** | 3.01 | 8.53 | 14.3 | 27.4 |
 
 It falls to a minimum and then rises: past the optimum more poles fit the samples and
@@ -505,9 +511,9 @@ extrapolate worse, because the moment Hankel's effective rank is only `5`-`9`.  
 **not** a trajectory count in the FSSH sense — it has an interior optimum, and a degree
 rule is unavoidable.  What does grow monotonically is the chosen degree as the data grows
 (`L* = 5, 7, 9, 9, 10, 11, 12, 14` for `N_mom = 10 ... 25`) together with a fall of the
-error from `24.1` to `0.63 %`, with the intermediate excursions the fitted scan also has.
-The default degree is `n_coef - 10`, measured on the ladder's minimum for both production
-scenarios.
+error from `9.4e8 %` at `N = 10` to `1.29 %` at `N = 25`, with the intermediate excursions the fitted scan also has.
+The default degree is `n_coef - 10` (`L = N - 11`), one below the remeasured A-base_line
+minimum (15) and at the E-fast_bath one.
 
 **One knob, and the control-variable discipline.**  `N` (moments consumed) is the
 only free parameter; the denominator degree is a **deterministic function of it**,
@@ -533,21 +539,21 @@ moving value and `{\ttfamily HEOM}`; the control is the page tag in typewriter
 (`\texttt{L = 13}`, `\texttt{N = 25}`), which is where `Re` used to sit.  The
 solid/faded convention therefore lives in the **caption**, not in the figure.
 
-Measured at `L = 13`: `A-base_line` 46.9, 3.64, 4.70, 2.75, 0.740 % and `E-fast_bath`
+Measured at `L = 13`: `A-base_line` 20.47, 7.014, 2.456, 1.56, 1.306 % and `E-fast_bath`
 45.8, 18.4, 8.79, 5.79, 0.923 % for `N = 16 ... 24`.  **The depth ladder is a step,
-not a ramp**: at `L = 12` it falls from 46.9 % to 5.56 % between `N = 15` and `N = 16`
-and barely moves after, because at `N = L + 3` the elementwise sample source has a
+not a ramp**: within a few moments of `N = L + 3` the error collapses and barely moves
+after, because at `N = L + 3` the elementwise sample source has a
 single numerator coefficient.  So a fixed-`L` figure can show at most one knee plus a
 cluster, and the error table carries the progression; five *visibly* distinct curves
 exist only in the degree ladder.
 
-`L` at `N = 25`: `A-base_line` 7.09, 2.07, **0.615**, 6.15, 13.7 % and `E-fast_bath`
+`L` at `N = 25`: `A-base_line` 5.553, 1.665, **1.286**, 5.029, 8.562 % and `E-fast_bath`
 44.6, 2.05, **0.763**, 14.7, 28.4 % for `L = 12, 13, 14, 18, 20` -- a V, so `L` is not
 a knob and no figure may claim it converges.
 
 **The other three cases have no reference, and must not be called successful.**  With
 `L = 13` and `N` running, the reference-free self-consistency at the deepest depth is
-`A-base_line` `qah` 3.3e-2, `chm` 9.0e-3, `cah` 1.1e-1 and `E-fast_bath` `qah` 8.0e-2,
+`A-base_line` `qah` 3.6e-2, `chm` 1.8e-2, `cah` 9.4e-3 and `E-fast_bath` `qah` 8.0e-2,
 `chm` 1.6e-2, `cah` 3.7e-2 -- one to two orders above the `qhm` reconstruction's own
 movement, and the anharmonic moment growth is faster (`|Omega_n|^(1/n)` reaches 16.2 for
 `qah` against 10.4 for `qhm` at `n = 25`).  So the honest statement is that the method
@@ -559,8 +565,8 @@ exactly), and `bary` is in `corrmat.METHODS`, so the standard figures pick it up
 edits: `FIG0@corrmat.py` gives the 4x4 `C_ij(t)` grid against HEOM dashed
 (`corrmat-bary@<prefix>.pdf`) and `FIG4@robustness.py` gives populations, coherences and
 the `corr`/`xorr` panels (`bary@<prefix>.pdf`).  Read back from the archives at the
-production `dt = 1e-3` the errors are 0.615 / 0.763 / 0.368 % (matrix Frobenius) and
-0.434 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
+production `dt = 1e-3` the errors are 1.286 / 0.763 / 0.368 % (matrix Frobenius) and
+2.057 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
 and 0.400 / 2.176 / 1.347 -- the same ordering as the probe, shifted slightly by the
 smaller time step.  `check_bary.py --bary-prefix NAME` verifies the written archive
 (existence, `C(0) = I`, both HEOM errors); it needs `output/data`, so it is a local check,

@@ -28,8 +28,8 @@ JSON  = "./output/pade_scan_results.json"
 MD    = "./output/pade_scan.md"
 
 
-def main(rescan = False, method = "block_sp"):
-    core.run(RUNLIST, JSON, MD, max_pct = MAX_ERR_PCT,
+def main(rescan = False, method = "block_sp", prefixes = None):
+    core.run(prefixes or RUNLIST, JSON, MD, max_pct = MAX_ERR_PCT,
              rescan = rescan, dt = DT, tf_factor = TF, solve = SOLVE,
              method = method)
 
@@ -55,7 +55,11 @@ if __name__ == "__main__":
     ap.add_argument("-method", type = str, default = "block_sp",
                     choices = ["symbolic", "block_sp"],
                     help = "moment engine to read (default: %(default)s)")
+    ap.add_argument("-prefix", nargs = "+", default = None,
+                    help = "configs to scan (default: the RUNLIST); a "
+                           "restricted scan replaces the JSON, so the other "
+                           "configs' stale rows are dropped rather than mixed")
     args = ap.parse_args()
-    main(rescan = args.rescan, method = args.method)
+    main(rescan = args.rescan, method = args.method, prefixes = args.prefix)
 
 # %%
