@@ -15,6 +15,12 @@ style, tooling/upkeep, local/CI parity) live in the global `repo-rules` skill.
 
 Project-specific figure layout:
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
+  The one exception is `context/figures/abstract.tex`, the hand-drawn TikZ teaser for the conference
+  abstract: no script generates it, it stays local rather than tracked, it is built with
+  `latexmk -pdf abstract.tex` from `./context/figures`, and it follows the modular TikZ convention of
+  the global `repo-rules` skill (a module per part, both panels measured from their content so they
+  share a height and a top edge, placement by anchor, and each bath oscillator drawn as the article's
+  quartic potential with its first-order levels, both derived from `\anharmon`).
   For a single-window (2-entry `xlims`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
