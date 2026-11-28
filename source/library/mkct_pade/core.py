@@ -1,6 +1,6 @@
 import numpy as np
 from numpy.typing import NDArray
-from scipy.interpolate import pade
+from scipy import linalg
 import mpmath as mp
 # Increase decimal precision (Default is often around 15-18)
 # mp.dps = 80
@@ -11,6 +11,40 @@ from typing import Callable, Union, Tuple
 
 # Define types
 CvalFunc = Callable[[float], complex]
+
+
+def _pade_system(an, m, n):
+    """The Toeplitz system of the ``[n/m]`` Pade approximant (SciPy's layout).
+
+    ``m`` is the denominator order and ``n`` the numerator order; returns
+    ``(C, an)`` with ``C @ [p_0..p_n, q_1..q_m] = an``.
+    """
+    an = np.asarray(an, dtype = np.complex128)
+    N = m + n
+    an = an[:N + 1]
+    Akj = np.eye(N + 1, n + 1, dtype = an.dtype)
+    Bkj = np.zeros((N + 1, m), dtype = an.dtype)
+    for row in range(1, m + 1):
+        Bkj[row, :row] = -(an[:row])[::-1]
+    for row in range(m + 1, N + 1):
+        Bkj[row, :] = -(an[row - m:row])[::-1]
+    return np.hstack((Akj, Bkj)), an
+
+
+def _pade_poly(an, m, n):
+    """Pade ``p/q`` of a Taylor vector, from :func:`_pade_system`.
+
+    ``m`` is the denominator order and ``n`` the numerator order (SciPy's
+    convention).  The system is built here because ``scipy.interpolate.pade``
+    is deprecated (removed in SciPy 1.20).  No fallback: a singular system
+    raises, and the caller decides what it means.
+    """
+    C, an = _pade_system(an, m, n)
+    pq = linalg.solve(C, an)
+    p = pq[:n + 1]
+    q = np.r_[1.0, pq[n + 1:]]
+    return np.poly1d(p[::-1]), np.poly1d(q[::-1])
+
 
 # get the initial condition Kn_0 from Omega_n
 def get_Kn_initial(Omega_n: NDArray[np.complex128]) -> NDArray[np.complex128]:
@@ -92,10 +126,10 @@ def pade_approx_Knt(
             return zeros
 
         if backend == 'scipy':
-            p, q = pade(c.astype(np.complex128), m2, m1)
+            p, q = _pade_poly(c, m2, m1)
             return p(t) / q(t)
         elif backend == 'mpmath':
-            mp.mp.dps = 50
+            mp.dps = 50
             p, q = mp.pade(c.tolist(), m1, m2)
             # convert p and q to numpy polynomials
             pc = np.array([np.complex128(x) for x in p])
@@ -103,8 +137,9 @@ def pade_approx_Knt(
             p, q = [np.poly1d(x) for x in (pc, qc)]
             return np.array([np.complex128(v)  for v in p(t) / q(t)])
         else:
-            raise ValueError(f"Unknown backend: {backend}.\
-                             Supported backends are 'scipy' and 'mpmath'.")
+            raise ValueError(
+                f"Unknown backend: {backend}. Supported backends are "
+                f"'scipy' and 'mpmath'.")
 
     def work_func(i, j):
         ind = (i, j)
@@ -171,11 +206,13 @@ def pade_approx_Knt_func(
     Kn_poly = deriv_Kn_recursive(Omega_mat, auxOmega_mat, Kn_0, n, m)[:, 0, 0]
 
     if backend == 'scipy':
-        # compute the Pade approximant (scipy)
+        # compute the Pade approximant (same system as scipy.interpolate.pade)
         if m2 is None:
-            p, q = pade(Kn_poly, m//2+1)
+            m2s = m // 2 + 1
+            m1s = len(Kn_poly) - 1 - m2s
+            p, q = _pade_poly(Kn_poly, m2s, m1s)
         else:
-            p, q = pade(Kn_poly, m2, m1)
+            p, q = _pade_poly(Kn_poly, m2, m1)
 
         if return_pq:
             return lambda t: p(t) / q(t), p, q
