@@ -242,7 +242,7 @@ Building on the four cases above, the moment library now supports:
   (`|Im cohe+| = 0.13` there, and `0.13` for `A-base_line`, whose populations plateau too at
   `0.15`), against `<= 7e-3` for `QHM`/`QAH`.  Whether that plateau belongs to the classical
   approximation or to the moment-to-kernel reconstruction is open; the moments themselves agree
-  with the independent block-sparse engine (`check.py`) and the classical Liouvillian annihilates
+  with the independent block-sparse engine (`FIG5@stability.py`) and the classical Liouvillian annihilates
   `rho_eq`.  `B-no_bias` is where the two branches differ most plainly, because its populations
   relax while its coherence does not.
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
@@ -331,7 +331,7 @@ An independent moment engine lives in
 [`moment/block_sp`](../../source/library/moment/block_sp) and is driven by
 [`moments.py -method block_sp`](../../source/moments.py). It does not import the symbolic engine; it reproduces the same
 moments through a different representation and is validated against the symbolic method by
-[`check.py`](../../source/check.py).
+[`FIG5@stability.py`](../../source/FIG5@stability.py), which draws the per-order difference.
 
 - **Bath-string basis** (`bath_basis.py`): a key is `(positions, momenta)`, each entry a
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
@@ -364,9 +364,9 @@ moments through a different representation and is validated against the symbolic
   `J`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
   four tensorial cases as `-nproc` processes (default 4, `min(nproc, #cases)` workers per
   group; inner `-njobs` workers, default share the cores over the group's cases
-  (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `check.py` compares
-  `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory)
-  over the four cases and both projections, using `||new-ref||/||ref||` per order. The
+  (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `FIG5@stability.py` compares
+  `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory),
+  one panel per case, using `||new-ref||/||ref||` per order (matrix projection). The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
   Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
   one-time construction) and then `(order, cpu, wall)` after each order; `moments.py -time`
@@ -609,7 +609,7 @@ denominator placed from dense pooled samples.
   (default 4, `min(nproc, #cases)` workers per group); the inner engine uses the `-njobs`
   joblib workers (default share the cores over the group's cases,
   `cpu // min(nproc, #cases)`; `-njobs 1` avoids the nested-loky overhead), and
-  the CSR phases are always serial.  `check.py` compares
+  the CSR phases are always serial.  `FIG5@stability.py` compares
   `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory) by
   `||new-ref||/||ref||` per order.
 - **Coding style**: see the global `repo-rules` skill.
@@ -642,7 +642,8 @@ python pade_scan.py --rescan                              # Padé-order scan
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
 ```bash
-python moments.py -prefix A-base_line -method block_sp && python check.py
+python moments.py -prefix A-base_line -method block_sp
+python FIG5@stability.py
 ```
 
 High-order cross-engine check at equal order (here 36; both runs write into a separate
