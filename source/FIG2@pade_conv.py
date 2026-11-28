@@ -9,7 +9,7 @@ import os, sys, argparse
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 from corrmat import observables
-from fsutils import (load_config, save_group, load_moments, moments_filename,
+from fsutils import (load_config, load_moments, moments_filename,
                      load_group, ensure_dir)
 from pltools import GridPlt, parse_xlims
 from matplotlib.ticker import FuncFormatter
@@ -22,8 +22,10 @@ from mkct_pade.mkct_solver import MKCT_solver
 # two others spanning the bounded error range.  ``pade@<prefix>.pdf`` has page 1
 # the 16:1 legend bar and page 2 the 16:9 body: the auto-/cross-correlation Re/Im
 # grid beside the reference-scenario error matrix with the selected orders
-# marked.  Results are stored as ``{corr,xorr}_pade.npz``, one ``(t, y)`` pair
-# per Padé order under the key ``"m/n"`` (the axis as ``t_m/n``).
+# marked.  The curves are solved in memory for this figure and are not archived:
+# every plotted curve elsewhere is rebuilt from a ``corrmat_*`` archive by
+# ``library/corrmat.py``, so a per-order copy here would be a second source of
+# truth that nothing reads.
 PREFIX    = "A-base_line"
 CASE      = "qhm"
 SCAN_JSON = "./output/pade_scan_results.json"
@@ -61,7 +63,7 @@ def select_orders(rows):
 
 
 def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
-    """Solve the GQME at each selected Padé order and save the correlations."""
+    """Solve the GQME at each selected Padé order and return the curves."""
     picks        = picks or select_orders(load_scan(prefix))
     params       = load_config(prefix)
     rescale      = params["scale"]
@@ -69,9 +71,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
     moments      = load_moments("./output/data/" + prefix + "/" +
                                 moments_filename(method, "matrix"))[case]
     solver       = MKCT_solver.init(moments, rescale = rescale)
-    d            = "./output/data/" + prefix + "/"
     series       = []
-    corr, xorr   = {}, {}
     for m, n, err in picks:
         t, Ct = solver.solve_pade(
             tf           = 20 * xlims[0][1],
@@ -86,16 +86,9 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
         # Auto correlation (normalised at t = 0) and cross correlation
         obs   = observables(Ct)
         C_mu, C_x = obs["corr"], obs["xorr"]
-        key   = f"{m}/{n}"
-        corr[key], xorr[key] = (t, C_mu), (t, C_x)
         series.append((label(m, n), t, C_mu, C_x))
         print(f"selected ([{m}/{n}]): relative error {err:.4f}%",
               flush = True)
-    # One archive per quantity, keyed by the Padé order "m/n"
-    save_group(corr, d, "corr_pade.npz", identifier = "⟨μ(t)μ(0)⟩",
-               compress = True)
-    save_group(xorr, d, "xorr_pade.npz", identifier = "⟨Sx(t)Sy(0)⟩",
-               compress = True)
     return xlims, series
 
 

@@ -143,7 +143,7 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
     The scalar projection writes its autocorrelation in ``corr_mkct.npz``.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
-    tag = method if method in ("cayley", "bary") else "mkct"
+    tag = method if method == "bary" else "mkct"
     corr, cmat = {}, {}
     for name in names:
         if method == "bary":
@@ -195,7 +195,7 @@ RUNLIST = [
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description = "MKCT solver.")
     ap.add_argument("-method", type = str, default = METHOD,
-                    choices = ["symbolic", "block_sp", "cayley", "bary"],
+                    choices = ["symbolic", "block_sp", "bary"],
                     help = "moment engine to read, or 'bary' for the shared "
                            "barycentric kernel (default: %(default)s)")
     ap.add_argument("-prefix", type = str, default = None,
