@@ -302,7 +302,10 @@ Library in `./source/library`:
 - `mkct_pade/` — MKCT solver: one `MKCT_solver` (`mkct_solver.py`) with a pluggable convolution engine
   (`convolution.py`: `GQMEConvolution` for matrix moments, `ScalarConvolution` for scalar), the shared moment
   algebra (`core.py`), the matrix GQME engine (`matrix_gqme.py`), the legacy scalar functions
-  (`scalar_gqme.py`).
+  (`scalar_gqme.py`).  The elementwise Padé system is built and solved in `core.py::_pade_poly` because
+  `scipy.interpolate.pade` is deprecated (removed in 1.20).  A singular elementwise system is **not**
+  solved anyway: it means the pair is inadmissible for that configuration (the scan records it as
+  `E = inf`), so the solve raises and the pair must be re-chosen from the config's own scan.
 - `qutils.py` — shared quantum primitives used by every sub-library: operators/states (`Pauli`, `basis`,
   `qubit`, `ladder_ops`) and `comm`, the projection-shape detector (`detect_projection`), the spin-boson
   model (`spin_boson`) and the coupling-coefficient
