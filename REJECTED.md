@@ -232,6 +232,24 @@ are what any future rational reconstruction will hit again:
 (`kernel_series`, `pade_denominator`, `pade_numerator`) and the march engine, both
 kept under `library/mkct_rational/`, because the barycentric reconstruction needs them.
 
+**Where the retired code and its full record live.** The fitted family was merged at
+commit `2afe7ff` and removed afterwards, so it is recoverable from history rather than
+from the working tree:
+
+```
+git show 2afe7ff:source/library/mkct_cdfit/PLAN.md      # the full attempt log
+git show 2afe7ff:source/library/mkct_cdfit/fraction.py  # the family itself
+git show 2afe7ff:source/library/mkct_cdfit/solver.py    # the convolution engine
+git show 2afe7ff:source/library/mkct_cdfit/diagnose.py  # the seven diagnostics
+```
+
+with the drivers `cdfit.py`, `cdfit_scan.py`, `check_cdfit.py` beside them at the same
+commit. The numbers in the table above were regenerated there with
+`python cdfit.py -prefix <name>`, `python cdfit_scan.py -prefix <name>` and
+`python check_cdfit.py --unit --engine`. Its per-depth caches
+(`corr/xorr_cdfit_orders.npz`) were deleted with it: they held no number that the scan
+does not recompute, and the full 20-point curves are in `PLAN.md` at that commit.
+
 ## 10. The Cayley moments as a third engine
 
 **What it was.** Instead of the ordinary moments `Omega_n = <A, L^n A>`, use the
@@ -387,3 +405,48 @@ and every construction is described above well enough to rebuild in an afternoon
 that data. That is the deliberate trade: the numbers stay, the code does not.
 
 ---
+
+---
+
+## 14. Retired: `source/check.py`, the archive comparator
+
+**What it was.** A script the repository's own author wrote at the start to compare
+two moment archives of one prefix: `moments.block_sp.{scl,mat}.npz` against
+`moments.symbolic.{scl,mat}.npz`, four cases (`qhm/qah/chm/cah`) times two
+projections. It printed the per-order scale-invariant error
+`||new - ref||_F / ||ref||_F` and the global one, asserted every order against
+`--rtol` (default `1e-5`), asserted that every stored array was `float64` or
+`complex128` (catching an `mpf` that leaked out of mpmath as `dtype=object`), and
+exited 0/1. It was the only automated pass/fail gate on the moments.
+
+**Why it was retired, at the user's explicit call.** `source/FIG5@stability.py` is
+now the tool the project uses. It measures the same quantity, but draws it order by
+order, split into the real (even orders) and imaginary (odd orders) content, per case,
+with the trend fitted and the per-case maxima printed — and it reads the per-case
+archive layout (`.../<case>/moments.<method>.mat.npz`) that the cluster jobs write.
+
+**Measured facts that motivated the retirement.**
+
+| fact | number |
+|---|---|
+| largest per-order error at the Pade order (25 moments), so the gate passed | ~1.4e-7 (harmonic cases) |
+| the same error at 36 moments, quantum-harmonic | **1.7e-4** > `rtol = 1e-5` |
+| coverage of the figure | matrix projection, four cases, 1..36 orders |
+
+Its flat tolerance was calibrated for `N = 25`; run on the 36-order archives the
+project now delivers it would have printed **FAIL** on double-precision drift, not on
+a defect. And it could not read the per-case layout at all. Both are recorded here
+rather than left as a surprise for the next reader.
+
+**What survives.** The dtype assertion moved into `FIG5@stability.py`'s `collect()`,
+which loads the same archives, so an mpmath leak still fails loudly. What is lost is
+the exit-status gate: the agreement is now inspected visually (Fig. 10 of the
+manuscript, and the talk's agreement frame) and exercised numerically by the frozen
+bundle's selftest (`tools/verify_binary.py`), not asserted by a threshold.
+
+**How to find or regenerate it.** The file lived at `source/check.py` from `f14f298`
+to the commit that removed it; `git log --follow -- source/check.py` lists its
+history, and `git show <sha>:source/check.py` returns the code. Rebuilding it is an
+afternoon: load two archives with `fsutils.load_moments`, compute the per-order
+Frobenius relative error, compare to a tolerance. The numbers it used to print are
+reproducible from the same archives, which are unchanged.
