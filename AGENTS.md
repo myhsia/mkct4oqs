@@ -362,7 +362,7 @@ Library in `./source/library`:
   `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
   quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
-  still the old-convention plots until the text is migrated.  `C` and `E`–`K`, `A-base_line_tf6` and `CF-verification`
+  still the old-convention plots until the text is migrated.  `C`, `E`–`H` and `K`, `A-base_line_tf6` and `CF-verification`
   data still carry the doubled convention and their quoted numbers are the pre-migration ones until
   those scenarios are regenerated; `CF-verification`'s config also moved to `epsilon = 20` (see its
   bullet), so its existing archive is no longer what that config produces.
@@ -492,8 +492,6 @@ Library in `./source/library`:
   `2*Delta`). The former `nohalf=True` doubling was removed: under it `lambd` was not the model's
   reorganization energy (the actual `E_r` was `4*lambd`), and the reference scenario ran at
   `E_r = 1.6` instead of `0.4`.
-- **Coupling strength**: a larger `lambd` means a stronger system–bath coupling. `I-weak_coupling` uses
-  `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` uses `lambd: "*2.5"` (λ=1.0).
 - **Ohmic conventions**: `lambd` is the *reorganization energy*, fixed by
   `lambd = π^{-1} ∫ dω ω^{-1} J(ω)`, which is what makes the prefactor `π/wC` in
   `J = π*lambd/wC*ω*exp(-ω/wC)` forced rather than chosen.  The correlation-function paper
@@ -698,7 +696,7 @@ latexmk -pdf -synctex=1 mkct4oqs.tex
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
 (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K`
+scenarios are `C` and `E`–`H` (no bias, bath timescale, temperature) plus `K`
 (linear–quadratic).
 
 **Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath

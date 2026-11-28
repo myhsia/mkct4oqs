@@ -142,7 +142,7 @@ from my labmates are stored [here](../../../bibliography) first, and some of the
 The running demos (for publication) are stored in [this workspace](../../source), driven by the YAML
 configurations in [`./source/config`](../../source/config):
 
-- `A-base_line` and the robustness cases `C`, `E`–`J`: the linear coupling case, both for the base
+- `A-base_line` and the robustness cases `C`, `E`–`H`: the linear coupling case, both for the base
   parameters and for the extreme parameter regimes used to test the robustness of MKCT.
 - `K-linear_quad`: the combined linear and quadratic coupling case.
 - `A-base_line_tf6`: an out-of-band window of the reference scenario (`xlims` cut to `[0, 6]`,
@@ -161,7 +161,7 @@ project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) 
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
 surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
 reference parameters (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
+scenarios are `C` and `E`–`H` (no bias, bath timescale, temperature) plus `K` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
 
@@ -252,8 +252,6 @@ Building on the four cases above, the moment library now supports:
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
   `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
-- **Coupling strength**: a larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is
-  `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 
 ### 4. Surface-hopping reference (companion repository)
 
@@ -585,8 +583,6 @@ denominator placed from dense pooled samples.
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
   reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
-- A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
-  `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - The populations are written `ρ₀₀(t) = ⟨0|ρ(t)|0⟩ = ⟨|0⟩⟨0|(t)⟩` and
   `ρ₁₁(t) = ⟨1|ρ(t)|1⟩ = ⟨|1⟩⟨1|(t)⟩` in the text and in the figure labels, never `P₀`/`P₁`; the code
   builds them as the `\kbproj0`/`\kbproj1` expectations.

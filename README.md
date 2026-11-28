@@ -172,7 +172,6 @@ All running demos for the paper are stored in this single workspace, driven by t
 - `C-no_bias`: the completely unbiased regime (robustness).
 - `E-fast_bath`, `F-slow_bath`: bath timescale (robustness).
 - `G-lowT`, `H-highT`: temperature (robustness).
-- `I-weak_coupling`, `J-strong_coupling`: coupling strength (robustness).
 - `K-linear_quad`: linear–quadratic coupling.
 
 The paper uses MKCT to post-process the moments computed by the code. A helper repository
