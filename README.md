@@ -36,7 +36,7 @@ Repository layout
 ├── context/                 # manuscript sources (draft, figures, bibliography)
 ├── source/                  # all code and drivers (the working directory)
 │   ├── build.lua
-│   ├── config/              # YAML run configurations (A-base_line … K-linear_quad)
+│   ├── config/              # YAML run configurations (A-base_line … G-linear_quad)
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
 │   ├── tools/               # link_heom.sh: link the reference data from dmrg4oqs
@@ -115,7 +115,7 @@ the projection inferred from the shape of the operator(s), and writes the same
 with joblib; the CSR assembly and iteration remain serial, which bounds the speedup.
 
 The block-sparse engine is selected with `python moments.py -method block_sp` (the
-default) for a prefix (e.g. `A-base_line`; Ohmic density, `nohalf = True`,
+default) for a prefix (e.g. `A-base_line`; Ohmic density,
 `Nmax_Omega = Pade_m + Pade_n + 2`) and writes
 `output/data/<prefix>/moments.<method>.{scl,mat}.npz`.
 [`source/check.py`](./source/check.py) compares the block-sparse archive with the symbolic
@@ -169,11 +169,10 @@ All running demos for the paper are stored in this single workspace, driven by t
 - `A-base_line`: the reference scenario; its consolidated `compare@A-base_line.pdf` compares the
   methods (HEOM, MKCT and FSSH) across the quantum and
   classical bath families.
-- `B-slow_system`, `C-no_bias`, `D-strong_tunneling`: bias and tunnelling regimes (robustness).
-- `E-fast_bath`, `F-slow_bath`: bath timescale (robustness).
-- `G-lowT`, `H-highT`: temperature (robustness).
-- `I-weak_coupling`, `J-strong_coupling`: coupling strength (robustness).
-- `K-linear_quad`: linear–quadratic coupling.
+- `B-no_bias`: the completely unbiased regime (robustness).
+- `C-fast_bath`, `D-slow_bath`: bath timescale (robustness).
+- `E-lowT`, `F-highT`: temperature (robustness).
+- `G-linear_quad`: linear–quadratic coupling.
 
 The paper uses MKCT to post-process the moments computed by the code. A helper repository
 written by the authors is available on
@@ -203,7 +202,7 @@ reference computed by surface hopping: **FSSH** (fewest-switches) and **MASH**. 
 implemented in this repository; it lives in the companion public repository
 [`sh4oqs`](https://github.com/myhsia/sh4oqs), which runs the four cases (`qhm`, `qah`, `chm`,
 `cah`) for the harmonic and anharmonic (quartic/Morse-truncated) bath as well as the linear
-(`V = sigma_z`) and quadratic (`V = |1><1|`, `K-linear_quad`) couplings, and draws its own
+(`V = sigma_z`) and quadratic (`V = |1><1|`, `G-linear_quad`) couplings, and draws its own
 figures.
 
 Each method writes one basis correlation matrix, `corrmat_<method>[_<label>].npz` (keyed by

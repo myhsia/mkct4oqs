@@ -43,7 +43,7 @@ from mkct_pade.mkct_solver import MKCT_solver
 import mre as core
 
 JSON = "./output/bary_scan.json"
-RUNLIST = ("A-base_line", "E-fast_bath", "CF-verification")
+RUNLIST = ("A-base_line", "C-fast_bath", "CF-verification")
 #: The orders whose curves the figure draws: below, at, and above the optimum.
 CURVE_ORDERS = (13, 14, 18)
 DT, TF_FACTOR = 1e-2, 20.0

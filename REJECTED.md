@@ -4,6 +4,12 @@ Every reconstruction tried on this generator is recorded here with its measured
 failure, because the record is what survives when the code does not. The rule this
 file exists for:
 
+> **Scenario names below are historical.** The configs were relabelled on 2026-11-28:
+> `C-no_bias`->`B-no_bias`, `E-fast_bath`->`C-fast_bath`, `F-slow_bath`->`D-slow_bath`,
+> `G-lowT`->`E-lowT`, `H-highT`->`F-highT`, `K-linear_quad`->`G-linear_quad`;
+> `I-weak_coupling` and `J-strong_coupling` were removed. The numbers below keep the
+> name the config had when they were measured.
+>
 > **A rejected method's code may be deleted. Its lesson may not.**
 > What was tried, the mechanism of failure, the measured numbers and where they came
 > from stay here in full. Nothing that was not authored in this repository is deleted
