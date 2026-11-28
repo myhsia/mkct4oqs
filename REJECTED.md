@@ -387,3 +387,48 @@ and every construction is described above well enough to rebuild in an afternoon
 that data. That is the deliberate trade: the numbers stay, the code does not.
 
 ---
+
+---
+
+## 14. Retired: `source/check.py`, the archive comparator
+
+**What it was.** A script the repository's own author wrote at the start to compare
+two moment archives of one prefix: `moments.block_sp.{scl,mat}.npz` against
+`moments.symbolic.{scl,mat}.npz`, four cases (`qhm/qah/chm/cah`) times two
+projections. It printed the per-order scale-invariant error
+`||new - ref||_F / ||ref||_F` and the global one, asserted every order against
+`--rtol` (default `1e-5`), asserted that every stored array was `float64` or
+`complex128` (catching an `mpf` that leaked out of mpmath as `dtype=object`), and
+exited 0/1. It was the only automated pass/fail gate on the moments.
+
+**Why it was retired, at the user's explicit call.** `source/FIG5@stability.py` is
+now the tool the project uses. It measures the same quantity, but draws it order by
+order, split into the real (even orders) and imaginary (odd orders) content, per case,
+with the trend fitted and the per-case maxima printed — and it reads the per-case
+archive layout (`.../<case>/moments.<method>.mat.npz`) that the cluster jobs write.
+
+**Measured facts that motivated the retirement.**
+
+| fact | number |
+|---|---|
+| largest per-order error at the Pade order (25 moments), so the gate passed | ~1.4e-7 (harmonic cases) |
+| the same error at 36 moments, quantum-harmonic | **1.7e-4** > `rtol = 1e-5` |
+| coverage of the figure | matrix projection, four cases, 1..36 orders |
+
+Its flat tolerance was calibrated for `N = 25`; run on the 36-order archives the
+project now delivers it would have printed **FAIL** on double-precision drift, not on
+a defect. And it could not read the per-case layout at all. Both are recorded here
+rather than left as a surprise for the next reader.
+
+**What survives.** The dtype assertion moved into `FIG5@stability.py`'s `collect()`,
+which loads the same archives, so an mpmath leak still fails loudly. What is lost is
+the exit-status gate: the agreement is now inspected visually (Fig. 10 of the
+manuscript, and the talk's agreement frame) and exercised numerically by the frozen
+bundle's selftest (`tools/verify_binary.py`), not asserted by a threshold.
+
+**How to find or regenerate it.** The file lived at `source/check.py` from `f14f298`
+to the commit that removed it; `git log --follow -- source/check.py` lists its
+history, and `git show <sha>:source/check.py` returns the code. Rebuilding it is an
+afternoon: load two archives with `fsutils.load_moments`, compute the per-order
+Frobenius relative error, compare to a tolerance. The numbers it used to print are
+reproducible from the same archives, which are unchanged.
