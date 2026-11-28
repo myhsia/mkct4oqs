@@ -1,6 +1,6 @@
 import numpy as np
 from numpy.typing import NDArray
-from scipy.interpolate import pade
+from scipy import linalg
 import mpmath as mp
 # Increase decimal precision (Default is often around 15-18)
 # mp.dps = 80
@@ -11,6 +11,48 @@ from typing import Callable, Union, Tuple
 
 # Define types
 CvalFunc = Callable[[float], complex]
+
+
+# Thresholds of the elementwise Pade system.  Below RCOND_MIN the linear solve is
+# dominated by roundoff; an element whose Taylor vector is below REL_TINY of the
+# matrix's largest is noise (measured on A-base_line: the population kernel
+# elements are ~1e-19 against the 0.1 of the coherences).
+RCOND_MIN = 1e-12
+REL_TINY  = 1e-8
+
+
+def _pade_system(an, m, n):
+    """The Toeplitz system of the ``[n/m]`` Pade approximant (SciPy's layout).
+
+    ``m`` is the denominator order and ``n`` the numerator order; returns
+    ``(C, an)`` with ``C @ [p_0..p_n, q_1..q_m] = an``.
+    """
+    an = np.asarray(an, dtype = np.complex128)
+    N = m + n
+    an = an[:N + 1]
+    Akj = np.eye(N + 1, n + 1, dtype = an.dtype)
+    Bkj = np.zeros((N + 1, m), dtype = an.dtype)
+    for row in range(1, m + 1):
+        Bkj[row, :row] = -(an[:row])[::-1]
+    for row in range(m + 1, N + 1):
+        Bkj[row, :] = -(an[row - m:row])[::-1]
+    return np.hstack((Akj, Bkj)), an
+
+
+def _pade_poly(an, m, n):
+    """Pade ``p/q`` of a Taylor vector, from :func:`_pade_system`.
+
+    ``m`` is the denominator order and ``n`` the numerator order (SciPy's
+    convention).  The system is built here because ``scipy.interpolate.pade``
+    is deprecated (removed in SciPy 1.20).  No fallback: a singular system
+    raises, and the caller decides what it means.
+    """
+    C, an = _pade_system(an, m, n)
+    pq = linalg.solve(C, an)
+    p = pq[:n + 1]
+    q = np.r_[1.0, pq[n + 1:]]
+    return np.poly1d(p[::-1]), np.poly1d(q[::-1])
+
 
 # get the initial condition Kn_0 from Omega_n
 def get_Kn_initial(Omega_n: NDArray[np.complex128]) -> NDArray[np.complex128]:
@@ -85,17 +127,36 @@ def pade_approx_Knt(
     Knt = np.zeros((t_rescaled.shape[0], Kn_poly.shape[1], Kn_poly.shape[2]), dtype = np.complex128)
 
     # parallel evaluation of the Pade approximant
-    def pade_approx(c, t, m1, m2):
+    cmax = float(np.max(np.abs(Kn_poly)))
+    if cmax == 0.0:
+        cmax = 1.0
+    zeroed = []
+
+    def pade_approx(c, t, m1, m2, ind):
         c = np.asarray(c)
         zeros = np.zeros_like(t, dtype = np.complex128)
         if np.allclose(c, 0, rtol = 1e-12, atol = 1e-12):
             return zeros
 
         if backend == 'scipy':
-            p, q = pade(c.astype(np.complex128), m2, m1)
+            C, an = _pade_system(c, m2, m1)
+            rcond = 1.0 / np.linalg.cond(C)
+            if rcond < RCOND_MIN:
+                rel = float(np.max(np.abs(c)) / cmax)
+                if rel < REL_TINY:
+                    zeroed.append((ind, rcond, rel))
+                    return zeros
+                raise np.linalg.LinAlgError(
+                    f"Pade system singular (rcond {rcond:.1e}) for element {ind} "
+                    f"at (m, n) = ({m1}, {m2}); |c|/max = {rel:.1e} is not "
+                    f"negligible, so this pair is inadmissible for this "
+                    f"configuration -- rescan it")
+            pq = linalg.solve(C, an)
+            p = np.poly1d(pq[:m1 + 1][::-1])
+            q = np.poly1d(np.r_[1.0, pq[m1 + 1:]][::-1])
             return p(t) / q(t)
         elif backend == 'mpmath':
-            mp.mp.dps = 50
+            mp.dps = 50
             p, q = mp.pade(c.tolist(), m1, m2)
             # convert p and q to numpy polynomials
             pc = np.array([np.complex128(x) for x in p])
@@ -108,7 +169,7 @@ def pade_approx_Knt(
 
     def work_func(i, j):
         ind = (i, j)
-        Kt = pade_approx(Kn_poly[:, i, j], t_rescaled, m1, m2)
+        Kt = pade_approx(Kn_poly[:, i, j], t_rescaled, m1, m2, ind)
         return ind, Kt
 
     dim = Kn_poly.shape[1]
@@ -121,6 +182,10 @@ def pade_approx_Knt(
         i, j = ind
         Knt[:, i, j] = Kt
 
+    if zeroed:
+        print("pade: zeroed " + ", ".join(
+            f"({i},{j}) rcond {rc:.0e} |c|/max {rel:.0e}"
+            for (i, j), rc, rel in zeroed), flush = True)
     print(f"{Knt.shape = }")
 
 
@@ -171,11 +236,13 @@ def pade_approx_Knt_func(
     Kn_poly = deriv_Kn_recursive(Omega_mat, auxOmega_mat, Kn_0, n, m)[:, 0, 0]
 
     if backend == 'scipy':
-        # compute the Pade approximant (scipy)
+        # compute the Pade approximant (same system as scipy.interpolate.pade)
         if m2 is None:
-            p, q = pade(Kn_poly, m//2+1)
+            m2s = m // 2 + 1
+            m1s = len(Kn_poly) - 1 - m2s
+            p, q = _pade_poly(Kn_poly, m2s, m1s)
         else:
-            p, q = pade(Kn_poly, m2, m1)
+            p, q = _pade_poly(Kn_poly, m2, m1)
 
         if return_pq:
             return lambda t: p(t) / q(t), p, q
