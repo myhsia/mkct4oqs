@@ -1,6 +1,6 @@
 import numpy as np
 from numpy.typing import NDArray
-from scipy.interpolate import pade
+from scipy import linalg
 import mpmath as mp
 # Increase decimal precision (Default is often around 15-18)
 # mp.dps = 80
@@ -11,6 +11,37 @@ from typing import Callable, Union, Tuple
 
 # Define types
 CvalFunc = Callable[[float], complex]
+
+
+def _pade_poly(an, m, n):
+    """Pade ``p/q`` of a Taylor vector, with a singular-system fallback.
+
+    ``m`` is the denominator order and ``n`` the numerator order (SciPy's
+    convention).  The linear system is solved exactly when it is regular; a
+    series with parity zeros makes it exactly singular, LAPACK reports that and
+    SciPy raises ``LinAlgError``.  The same system is then solved in the
+    least-squares sense, so the element keeps the moments' leading orders instead
+    of aborting the whole matrix solve.  ``scipy.interpolate.pade`` is not used
+    because it is deprecated (removed in SciPy 1.20) and has no fallback.
+    """
+    an = np.asarray(an, dtype = np.complex128)
+    N = m + n
+    an = an[:N + 1]
+    Akj = np.eye(N + 1, n + 1, dtype = an.dtype)
+    Bkj = np.zeros((N + 1, m), dtype = an.dtype)
+    for row in range(1, m + 1):
+        Bkj[row, :row] = -(an[:row])[::-1]
+    for row in range(m + 1, N + 1):
+        Bkj[row, :] = -(an[row - m:row])[::-1]
+    C = np.hstack((Akj, Bkj))
+    try:
+        pq = linalg.solve(C, an)
+    except np.linalg.LinAlgError:
+        pq = np.linalg.lstsq(C, an, rcond = None)[0]
+    p = pq[:n + 1]
+    q = np.r_[1.0, pq[n + 1:]]
+    return np.poly1d(p[::-1]), np.poly1d(q[::-1])
+
 
 # get the initial condition Kn_0 from Omega_n
 def get_Kn_initial(Omega_n: NDArray[np.complex128]) -> NDArray[np.complex128]:
@@ -92,7 +123,7 @@ def pade_approx_Knt(
             return zeros
 
         if backend == 'scipy':
-            p, q = pade(c.astype(np.complex128), m2, m1)
+            p, q = _pade_poly(c, m2, m1)
             return p(t) / q(t)
         elif backend == 'mpmath':
             mp.mp.dps = 50
