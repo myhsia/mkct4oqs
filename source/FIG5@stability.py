@@ -70,7 +70,13 @@ def collect(pattern):
         raise FileNotFoundError("no archive matches " + pattern)
     series = {}
     for path in paths:
-        series.update(load_moments(path))
+        for key, value in load_moments(path).items():
+            # an mpmath number that leaked out of the symbolic engine makes the
+            # array dtype=object and only surfaces later, inside the figure
+            if value.dtype not in (np.float64, np.complex128):
+                raise SystemExit("%s: %s is %s, expected float64 or complex128"
+                                 % (os.path.basename(path), key, value.dtype))
+            series[key] = value
     return series
 
 
