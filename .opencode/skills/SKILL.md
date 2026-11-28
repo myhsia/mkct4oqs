@@ -30,7 +30,8 @@ Project-specific figure layout:
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
   A cut (two-window) config is shorter: page 1 the bar, page 2 the population page (a 1×2 cut, no
   Re/Im row), pages 3–4 the correlation and coherence bodies, both the standard single-window 4-grid
-  over `[[0, 24], 4]` (`FIG4@robustness.py::std_xlims`; the population keeps the cut `xlims`).
+  over the config's full span with its own tick spacing (`FIG4@robustness.py::std_xlims` derives
+  it from the cut's windows; the population keeps the cut `xlims`).
   The basis correlation matrix of each method is drawn separately by the shared
   `FIG0@corrmat.py` (`corrmat-<method>@<prefix>.pdf`, one page per case: the 4x4 elements
   `C_ij(t)` with real blue and imaginary red, full calculated window `[0, tf]`, common
@@ -102,10 +103,12 @@ See the published article
 [Universal Structure of Computing Moments for Exact Quantum Dynamics: Application to Arbitrary System-Bath Couplings](../../../bibliography/01-scalar_MKCT/drafts/01-mkct_2.tex)
 to learn more.
 
-In the code (`source/library/qutils.py`) `spin_boson(..., nohalf=True)` doubles the system and interaction, so the
-implemented Hamiltonians are `H_sys = epsilon*sigma_z + Delta*sigma_x`, `V = sigma_z` (LSBM) and
-`H_sys = 2*epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (QSBM). The spectral density used throughout is the Ohmic
-`J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`.
+In the code (`source/library/qutils.py`) `spin_boson` builds exactly that convention: the
+implemented Hamiltonians are `H_sys = (epsilon/2)*sigma_z + Delta*sigma_x`, `V = sigma_z/2` (LSBM) and
+`H_sys = epsilon*|1><1| + Delta*sigma_x`, `V = |1><1|` (QSBM, whose `sigma_z` part already carries the `1/2`).
+The config's `epsilon` is the gap and `Delta` the off-diagonal element (unbiased splitting `2*Delta`).
+The spectral density used throughout is the Ohmic `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`,
+with `lambd` the reorganization energy of this coupling.
 
 ## Former Work
 
@@ -140,9 +143,10 @@ from my labmates are stored [here](../../../bibliography) first, and some of the
 The running demos (for publication) are stored in [this workspace](../../source), driven by the YAML
 configurations in [`./source/config`](../../source/config):
 
-- `A-base_line` and `B–J`: the linear coupling case, both for the base parameters and for the extreme
-  parameter regimes used to test the robustness of MKCT.
-- `K-linear_quad`: the combined linear and quadratic coupling case.
+- `A-base_line` and the robustness cases `B`–`F`: the linear coupling case, both for the base
+  parameters and for the extreme parameter regimes used to test the robustness of MKCT.
+- `G-linear_quad`: the combined linear and quadratic coupling case; its split `xlims` skips
+  `13.5 < t < 21.6` on the population page only.
 - `A-base_line_tf6`: an out-of-band window of the reference scenario (`xlims` cut to `[0, 6]`,
   everything else inherited from `A-base_line`), used for the converged MPS/tDMRG comparison.  It
   is in no `RUNLIST` and is selected with `-prefix`.
@@ -152,14 +156,14 @@ polynomial coupling, and MPS/tDMRG) live in the companion repository
 [dmrg4oqs](https://github.com/myhsia/dmrg4oqs) as `source/reference.py`; its `corrmat_heom.npz`
 reference data is linked into `source/output/data/<prefix>/` by
 `source/tools/link_heom.sh` for the pipeline.  The figure label follows the
-config: `HEOM` on the linear panels, `extDEOM` on the `K-linear_quad` panel.
+config: `HEOM` on the linear panels, `extDEOM` on the `G-linear_quad` panel.
 
 **Contribution.** Following the scalar MKCT of [2](#mkct_2) and the tensorial MKCT of [3](#tensor_mkct), the
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
 surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
-reference parameters (`A-base_line`): `epsilon=Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `B`–`J` (bias, tunnelling, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
+reference parameters (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
+scenarios are `B`–`F` (no bias, bath timescale, temperature) plus `G` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
 
@@ -236,12 +240,12 @@ Building on the four cases above, the moment library now supports:
   real, so `Im C_{xx}(t) = 0` identically there.  The classical bath carries no zero-point
   fluctuations and does not enforce that symmetry, but it does **not** simply give a decaying
   imaginary part: its populations do relax (`|Im pop| = 2e-3` over the last two time units of
-  `C-no_bias`) while its coherences settle on a finite plateau instead of decaying
+  `B-no_bias`) while its coherences settle on a finite plateau instead of decaying
   (`|Im cohe+| = 0.13` there, and `0.13` for `A-base_line`, whose populations plateau too at
   `0.15`), against `<= 7e-3` for `QHM`/`QAH`.  Whether that plateau belongs to the classical
   approximation or to the moment-to-kernel reconstruction is open; the moments themselves agree
-  with the independent block-sparse engine (`check.py`) and the classical Liouvillian annihilates
-  `rho_eq`.  `C-no_bias` is where the two branches differ most plainly, because its populations
+  with the independent block-sparse engine (`FIG5@stability.py`) and the classical Liouvillian annihilates
+  `rho_eq`.  `B-no_bias` is where the two branches differ most plainly, because its populations
   relax while its coherence does not.
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
   [`bath_mode.py`](../../source/library/moment/bath_mode.py), [`memory.py`](../../source/library/moment/memory.py),
@@ -250,8 +254,6 @@ Building on the four cases above, the moment library now supports:
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
   `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
-- **Coupling strength**: a larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is
-  `lambd: "/1.6"` (λ=0.25) and `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 
 ### 4. Surface-hopping reference (companion repository)
 
@@ -302,14 +304,14 @@ which the manuscript includes in the appendix.
 [`./source/FIG2@pade_conv.py`](../../source/FIG2@pade_conv.py) solves the QHM GQME for the reference scenario at
 orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None, the best-ranked
 pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
-and not ordered by moment count), saves
-`output/data/<prefix>/{corr,xorr}_pade.npz` (one array per displayed order under the key `"m/n"`,
-via `save_group`), and writes
+and not ordered by moment count), keeps the solved curves in memory only, and writes
 `output/figures/pade@<prefix>.pdf` (page 1 the 16:1 legend bar, page 2 the 16:9 body: the
 auto-/cross-correlation Re/Im grid on the left, the square reference-scenario error matrix with its
 colour bar on the right, HEOM first, best pair starred and selected orders boxed) overlaying the
 existing HEOM reference. The manuscript's convergence figure includes pages 1–2 of
-`pade@A-base_line.pdf`.
+`pade@A-base_line.pdf`.  Nothing is archived for this figure: the curves are solved here and the
+per-order arrays are **not** written, because every figure and comparison in the repository
+rebuilds its curves from a `corrmat_*` archive (`library/corrmat.py`).
 
 ### 8. One MKCT solver, pluggable convolution engines
 
@@ -331,7 +333,7 @@ An independent moment engine lives in
 [`moment/block_sp`](../../source/library/moment/block_sp) and is driven by
 [`moments.py -method block_sp`](../../source/moments.py). It does not import the symbolic engine; it reproduces the same
 moments through a different representation and is validated against the symbolic method by
-[`check.py`](../../source/check.py).
+[`FIG5@stability.py`](../../source/FIG5@stability.py), which draws the per-order difference.
 
 - **Bath-string basis** (`bath_basis.py`): a key is `(positions, momenta)`, each entry a
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
@@ -361,12 +363,12 @@ moments through a different representation and is validated against the symbolic
   `moments.block_sp.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
   default).
 - **Driver and validation**: `moments.py -method block_sp` (the default) uses the Ohmic
-  `J`, `nohalf=True`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
+  `J`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
   four tensorial cases as `-nproc` processes (default 4, `min(nproc, #cases)` workers per
   group; inner `-njobs` workers, default share the cores over the group's cases
-  (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `check.py` compares
-  `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory)
-  over the four cases and both projections, using `||new-ref||/||ref||` per order. The
+  (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `FIG5@stability.py` compares
+  `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory),
+  one panel per case, using `||new-ref||/||ref||` per order (matrix projection). The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
   Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
   one-time construction) and then `(order, cpu, wall)` after each order; `moments.py -time`
@@ -464,12 +466,18 @@ matrix), and per-element values at those points.  No monomial basis, no degree-s
 coefficient (`tau**14` reaches `40**14` on the reference scenario), no SK sweep and no
 Levenberg polish.
 
+**Convention migration (2026-11-28).**  The `A-base_line` numbers in this section are
+remeasured under `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`,
+`epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling); the
+`C-fast_bath` numbers are remeasured; the `CF-verification` numbers are the pre-migration
+measurements until that scenario is regenerated (see `AGENTS.md`, *Convention migration*).
+
 Measured with the production march and the matrix Frobenius metric:
 
 | config | shared barycentric | retired fitted denominator |
 |---|---:|---:|
-| A-base_line | 0.634 | 0.600 |
-| E-fast_bath | **0.727** | 0.841 |
+| A-base_line | 0.951 | 0.600 |
+| C-fast_bath | 1.317 | 0.841 |
 | CF-verification | 0.338 | 0.256 |
 
 The fitted column is the **retired** method, kept here because it was more accurate on two
@@ -495,17 +503,17 @@ Measured at the full moment set (`bary_scan.py`, `FIG8@bary_conv.py`):
 
 | `L` | 9 | 10 | 11 | 12 | 13 | **14** | 15 | 16 | 18 | 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A-base_line (%) | | | | 7.09 | 2.06 | **0.634** | 1.05 | 1.31 | 5.53 | 13.2 |
-| E-fast_bath (%) | | | | 44.6 | 2.04 | **0.727** | 3.01 | 8.53 | 14.3 | 27.4 |
+| A-base_line (%) | 9.2e36 | 2.9e11 | 4.5e6 | 8.285 | 5.462 | **0.953** | 1.654 | 4.361 | 5.829 | 16.365 |
+| C-fast_bath (%) | | | | | | 1.292 | | | | |
 
 It falls to a minimum and then rises: past the optimum more poles fit the samples and
 extrapolate worse, because the moment Hankel's effective rank is only `5`-`9`.  So `L` is
 **not** a trajectory count in the FSSH sense — it has an interior optimum, and a degree
 rule is unavoidable.  What does grow monotonically is the chosen degree as the data grows
 (`L* = 5, 7, 9, 9, 10, 11, 12, 14` for `N_mom = 10 ... 25`) together with a fall of the
-error from `24.1` to `0.63 %`, with the intermediate excursions the fitted scan also has.
-The default degree is `n_coef - 10`, measured on the ladder's minimum for both production
-scenarios.
+error from `2.3e24 %` at `N = 10` to `0.953 %` at `N = 25`, with the intermediate excursions the fitted scan also has.
+The default degree is `n_coef - 10` (`L = N - 11`), at the remeasured A-base_line minimum
+(14) and at the C-fast_bath one.
 
 **One knob, and the control-variable discipline.**  `N` (moments consumed) is the
 only free parameter; the denominator degree is a **deterministic function of it**,
@@ -531,22 +539,22 @@ moving value and `{\ttfamily HEOM}`; the control is the page tag in typewriter
 (`\texttt{L = 13}`, `\texttt{N = 25}`), which is where `Re` used to sit.  The
 solid/faded convention therefore lives in the **caption**, not in the figure.
 
-Measured at `L = 13`: `A-base_line` 46.9, 3.64, 4.70, 2.75, 0.740 % and `E-fast_bath`
-45.8, 18.4, 8.79, 5.79, 0.923 % for `N = 16 ... 24`.  **The depth ladder is a step,
-not a ramp**: at `L = 12` it falls from 46.9 % to 5.56 % between `N = 15` and `N = 16`
-and barely moves after, because at `N = L + 3` the elementwise sample source has a
+Measured at `L = 13`: `A-base_line` 49.04, 5.436, 3.778, 2.179, 2.544 % and `C-fast_bath`
+132.9, 18.5, 6.34, 1.99, 1.68 % for `N = 16 ... 24`.  **The depth ladder is a step,
+not a ramp**: within a few moments of `N = L + 3` the error collapses and barely moves
+after, because at `N = L + 3` the elementwise sample source has a
 single numerator coefficient.  So a fixed-`L` figure can show at most one knee plus a
 cluster, and the error table carries the progression; five *visibly* distinct curves
 exist only in the degree ladder.
 
-`L` at `N = 25`: `A-base_line` 7.09, 2.07, **0.615**, 6.15, 13.7 % and `E-fast_bath`
-44.6, 2.05, **0.763**, 14.7, 28.4 % for `L = 12, 13, 14, 18, 20` -- a V, so `L` is not
+`L` at `N = 25`: `A-base_line` 8.292, 5.466, **0.951**, 5.599, 16.51 % and `C-fast_bath`
+14.40, 1.581, **1.292**, 21.08, 40.78 % for `L = 12, 13, 14, 18, 20` -- a V, so `L` is not
 a knob and no figure may claim it converges.
 
 **The other three cases have no reference, and must not be called successful.**  With
 `L = 13` and `N` running, the reference-free self-consistency at the deepest depth is
-`A-base_line` `qah` 3.3e-2, `chm` 9.0e-3, `cah` 1.1e-1 and `E-fast_bath` `qah` 8.0e-2,
-`chm` 1.6e-2, `cah` 3.7e-2 -- one to two orders above the `qhm` reconstruction's own
+`A-base_line` `qah` 1.1e-2, `chm` 2.2e-2, `cah` 4.0e-2 and `C-fast_bath` `qah` 1.7e-2,
+`chm` 1.3e-2, `cah` 3.3e-2 -- one to two orders above the `qhm` reconstruction's own
 movement, and the anharmonic moment growth is faster (`|Omega_n|^(1/n)` reaches 16.2 for
 `qah` against 10.4 for `qhm` at `n = 25`).  So the honest statement is that the method
 *runs and is drawn* on all four cases, that `qhm` is accurate, and that a verdict for
@@ -557,8 +565,8 @@ exactly), and `bary` is in `corrmat.METHODS`, so the standard figures pick it up
 edits: `FIG0@corrmat.py` gives the 4x4 `C_ij(t)` grid against HEOM dashed
 (`corrmat-bary@<prefix>.pdf`) and `FIG4@robustness.py` gives populations, coherences and
 the `corr`/`xorr` panels (`bary@<prefix>.pdf`).  Read back from the archives at the
-production `dt = 1e-3` the errors are 0.615 / 0.763 / 0.368 % (matrix Frobenius) and
-0.434 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
+production `dt = 1e-3` the errors are 0.951 / 1.317 / 0.368 % (matrix Frobenius) and
+2.251 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
 and 0.400 / 2.176 / 1.347 -- the same ordering as the probe, shifted slightly by the
 smaller time step.  `check_bary.py --bary-prefix NAME` verifies the written archive
 (existence, `C(0) = I`, both HEOM errors); it needs `output/data`, so it is a local check,
@@ -577,8 +585,6 @@ denominator placed from dense pooled samples.
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
   reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
-- A larger `lambd` is a stronger system–bath coupling; `I-weak_coupling` is `lambd: "/1.6"` (λ=0.25) and
-  `J-strong_coupling` is `lambd: "*2.5"` (λ=1.0).
 - The populations are written `ρ₀₀(t) = ⟨0|ρ(t)|0⟩ = ⟨|0⟩⟨0|(t)⟩` and
   `ρ₁₁(t) = ⟨1|ρ(t)|1⟩ = ⟨|1⟩⟨1|(t)⟩` in the text and in the figure labels, never `P₀`/`P₁`; the code
   builds them as the `\kbproj0`/`\kbproj1` expectations.
@@ -605,7 +611,7 @@ denominator placed from dense pooled samples.
   (default 4, `min(nproc, #cases)` workers per group); the inner engine uses the `-njobs`
   joblib workers (default share the cores over the group's cases,
   `cpu // min(nproc, #cases)`; `-njobs 1` avoids the nested-loky overhead), and
-  the CSR phases are always serial.  `check.py` compares
+  the CSR phases are always serial.  `FIG5@stability.py` compares
   `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory) by
   `||new-ref||/||ref||` per order.
 - **Coding style**: see the global `repo-rules` skill.
@@ -638,7 +644,8 @@ python pade_scan.py --rescan                              # Padé-order scan
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
 ```bash
-python moments.py -prefix A-base_line -method block_sp && python check.py
+python moments.py -prefix A-base_line -method block_sp
+python FIG5@stability.py
 ```
 
 High-order cross-engine check at equal order (here 36; both runs write into a separate

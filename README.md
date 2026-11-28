@@ -36,12 +36,12 @@ Repository layout
 ├── context/                 # manuscript sources (draft, figures, bibliography)
 ├── source/                  # all code and drivers (the working directory)
 │   ├── build.lua
-│   ├── config/              # YAML run configurations (A-base_line … K-linear_quad)
+│   ├── config/              # YAML run configurations (A-base_line … G-linear_quad)
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
 │   ├── tools/               # link_heom.sh: link the reference data from dmrg4oqs
 │   ├── moments.py           # compute the moments (-method block_sp or symbolic)
-│   ├── check.py             # compare moments.block_sp.* vs moments.symbolic.*
+│   ├── FIG5@stability.py    # relative error of the two engines, order by order
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── reference.py         # reference correlation matrix (HEOM / extended DEOM)
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
@@ -115,12 +115,12 @@ the projection inferred from the shape of the operator(s), and writes the same
 with joblib; the CSR assembly and iteration remain serial, which bounds the speedup.
 
 The block-sparse engine is selected with `python moments.py -method block_sp` (the
-default) for a prefix (e.g. `A-base_line`; Ohmic density, `nohalf = True`,
+default) for a prefix (e.g. `A-base_line`; Ohmic density,
 `Nmax_Omega = Pade_m + Pade_n + 2`) and writes
 `output/data/<prefix>/moments.<method>.{scl,mat}.npz`.
-[`source/check.py`](./source/check.py) compares the block-sparse archive with the symbolic
-one in the same directory, over all four cases and both
-projections, using the scale-invariant per-order relative error `||new - ref|| / ||ref||`
+[`source/FIG5@stability.py`](./source/FIG5@stability.py) draws the difference between the
+block-sparse archive and the symbolic one, per case and order by order, using the
+scale-invariant relative error `||new - ref|| / ||ref||`
 (the meaningful metric for matrix moments, whose entries can be dominated by cancellation).
 The two methods agree to `~1e-7` (harmonic cases) and `~1e-11`–`1e-13`
 (anharmonic/classical).
@@ -145,7 +145,7 @@ The running scripts at the top level are:
 
 ```text
 moments.py         # compute the moments (-method block_sp or symbolic)
-check.py           # compare moments.block_sp.* vs moments.symbolic.*
+FIG5@stability.py  # relative error of the two engines, order by order
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 reference.py       # reference correlation matrix (HEOM / extended DEOM)
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
@@ -169,11 +169,11 @@ All running demos for the paper are stored in this single workspace, driven by t
 - `A-base_line`: the reference scenario; its consolidated `compare@A-base_line.pdf` compares the
   methods (HEOM, MKCT and FSSH) across the quantum and
   classical bath families.
-- `B-slow_system`, `C-no_bias`, `D-strong_tunneling`: bias and tunnelling regimes (robustness).
-- `E-fast_bath`, `F-slow_bath`: bath timescale (robustness).
-- `G-lowT`, `H-highT`: temperature (robustness).
-- `I-weak_coupling`, `J-strong_coupling`: coupling strength (robustness).
-- `K-linear_quad`: linear–quadratic coupling.
+- `B-no_bias`: the completely unbiased regime (robustness).
+- `C-fast_bath`, `D-slow_bath`: bath timescale (robustness).
+- `E-lowT`, `F-highT`: temperature (robustness).
+- `G-linear_quad`: linear–quadratic coupling; its population panel skips `13.5 < t < 21.6`
+  (the split `xlims`), while its correlation and coherence panels cover the full span).
 
 The paper uses MKCT to post-process the moments computed by the code. A helper repository
 written by the authors is available on
@@ -203,7 +203,7 @@ reference computed by surface hopping: **FSSH** (fewest-switches) and **MASH**. 
 implemented in this repository; it lives in the companion public repository
 [`sh4oqs`](https://github.com/myhsia/sh4oqs), which runs the four cases (`qhm`, `qah`, `chm`,
 `cah`) for the harmonic and anharmonic (quartic/Morse-truncated) bath as well as the linear
-(`V = sigma_z`) and quadratic (`V = |1><1|`, `K-linear_quad`) couplings, and draws its own
+(`V = sigma_z`) and quadratic (`V = |1><1|`, `G-linear_quad`) couplings, and draws its own
 figures.
 
 Each method writes one basis correlation matrix, `corrmat_<method>[_<label>].npz` (keyed by
@@ -293,14 +293,14 @@ references are available when plotting.
 
 The moment engine is chosen with `-method` (default `block_sp`; the alternatives are
 `symbolic`), for a single prefix with `-prefix`. Every engine writes into
-`output/data/<prefix>/` (`moments.<method>.{mat,scl}.npz`), and `check.py` compares the
-block-sparse and symbolic archives:
+`output/data/<prefix>/` (`moments.<method>.{mat,scl}.npz`), and `FIG5@stability.py`
+draws the difference between the two archives:
 
 ```bash
 cd source
 python moments.py -prefix A-base_line                  # block-sparse (default)
 python moments.py -prefix A-base_line -method symbolic # symbolic
-python check.py --prefix A-base_line                   # block_sp vs symbolic
+python FIG5@stability.py                               # block_sp vs symbolic, drawn
 ```
 
 Continuous integration

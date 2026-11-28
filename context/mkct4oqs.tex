@@ -988,17 +988,17 @@ coupling, and is instead obtained from the extended DEOM
 
 \begin{figure}[htbp]
   \centering
-  \legendbar{K-linear_quad}\\
-  \includegraphics[width = \linewidth, page = 2]{mkct@K-linear_quad.pdf}\\
-  \includegraphics[width = \linewidth, page = 3]{mkct@K-linear_quad.pdf}
+  \legendbar{G-linear_quad}\\
+  \includegraphics[width = \linewidth, page = 2]{mkct@G-linear_quad.pdf}\\
+  \includegraphics[width = \linewidth, page = 3]{mkct@G-linear_quad.pdf}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     scenario of Fig.~\zref{fig:A}. The two populations do not cross within the
     simulated window.}
-  \zlabel{fig:L}
+  \zlabel{fig:G}
 \end{figure}
 
-Figure~\zref{fig:L} shows the population and the auto- and cross-correlation for
+Figure~\zref{fig:G} shows the population and the auto- and cross-correlation for
 this model. Compared with the linear coupling, all four
 variants converge markedly more slowly, the classical case slowest of all
 because its classical-nuclei fluctuations persist longest. The two populations
@@ -1007,8 +1007,7 @@ $\ket|0>$-polarized, so the population splitting never changes sign. Finally,
 the separation between the quantum and classical groups is the largest of all
 cases considered.
 
-Figure~\zref{fig:BC} shows the bias scenarios (top and middle rows). In the first the bias is
-reduced substantially, and in the second it is removed entirely. With a
+Figure~\zref{fig:B} shows the completely unbiased system. With a
 vanishing bias the stationary state is the maximally
 mixed one, so all four variants converge to $\rho_{00} = \rho_{11} = 0.5$. This provides a
 clean view of the transient differences. For the unbiased system with
@@ -1026,39 +1025,24 @@ the commutator part of the auto-correlation vanishes \cite{Leggett1984},
 = -\frac\iu2\expval*{[\hat\sigma_x(t), \hat\sigma_x(0)]}
 = 0,
 \end{equation}
-as Eq.~\eqref{eq:no_bias_sym} shows. The vanishing commutator is seen in the
-middle panels of Fig.~\zref{fig:BC}.
+as Eq.~\eqref{eq:no_bias_sym} shows. The vanishing commutator is seen in
+Fig.~\zref{fig:B}.
 
 The classical cases instead retain a finite imaginary part that decays to
 zero, because the classical bath
-carries no zero-point fluctuations and does not enforce this symmetry. With a
-small but finite bias the two populations remain close to one another, giving a
-much smaller splitting than in the reference case.
+carries no zero-point fluctuations and does not enforce this symmetry.
 
 \begin{figure}[htbp]
   \centering
-  \legendbar{B-slow_system}\\
-  \benchfig{B-slow_system}\\
-  \benchfig{C-no_bias}\\
-  \benchfig{D-strong_tunneling}
-  \caption{The slow, weakly biased system (top, $\epsilon = 0.1$), the
-    completely unbiased system (middle, $\epsilon = 0$), and strong tunnelling
-    (bottom, $\Delta = 1.6$); the Pad\'e orders are $[4/8]$, $[4/8]$, and
-    $[6/13]$, respectively. All other parameters are those of the reference
+  \legendbar{B-no_bias}\\
+  \benchfig{B-no_bias}
+  \caption{The completely unbiased system ($\epsilon = 0$); the Pad\'e order is
+    $[4/8]$. All other parameters are those of the reference
     scenario of Fig.~\zref{fig:A}.}
-  \zlabel{fig:BC}
+  \zlabel{fig:B}
 \end{figure}
 
-Strong tunnelling (bottom row of Fig.~\zref{fig:BC}) increases the tunnelling
-amplitude $\Delta$. In the coherent, underdamped regime the population transfer
-follows $t_\text{cross} \sim \pi/\Delta_R$ with
-$\Delta_R = \sqrt{\epsilon^2 + \Delta^2}$ \cite{Leggett1984}, so a larger
-amplitude makes the two populations cross earlier than in the reference case.
-The stationary splitting is only mildly affected, consistent with the fact
-that tunnelling mainly sets the frequency of the coherent motion rather than
-the equilibrium.
-
-Figure~\zref{fig:FG} compares the two bath timescales. The fast-bath scenario
+Figure~\zref{fig:CD} compares the two bath timescales. The fast-bath scenario
 raises the cutoff frequency and the slow-bath scenario lowers it, so the bath
 memory time $\tau_c \sim \omega_C^{-1}$ is correspondingly shortened or
 lengthened. The fast bath has little effect on the quantum group, whose
@@ -1075,12 +1059,12 @@ The relative quantum-classical mismatch of the thermal variance,
 grows with $\omega$ ($0.08$ at $\beta\omega = 1$ and $1.07$ at
 $\beta\omega = 4$), so a fast bath probes the large-$\omega$ modes where the $g$
 of Eq.~\eqref{eq:g_mismatch} is of order unity. This is the large quantum-classical gap seen in the top row of
-Fig.~\zref{fig:FG}; a fast bath is therefore the worst case for the classical
+Fig.~\zref{fig:CD}; a fast bath is therefore the worst case for the classical
 approximation.
 
 Conversely, the slow bath is dominated by low-frequency modes, for which
 $\coth(\beta\omega/2) \to 2/(\beta\omega)$ and the classical bath is closer to the
-quantum one. In the slow-bath case (bottom row of Fig.~\zref{fig:FG}) the
+quantum one. In the slow-bath case (bottom row of Fig.~\zref{fig:CD}) the
 anharmonic and classical lines nearly coincide, while QHM is the outlier and
 the population splitting is larger than in the reference case. As noted above,
 the surface-hopping references should be most reliable precisely in this
@@ -1088,18 +1072,18 @@ slow-bath regime.
 
 \begin{figure}[htbp]
   \centering
-  \legendbar{E-fast_bath}\\
-  \benchfig{E-fast_bath}\\
-  \benchfig{F-slow_bath}
+  \legendbar{C-fast_bath}\\
+  \benchfig{C-fast_bath}\\
+  \benchfig{D-slow_bath}
   \caption{The fast bath (top, $\omega_C = 12$) and the slow bath
     (bottom, $\omega_C = 2$); the Pad\'e orders are $[9/14]$ and $[6/11]$,
     respectively. All other parameters are those of the reference scenario of
     Fig.~\zref{fig:A}.}
-  \zlabel{fig:FG}
+  \zlabel{fig:CD}
 \end{figure}
 
 Temperature is the most informative knob because it enters the zero-point
-factor directly; Fig.~\zref{fig:HI} contrasts the low- and high-temperature
+factor directly; Fig.~\zref{fig:EF} contrasts the low- and high-temperature
 scenarios. The high-temperature scenario (bottom row) shows all four lines
 nearly coincident, smooth, and with a small splitting: at high temperature
 $\coth(\beta\omega/2) \to 2/(\beta\omega)$, so Eq.~\eqref{eq:eta_quantum}
@@ -1131,36 +1115,14 @@ equilibrium and respond only linearly to the same correction.
 
 \begin{figure}[tbp]
   \centering
-  \legendbar{G-lowT}\\
-  \benchfig{G-lowT}\\
-  \benchfig{H-highT}
+  \legendbar{E-lowT}\\
+  \benchfig{E-lowT}\\
+  \benchfig{F-highT}
   \caption{Low temperature (top, $\beta = 1.2$) and high
     temperature (bottom, $\beta = 0.15$); the Pad\'e orders are $[4/9]$ and
     $[6/10]$, respectively. All other parameters are those of the reference
     scenario of Fig.~\zref{fig:A}.}
-  \zlabel{fig:HI}
-\end{figure}
-
-Figure~\zref{fig:JK} compares the two coupling strengths. The weakly coupled
-scenario (top) retains pronounced coherent oscillations, and its anharmonic
-lines nearly coincide with the corresponding harmonic ones, so the quartic
-correction is barely visible. The strongly coupled scenario (bottom) produces
-smoother populations, because the dephasing/broadening grows with the coupling,
-$\Gamma \propto \lambda$; here the QAH--QHM separation is wider, while the two
-classical lines remain close. Since the relative anharmonic shift
-$\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$ of
-Eq.~\eqref{eq:dw2} is not proportional to $\lambda$, the two trends decouple as $\lambda$ is varied.
-
-\begin{figure}[htbp]
-  \centering
-  \legendbar{I-weak_coupling}\\
-  \benchfig{I-weak_coupling}\\
-  \benchfig{J-strong_coupling}
-  \caption{Weak coupling (top, $\lambda = 0.25$) and strong
-    coupling (bottom, $\lambda = 1.0$); the Pad\'e orders are $[7/11]$ and
-    $[6/11]$, respectively. All other parameters are those of the reference
-    scenario of Fig.~\zref{fig:A}.}
-  \zlabel{fig:JK}
+  \zlabel{fig:EF}
 \end{figure}
 
 \section{Conclusion}\label{sec:conclusion}
