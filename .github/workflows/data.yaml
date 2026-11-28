@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           # Keep in step with the RUNLIST in moments.py / mkct.py.
-          default="A-base_line C-no_bias E-fast_bath F-slow_bath G-lowT H-highT K-linear_quad"
+          default="A-base_line B-no_bias C-fast_bath D-slow_bath E-lowT F-highT G-linear_quad"
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             selected="${{ inputs.configs }}"

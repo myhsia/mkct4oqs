@@ -72,15 +72,15 @@ scripts in `./source`:
   `CF-verification`, whose archive
   ships only `qhm` in the symbolic engine (`bary.py` filters the run list through
   `mkct.cases_present`, or it raises `KeyError` on the second case).  Measured read back from the
-  archives at the production `dt = 1e-3`: `A-base_line` 1.103 %, `E-fast_bath` 0.763 %,
+  archives at the production `dt = 1e-3`: `A-base_line` 1.103 %, `C-fast_bath` 0.763 %,
   `CF-verification` 0.368 %, with `C(0) = I` exactly.  (`A-base_line` is remeasured under the
-  2026-11-28 convention; `E`/`CF` still carry the doubled one, see *Convention migration*.)  The fitted denominator these were once compared
+  2026-11-28 convention; `B`–`G`/`CF` still carry the doubled one, see *Convention migration*.)  The fitted denominator these were once compared
   with was retired; its 0.580 / 0.876 / 0.282 and its defects are in `REJECTED.md`.
 - `bary_scan.py` — the scan of the shared barycentric denominator: the **degree ladder**
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
   scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Measured: the ladder has
-  an optimum (`A-base_line` 1.105 % at `L = 14`, `E-fast_bath` 0.727 % at `L = 14`,
+  an optimum (`A-base_line` 1.105 % at `L = 14`, `C-fast_bath` 0.727 % at `L = 14`,
   `CF-verification` 0.198 % at `L = 19`), and past it the error rises — more poles fit the samples
   and extrapolate worse.  The depth ladder falls from `1060 %` at `N = 20` to `2.24 %` at `N = 24`
   on the reference scenario while the chosen degree grows (`L = 9 -> 13`), and `1.10 %` at
@@ -222,7 +222,7 @@ scripts in `./source`:
   The legend's first entry states the control (`L = 13 (fixed)` / `coupled: L = N-11`) and every
   other entry is the moving value with its measured error, so the figure carries its own comparison.
   Two pages (Re, Im).  Measured: controlled `A-base_line` 5.41, 2.76, 2.06, 2.24, 4.84 % and
-  `E-fast_bath` 19.4, 12.8, 9.24, 0.851, 0.763 % for `N = 18 ... 25`; coupled `A-base_line`
+  `C-fast_bath` 19.4, 12.8, 9.24, 0.851, 0.763 % for `N = 18 ... 25`; coupled `A-base_line`
   1060, 9.07, 1.10 % at `N = 20, 22, 25`.  The coupled sweep is not the figure to present: at `N = 20`
   the rule picks `L = 9` (1060 %) where `L = 13` gives 5.41 %, so its coarse end is the rule
   catching up rather than information.
@@ -236,7 +236,7 @@ core-system hierarchy (BSM-HQME), which is not implemented here.  The hierarchy 
 in the dissipaton (square-root ladder) normalisation `Y_n = rho_n / sqrt(prod_k n_k! eta_k^n_k)`
 so that a single absolute threshold `ferr` can prune negligible DDOs.  The threshold is **off
 by default** (`reference.py` passes no `ferr`, so the solver's `None` applies) because on the
-reference scenario it prunes nothing at any accuracy-preserving value: at `K-linear_quad` with
+reference scenario it prunes nothing at any accuracy-preserving value: at `G-linear_quad` with
 `max_depth = 6`, `ferr = 1e-8` keeps all 18564 states and reproduces the unfiltered curve
 exactly, while `ferr = 1e-6` keeps 16542 and moves `P_0` by 6.9e-5.  The boundary DDOs of this
 bath carry physical magnitude above `1e-8`, so the hierarchy is already tight and a per-chunk
@@ -362,7 +362,7 @@ Library in `./source/library`:
   `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
   quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
-  still the old-convention plots until the text is migrated.  `C`, `E`–`H` and `K`, `A-base_line_tf6` and `CF-verification`
+  still the old-convention plots until the text is migrated.  `B`–`G`, `A-base_line_tf6` and `CF-verification`
   data still carry the doubled convention and their quoted numbers are the pre-migration ones until
   those scenarios are regenerated; `CF-verification`'s config also moved to `epsilon = 20` (see its
   bullet), so its existing archive is no longer what that config produces.
@@ -373,7 +373,7 @@ Library in `./source/library`:
   needs 23 moments, so the config states `Nmax_Omega: 25` explicitly and the budget stays 25.
 
 - **The classical coherence plateaus; it does not decay.**  `CHM`/`CAH` relax their populations but
-  keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `C-no_bias`
+  keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `B-no_bias`
   (where `|Im pop| = 2e-3`), and `0.13` for `A-base_line`, whose populations plateau too at `0.15`;
   `QHM`/`QAH` stay at `<= 7e-3`.  Do not score the classical long-time imaginary part against HEOM,
   and do not read the plateau as a solver artefact: the moments pass `check.py` at `~1e-11` and the
@@ -486,7 +486,7 @@ Library in `./source/library`:
   `moments.symbolic.*` (same directory) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians**: `spin_boson` builds the manuscript's convention directly. `LSBM`:
   `H_sys = (epsilon/2)*sigma_z + Delta*sigma_x`, `V = sigma_z/2`; `QSBM` (config
-  `K-linear_quad`): `H_sys = epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (whose `sigma_z` part
+  `G-linear_quad`): `H_sys = epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (whose `sigma_z` part
   already carries the `1/2`). The config keys are the physical ones: `epsilon` is the gap
   (`E_+ - E_- = epsilon` at `Delta = 0`) and `Delta` the off-diagonal element (unbiased splitting
   `2*Delta`). The former `nohalf=True` doubling was removed: under it `lambd` was not the model's
@@ -696,7 +696,7 @@ latexmk -pdf -synctex=1 mkct4oqs.tex
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
 (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `C` and `E`–`H` (no bias, bath timescale, temperature) plus `K`
+scenarios are `B`–`F` (no bias, bath timescale, temperature) plus `G`
 (linear–quadratic).
 
 **Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath
@@ -881,7 +881,7 @@ The in-repository regressions, run from `./source`:
 python check.py --prefix A-base_line             # block_sp moments against the symbolic engine
 python check_bary.py --bary --jfraction            # the surviving method and the correction
 python check_bary.py --bary-prefix A-base_line    # archive integrity: C(0) = I, HEOM error
-python reference.py -prefix K-linear_quad        # extended DEOM, quadratic coupling
+python reference.py -prefix G-linear_quad        # extended DEOM, quadratic coupling
 ```
 
 **Session check.**  The `upkeep` plugin runs one check declared here at session start, with the
@@ -897,7 +897,7 @@ numpy and yaml can be found.  It reads array headers only, so it costs about a s
 `check.py` scores `||new - ref|| / ||ref||` per order; the recorded agreement is `~1e-7` for the
 harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  It also asserts that
 every stored moment array is `float64`/`complex128`, and that gate runs on the produced archive even
-when no reference archive exists: a prefix with only `block_sp` moments (for instance `C-no_bias`)
+when no reference archive exists: a prefix with only `block_sp` moments (for instance `B-no_bias`)
 is dtype-checked but can never be compared, and the run then exits 1 after `nothing to compare`.
 The surface-hopping regression suite lives in `sh4oqs`
 (`python library/surface_hopping/validation.py`, run from its `source/`).
