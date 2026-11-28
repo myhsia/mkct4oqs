@@ -57,10 +57,12 @@ scripts in `./source`:
   `timing_<case>` `(n_orders+1, 3)` = `[order, cpu_s, wall_s]` (order 0 the setup).  It also
   writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
-- `check.py` — compares `output/data/<prefix>/moments.block_sp.{scl,mat}.npz` against
-  `moments.symbolic.{scl,mat}.npz` in the same directory, over the four cases and both
-  projections, using the scale-invariant per-order relative error; both archives are made
-  with `python moments.py -prefix <p>` (one per `-method`).
+- `FIG5@stability.py` — draws the scale-invariant per-order relative error between
+  `moments.block_sp.*` and `moments.symbolic.*` (same directory), one panel per case,
+  real on even orders and imaginary on odd ones; both archives are made with
+  `python moments.py -prefix <p>` (one per `-method`).  It also asserts that every
+  stored moment array is `float64`/`complex128`.  `check.py`, which gated the same
+  comparison against a flat tolerance, is retired — see `REJECTED.md` §14.
 - `bary.py` — the **shared barycentric kernel driver**: a front end to `mkct.py` (`-method bary`,
   same run list, case styles and archive writing), writing `output/data/<prefix>/corrmat_bary.npz`
   in the grouped schema so `FIG0`/`FIG4`/`FIG3` pick it up once `bary` is in `corrmat.METHODS`.
@@ -381,13 +383,13 @@ Library in `./source/library`:
   keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `B-no_bias`
   (where `|Im pop| = 2e-3`), and `0.13` for `A-base_line`, whose populations plateau too at `0.15`;
   `QHM`/`QAH` stay at `<= 7e-3`.  Do not score the classical long-time imaginary part against HEOM,
-  and do not read the plateau as a solver artefact: the moments pass `check.py` at `~1e-11` and the
+  and do not read the plateau as a solver artefact: the two engines agree to `~1e-11` there and the
   classical Liouvillian annihilates `rho_eq`.  The physics is in the skill (*Classical coherence*).
 - **No `mpmath` value in a stored array.**  `moments.py` keeps
   `anharmon = float(params["anharmon"] * mp.sqrt(7/6))`; dropping that `float` makes `Omega_n`
   `dtype=object`, and the failure surfaces later as `_UFuncOutputCastingError` (NumPy 2) or a
-  format-string `TypeError`.  `check.py` asserts that every stored moment array is
-  `float64`/`complex128`, so the leak fails at the check instead.
+  format-string `TypeError`.  `FIG5@stability.py` asserts that every stored moment array
+  is `float64`/`complex128` when it collects the archives, so the leak fails there instead.
 - **One grid per pair of axes.**  `mkct_pade/convolution.py` derives the output time axis from the
   convolution's own array (`t = t_mem * solver.rescale`); a second `np.arange(0, tf + dt, dt)` in
   un-rescaled units can differ by one sample and then fails only at plot time (the historical
@@ -487,7 +489,7 @@ Library in `./source/library`:
   cases, with `min(nproc, #cases)` workers); the inner engine (BFS included) uses the
   `-njobs` joblib workers (default: share the cores).  The scipy CSR assembly and matvec
   stay serial.
-  `check.py` compares `output/data/<prefix>/moments.block_sp.*` with
+  `FIG5@stability.py` compares `output/data/<prefix>/moments.block_sp.*` with
   `moments.symbolic.*` (same directory) by `||new-ref||/||ref||` per order.
 - **Coded Hamiltonians**: `spin_boson` builds the manuscript's convention directly. `LSBM`:
   `H_sys = (epsilon/2)*sigma_z + Delta*sigma_x`, `V = sigma_z/2`; `QSBM` (config
@@ -607,7 +609,7 @@ Block-sparse moments (the default engine) and their comparison with the symbolic
 ```bash
 python moments.py -prefix A-base_line -method block_sp     # -> output/data/A-base_line/
 python moments.py -prefix A-base_line -method symbolic     # -> same directory
-python check.py --prefix A-base_line                       # block_sp vs symbolic
+python FIG5@stability.py                                   # block_sp vs symbolic, drawn
 ```
 
 The surviving method and its regressions:
@@ -883,7 +885,7 @@ by a bypassed commit is in front of the next session before it starts.
 The in-repository regressions, run from `./source`:
 
 ```bash
-python check.py --prefix A-base_line             # block_sp moments against the symbolic engine
+python FIG5@stability.py                         # block_sp vs symbolic, drawn per order
 python check_bary.py --bary --jfraction            # the surviving method and the correction
 python check_bary.py --bary-prefix A-base_line    # archive integrity: C(0) = I, HEOM error
 python reference.py -prefix G-linear_quad        # extended DEOM, quadratic coupling
@@ -899,11 +901,10 @@ problem --- a dangling `output/data` symlink, an unparseable `config/*.yaml`, an
 a zip or whose `t_<case>` axis disagrees with its `<case>` array --- and 2 when no interpreter with
 numpy and yaml can be found.  It reads array headers only, so it costs about a second.
 
-`check.py` scores `||new - ref|| / ||ref||` per order; the recorded agreement is `~1e-7` for the
-harmonic moments and `~1e-11`-`1e-13` for the anharmonic and classical ones.  It also asserts that
-every stored moment array is `float64`/`complex128`, and that gate runs on the produced archive even
-when no reference archive exists: a prefix with only `block_sp` moments (for instance `B-no_bias`)
-is dtype-checked but can never be compared, and the run then exits 1 after `nothing to compare`.
+`FIG5@stability.py` scores `||new - ref|| / ||ref||` per order; the recorded agreement at 36 orders
+spans `1.7e-4` (quantum-harmonic) to `1.8e-11` (quantum-anharmonic), and every archive it collects is
+asserted to be `float64`/`complex128`.  A prefix with only `block_sp` moments has nothing to compare
+and is simply not a panel.
 The surface-hopping regression suite lives in `sh4oqs`
 (`python library/surface_hopping/validation.py`, run from its `source/`).
 
