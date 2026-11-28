@@ -148,11 +148,11 @@ if __name__ == "__main__":
                            "full moment set, as corrmat_bary_degrees.npz (for FIG10)")
     args = ap.parse_args()
     if args.depths:
-        for prefix in (args.prefix or ["A-base_line", "E-fast_bath"]):
+        for prefix in (args.prefix or ["A-base_line", "C-fast_bath"]):
             write_orders(prefix, args.depths, moments = args.moments,
                          degree = args.fixed_l, cases = args.case)
     elif args.degrees:
-        for prefix in (args.prefix or ["A-base_line", "E-fast_bath"]):
+        for prefix in (args.prefix or ["A-base_line", "C-fast_bath"]):
             write_degrees(prefix, args.degrees, moments = args.moments,
                           cases = args.case)
     else:

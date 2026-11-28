@@ -38,10 +38,10 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import ensure_dir                                   # noqa: E402
 
 SCAN = "./output/bary_scan.json"
-COLOR = {"A-base_line": "C0", "E-fast_bath": "C3", "CF-verification": "C2"}
-MARK = {"A-base_line": "o", "E-fast_bath": "s", "CF-verification": "^"}
+COLOR = {"A-base_line": "C0", "C-fast_bath": "C3", "CF-verification": "C2"}
+MARK = {"A-base_line": "o", "C-fast_bath": "s", "CF-verification": "^"}
 LABEL = {"A-base_line": "A-base_line",
-         "E-fast_bath": "E-fast_bath",
+         "C-fast_bath": "C-fast_bath",
          "CF-verification": "CF-verification"}
 #: The order whose curves panel (c) draws, per configuration.
 CURVE_CFG = "A-base_line"
