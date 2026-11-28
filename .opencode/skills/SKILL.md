@@ -160,7 +160,7 @@ config: `HEOM` on the linear panels, `extDEOM` on the `K-linear_quad` panel.
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
 surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
-reference parameters (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+reference parameters (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
@@ -468,7 +468,7 @@ Levenberg polish.
 
 **Convention migration (2026-11-28).**  The `A-base_line` numbers in this section are
 remeasured under `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`,
-`epsilon = 2`, `Delta = 1`, `lambd = 0.4` (the reorganization energy of this coupling); the
+`epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling); the
 `E-fast_bath`/`CF-verification` numbers are the pre-migration measurements until those
 scenarios are regenerated (see `AGENTS.md`, *Convention migration*).
 
@@ -476,7 +476,7 @@ Measured with the production march and the matrix Frobenius metric:
 
 | config | shared barycentric | retired fitted denominator |
 |---|---:|---:|
-| A-base_line | 1.428 | 0.600 |
+| A-base_line | 1.103 | 0.600 |
 | E-fast_bath | **0.727** | 0.841 |
 | CF-verification | 0.338 | 0.256 |
 
@@ -503,7 +503,7 @@ Measured at the full moment set (`bary_scan.py`, `FIG8@bary_conv.py`):
 
 | `L` | 9 | 10 | 11 | 12 | 13 | **14** | 15 | 16 | 18 | 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A-base_line (%) | 1.7e23 | 1.8e9 | 1.2e4 | 9.631 | 5.714 | **1.427** | 1.584 | 3.437 | 4.836 | 10.27 |
+| A-base_line (%) | 5.2e24 | 7.1e7 | 7.2e4 | 9.247 | 4.837 | **1.105** | 1.676 | 3.89 | 5.29 | 12.73 |
 | E-fast_bath (%) | | | | 44.6 | 2.04 | **0.727** | 3.01 | 8.53 | 14.3 | 27.4 |
 
 It falls to a minimum and then rises: past the optimum more poles fit the samples and
@@ -511,7 +511,7 @@ extrapolate worse, because the moment Hankel's effective rank is only `5`-`9`.  
 **not** a trajectory count in the FSSH sense — it has an interior optimum, and a degree
 rule is unavoidable.  What does grow monotonically is the chosen degree as the data grows
 (`L* = 5, 7, 9, 9, 10, 11, 12, 14` for `N_mom = 10 ... 25`) together with a fall of the
-error from `3.3e15 %` at `N = 10` to `1.43 %` at `N = 25`, with the intermediate excursions the fitted scan also has.
+error from `4.0e16 %` at `N = 10` to `1.10 %` at `N = 25`, with the intermediate excursions the fitted scan also has.
 The default degree is `n_coef - 10` (`L = N - 11`), at the remeasured A-base_line minimum
 (14) and at the E-fast_bath one.
 
@@ -539,7 +539,7 @@ moving value and `{\ttfamily HEOM}`; the control is the page tag in typewriter
 (`\texttt{L = 13}`, `\texttt{N = 25}`), which is where `Re` used to sit.  The
 solid/faded convention therefore lives in the **caption**, not in the figure.
 
-Measured at `L = 13`: `A-base_line` 42.9, 5.276, 2.705, 2.058, 2.301 % and `E-fast_bath`
+Measured at `L = 13`: `A-base_line` 45.38, 5.407, 2.757, 2.055, 2.243 % and `E-fast_bath`
 45.8, 18.4, 8.79, 5.79, 0.923 % for `N = 16 ... 24`.  **The depth ladder is a step,
 not a ramp**: within a few moments of `N = L + 3` the error collapses and barely moves
 after, because at `N = L + 3` the elementwise sample source has a
@@ -547,13 +547,13 @@ single numerator coefficient.  So a fixed-`L` figure can show at most one knee p
 cluster, and the error table carries the progression; five *visibly* distinct curves
 exist only in the degree ladder.
 
-`L` at `N = 25`: `A-base_line` 9.64, 5.723, **1.428**, 2.145, 11.69 % and `E-fast_bath`
+`L` at `N = 25`: `A-base_line` 9.257, 4.844, **1.103**, 5.093, 11.66 % and `E-fast_bath`
 44.6, 2.05, **0.763**, 14.7, 28.4 % for `L = 12, 13, 14, 18, 20` -- a V, so `L` is not
 a knob and no figure may claim it converges.
 
 **The other three cases have no reference, and must not be called successful.**  With
 `L = 13` and `N` running, the reference-free self-consistency at the deepest depth is
-`A-base_line` `qah` 3.0e-2, `chm` 2.8e-2, `cah` 4.7e-2 and `E-fast_bath` `qah` 8.0e-2,
+`A-base_line` `qah` 1.1e-2, `chm` 1.9e-2, `cah` 4.2e-2 and `E-fast_bath` `qah` 8.0e-2,
 `chm` 1.6e-2, `cah` 3.7e-2 -- one to two orders above the `qhm` reconstruction's own
 movement, and the anharmonic moment growth is faster (`|Omega_n|^(1/n)` reaches 16.2 for
 `qah` against 10.4 for `qhm` at `n = 25`).  So the honest statement is that the method
@@ -565,8 +565,8 @@ exactly), and `bary` is in `corrmat.METHODS`, so the standard figures pick it up
 edits: `FIG0@corrmat.py` gives the 4x4 `C_ij(t)` grid against HEOM dashed
 (`corrmat-bary@<prefix>.pdf`) and `FIG4@robustness.py` gives populations, coherences and
 the `corr`/`xorr` panels (`bary@<prefix>.pdf`).  Read back from the archives at the
-production `dt = 1e-3` the errors are 1.428 / 0.763 / 0.368 % (matrix Frobenius) and
-2.973 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
+production `dt = 1e-3` the errors are 1.103 / 0.763 / 0.368 % (matrix Frobenius) and
+2.249 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
 and 0.400 / 2.176 / 1.347 -- the same ordering as the probe, shifted slightly by the
 smaller time step.  `check_bary.py --bary-prefix NAME` verifies the written archive
 (existence, `C(0) = I`, both HEOM errors); it needs `output/data`, so it is a local check,

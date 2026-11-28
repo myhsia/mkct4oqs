@@ -41,7 +41,10 @@ scripts in `./source`:
   where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
   run: `-nmax N` replaces the Padé-derived moment order (the `K_max` default follows as `d*N`,
   and the bath-kernel archive keeps the Padé order) and `-outdir DIR` redirects the archives
-  (the run directory itself for one config, the root for several).
+  (the run directory itself for one config, the root for several).  A config may also set
+  `Nmax_Omega` explicitly: it is the moment budget, and it decouples the count from the
+  production Padé pair when the solve uses a lower pair than the budget (the barycentric
+  method consumes the whole set; `A-base_line` states `Nmax_Omega: 25` with `[8/13]`).
   The four scalar cases then the four tensorial cases run as
   `-nproc` independent processes (default 4; `min(nproc, #cases)` workers per group), each
   using `-njobs` inner joblib workers (default `-1`: share the cores over the cases in
@@ -69,7 +72,7 @@ scripts in `./source`:
   `CF-verification`, whose archive
   ships only `qhm` in the symbolic engine (`bary.py` filters the run list through
   `mkct.cases_present`, or it raises `KeyError` on the second case).  Measured read back from the
-  archives at the production `dt = 1e-3`: `A-base_line` 1.428 %, `E-fast_bath` 0.763 %,
+  archives at the production `dt = 1e-3`: `A-base_line` 1.103 %, `E-fast_bath` 0.763 %,
   `CF-verification` 0.368 %, with `C(0) = I` exactly.  (`A-base_line` is remeasured under the
   2026-11-28 convention; `E`/`CF` still carry the doubled one, see *Convention migration*.)  The fitted denominator these were once compared
   with was retired; its 0.580 / 0.876 / 0.282 and its defects are in `REJECTED.md`.
@@ -77,10 +80,10 @@ scripts in `./source`:
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
   scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Measured: the ladder has
-  an optimum (`A-base_line` 1.427 % at `L = 14`, `E-fast_bath` 0.727 % at `L = 14`,
+  an optimum (`A-base_line` 1.105 % at `L = 14`, `E-fast_bath` 0.727 % at `L = 14`,
   `CF-verification` 0.198 % at `L = 19`), and past it the error rises — more poles fit the samples
-  and extrapolate worse.  The depth ladder falls from `532 %` at `N = 20` to `2.30 %` at `N = 24`
-  on the reference scenario while the chosen degree grows (`L = 9 -> 13`), and `1.43 %` at
+  and extrapolate worse.  The depth ladder falls from `1060 %` at `N = 20` to `2.24 %` at `N = 24`
+  on the reference scenario while the chosen degree grows (`L = 9 -> 13`), and `1.10 %` at
   `N = 25` (`L = 14`).
 - `check_bary.py` — the surviving method's regressions and the class correction: `--bary` (a
   synthetic common-denominator matrix kernel with three poles and a quadratic numerator: every live
@@ -197,16 +200,16 @@ scripts in `./source`:
   Page 1 the 16:1 legend bar, page 2 the body, written as `output/figures/bary_conv.pdf`.
 - `FIG10@bary_degree.py` — the **degree ladder in the `corrmat` page format**: the same 4x4 grid
   with one curve per denominator degree at the full moment set, `L = 12, 14, 20` on the reference
-  scenario (9.64 %, **1.428 %**, 11.69 %) and on the fast bath (44.6 %, **0.763 %**, 28.4 %).  It
+  scenario (9.257 %, **1.103 %**, 11.66 %) and on the fast bath (44.6 %, **0.763 %**, 28.4 %).  It
   exists to state the opposite of `FIG9` on purpose: the error has an interior optimum in `L`, so
   `L` is not a knob -- the method carries one parameter, `N`, and the rule `L = N - 11` places the
   degree.  The legend leads with `N = 25 (fixed)`, so the control is stated inside the figure.  Two pages
   (Re, Im), written as `output/figures/corrmat-bary-degree@<prefix>.pdf`, and
   `output/bary_degree@<prefix>.md` also carries the third measurement: `L` fixed at 13 with `N`
   growing, which is monotone on the fast bath (19.4, 12.8, 9.24, 0.851, 0.763 % for
-  `N = 18 ... 25`) and nearly so on the reference scenario (5.28, 2.71, 2.06, 2.30, 5.72).  That
+  `N = 18 ... 25`) and nearly so on the reference scenario (5.41, 2.76, 2.06, 2.24, 4.84).  That
   separates "more information" from "the rule catching up": at `N = 20` the rule picks `L = 9`
-  (532 %) where `L = 13` gives 5.28 %, so the coarse end of `FIG9` is rule-driven, not
+  (1060 %) where `L = 13` gives 5.41 %, so the coarse end of `FIG9` is rule-driven, not
   information-driven.
 - `FIG9@bary_depth.py` — the **depth ladder in the `corrmat` page format**, drawn twice because the
   rule `L = N - 11` couples the two quantities:
@@ -218,10 +221,10 @@ scripts in `./source`:
     `output/bary_depth_rule@<prefix>.md`, whose table carries the degree of every depth.
   The legend's first entry states the control (`L = 13 (fixed)` / `coupled: L = N-11`) and every
   other entry is the moving value with its measured error, so the figure carries its own comparison.
-  Two pages (Re, Im).  Measured: controlled `A-base_line` 5.28, 2.71, 2.06, 2.30, 5.72 % and
+  Two pages (Re, Im).  Measured: controlled `A-base_line` 5.41, 2.76, 2.06, 2.24, 4.84 % and
   `E-fast_bath` 19.4, 12.8, 9.24, 0.851, 0.763 % for `N = 18 ... 25`; coupled `A-base_line`
-  532, 9.92, 1.43 % at `N = 20, 22, 25`.  The coupled sweep is not the figure to present: at `N = 20`
-  the rule picks `L = 9` (532 %) where `L = 13` gives 5.28 %, so its coarse end is the rule
+  1060, 9.07, 1.10 % at `N = 20, 22, 25`.  The coupled sweep is not the figure to present: at `N = 20`
+  the rule picks `L = 9` (1060 %) where `L = 13` gives 5.41 %, so its coarse end is the rule
   catching up rather than information.
 
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
@@ -286,7 +289,7 @@ Library in `./source/library`:
   the same `MoriGQMESolver`, and it builds no rational function of its own.  `baryfit.py` is the
   surviving construction -- the same shared-`q` object built by vector AAA in barycentric form, one
   weight vector for all live elements, support points chosen by the stacked Loewner residual.  One
-  knob, no Pade order pair, no polish; measured 1.428 / 0.763 / 0.368 % on the three scenarios.
+  knob, no Pade order pair, no polish; measured 1.105 / 0.763 / 0.368 % on the three scenarios.
   `recurrence.py` holds the Jacobi coefficients of a moment sequence -- the Stieltjes recurrence,
   its growth rescaling and the `precise` (mpmath) path -- because this package is their only
   consumer.  `jfraction.py` keeps only the **class correction**: `frequency_moments` (the rotation
@@ -356,16 +359,18 @@ Library in `./source/library`:
 
 - **Convention migration (2026-11-28).**  The code now builds the manuscript's Hamiltonian,
   `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`, and `A-base_line` runs at
-  `epsilon = 2`, `Delta = 1`, `lambd = 0.4` (the reorganization energy of this coupling).  Its
+  `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
   quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
   still the old-convention plots until the text is migrated.  `C` and `E`–`K`, `A-base_line_tf6` and `CF-verification`
   data still carry the doubled convention and their quoted numbers are the pre-migration ones until
   those scenarios are regenerated; `CF-verification`'s config also moved to `epsilon = 20` (see its
   bullet), so its existing archive is no longer what that config produces.
-- **`A-base_line` Padé order is `[10/13]` at 25 moments** over a `[0, 24]` window.  The scan's
-  best pair is `[10/13]` (1.800 % at its `dt = 1e-2`, 1.806 % at the production `dt = 1e-3`), and it
-  fills the budget (`10 + 13 + 2 = 25`), so it is the production order too; `[9/14]` gives 2.62 %.
+- **`A-base_line` Padé order is `[8/13]` at 25 moments** over a `[0, 24]` window.  The scan's
+  best pair at its `dt = 1e-2` is `(7,11)`, but that pair gives 2.46 % at the production
+  `dt = 1e-3`; re-solving the top pairs at `1e-3` picks `[8/13]` (2.001 %) over the other scanned
+  pairs and over the N = 25 pairs `[9/14]` (2.477 %) and `[10/13]` (3.679 %).  `[8/13]` only
+  needs 23 moments, so the config states `Nmax_Omega: 25` explicitly and the budget stays 25.
 
 - **The classical coherence plateaus; it does not decay.**  `CHM`/`CAH` relax their populations but
   keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `C-no_bias`
@@ -391,7 +396,7 @@ Library in `./source/library`:
   the factorial.
 - **`conv_domain = 'frequency'` is unusable for matrix moments.**  `GQMEConvolution` defaults to
   it, but on the reference scenario it returns a correlation matrix about `1e9` times too large
-  where `'time'` gives `1.806 %`, and every driver passes `'time'` explicitly (`mkct.py`
+  where `'time'` gives `2.001 %`, and every driver passes `'time'` explicitly (`mkct.py`
   `MATRIX_SOLVE`, `pade_scan.py` `SOLVE`, `FIG2@pade_conv.py`).  The scalar engine's frequency
   route is a different implementation and is fine.  Do not rely on the default.
 - **Error-metric window.**  `pade_scan.py` and the `dmrg4oqs`/`sh4oqs` comparisons
@@ -420,7 +425,8 @@ Library in `./source/library`:
   is a symlink into `dmrg4oqs`; renaming a checkout leaves it dangling and `load_npz` raises
   `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` to relink.
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
-  (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.
+  (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.  `Nmax_Omega`
+  (optional) is the moment budget; without it the order follows `Pade_m + Pade_n + 2`.
 - **`A-base_line_tf6`** is an out-of-band config, absent from every `RUNLIST`: it inherits
   `A-base_line` and cuts `xlims` to `[[0, 6], 2]` for the converged MPS/tDMRG comparison.  The file
   records the reason: with that comparison's discrete bath (`wmax_factor = 6`, `w_max = 24`,
@@ -691,7 +697,7 @@ latexmk -pdf -synctex=1 mkct4oqs.tex
 (`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
-(`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.4`, `wC=4`, `a'=0.4`; the robustness
+(`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
 scenarios are `C` and `E`–`J` (no bias, bath timescale, temperature, coupling) plus `K`
 (linear–quadratic).
 

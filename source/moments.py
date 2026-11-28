@@ -188,9 +188,12 @@ def main(source: str, method: str = METHOD, name: str = None):
     linear      = params["linear"]
     quadratic   = params["quadratic"]
     Nmax_kernel = params["Pade_m"] + params["Pade_n"] + 2
-    Nmax_Omega  = Nmax_kernel
-    # Diagnostic override for high-order scans; the production order stays the
-    # Padé-derived one, and the bath-kernel archive keeps Nmax_kernel.
+    # The moment budget: by default the production Padé pair fixes it
+    # (N = m + n + 2); a config may set ``Nmax_Omega`` explicitly when the solve
+    # uses a lower pair than the budget (the barycentric method consumes the
+    # whole set).  The bath-kernel archive keeps the Padé order.
+    Nmax_Omega  = params.get("Nmax_Omega", Nmax_kernel)
+    # Diagnostic override for high-order scans.
     if args.nmax is not None:
         Nmax_Omega = args.nmax
     rescale     = params["scale"]
