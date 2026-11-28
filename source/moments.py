@@ -188,9 +188,12 @@ def main(source: str, method: str = METHOD, name: str = None):
     linear      = params["linear"]
     quadratic   = params["quadratic"]
     Nmax_kernel = params["Pade_m"] + params["Pade_n"] + 2
-    Nmax_Omega  = Nmax_kernel
-    # Diagnostic override for high-order scans; the production order stays the
-    # Padé-derived one, and the bath-kernel archive keeps Nmax_kernel.
+    # The moment budget: by default the production Padé pair fixes it
+    # (N = m + n + 2); a config may set ``Nmax_Omega`` explicitly when the solve
+    # uses a lower pair than the budget (the barycentric method consumes the
+    # whole set).  The bath-kernel archive keeps the Padé order.
+    Nmax_Omega  = params.get("Nmax_Omega", Nmax_kernel)
+    # Diagnostic override for high-order scans.
     if args.nmax is not None:
         Nmax_Omega = args.nmax
     rescale     = params["scale"]
@@ -209,7 +212,7 @@ def main(source: str, method: str = METHOD, name: str = None):
     ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
     Hs, V = spin_boson(
         model   = "QSBM" if quadratic else "LSBM",
-        epsilon = epsilon, Delta = Delta, nohalf = True)
+        epsilon = epsilon, Delta = Delta)
     #### a. Linear coupling
     ####    In the convention of this file, `poly_coeffs` are dimensionless
     #### b. Quadratic coupling
@@ -338,16 +341,12 @@ def main(source: str, method: str = METHOD, name: str = None):
 # Define the running demo list
 RUNLIST = [
     "A-base_line",
-    "B-slow_system",
-    "C-no_bias",
-    "D-strong_tunneling",
-    "E-fast_bath",
-    "F-slow_bath",
-    "G-lowT",
-    "H-highT",
-    "I-weak_coupling",
-    "J-strong_coupling",
-    "K-linear_quad",
+    "B-no_bias",
+    "C-fast_bath",
+    "D-slow_bath",
+    "E-lowT",
+    "F-highT",
+    "G-linear_quad",
 ]
 if __name__ == "__main__":
     try:

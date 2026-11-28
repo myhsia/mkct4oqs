@@ -85,7 +85,8 @@ def self_consistency(rows, tf):
     return out
 
 
-def write_markdown(prefix, per_case, n_mom, fixed_l = None, path = None):
+def write_markdown(prefix, per_case, n_mom, fixed_l = None,
+                   fixed_degree = 13, path = None):
     """Per-case tables; ``E`` only where a reference exists."""
     path = path or MD.format(prefix = prefix)
     lines = [f"# Barycentric degree ladder, `{prefix}` -- `N = {n_mom}`", "",
@@ -106,7 +107,7 @@ def write_markdown(prefix, per_case, n_mom, fixed_l = None, path = None):
             lines.append(f"| {r['L']} | {tail} |")
     if fixed_l:
         lines += ["", "## The same held the other way round: `L` fixed, `N` varies", "",
-                  f"`E` for a fixed denominator degree `L = {fixed_l}` with the",
+                  f"`E` for a fixed denominator degree `L = {fixed_degree}` with the",
                   "moments growing, so the information is the only thing changing.", "",
                   "| N_mom | E (%) |", "|---:|---:|"]
         for r in fixed_l:
@@ -117,7 +118,7 @@ def write_markdown(prefix, per_case, n_mom, fixed_l = None, path = None):
     print("WROTE", path, flush = True)
 
 
-def main(prefix = "A-base_line", tmax = None):
+def main(prefix = "A-base_line", tmax = None, fixed_l = 13):
     params = load_config(prefix)
     tf = (parse_xlims(params["xlims"], reorder = True)[0][1]
           if tmax is None else float(tmax))
@@ -151,13 +152,13 @@ def main(prefix = "A-base_line", tmax = None):
 
     # the same ladder held the other way round: L fixed, N varying (cached)
     # the fixed-L ladder of the reference case, for the same table
-    fixed_l = []
+    fixed_rows = []
     fpath = d + "corrmat_bary_fixedL.npz"
     if os.path.exists(fpath) and ref is not None:
         raw = load_group(fpath)[0]
         picks = [(k, v) for k, v in raw.items() if k.startswith(REF_CASE + ":N")]
         for key, (t, C) in sorted(picks, key = lambda kv: int(kv[0].split("N")[1])):
-            fixed_l.append({"N_mom": int(key.split("N")[1]),
+            fixed_rows.append({"N_mom": int(key.split("N")[1]),
                             "E": float(100.0 * core._corrmat_error(
                                 C, core._interp_mat(ref[1], ref[0], t)))})
 
@@ -192,7 +193,8 @@ def main(prefix = "A-base_line", tmax = None):
         for fig in bodies:
             pdf.savefig(fig)
     print("wrote " + path + f"  ({len(bodies)} case pages + 1 bar)")
-    write_markdown(prefix, per_case, n_mom, fixed_l = fixed_l)
+    write_markdown(prefix, per_case, n_mom, fixed_l = fixed_rows,
+                   fixed_degree = fixed_l)
     for case, rows in per_case.items():
         best = min((r for r in rows if r.get("E") is not None),
                    key = lambda r: r["E"], default = None)
@@ -210,7 +212,10 @@ if __name__ == "__main__":
                     help = "config to draw (default: %(default)s)")
     ap.add_argument("-tmax", type = float, default = None,
                     help = "window upper limit (default: the config tf)")
+    ap.add_argument("-fixed-l", type = int, default = 13,
+                    help = "degree the cached fixed-L archive was made with "
+                           "(bary.py -depths ... -fixed-l L; default: %(default)s)")
     args = ap.parse_args()
-    main(prefix = args.prefix, tmax = args.tmax)
+    main(prefix = args.prefix, tmax = args.tmax, fixed_l = args.fixed_l)
 
 # %%

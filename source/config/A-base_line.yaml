@@ -1,21 +1,24 @@
 # Padé
-Pade_m: 9
-Pade_n: 14
+Pade_m: 10
+Pade_n: 13
 # Symbolic Moments
 linear: true
 quadratic: false
 Delta: 1.0
-epsilon: 1.0
-beta: 0.6
-lambd: 0.4
+epsilon: 2.0
+beta: 0.5
+lambd: 0.5
 theta_B: 1.33
 wB: 1.0
 wC: 4.0
 anharmon: 0.4
-scale: 0.3
+scale: 0.25
 # MKCT Plotting
-xlims:
-  - [0, 12]
+xlims_calc:
+  - [0, 32]
   - 4
+xlims_plot:
+  - [[0, 32], 4]
+  - [[0, 24], 3]
 absradius: 3
 absbias: 0

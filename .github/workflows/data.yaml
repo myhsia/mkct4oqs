@@ -12,7 +12,7 @@ on:
           - mkct
         default: moments
       configs:
-        description: "Space-separated config prefixes (default: the whole RUNLIST, A to K)."
+        description: "Space-separated config prefixes (default: the whole RUNLIST)."
         required: false
         default: ""
   # A config change recomputes every method, but only for the changed configs.
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           # Keep in step with the RUNLIST in moments.py / mkct.py.
-          default="A-base_line B-slow_system C-no_bias D-strong_tunneling E-fast_bath F-slow_bath G-lowT H-highT I-weak_coupling J-strong_coupling K-linear_quad"
+          default="A-base_line B-no_bias C-fast_bath D-slow_bath E-lowT F-highT G-linear_quad"
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             selected="${{ inputs.configs }}"
@@ -70,6 +70,14 @@ jobs:
               | sed -e 's#.*/##' -e 's#\.yaml$##' | tr '\n' ' ')"
             methods="all"
           fi
+
+          # A deleted config appears in the diff but has no YAML to run; drop
+          # it rather than let the job die on a missing config file.
+          kept=""
+          for c in $list; do
+            if [ -f "source/config/$c.yaml" ]; then kept="$kept $c"; fi
+          done
+          list="$kept"
 
           case "${methods}" in
             all)     legs='["mkct"]' ;;  # mkct runs moments first

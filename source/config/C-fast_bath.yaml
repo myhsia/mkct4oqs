@@ -1,0 +1,15 @@
+base: "A-base_line"
+Pade_m: 9
+Pade_n: 14
+# Symbolic Moments
+wC: "*2"
+scale: "/2"
+# MKCT Plotting
+xlims_calc:
+  - [0, 48]
+  - 4
+xlims_plot:
+  - [[0, 48], 4]
+  - [[0, 36], 3]
+absradius: 3
+absbias: 0
