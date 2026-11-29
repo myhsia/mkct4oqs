@@ -85,7 +85,7 @@ def scan_config(prefix, dt = 1e-2, tf_factor = 20.0, solve = None,
     if th[-1] > tf * (1.0 + 1e-6):
         warnings.warn(
             f"[{prefix}] HEOM reference reaches t={th[-1]:g} but the metric "
-            f"window is [0, {tf:g}] (config xlims); the extra range is ignored.",
+            f"window is [0, {tf:g}] (config xlims_calc); the extra range is ignored.",
             stacklevel = 2)
     # Keep only the calculation window: numerator and denominator both use it.
     win = th <= tf * (1.0 + 1e-9)
@@ -122,7 +122,7 @@ def write_markdown(raw, path, max_pct = MAX_ERR_PCT, runlist = None):
         "# Pade-order scan (QHM vs HEOM)", "",
         "Error metric: the global relative Frobenius error "
         "`E = ||C - C'||_F / ||C'||_F` over the full `[0, tf]` (the config's "
-        "window from `xlims`, listed per config) and all 16 complex elements "
+        "window from `xlims_calc`, listed per config) and all 16 complex elements "
         "of the 4x4 basis correlation matrix, QHM vs HEOM; the tables report "
         "`100*E` in percent.",
         "`Nmax = m + n + 2`; pairs satisfy `m, n >= 2` and singular/infeasible "
