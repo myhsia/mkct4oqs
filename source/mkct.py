@@ -134,7 +134,8 @@ def resolve_mode(prefix: str, cases, method: str = METHOD) -> str:
 
 
 def run(prefix: str, names: list, params: dict, T: float, projection: str,
-        method: str = METHOD, moments_method: str = BARY_MOMENTS, nmax = None):
+        method: str = METHOD, moments_method: str = BARY_MOMENTS, nmax = None,
+        degree = None):
     """Solve each case and save its correlation archive.
 
     The matrix projection writes ``corrmat_pade.npz``: one ``(t, C)`` pair per
@@ -148,7 +149,8 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
     for name in names:
         if method == "bary":
             t, C = load_and_solve_bary(params, prefix, name, projection,
-                                       TF * T, T, DT, moments_method, nmax)
+                                       TF * T, T, DT, moments_method, nmax,
+                                       degree)
         else:
             t, C = load_and_solve(params, prefix, name, projection,
                                   TF * T, T, DT, method, **solve)
@@ -167,13 +169,13 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
 
 
 def main(prefix: str, variants: np.array, method: str = METHOD,
-         moments_method: str = BARY_MOMENTS, nmax = None):
+         moments_method: str = BARY_MOMENTS, nmax = None, degree = None):
     names  = list(variants)
     params = load_config(prefix)
     T      = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     mode_method = moments_method if method == "bary" else method
     run(prefix, names, params, T, resolve_mode(prefix, names, mode_method),
-        method, moments_method, nmax)
+        method, moments_method, nmax, degree)
 
 
 # Define the running demo list

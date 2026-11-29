@@ -75,7 +75,8 @@ def write_orders(prefix, depths, moments = mkct.BARY_MOMENTS, cases = None):
           f"({', '.join(wanted)})", flush = True)
 
 
-def main(prefixes = None, moments = mkct.BARY_MOMENTS, nmax = None):
+def main(prefixes = None, moments = mkct.BARY_MOMENTS, nmax = None,
+         degree = None):
     """Solve each config and write ``corrmat_bary.npz`` beside its moments."""
     for prefix in (prefixes or mkct.RUNLIST):
         names = [n for n in mkct.VARIANTS
@@ -84,7 +85,7 @@ def main(prefixes = None, moments = mkct.BARY_MOMENTS, nmax = None):
             print(f"[bary] {prefix}: no matrix moments, skipped", flush = True)
             continue
         mkct.main(prefix = prefix, variants = names, method = "bary",
-                  moments_method = moments, nmax = nmax)
+                  moments_method = moments, nmax = nmax, degree = degree)
         print(f"[bary] {prefix}: corrmat_bary.npz", flush = True)
 
 
@@ -99,6 +100,9 @@ if __name__ == "__main__":
     ap.add_argument("-nmax", type = int, default = None,
                     help = "depth: consume the first N moments "
                            "(default: the whole archive)")
+    ap.add_argument("-degree", type = int, default = None,
+                    help = "pin the denominator degree instead of the rule "
+                           "L = N - 11 (the value a degree scan chose)")
     ap.add_argument("-depths", nargs = "+", type = int, default = None,
                     help = "cache the matrix at these depths instead, as "
                            "corrmat_bary_orders.npz (for FIG6)")
@@ -110,6 +114,7 @@ if __name__ == "__main__":
             write_orders(prefix, args.depths, moments = args.moments,
                          cases = args.case)
     else:
-        main(prefixes = args.prefix, moments = args.moments, nmax = args.nmax)
+        main(prefixes = args.prefix, moments = args.moments, nmax = args.nmax,
+             degree = args.degree)
 
 # %%
