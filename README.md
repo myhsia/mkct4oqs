@@ -173,7 +173,7 @@ All running demos for the paper are stored in this single workspace, driven by t
 - `C-fast_bath`, `D-slow_bath`: bath timescale (robustness).
 - `E-lowT`, `F-highT`: temperature (robustness).
 - `G-linear_quad`: linear–quadratic coupling; its population panel skips `13.5 < t < 21.6`
-  (the split `xlims`), while its correlation and coherence panels cover the full span).
+  (the split `xlims_calc`), while its correlation and coherence panels cover the full span).
 
 The paper uses MKCT to post-process the moments computed by the code. A helper repository
 written by the authors is available on

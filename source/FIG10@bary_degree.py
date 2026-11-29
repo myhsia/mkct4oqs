@@ -120,7 +120,7 @@ def write_markdown(prefix, per_case, n_mom, fixed_l = None,
 
 def main(prefix = "A-base_line", tmax = None, fixed_l = 13):
     params = load_config(prefix)
-    tf = (parse_xlims(params["xlims"], reorder = True)[0][1]
+    tf = (parse_xlims(params["xlims_calc"], reorder = True)[0][1]
           if tmax is None else float(tmax))
     d = f"./output/data/{prefix}/"
     by_case = load_degrees(prefix)

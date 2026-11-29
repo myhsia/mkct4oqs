@@ -67,7 +67,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
     picks        = picks or select_orders(load_scan(prefix))
     params       = load_config(prefix)
     rescale      = params["scale"]
-    xlims        = parse_xlims(params["xlims"], reorder = True)
+    xlims        = parse_xlims(params["xlims_calc"], reorder = True)
     moments      = load_moments("./output/data/" + prefix + "/" +
                                 moments_filename(method, "matrix"))[case]
     solver       = MKCT_solver.init(moments, rescale = rescale)

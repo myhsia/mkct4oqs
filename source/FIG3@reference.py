@@ -22,7 +22,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.lines import Line2D
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from pltools import GridPlt, parse_xlims
+from pltools import GridPlt, parse_xlims, parse_xlims_plot
 from fsutils import load_config, ensure_dir, load_npz, load_group
 from corrmat import observables, load_corrmat
 
@@ -162,7 +162,10 @@ def main(prefix: str = "A-base_line"):
                 for name, grp in COMPARE_GROUPS]
     entries  = [e for _, es in groups for e in es]
     params  = load_config(prefix)
-    xlims   = parse_xlims(params["xlims"], reorder = True)
+    xlims   = parse_xlims(params["xlims_calc"], reorder = True)
+    # Plotting windows: the population may show its own span (xlims_plot
+    # group 1); the grid uses group 2, and the columns scale with the spans.
+    pop_xlims, cor_xlims = parse_xlims_plot(params)
     ensure_dir("./output/figures")
     if not entries:
         # No full comparison: a scalar-only prefix carries just the MKCT
@@ -192,7 +195,7 @@ def main(prefix: str = "A-base_line"):
             results[(m, c)] = dict(loaded[m][c])
         else:
             results[(m, c)] = _load_case(d, m, c)
-    _draw(prefix, d, xlims, results, groups)
+    _draw(prefix, d, cor_xlims, results, groups, pop_xlims)
 
 
 def _filter_legend(entries, methods):
@@ -242,7 +245,8 @@ def _bath_kernel_page(pdf, kfile):
         legend_kwargs = {"ncol": 4}, decorate = decorate)
 
 
-def _draw(prefix: str, d: str, xlims, results: dict, groups: list):
+def _draw(prefix: str, d: str, xlims, results: dict, groups: list,
+          pop_xlims = None):
     """Render the seven pages of ``compare@<prefix>.pdf``."""
 
     def lines(grp, which):
@@ -289,6 +293,7 @@ def _draw(prefix: str, d: str, xlims, results: dict, groups: list):
                 supxlabel = "Time",
                 xlims     = xlims,
                 pop_lines = lines(grp, "pop"),
+                pop_xlims = pop_xlims,
                 plot_data = [lines(grp, "corr"), lines(grp, "xorr")],
                 pdf       = pdf, close_fig = True, emit_bar = False,
             )

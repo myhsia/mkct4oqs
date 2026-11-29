@@ -170,7 +170,7 @@ def main(prefix: str, variants: np.array, method: str = METHOD,
          moments_method: str = BARY_MOMENTS, nmax = None):
     names  = list(variants)
     params = load_config(prefix)
-    T      = parse_xlims(params["xlims"], reorder = True)[0][1]
+    T      = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     mode_method = moments_method if method == "bary" else method
     run(prefix, names, params, T, resolve_mode(prefix, names, mode_method),
         method, moments_method, nmax)
