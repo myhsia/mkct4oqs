@@ -76,7 +76,7 @@ def scan_config(prefix, dt = 1e-2, tf_factor = 20.0, solve = None,
     solve = dict(solve or {})
     params = load_config(prefix)
     rescale = params["scale"]
-    tf = parse_xlims(params["xlims"], reorder = True)[0][1]
+    tf = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     d = os.path.join(data_dir, prefix) + os.sep
     mom = load_moments(d + moments_filename(method, "matrix"))["qhm"]
     N = mom.shape[0]

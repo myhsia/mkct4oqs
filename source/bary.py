@@ -57,7 +57,7 @@ def write_orders(prefix, depths, moments = mkct.BARY_MOMENTS, degree = None,
     measurement which separates "more information" from "the rule catching up".
     """
     params = load_config(prefix)
-    T = parse_xlims(params["xlims"], reorder = True)[0][1]
+    T = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     wanted = list(cases) if cases else cases_with_moments(prefix, moments)
     series, levels = {}, {}
     for case in wanted:
@@ -89,7 +89,7 @@ def write_degrees(prefix, degrees, moments = mkct.BARY_MOMENTS, cases = None):
     optimum rather than a monotone trend.
     """
     params = load_config(prefix)
-    T = parse_xlims(params["xlims"], reorder = True)[0][1]
+    T = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     wanted = list(cases) if cases else cases_with_moments(prefix, moments)
     series = {}
     for case in wanted:

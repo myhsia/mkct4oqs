@@ -232,7 +232,7 @@ def prefix_checks(rep: Report, prefix: str, method: str = "block_sp",
     mom = load_moments(directory + moments_filename(method, "matrix"))["qhm"]
     if nmax is not None:
         mom = mom[:int(nmax)]
-    tf = mre.parse_xlims(params["xlims"], reorder = True)[0][1]
+    tf = mre.parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     solver = MKCT_solver.init(mom, rescale = scale, engine = KernelConvolution())
     frac = fraction_from_moments(mom, rescale = scale, tau_ref = tf / scale)
     solver.engine.fraction = frac
@@ -280,7 +280,7 @@ def bary_archive_checks(rep: Report, prefix: str):
     rep.check(f"{prefix}: corrmat_bary.npz exists", True, f"{t.size} samples")
     rep.close(f"{prefix}/bary: C(0) = I", _rel(C[0], np.eye(4)), 1e-10)
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0]["qhm"]
-    tf = mre.parse_xlims(load_config(prefix)["xlims"], reorder = True)[0][1]
+    tf = mre.parse_xlims(load_config(prefix)["xlims_calc"], reorder = True)[0][1]
     win = t_ref <= tf * (1.0 + 1e-9)
     rep.close(f"{prefix}/bary: HEOM error (matrix)",
               100.0 * mre._corrmat_error(C, mre._interp_mat(c_ref[win],

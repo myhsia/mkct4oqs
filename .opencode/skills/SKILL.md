@@ -25,13 +25,17 @@ Project-specific figure layout:
   height, with three springs from the titles' centre dividing the gap into two equal spaces, the
   `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
   statistics' thermal variance, then the ladder.
-  For a single-window (2-entry `xlims`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
+  For a single-window (2-entry `xlims_calc`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
-  no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), page 3 the coherence body (16:9, no legend).
+  no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=..., pop_xlims=...)`), page 3 the coherence body
+  (16:9, no legend).  The optional `xlims_plot` block gives the population and the
+  correlation/coherence families their own windows, and the combined page then sizes its three columns
+  as `[pop span, corr span, corr span]` so one time scale runs across it; without the block both
+  families share `xlims_calc` and the columns stay equal.
   A cut (two-window) config is shorter: page 1 the bar, page 2 the population page (a 1×2 cut, no
   Re/Im row), pages 3–4 the correlation and coherence bodies, both the standard single-window 4-grid
   over the config's full span with its own tick spacing (`FIG4@robustness.py::std_xlims` derives
-  it from the cut's windows; the population keeps the cut `xlims`).
+  it from the cut's windows; the population keeps the cut `xlims_calc`).
   The basis correlation matrix of each method is drawn separately by the shared
   `FIG0@corrmat.py` (`corrmat-<method>@<prefix>.pdf`, one page per case: the 4x4 elements
   `C_ij(t)` with real blue and imaginary red, full calculated window `[0, tf]`, common
@@ -145,9 +149,9 @@ configurations in [`./source/config`](../../source/config):
 
 - `A-base_line` and the robustness cases `B`–`F`: the linear coupling case, both for the base
   parameters and for the extreme parameter regimes used to test the robustness of MKCT.
-- `G-linear_quad`: the combined linear and quadratic coupling case; its split `xlims` skips
+- `G-linear_quad`: the combined linear and quadratic coupling case; its split `xlims_calc` skips
   `13.5 < t < 21.6` on the population page only.
-- `A-base_line_tf6`: an out-of-band window of the reference scenario (`xlims` cut to `[0, 6]`,
+- `A-base_line_tf6`: an out-of-band window of the reference scenario (`xlims_calc` cut to `[0, 6]`,
   everything else inherited from `A-base_line`), used for the converged MPS/tDMRG comparison.  It
   is in no `RUNLIST` and is selected with `-prefix`.
 
@@ -280,7 +284,7 @@ markdown gives the worst-to-best ranking per config above a `1e3 %` error cutoff
 every pair, recording infeasible (singular) ones as `null`). The reference-scenario error matrix is drawn in `fig:pade` by
 `FIG2@pade_conv.py`.
 
-The metric window is strictly the config's `xlims`: `tf = parse_xlims(xlims, reorder = True)[0][1]`
+The metric window is strictly the config's `xlims_calc`: `tf = parse_xlims(xlims_calc, reorder = True)[0][1]`
 (the displayed maximum; for a cut config the later window's right edge, gap included). MKCT is
 truncated with `tfout = tf` and the HEOM reference is interpolated onto that grid, so numerator and
 denominator share `[0, tf]`. The reference `corrmat_heom.npz` normally already ends at the config
@@ -621,12 +625,12 @@ denominator placed from dense pooled samples.
   `mkct_pade/mkct_solver.py`.  A **scalar-only** prefix is drawn by `FIG4@robustness.py` /
   `FIG3@reference.py` as a reduced one-page autocorrelation figure (one full-height Re/Im row), dropping the
   population/coherence/cross pages that lack data.
-- `mkct.py` uses a shared `DT = 1e-3` and `TF = 20`: it solves to `tf = TF * xlims[0][1]` and outputs
-  `[0, xlims[0][1]]`; both engines truncate the result to `tfout` (the scalar engine runs the convolution to
+- `mkct.py` uses a shared `DT = 1e-3` and `TF = 20`: it solves to `tf = TF * xlims_calc[0][1]` and outputs
+  `[0, xlims_calc[0][1]]`; both engines truncate the result to `tfout` (the scalar engine runs the convolution to
   `tf` and cuts the output, like the GQME engine whose time-domain march stops at `tfout`).
 - The anharmonic quartic coefficient is `a = anharmon * sqrt(7/6)`.
-- **`xlims`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
-  `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims[0][1]` is the calculation/output time `tfout`
+- **`xlims_calc`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
+  `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims_calc[0][1]` is the calculation/output time `tfout`
   (`mkct.py`), so enlarging a window needs re-running those drivers, shrinking
   only needs the plotting scripts (`FIG4@robustness.py` / `FIG3@reference.py`).
 

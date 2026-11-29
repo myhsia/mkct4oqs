@@ -112,7 +112,7 @@ scripts in `./source`:
   The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
   y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
   y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
-  full computed window `[0, xlims[0][1]]`, not the cut of the dynamics figures.  The `qhm`
+  full computed window `[0, xlims_calc[0][1]]`, not the cut of the dynamics figures.  The `qhm`
   page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
   read from `-ref DIR` (default `.`, the same data directory) in dashed black when it
   exists; the other pages stay method-only.  `-prefix NAME` restricts the run to one
@@ -439,7 +439,7 @@ Library in `./source/library`:
   route is a different implementation and is fine.  Do not rely on the default.
 - **Error-metric window.**  `pade_scan.py` and the `dmrg4oqs`/`sh4oqs` comparisons
   score only `[0, tf]` with
-  `tf = parse_xlims(xlims, reorder = True)[0][1]` --- the displayed maximum time (for a cut config the
+  `tf = parse_xlims(xlims_calc, reorder = True)[0][1]` --- the displayed maximum time (for a cut config the
   later window's right edge, so the unplotted gap is included).  MKCT is truncated with `tfout = tf`
   and the HEOM reference is interpolated onto the same grid, so numerator *and* denominator live on
   `[0, tf]`.  The reference `corrmat_heom.npz` normally already ends at the config window; a
@@ -466,7 +466,7 @@ Library in `./source/library`:
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.  `Nmax_Omega`
   (optional) is the moment budget; without it the order follows `Pade_m + Pade_n + 2`.
 - **`A-base_line_tf6`** is an out-of-band config, absent from every `RUNLIST`: it inherits
-  `A-base_line` and cuts `xlims` to `[[0, 6], 2]` for the converged MPS/tDMRG comparison.  The file
+  `A-base_line` and cuts `xlims_calc` to `[[0, 6], 2]` for the converged MPS/tDMRG comparison.  The file
   records the reason: with that comparison's discrete bath (`wmax_factor = 6`, `w_max = 24`,
   `N = 32`) the recurrence sits at ~8.4, so `t <= 6` is safe.  Select it with `-prefix
   A-base_line_tf6`.
@@ -483,14 +483,22 @@ Library in `./source/library`:
   symbolic engine (`-method symbolic`, about a minute for `qhm` at 25 moments) and its reference
   from `reference.py`.  The diagonal Padé converges there and not on the reference scenario; the
   numbers are in `REJECTED.md` at the repository root.
-- **`xlims`** (a plotting block in each config): 2 entries `[[0, T], n]` give a single-window figure with
+- **`xlims_calc`** (the window block in each config): 2 entries `[[0, T], n]` give a single-window figure with
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
-  `xlims[0][1]` is the calculation/output time `tfout` used by `mkct.py`, so
+  `xlims_calc[0][1]` is the calculation/output time `tfout` used by `mkct.py`, so
   **enlarging** a window requires re-running those drivers, whereas **shrinking** it only requires
   re-running `FIG4@robustness.py`.
+- **`xlims_plot`** (optional, display only): two groups that re-assign the plotting windows per page
+  family, e.g. `- [[0, 32], 8]` for the population and `- [[0, 24], 4]` for the correlation and
+  coherence pages. Without it both families share `xlims_calc`, which is the current behaviour of
+  every config. A plotting window that reaches past `xlims_calc[0][1]` warns (that part of the panel
+  is blank, and the calculation range does not move); a cut `xlims_calc` rejects `xlims_plot`,
+  because a cut page already assigns two windows of its own. The combined page then sizes its three
+  columns as `[pop span, corr span, corr span]`, so one time scale runs across the page instead of
+  the former fixed `1:1:1`.
 - **`mkct.py` time settings.** `DT = 1e-3` and `TF = 20` are shared by both paths; the solver runs to
-  `tf = TF * xlims[0][1]` so the frequency-domain result settles, and the output is truncated to
-  `[0, xlims[0][1]]`. `load_and_solve(params, prefix, name, projection, tf, tfout, dt)` passes both ends to
+  `tf = TF * xlims_calc[0][1]` so the frequency-domain result settles, and the output is truncated to
+  `[0, xlims_calc[0][1]]`. `load_and_solve(params, prefix, name, projection, tf, tfout, dt)` passes both ends to
   `solve_pade`, whose engine truncates the result to `t <= tfout` (the GQME engine's time-domain march stops
   at `tfout`; the scalar engine runs the convolution to `tf` and cuts the output).
 - **`scale` is a numerical device only.** Physical parameters are the raw YAML values and the reported
@@ -769,13 +777,15 @@ reason is in the global `repo-rules` skill.
 lowercase field names, braced values, numeric months, and official journal abbreviations;
 duplicate keys are merged (currently ~35 entries).
 
-**Figure layout.** For a single-window config (2-entry `xlims`), each per-method PDF (`mkct@`/`fssh@`)
+**Figure layout.** For a single-window config (2-entry `xlims_calc`), each per-method PDF (`mkct@`/`fssh@`)
 is: page 1 the **legend bar** — a 7.2×0.45 in (16:1) legend-only strip copied from the combined figure,
 spanning the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body** — population
 on the left and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend
-(7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=...)`), a `2×3` gridspec of **three equal
-columns** (`width_ratios = [1, 1, 1]`, `wspace = 0.1`, `hspace = 0.1`) with the population spanning
-both rows; page 3 the **coherence± body** (16:9, no legend; plain `reim4gridplt` without `pop_lines`).
+(7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=..., pop_xlims=...)`), a `2×3` gridspec
+with `wspace = 0.1`, `hspace = 0.1` and the population spanning both rows; its three column widths
+are `[pop span, corr span, corr span]`, so they are equal while `xlims_plot` gives both families one
+window and scale with the spans when it does not; page 3 the **coherence± body** (16:9, no legend;
+plain `reim4gridplt` without `pop_lines`).
 Every page pins `left = 0.08, right = 0.92` (the bodies also `top = 0.96, bottom = 0.12`), so the
 frame margins are symmetric and the legend bar spans the axes' full width; a cut body uses
 `width_ratios = [3, 2]`, `wspace = 0.05`, `hspace = 0`. A cut (two-window) PDF is shorter: page 1 the
@@ -784,7 +794,7 @@ legend bar, page 2 the **population** page (a 1×2 cut with no Re/Im row), pages
 columns = Re/Im) over the config's full span with its own tick spacing
 (`FIG4@robustness.py::std_xlims` derives it from the cut's windows, taking the spacing from the
 window that reaches the end of the run, while the population keeps the
-config's cut `xlims`). The
+config's cut `xlims_calc`). The
 reference scenario (`A-base_line`) is additionally consolidated by
 `FIG3@reference.py` into a single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
 the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus the methods whose
