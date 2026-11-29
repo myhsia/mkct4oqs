@@ -247,8 +247,8 @@ Conventions
   `corrmat_dmrg_<case>.npz` plus the grouped `corrmat_dmrg.npz` (full runs), all with
   `C(0) = I`; the five observables are contractions of `C`
   (`library/corrmat.py`). The MKCT results are the
-  basis correlation matrix `corrmat_mkct.npz` (matrix path) or the scalar autocorrelation
-  `corr_mkct.npz` (scalar path), one `(t, y)` pair per case with the time axis as `t_<case>`,
+  basis correlation matrix `corrmat_pade.npz` (matrix path) or the scalar autocorrelation
+  `corr_pade.npz` (scalar path), one `(t, y)` pair per case with the time axis as `t_<case>`,
   written with `fsutils.save_group`; the reference matrix is `corrmat_heom.npz` (`qhm`, from
   `reference.py`).
 

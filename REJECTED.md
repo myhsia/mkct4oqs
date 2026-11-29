@@ -391,7 +391,7 @@ temperature that was never built in.
 | numbers | source |
 |---|---|
 | rotation, guarded Hankel, Gauss rule, positivity | `python check_bary.py --jfraction` |
-| the surviving method and the degree/depth ladders | `python bary_scan.py`, `FIG8`/`FIG9`/`FIG10` |
+| the surviving method and the degree/depth ladders | `python bary_scan.py` (both ladders in `bary_scan.md`), `FIG6` (the convergence page) |
 | the written archive of the surviving method | `python check_bary.py --bary-prefix <name>` |
 
 The archive-based class tables were produced by a `diagnose.py` that has since been

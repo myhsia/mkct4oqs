@@ -42,19 +42,14 @@ def cases_with_moments(prefix, moments = mkct.BARY_MOMENTS) -> list:
     return [n for n in mkct.VARIANTS if n in present]
 
 
-def write_orders(prefix, depths, moments = mkct.BARY_MOMENTS, degree = None,
-                 cases = None):
+def write_orders(prefix, depths, moments = mkct.BARY_MOMENTS, cases = None):
     """Cache the matrix at several depths for **every** case: ``<case>:N<depth>``.
 
     One ``(t, C)`` per case and depth, the ``corr_<method>_orders.npz`` convention, so
-    ``FIG9`` draws one curve per depth without re-solving and without touching the
+    ``FIG6`` draws one curve per depth without re-solving and without touching the
     production archive.  The cases are the four physical ones the moment archive
     holds, not ``qhm`` alone: only the *reference* is quantum-harmonic, so the other
     three are drawn without one.
-
-    With ``degree`` set the denominator is held there instead of following the rule
-    and the archive is written as ``corrmat_bary_fixedL.npz``: that is the
-    measurement which separates "more information" from "the rule catching up".
     """
     params = load_config(prefix)
     T = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
@@ -65,49 +60,18 @@ def write_orders(prefix, depths, moments = mkct.BARY_MOMENTS, degree = None,
             try:
                 t, C = mkct.load_and_solve_bary(params, prefix, case, "matrix",
                                                 mkct.TF * T, T, mkct.DT, moments,
-                                                int(depth), degree)
+                                                int(depth))
             except Exception as exc:
                 print(f"[bary] {prefix} {case} N={depth}: {type(exc).__name__}",
                       flush = True)
                 continue
             series[f"{case}:N{int(depth)}"] = (t, C)
         print(f"[bary] {prefix} {case}: {len(depths)} depths", flush = True)
-    name = ("corrmat_bary_fixedL.npz" if degree is not None
-            else "corrmat_bary_orders.npz")
+    name = "corrmat_bary_orders.npz"
     save_group(series, "./output/data/" + prefix, name,
                identifier = r"$\mathcal{C}(t)$",
                branch = mkct.BASIS, component = mkct.BASIS, compress = True)
     print(f"[bary] {prefix}: {name} {len(series)} series "
-          f"({', '.join(wanted)})", flush = True)
-
-
-def write_degrees(prefix, degrees, moments = mkct.BARY_MOMENTS, cases = None):
-    """Cache the matrix at several degrees for every case: ``<case>:L<degree>``.
-
-    The moment set is the full archive -- the information is held fixed and only the
-    model size varies -- so this is the figure that shows the degree ladder has an
-    optimum rather than a monotone trend.
-    """
-    params = load_config(prefix)
-    T = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
-    wanted = list(cases) if cases else cases_with_moments(prefix, moments)
-    series = {}
-    for case in wanted:
-        for degree in degrees:
-            try:
-                t, C = mkct.load_and_solve_bary(params, prefix, case, "matrix",
-                                                mkct.TF * T, T, mkct.DT, moments,
-                                                None, int(degree))
-            except Exception as exc:
-                print(f"[bary] {prefix} {case} L={degree}: {type(exc).__name__}",
-                      flush = True)
-                continue
-            series[f"{case}:L{int(degree)}"] = (t, C)
-        print(f"[bary] {prefix} {case}: {len(degrees)} degrees", flush = True)
-    save_group(series, "./output/data/" + prefix, "corrmat_bary_degrees.npz",
-               identifier = r"$\mathcal{C}(t)$",
-               branch = mkct.BASIS, component = mkct.BASIS, compress = True)
-    print(f"[bary] {prefix}: corrmat_bary_degrees.npz {len(series)} series "
           f"({', '.join(wanted)})", flush = True)
 
 
@@ -137,24 +101,14 @@ if __name__ == "__main__":
                            "(default: the whole archive)")
     ap.add_argument("-depths", nargs = "+", type = int, default = None,
                     help = "cache the matrix at these depths instead, as "
-                           "corrmat_bary_orders.npz (for FIG9)")
-    ap.add_argument("-fixed-l", type = int, default = None,
-                    help = "with -depths: hold the denominator at this degree "
-                           "and cache corrmat_bary_fixedL.npz")
+                           "corrmat_bary_orders.npz (for FIG6)")
     ap.add_argument("-case", nargs = "+", default = None,
                     help = "cases to cache (default: every case the archive holds)")
-    ap.add_argument("-degrees", nargs = "+", type = int, default = None,
-                    help = "cache the matrix at these denominator degrees at the "
-                           "full moment set, as corrmat_bary_degrees.npz (for FIG10)")
     args = ap.parse_args()
     if args.depths:
-        for prefix in (args.prefix or ["A-base_line", "C-fast_bath"]):
+        for prefix in (args.prefix or ["A-base_line"]):
             write_orders(prefix, args.depths, moments = args.moments,
-                         degree = args.fixed_l, cases = args.case)
-    elif args.degrees:
-        for prefix in (args.prefix or ["A-base_line", "C-fast_bath"]):
-            write_degrees(prefix, args.degrees, moments = args.moments,
-                          cases = args.case)
+                         cases = args.case)
     else:
         main(prefixes = args.prefix, moments = args.moments, nmax = args.nmax)
 

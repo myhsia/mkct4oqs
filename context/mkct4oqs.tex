@@ -11,9 +11,9 @@
 \captionsetup{justification = Justified, singlelinecheck = off, labelsep = period}
 \hypersetup{hidelinks, colorlinks, citecolor = blue, linkcolor = blue}
 \newcommand \legendbar [1]{%
-  \includegraphics[width = \linewidth, page = 1]{mkct@#1.pdf}}
+  \includegraphics[width = \linewidth, page = 1]{target-pade@#1.pdf}}
 \newcommand \benchfig [1]{%
-  \includegraphics[width = \linewidth, page = 2]{mkct@#1.pdf}}
+  \includegraphics[width = \linewidth, page = 2]{target-pade@#1.pdf}}
 \newcommand \comparepage [2]{%
   \includegraphics[width = \linewidth, page = #1]{compare@#2.pdf}}
 \makeatletter
@@ -889,18 +889,19 @@ error\cite{golub2013matrix,higham2002accuracy} of its basis correlation matrix,
 the Frobenius norm taken over the sixteen elements of
 $\mathcal C_{ij}(t)$ of Eq.~\eqref{eq:Cij} and over the displayed window; the
 scan reports $E$ as a percentage. The displayed orders are taken from this scan:
-the order $[2/5]$ deviates from the reference, with $[2/4]$ and $[2/3]$
-deviating progressively more, whereas the scan's most accurate pair, starred in
-the error matrix beside the curves, reproduces the reference.
+the pair $[3/20]$ deviates from the reference, $[3/14]$ less, and the scan's
+most accurate pair $[7/11]$, starred in the error matrix beside the grid,
+reproduces it.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width = \linewidth, page = 1]{pade@A-base_line.pdf}\\
   \includegraphics[width = \linewidth, page = 2]{pade@A-base_line.pdf}
   \caption{Convergence of the reference-scenario dynamics with respect to the
-    Pad\'e order: the auto- and cross-correlation functions (left) for three
-    scan-selected orders, the accuracy improving with increasing order,
-    compared with the HEOM reference (black).
+    Pad\'e order: the basis correlation matrix $\mathcal C_{ij}(t)$ (left) for
+    three scan-selected orders, the real part solid and the imaginary part faded,
+    the accuracy improving as the order approaches the scan's best; the HEOM
+    reference is dashed black.
     On the right, the relative error of Eq.~\eqref{eq:pade_error} over the
     admissible $(m,n)$ grid, with the best pair starred and the selected pairs
     boxed. The parameters are those of the reference scenario of Fig.~\zref{fig:A}.}
@@ -938,11 +939,11 @@ equilibrium polarization.
   \comparepage{4}{A-base_line}\\
   \comparepage{2}{A-base_line}
   \caption{Reference scenario. The top and bottom panels show the quantum-bath
-    and classical-bath groups, each with MKCT (solid) and FSSH (dashed) for the
+    and classical-bath groups, each with Pad\'e (solid) and FSSH (dashed) for the
     harmonic and anharmonic cases; the HEOM reference (black) is shown for the
     quantum bath. Left: populations; right: auto- and cross-correlation
     functions. The parameters are $\epsilon = 1$, $\Delta = 1$, $\lambda = 0.4$,
-    $\omega_C = 4$, $\beta = 0.6$, and $a' = 0.4$; the MKCT Pad\'e order is
+    $\omega_C = 4$, $\beta = 0.6$, and $a' = 0.4$; the Pad\'e order is
     $[9/14]$.}
   \zlabel{fig:A}
 \end{figure}
@@ -989,8 +990,8 @@ coupling, and is instead obtained from the extended DEOM
 \begin{figure}[htbp]
   \centering
   \legendbar{G-linear_quad}\\
-  \includegraphics[width = \linewidth, page = 2]{mkct@G-linear_quad.pdf}\\
-  \includegraphics[width = \linewidth, page = 3]{mkct@G-linear_quad.pdf}
+  \includegraphics[width = \linewidth, page = 2]{target-pade@G-linear_quad.pdf}\\
+  \includegraphics[width = \linewidth, page = 3]{target-pade@G-linear_quad.pdf}
   \caption{The quadratic spin-boson model of Eq.~\eqref{eq:qsbm}
     (Pad\'e order $[3/9]$). All other parameters are those of the reference
     scenario of Fig.~\zref{fig:A}. The two populations do not cross within the

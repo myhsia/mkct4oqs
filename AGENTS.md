@@ -68,12 +68,11 @@ scripts in `./source`:
   same run list, case styles and archive writing), writing `output/data/<prefix>/corrmat_bary.npz`
   in the grouped schema so `FIG0`/`FIG4`/`FIG3` pick it up once `bary` is in `corrmat.METHODS`.
   `-depths N1 N2 ...` caches the matrix at those depths as `corrmat_bary_orders.npz`
-  (one `(t, C)` under `<case>:N<depth>`, the `corr_<method>_orders.npz` convention) for `FIG8`,
+  (one `(t, C)` under `<case>:N<depth>`, the `corr_<method>_orders.npz` convention) for `FIG6`,
   without touching the production archive.  The degree ladder is not cached as a matrix at all:
   its numbers are in `bary_scan.{json,md}`, and the figure it once fed was retired.  `-degree L`
   pins the denominator instead of the rule `L = N - 11`, which is how a degree scan's best value
-  reaches the production archive; `-nmax` is the depth knob and `-moments symbolic` is needed for
-  `CF-verification`, whose archive
+  reaches the production archive; `-nmax` is the depth knob and `-moments symbolic` is needed for  `CF-verification`, whose archive
   ships only `qhm` in the symbolic engine (`bary.py` filters the run list through
   `mkct.cases_present`, or it raises `KeyError` on the second case).  Measured read back from the
   archives at the production `dt = 1e-3`: `A-base_line` 0.951 %, `C-fast_bath` 1.317 %,
@@ -97,7 +96,7 @@ scripts in `./source`:
   (the written `corrmat_bary.npz`: existence, `C(0) = I`, both HEOM errors; local, since it needs
   `output/data`).
 - `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
-  `library/corrmat_page.py`, shared with `FIG8`): reads
+  `library/corrmat_page.py`, shared with `FIG6`): reads
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
   archive written by the surface-hopping driver) and draws the 4x4 grid of `C_ij(t)` elements,
   real (blue) and imaginary (red), one page per case, as
@@ -193,7 +192,7 @@ scripts in `./source`:
   reference.  The solved curves are not archived: every curve a figure or a comparison draws is
   rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
   be a second source of truth that nothing reads.
-- `FIG8@bary_conv.py` — **the barycentric convergence page**: `output/figures/bary@<prefix>.pdf`,
+- `FIG6@bary_conv.py` — **the barycentric convergence page**: `output/figures/bary@<prefix>.pdf`,
   page 1 the 16:1 legend bar and page 2 the 16:9 body, the 4x4 basis-correlation grid of the
   quantum-harmonic case at three moment depths (left, the HEOM matrix dashed underneath) beside the
   error against the moments consumed (right, log axis).  It is the barycentric counterpart of
@@ -317,7 +316,7 @@ Library in `./source/library`:
   for the single-method case and one colour per series otherwise, the reference dashed black, and
   `parts = ("re",)` / `("im",)` for the split pages.  `convergence(case, series, tf, right, ...)`
   is the same grid beside a right-hand panel, which is what the two convergence pages (`FIG2`,
-  `FIG8`) draw.  `FIG0` (one method) and `FIG8` (one curve per depth) both import it; the `FIG0`
+  `FIG6`) draw.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
   render was verified pixel-identical across all four pages after the panel split.
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
@@ -698,7 +697,7 @@ python FIG0@corrmat.py -prefix A-base_line           # -> corrmat-bary@A-base_li
 python FIG4@robustness.py -prefix A-base_line        # -> target-bary@A-base_line.pdf (pop/cohe/corr)
 python bary_scan.py                                  # -> bary_scan.{json,md} (both ladders)
 python bary.py -depths 20 22 25 -prefix A-base_line  # -> corrmat_bary_orders.npz (per depth)
-python FIG8@bary_conv.py                             # -> bary@A-base_line.pdf (grid + error)
+python FIG6@bary_conv.py                             # -> bary@A-base_line.pdf (grid + error)
 python bary.py -prefix A-base_line                   # -> corrmat_bary.npz (all moments)
 python bary.py -prefix A-base_line -nmax 18          # the single knob
 python FIG0@corrmat.py                            # -> corrmat-bary@A-base_line.pdf
