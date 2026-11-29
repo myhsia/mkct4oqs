@@ -1,44 +1,54 @@
 # %%
+"""The Pade convergence page: ``pade@A-base_line.pdf``.
+
+One figure per method in this repository, and this is the Pade one.  Page 1 is the
+16:1 legend bar, page 2 the 16:9 body: the 4x4 basis-correlation grid of the
+quantum-harmonic case at the orders taken from the order scan (left, the HEOM
+matrix dashed underneath) beside the scan's own error matrix (right, with the
+selected orders boxed).
+
+The orders come from ``output/pade_scan_results.json``: the explicit ``PICKS``
+list or, when it is ``None``, the best-ranked pair plus two others spanning the
+bounded error range, so the displayed orders are neither hand-picked nor ordered
+by moment count.  The curves are solved in memory for this figure and are not
+archived: every plotted curve elsewhere is rebuilt from a ``corrmat_*`` archive
+by ``library/corrmat.py``, so a per-order copy here would be a second source of
+truth that nothing reads.
+"""
+# %%
 import json
+import os
+import sys
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
 from matplotlib import patheffects
-import os, sys, argparse
-sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
-from corrmat import observables
-from fsutils import (load_config, load_moments, moments_filename,
-                     load_group, ensure_dir)
-from pltools import GridPlt, parse_xlims
-from matplotlib.ticker import FuncFormatter
+
+from corrmat_page import convergence
+from fsutils import (ensure_dir, load_config, load_group, load_moments,
+                     moments_filename)
 from mkct_pade.mkct_solver import MKCT_solver
+from pltools import GridPlt, parse_xlims
 
-
-# Padé-convergence figure for the reference scenario (quantum harmonic case).
-# The displayed orders come from the Padé-order scan (``pade_scan.py``): the
-# explicit ``PICKS`` below or, when ``PICKS`` is None, the best-ranked pair plus
-# two others spanning the bounded error range.  ``pade@<prefix>.pdf`` has page 1
-# the 16:1 legend bar and page 2 the 16:9 body: the auto-/cross-correlation Re/Im
-# grid beside the reference-scenario error matrix with the selected orders
-# marked.  The curves are solved in memory for this figure and are not archived:
-# every plotted curve elsewhere is rebuilt from a ``corrmat_*`` archive by
-# ``library/corrmat.py``, so a per-order copy here would be a second source of
-# truth that nothing reads.
-PREFIX    = "A-base_line"
-CASE      = "qhm"
+PREFIX = "A-base_line"
+CASE = "qhm"
 SCAN_JSON = "./output/pade_scan_results.json"
-# Explicit Padé orders to display (set to None to use the scan rule below).
-PICKS     = [(2, 5), (2, 4), (2, 3)]
-CAP       = 100.0                   # keep pairs within 100x the best error
-# Colours assigned by accuracy, from most to least accurate.
-COLORS    = ["C2", "C3", "C0", "C4"]
-HEOM_LABEL = r"\ttfamily HEOM"      # legend label for the reference
+#: Explicit Pade orders to display; None uses the scan rule below.
+PICKS = None
+#: Keep pairs within this factor of the best error when picking automatically.
+CAP = 10.0
+#: Colours assigned by accuracy, from most to least accurate.
+COLORS = ["C2", "C3", "C0", "C4"]
+HEOM_LABEL = r"\ttfamily HEOM"
 
 
-def label(m, n):
-    return rf"\ttfamily [{m}/{n}]"
+def order_label(m, n):
+    return rf"\ttfamily $[{m}/{n}]$"
 
 
 def load_scan(prefix = PREFIX, path = SCAN_JSON):
@@ -49,200 +59,123 @@ def load_scan(prefix = PREFIX, path = SCAN_JSON):
 
 
 def select_orders(rows):
-    """Best-ranked pair plus two others spanning the bounded error range.
-
-    Returns ``[(m, n, mean_error_percent), ...]`` from most to least accurate:
-    the smallest-error pair, and the median and worst pairs among those within
-    ``CAP`` times the best error (the divergent tail is excluded).
-    """
+    """Best-ranked pair plus two others spanning the bounded error range."""
     rows = sorted(rows, key = lambda r: r["E"])
     bounded = [r for r in rows if r["E"] <= CAP * rows[0]["E"]]
     idx = sorted({0, len(bounded) // 2, len(bounded) - 1})
-    return [(bounded[i]["m"], bounded[i]["n"],
-             bounded[i]["E"]) for i in idx]
+    return [(bounded[i]["m"], bounded[i]["n"], bounded[i]["E"]) for i in idx]
 
 
 def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
-    """Solve the GQME at each selected Padé order and return the curves."""
-    picks        = picks or select_orders(load_scan(prefix))
-    params       = load_config(prefix)
-    rescale      = params["scale"]
-    xlims        = parse_xlims(params["xlims_calc"], reorder = True)
-    moments      = load_moments("./output/data/" + prefix + "/" +
-                                moments_filename(method, "matrix"))[case]
-    solver       = MKCT_solver.init(moments, rescale = rescale)
-    series       = []
+    """Solve the GQME at each selected Pade order and return the matrices."""
+    picks = picks or select_orders(load_scan(prefix))
+    params = load_config(prefix)
+    rescale = params["scale"]
+    xlims = parse_xlims(params["xlims_calc"], reorder = True)
+    moments = load_moments("./output/data/" + prefix + "/" +
+                           moments_filename(method, "matrix"))[case]
+    solver = MKCT_solver.init(moments, rescale = rescale)
+    series = []
     for m, n, err in picks:
-        t, Ct = solver.solve_pade(
-            tf           = 20 * xlims[0][1],
-            tfout        = xlims[0][1],
-            dt           = 0.01,
+        t, corr = solver.solve_pade(
+            tf = 20 * xlims[0][1],
+            tfout = xlims[0][1],
+            dt = 0.01,
             kernel_order = 1,
-            pade_order   = (m, n),
-            conv_domain  = 'time',
-            pade_backend = 'scipy',
-            rtol         = 1e-8
-        )
-        # Auto correlation (normalised at t = 0) and cross correlation
-        obs   = observables(Ct)
-        C_mu, C_x = obs["corr"], obs["xorr"]
-        series.append((label(m, n), t, C_mu, C_x))
-        print(f"selected ([{m}/{n}]): relative error {err:.4f}%",
-              flush = True)
+            pade_order = (m, n),
+            conv_domain = "time",
+            pade_backend = "scipy",
+            rtol = 1e-8)
+        series.append((order_label(m, n), t, corr))
+        print(f"selected ([{m}/{n}]): relative error {err:.4f}%", flush = True)
     return xlims, series
 
 
 def plot(prefix, xlims, series, picks, rows, pdf_path):
-    """Two-page figure: the legend bar, then the auto-/cross-correlation Re/Im
-    grid (left) beside the reference-scenario error matrix and its colour bar
-    (right, square on top with the colour map beneath)."""
+    """Two pages: the legend bar, then the grid beside the scan's error matrix."""
     d = "./output/data/" + prefix + "/"
-    th, Ch   = load_group(d + "corrmat_heom.npz")[0]["qhm"]
-    obs      = observables(Ch)
-    Cmuh, Cxh = obs["corr"], obs["xorr"]
-    # HEOM first so it is drawn underneath, then the coloured Padé orders.
-    results = {HEOM_LABEL: (th, Cmuh, Cxh)}
-    styles  = {HEOM_LABEL: ("k", "-", 1.2, 1.0)}
-    for (lbl, t, cm, cx), color in zip(series, COLORS):
-        results[lbl] = (t, cm, cx)
-        styles[lbl]  = (color, "-", 1.5, 0.6)
-    labels = list(results)
+    t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0][CASE]
+    drawn = [(t, C, color, "-", label)
+             for (label, t, C), color in zip(series, COLORS)]
 
-    def lines(q):
-        return [(results[lbl][0], results[lbl][q], *styles[lbl],
-                 [-1, 1, 2], lbl) for lbl in labels]
-
-    (x_min, x_max), x_step = xlims
-    xticks = np.arange(x_min, x_max + (x_max - x_min) / x_step,
-                       (x_max - x_min) / x_step)
-
-    ensure_dir("./output/figures")
-    with PdfPages(pdf_path) as pdf:
-        fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
-        # The same gridspec as the combined (population + 2x2) body, so every
-        # grid column and gap matches the other PDFs; the error matrix takes
-        # the third column (square above, colour bar beneath).
-        gs = fig.add_gridspec(2, 3, width_ratios = [1, 1, 1], wspace = 0.1,
-                              hspace = 0.1, left = 0.08, right = 0.92,
-                              top = 0.96, bottom = 0.12)
-        axs = np.empty((2, 2), dtype = object)
-        for r in range(2):
-            for c in range(2):
-                kw = {}
-                if c > 0:
-                    kw['sharey'] = axs[r, 0]
-                if r > 0:
-                    kw['sharex'] = axs[0, c]
-                axs[r, c] = fig.add_subplot(gs[r, c], **kw)
-        biylabel = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$",
-                    r"$\expval*{\sigma_x(t) \sigma_y(0)}$"]
-        badges = GridPlt._reimgrid_panels(
-            axs, biylabel, [lines(1), lines(2)], x_min, x_max, xticks)
-        for col in range(2):
-            axs[0, col].xaxis.set_tick_params(labelbottom = False,
-                                              bottom = False)
-        # Mirror the combined-page convention: the y-ticks (only +-1) and the
-        # y-label hug the outer (left) edge, leaving the inner column bare.
-        for row in range(2):
-            axl = axs[row, 0]
-            axl.set_yticks([-1, 1])
-            axl.yaxis.set_major_formatter(
-                FuncFormatter(lambda v, _: f"${v:+g}$"))
-            axl.set_ylabel(biylabel[row], rotation = 90, labelpad = 15)
-            axl.yaxis.set_label_position("left")
-            axs[row, 1].set_ylabel("")
-            GridPlt._pin_ylabel(axl, "left")
-        GridPlt._align_corner_badges(fig, badges)
-        # Right: the error matrix fills the third column (rectangular, not
-        # forced square), with a thin colour bar across the bottom.
-        gs_r = gs[:, 2].subgridspec(2, 1, height_ratios = [40, 1], hspace = 0.05)
-        ax_h = fig.add_subplot(gs_r[0])
-        for sp in ax_h.spines.values():
-            sp.set_zorder(10)
-        cax  = fig.add_subplot(gs_r[1])
+    def right(ax):
         vmin, vmax = GridPlt.log_range(rows)
-        # The scan saturates (pure colormap-top) beyond keep_m; crop those
-        # columns (plus two) so the colour scale resolves the informative region.
+        # The scan saturates beyond keep_m; crop those columns (plus two) so the
+        # colour scale resolves the informative region.
         sat = 10.0 ** vmax
         keep_m = max(r["m"] for r in rows
-                     if np.isfinite(r["E"])
-                     and r["E"] <= sat)
-        pcm = GridPlt.matrix_panel(ax_h, rows, vmin, vmax,
-                                   xmax = keep_m + 3.5)
-        ax_h.set_aspect("equal")
-        ax_h.set_anchor("N")
-        # Mark each selected order with a cell-sized rectangle in the matching
-        # legend colour (circles would distort in the stretched grid), framed by
-        # a white halo on both sides (inside and outside) for emphasis.  Insets
-        # by half the white halo width so the outer edge stays inside the cell.
+                     if np.isfinite(r["E"]) and r["E"] <= sat)
+        pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = keep_m + 3.5)
+        ax.set_aspect("equal")
+        ax.set_anchor("N")
+        # Each selected order gets a cell-sized rectangle in its curve colour,
+        # framed by a white halo so it reads on top of the colour map.
         lw, gap = 1.0, 0.5
         ww = lw + 2.0 * gap
+        fig = ax.figure
         fig.canvas.draw()
-        p0  = ax_h.transData.transform((0.0, 0.0))
-        sxp = ax_h.transData.transform((1.0, 0.0))[0] - p0[0]
-        syp = ax_h.transData.transform((0.0, 1.0))[1] - p0[1]
-        hp  = 0.5 * ww * fig.dpi / 72.0
+        p0 = ax.transData.transform((0.0, 0.0))
+        sxp = ax.transData.transform((1.0, 0.0))[0] - p0[0]
+        syp = ax.transData.transform((0.0, 1.0))[1] - p0[1]
+        hp = 0.5 * ww * fig.dpi / 72.0
         dx, dy = hp / abs(sxp), hp / abs(syp)
         for (m, n, _), color in zip(picks, COLORS):
             rect = Rectangle((m - 0.5 + dx, n - 0.5 + dy),
                              1.0 - 2 * dx, 1.0 - 2 * dy, fill = False,
                              edgecolor = color, lw = lw, zorder = 2)
-            rect.set_path_effects([patheffects.withStroke(linewidth = ww,
-                                                          foreground = "white")])
-            ax_h.add_patch(rect)
-        ax_h.yaxis.tick_right()
-        ax_h.tick_params(labelsize = 13)
-        ax_h.set_xlabel("$m$")
-        ax_h.set_ylabel("$n$", rotation = 270)
-        ax_h.yaxis.set_label_position("right")
-        GridPlt._pin_ylabel(ax_h, "right")
-        GridPlt._pin_xlabel(ax_h, "bottom")
-        # Fit the colour bar to the heat width and let its thickness fill the
-        # vertical residue below the top-aligned heat.
-        fig.canvas.draw()
-        col  = cax.get_subplotspec().get_position(fig)
-        ph   = ax_h.get_position()
-        inv  = fig.transFigure.inverted()
-        # Start the bar one grid-row-gap below the heat's bottom tick labels.
-        grid_gap   = axs[0, 0].get_position().y0 - axs[1, 0].get_position().y1
-        labs       = [l.get_window_extent() for l in ax_h.get_xticklabels()
-                      if l.get_text()]
-        labs.append(ax_h.xaxis.get_label().get_window_extent())
-        lab_bottom = min(inv.transform((0.0, b.y0))[1] for b in labs)
-        top = lab_bottom - grid_gap
-        cax.set_position([ph.x0, col.y0, ph.width, max(top - col.y0, 0.02)])
-        cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
-        cb.set_label(r"$\lg$ error (\%)", fontsize = 15)
-        cax.tick_params(labelsize = 13)
-        # Legend bar page, then the body ("Time" under the correlation grid)
-        handles, hlabels = axs[0, 0].get_legend_handles_labels()
-        GridPlt._legend_bar(handles, hlabels, axs[0, 0].get_position().x0,
-                            cax.get_position().x1, pdf)
-        xc = 0.5 * (axs[0, 0].get_position().x0
-                    + axs[0, 1].get_position().x1)
-        fig.supxlabel("Time", x = xc, y = 0)
+            rect.set_path_effects(
+                [patheffects.withStroke(linewidth = ww, foreground = "white")])
+            ax.add_patch(rect)
+        ax.yaxis.tick_right()
+        ax.tick_params(labelsize = 12)
+        ax.set_xlabel("$m$")
+        ax.set_ylabel("$n$", rotation = 270)
+        ax.yaxis.set_label_position("right")
+        GridPlt._pin_ylabel(ax, "right")
+        GridPlt._pin_xlabel(ax, "bottom")
+        cb = fig.colorbar(pcm, ax = ax, orientation = "horizontal",
+                          fraction = 0.055, pad = 0.12)
+        cb.set_label(r"$\lg$ error (\%)", fontsize = 12)
+        cb.ax.tick_params(labelsize = 11)
+
+    fig, handles, labels = convergence(
+        CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref),
+        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True)
+    ensure_dir("./output/figures")
+    with PdfPages(pdf_path) as pdf:
+        GridPlt._legend_bar(handles, labels,
+                            *GridPlt._legend_xy(fig.axes), pdf)
         pdf.savefig(fig)
-        plt.close(fig)
+    plt.close(fig)
+    print("wrote " + pdf_path)
 
 
-def main(prefix = PREFIX, case = CASE, method = "block_sp"):
+def main(prefix = PREFIX, case = CASE, method = "block_sp", picks = None):
     rows = load_scan(prefix)
-    if PICKS is None:
-        picks = select_orders(rows)
-    else:
-        err = {(r["m"], r["n"]): r["E"] for r in rows}
-        picks = [(m, n, err[(m, n)]) for m, n in PICKS]
-    xlims, series = compute(prefix, case, picks, method)
-    plot(prefix, xlims, series, picks, rows,
+    if picks is None and PICKS is not None:
+        picks = PICKS
+    errors = {(r["m"], r["n"]): r["E"] for r in rows}
+    selected = ([(m, n, errors[(m, n)]) for m, n in picks] if picks
+                else select_orders(rows))
+    xlims, series = compute(prefix, case, selected, method)
+    plot(prefix, xlims, series, selected, rows,
          "./output/figures/pade@" + prefix + ".pdf")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description = "Pade-convergence figure.")
+    import argparse
+    ap = argparse.ArgumentParser(description = "Pade convergence figure.")
+    ap.add_argument("-prefix", default = PREFIX,
+                    help = "config to draw (default: %(default)s)")
     ap.add_argument("-method", type = str, default = "block_sp",
                     choices = ["symbolic", "block_sp"],
                     help = "moment engine to read (default: %(default)s)")
+    ap.add_argument("-picks", type = int, nargs = "+", default = None,
+                    help = "explicit orders as m n m n ... "
+                           "(default: the scan rule)")
     args = ap.parse_args()
-    main(method = args.method)
+    pairs = (list(zip(args.picks[::2], args.picks[1::2]))
+             if args.picks else None)
+    main(prefix = args.prefix, method = args.method, picks = pairs)
 
 # %%

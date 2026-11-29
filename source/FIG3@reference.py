@@ -36,7 +36,7 @@ CASE_STYLE = {
     "cah":  ("C2", 1.8, 0.5),
     "heom": ("k",  1.2, 1.0),
 }
-METHOD_LS = {"mkct": "-", "bary": (0, (4, 1)), "fssh": "--", "heom": "-"}
+METHOD_LS = {"pade": "-", "bary": (0, (4, 1)), "fssh": "--", "heom": "-"}
 # The surface-hopping matrices of this repository's reference scenario live in
 # the sibling ``sh4oqs`` checkout (no links in ``output/data``).
 SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
@@ -46,25 +46,19 @@ SH_DATA = os.environ.get("SH_REF_DATA", "../../sh4oqs/source/output/data")
 # standard HEOM; the quadratic K panel legend is built by ``FIG4@robustness.py``.)
 COMPARE_GROUPS = [
     ("quantum",   [("heom", "qhm"),
-                   ("mkct", "qhm"), ("mkct", "qah"),
+                   ("pade", "qhm"), ("pade", "qah"),
                    ("fssh", "qhm"), ("fssh", "qah")]),
-    ("classical", [("mkct", "chm"), ("mkct", "cah"),
+    ("classical", [("pade", "chm"), ("pade", "cah"),
                    ("fssh", "chm"), ("fssh", "cah")]),
 ]
-# Legend entries per family: (colour, linestyle, label).
-LEGEND_QUANTUM = [
-    ("C3", "-",  "QHM (MKCT)"),
-    ("C0", "-",  "QAH (MKCT)"),
-    ("C3", "--", "QHM (FSSH)"),
-    ("C0", "--", "QAH (FSSH)"),
-    ("k",  "-",  "HEOM"),
-]
-LEGEND_CLASSICAL = [
-    ("C4", "-",  "CHM (MKCT)"),
-    ("C2", "-",  "CAH (MKCT)"),
-    ("C4", "--", "CHM (FSSH)"),
-    ("C2", "--", "CAH (FSSH)"),
-]
+# The legend names the *case*, never the method: the colour is the case and the
+# linestyle the method, and the caption states that key once.  Building the bar
+# from the series that are drawn keeps it true by construction, so there is no
+# static list to fall out of step with the data.
+CASE_COLOR = {"qhm": "C3", "qah": "C0", "chm": "C4", "cah": "C2",
+              "heom": "k"}
+CASE_LABEL = {"qhm": "QHM", "qah": "QAH", "chm": "CHM", "cah": "CAH",
+              "heom": "HEOM"}
 # Left/right margins of the bodies, matched by the standalone legend bars.
 X0, X1 = 0.08, 0.92
 RUNLIST = ["A-base_line"]
@@ -72,7 +66,7 @@ RUNLIST = ["A-base_line"]
 
 def _suffix(method: str, case: str) -> str:
     """npz suffix for one ``(method, case)`` pair."""
-    if method == "mkct":
+    if method == "pade":
         return case
     if method == "fssh":
         return "fssh_" + case
@@ -111,11 +105,11 @@ def _load_case(d: str, method: str, case: str) -> dict:
 MKCT_QUANTITIES = ("pop", "cohe+", "cohe-", "corr", "xorr")
 
 
-def _load_method(d: str, method: str = "mkct") -> dict:
+def _load_method(d: str, method: str = "pade") -> dict:
     """Rebuild a matrix method's observables from ``corrmat_<method>.npz``.
 
     Returns ``{case: {quantity: (t, y)}}`` with each case's own ``t``.  The
-    matrix methods (``mkct``, ``bary``) share the archive layout.
+    matrix methods (``pade``, ``bary``) share the archive layout.
     """
     out = {}
     path = d + f"corrmat_{method}.npz"
@@ -134,7 +128,7 @@ def _load_method(d: str, method: str = "mkct") -> dict:
 
 def _has(d: str, method: str, case: str, loaded: dict) -> bool:
     """Whether one ``(method, case)`` pair carries its five observables."""
-    if method in ("mkct", "bary"):
+    if method in ("pade", "bary"):
         return all(q in loaded[method].get(case, {}) for q in MKCT_QUANTITIES)
     if method == "heom":
         return bool(load_corrmat(d, "heom"))
@@ -143,17 +137,17 @@ def _has(d: str, method: str, case: str, loaded: dict) -> bool:
             or case in load_corrmat(os.path.join(SH_DATA, prefix), method))
 
 
-def _autocorr(mkct: dict, case: str):
-    """``(t, C)`` of a case's MKCT autocorrelation, if present."""
-    return mkct.get(case, {}).get("corr")
+def _autocorr(pade: dict, case: str):
+    """``(t, C)`` of a case's Pade autocorrelation, if present."""
+    return pade.get(case, {}).get("corr")
 
 
 def main(prefix: str = "A-base_line"):
     """Write ``compare@<prefix>.pdf`` (see the module docstring for the pages)."""
     d = "./output/data/" + prefix + "/"
     loaded   = {m: _load_method(d, m)
-                for m in ("mkct", "bary")}
-    mkct     = loaded["mkct"]
+                for m in ("pade", "bary")}
+    pade     = loaded["pade"]
     # Draw the methods a directory actually holds: a group keeps only its
     # available (method, case) pairs, so adding a method to COMPARE_GROUPS does
     # not degrade the figure while its archive is absent.
@@ -168,16 +162,16 @@ def main(prefix: str = "A-base_line"):
     pop_xlims, cor_xlims = parse_xlims_plot(params)
     ensure_dir("./output/figures")
     if not entries:
-        # No full comparison: a scalar-only prefix carries just the MKCT
-        # autocorrelation (``corr_mkct.npz``) for the four cases.
+        # No full comparison: a scalar-only prefix carries just the Pade
+        # autocorrelation (``corr_pade.npz``) for the four cases.
         lines = []
         for case in ("qhm", "qah", "chm", "cah"):
-            got = _autocorr(mkct, case)
+            got = _autocorr(pade, case)
             if got is None:
                 continue
             t, C = got
             color, lw, alpha = CASE_STYLE[case]
-            lines.append((t, C, color, METHOD_LS["mkct"], lw, alpha,
+            lines.append((t, C, color, METHOD_LS["pade"], lw, alpha,
                           [-1, 1, 2], r"\ttfamily " + case.upper()))
         if lines:
             with PdfPages("./output/figures/compare@" + prefix + ".pdf") as pdf:
@@ -191,23 +185,31 @@ def main(prefix: str = "A-base_line"):
         return
     results = {}
     for m, c in entries:
-        if m in ("mkct", "bary"):
+        if m in ("pade", "bary"):
             results[(m, c)] = dict(loaded[m][c])
         else:
             results[(m, c)] = _load_case(d, m, c)
     _draw(prefix, d, cor_xlims, results, groups, pop_xlims)
 
 
-def _filter_legend(entries, methods):
-    """Keep the legend rows of the methods that are present in the figure."""
-    out = []
-    for color, ls, label in entries:
-        if "(" in label:
-            token = label.rsplit("(", 1)[1].rstrip(")").lower().replace("-", "_")
-            if token not in methods:
-                continue
-        out.append((color, ls, label))
-    return out
+def _case_legend(grp):
+    """One bar row per case drawn in a family, colour = case, reference last.
+
+    The method is not in the label: colour carries the case and linestyle the
+    method, and the caption states that key once.  Deriving the rows from the
+    drawn ``(method, case)`` pairs is what keeps the bar honest -- a static list
+    with a parenthesised method token (the retired ``_filter_legend``) had to be
+    parsed back out, and stopped working the moment the label named only the case.
+    """
+    seen = []
+    for method, case in grp:
+        if method != "heom" and case not in seen:
+            seen.append(case)
+    rows = [(CASE_COLOR[c], "-", CASE_LABEL[c]) for c in seen]
+    if any(method == "heom" for method, _ in grp):
+        # The reference is a method, not a case: it gets the black row, last.
+        rows.append(("k", "-", "HEOM"))
+    return rows
 
 
 def _bar(entries):
@@ -279,10 +281,10 @@ def _draw(prefix: str, d: str, xlims, results: dict, groups: list,
         # Pages 1-2: the two family legends, each on its own 16:1 strip.
         legend_kw = {'handlelength': 0.9, 'handletextpad': 0.3,
                      'columnspacing': 1.0, 'fontsize': 14}
-        methods = {m for _, es in groups for m, _ in es}
-        GridPlt._legend_bar(*_bar(_filter_legend(LEGEND_QUANTUM, methods)),
+        bars = {name: _case_legend(grp) for name, grp in groups}
+        GridPlt._legend_bar(*_bar(bars.get("quantum", [])),
                             X0, X1, pdf, legend_kwargs = legend_kw)
-        GridPlt._legend_bar(*_bar(_filter_legend(LEGEND_CLASSICAL, methods)),
+        GridPlt._legend_bar(*_bar(bars.get("classical", [])),
                             X0, X1, pdf, legend_kwargs = legend_kw)
         # Pages 3-4: the two bodies (their legends stand alone above).
         for _, grp in groups:

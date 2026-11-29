@@ -25,6 +25,7 @@ Run from ``./source`` with the ``mkct`` environment active:
 # %%
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -43,6 +44,7 @@ from mkct_pade.mkct_solver import MKCT_solver
 import mre as core
 
 JSON = "./output/bary_scan.json"
+MD = "./output/bary_scan.md"
 RUNLIST = ("A-base_line", "C-fast_bath", "CF-verification")
 #: The orders whose curves the figure draws: below, at, and above the optimum.
 CURVE_ORDERS = (13, 14, 18)
@@ -180,18 +182,99 @@ def scan_prefix(prefix):
     return rows, depth, curves, reference
 
 
+def write_markdown(out, path = MD):
+    """The human summary, generated from the JSON (never hand-edited).
+
+    Two tables per config: the **degree** ladder at the full moment set, where the
+    error has an interior optimum -- the "V" -- and the **depth** ladder, where the
+    degree follows the rule.  The minimum of each is starred, the production
+    archive's own error is quoted beside them, and the best pair is named, so the
+    reader can take a number from here and plot it without rerunning anything.
+    """
+    lines = [
+        "# Barycentric denominator: the degree and depth ladders", "",
+        "Error is the global relative Frobenius error of the basis correlation",
+        "matrix against HEOM, in percent, over each config's own window, through",
+        "the production march.  `L` is the denominator degree, `N` the number of",
+        "moments consumed, `E_sc` the scalar autocorrelation's error.  The degree",
+        "ladder holds the moment set fixed and varies the model size, so its",
+        "minimum (starred) is the interior optimum; the depth ladder lets the",
+        "degree rule follow `N`.  `archive` is the error of the written",
+        "`corrmat_bary.npz` at the production setting.", "",
+        "| config | best L | E (L) | best N | E (N) | rule L at N | archive |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    def fmt(value):
+        if value is None or not math.isfinite(value):
+            return "--"
+        return f"{value:.4g}"
+
+    def good(rows):
+        return [r for r in rows
+                if r["E"] is not None and math.isfinite(r["E"])]
+
+    for prefix, rows in out["ladder"].items():
+        depth = out["depth"].get(prefix, [])
+        good_l, good_n = good(rows), good(depth)
+        bl = min(good_l, key = lambda r: r["E"]) if good_l else None
+        bn = min(good_n, key = lambda r: r["E"]) if good_n else None
+        ref = out["reference"].get(prefix, {}).get("reference_E")
+        lines.append("| {} | {} | {} | {} | {} | {} | {} |".format(
+            prefix,
+            "--" if bl is None else bl["L"], fmt(None if bl is None else bl["E"]),
+            "--" if bn is None else bn["N_mom"], fmt(None if bn is None else bn["E"]),
+            "--" if bn is None else bn["L"], fmt(ref)))
+    for prefix, rows in out["ladder"].items():
+        has = good(rows)
+        best = min(has, key = lambda r: r["E"]) if has else None
+        lines += ["", f"## {prefix}: degree ladder (N fixed at the archive)", "",
+                  "| L | error (%) | scalar (%) |", "|---:|---:|---:|"]
+        for r in rows:
+            if r["E"] is None or not math.isfinite(r["E"]):
+                lines.append(f"| {r['L']} | -- | -- |")
+                continue
+            star = " *" if best is not None and r is best else ""
+            esc = "--" if r["E_scalar"] is None else f"{r['E_scalar']:.4g}"
+            lines.append(f"| {r['L']} | {r['E']:.4g}{star} | {esc} |")
+        lines += ["", f"## {prefix}: depth ladder (degree follows the rule)", "",
+                  "| N | L | error (%) | scalar (%) |", "|---:|---:|---:|---:|"]
+        for r in out["depth"].get(prefix, []):
+            if r["E"] is None or not math.isfinite(r["E"]):
+                lines.append(f"| {r['N_mom']} | -- | -- | -- |")
+                continue
+            esc = "--" if r["E_scalar"] is None else f"{r['E_scalar']:.4g}"
+            lines.append(f"| {r['N_mom']} | {r['L']} | {r['E']:.4g} | {esc} |")
+    ensure_dir(os.path.dirname(path))
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print("WROTE", path, flush = True)
+
+
+def _strict(rows):
+    """Replace a non-finite error with ``None``: strict JSON has no ``NaN``."""
+    out = []
+    for row in rows:
+        row = dict(row)
+        for key in ("E", "E_scalar"):
+            if key in row and row[key] is not None and not math.isfinite(row[key]):
+                row[key] = None
+        out.append(row)
+    return out
+
+
 def main(prefixes = RUNLIST):
     out = {"ladder": {}, "depth": {}, "curves": {}, "reference": {}}
     for prefix in prefixes:
         rows, depth, curves, ref = scan_prefix(prefix)
-        out["ladder"][prefix] = rows
-        out["depth"][prefix] = depth
+        out["ladder"][prefix] = _strict(rows)
+        out["depth"][prefix] = _strict(depth)
         out["curves"][prefix] = curves
         out["reference"][prefix] = ref
     ensure_dir(os.path.dirname(JSON))
     with open(JSON, "w") as f:
         json.dump(out, f, indent = 2)
     print("WROTE", JSON, flush = True)
+    write_markdown(out)
     return out
 
 

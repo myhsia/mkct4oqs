@@ -25,7 +25,7 @@ Project-specific figure layout:
   height, with three springs from the titles' centre dividing the gap into two equal spaces, the
   `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
   statistics' thermal variance, then the ladder.
-  For a single-window (2-entry `xlims_calc`) config each per-method PDF (`mkct@`/`fssh@`) is: page 1 the 16:1
+  For a single-window (2-entry `xlims_calc`) config each per-method PDF (`target-pade@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=..., pop_xlims=...)`), page 3 the coherence body
   (16:9, no legend).  The optional `xlims_plot` block gives the population and the
@@ -506,7 +506,7 @@ Two measured conventions, both counter-intuitive:
   numerators" rule does not transfer to this basis.
 
 **The degree ladder has an optimum, and that is the honest shape of the convergence.**
-Measured at the full moment set (`bary_scan.py`, `FIG8@bary_conv.py`):
+Measured at the full moment set (`bary_scan.py`, `FIG6@bary_conv.py`):
 
 | `L` | 9 | 10 | 11 | 12 | 13 | **14** | 15 | 16 | 18 | 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -528,23 +528,21 @@ only free parameter; the denominator degree is a **deterministic function of it*
 goes to the denominator.
 
 Because of that coupling, a ladder drawn with the rule moves **two** quantities at
-once and is not a controlled comparison.  The figures therefore come in three, each
-with one thing moving; the key is its own page (`GridPlt._legend_bar`) whose **title
-is the control**, so no label says "fixed" and no label carries an error:
+once and is not a controlled comparison.  That is why the ladders are reported as
+**text**, not as three different figures: `output/bary_scan.md` (generated from
+`bary_scan.json`) lists, per config, the degree ladder at the fixed moment set with its
+interior optimum starred, then the depth ladder with the degree the rule picked at each
+depth, then the best `(L, N, E)` and the error of the written archive.  One figure
+survives, the convergence page `bary@<prefix>.pdf`: page 1 the 16:1 legend bar, page 2
+the 4x4 grid at three depths beside the error curve, drawn by
+`library/corrmat_page.py::convergence` -- the same layout as the Pade page.  It reads
+`corrmat_bary_orders.npz`, the only ladder cache kept.
 
-| figure | varies | title of the key | cache |
-|---|---|---|---|
-| `corrmat-bary-fixedL@<prefix>.pdf` | `N` = 16, 18, 20, 22, 24 | `L = 13` | `corrmat_bary_fixedL.npz` |
-| `corrmat-bary-depth-rule@<prefix>.pdf` | `N` | `L = N - 11` (coupled) | `corrmat_bary_orders.npz` |
-| `corrmat-bary-degree@<prefix>.pdf` | `L` = 12, 13, 14, 18, 20 | `N = 25` | `corrmat_bary_degrees.npz` |
-
-Page map for all three: page 1 the 16:1 legend bar (no title, house height), then **one
-body page per case** (`qhm`, `qah`, `chm`, `cah`), each with `Re` solid and `Im` at 45 %
-opacity.  The cases are physical, not methods; `corrmat_heom.npz` holds `qhm` only, so
-the overlay and the error exist on that page alone and the other three are drawn bare.  The bar's entries are only the
-moving value and `{\ttfamily HEOM}`; the control is the page tag in typewriter
-(`\texttt{L = 13}`, `\texttt{N = 25}`), which is where `Re` used to sit.  The
-solid/faded convention therefore lives in the **caption**, not in the figure.
+Page map of the convergence page: page 1 the 16:1 legend bar, page 2 the 16:9 body with
+the four-by-four grid of the quantum-harmonic case on the left and the error curve on the
+right.  Each depth is one colour, `Re` solid and `Im` at 45 % opacity, with the reference
+dashed black; the solid/faded convention therefore lives in the **caption**, not in the
+figure.  The other three cases have no reference and are not drawn here.
 
 Measured at `L = 13`: `A-base_line` 49.04, 5.436, 3.778, 2.179, 2.544 % and `C-fast_bath`
 132.9, 18.5, 6.34, 1.99, 1.68 % for `N = 16 ... 24`.  **The depth ladder is a step,
@@ -571,7 +569,7 @@ movement, and the anharmonic moment growth is faster (`|Omega_n|^(1/n)` reaches 
 exactly), and `bary` is in `corrmat.METHODS`, so the standard figures pick it up with no
 edits: `FIG0@corrmat.py` gives the 4x4 `C_ij(t)` grid against HEOM dashed
 (`corrmat-bary@<prefix>.pdf`) and `FIG4@robustness.py` gives populations, coherences and
-the `corr`/`xorr` panels (`bary@<prefix>.pdf`).  Read back from the archives at the
+the `corr`/`xorr` panels (`target-bary@<prefix>.pdf`).  Read back from the archives at the
 production `dt = 1e-3` the errors are 0.951 / 1.317 / 0.368 % (matrix Frobenius) and
 2.251 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
 and 0.400 / 2.176 / 1.347 -- the same ordering as the probe, shifted slightly by the
@@ -598,8 +596,8 @@ denominator placed from dense pooled samples.
 - Results are written through `fsutils`, which creates the directory with `ensure_dir`.  The
   per-case data (surface hopping, DMRG) and the MKCT results use `fsutils.save_group`: one archive
   per method, each case stored as `t_<case>`/`<case>` plus the `identifier`/`component`/`branch`
-  labels.  The MKCT archives are `corrmat_mkct.npz` (matrix path, `(nt, 4, 4)` per case with
-  `branch = component = ("00", "01", "10", "11")`) or `corr_mkct.npz` (scalar path), holding one
+  labels.  The MKCT archives are `corrmat_pade.npz` (matrix path, `(nt, 4, 4)` per case with
+  `branch = component = ("00", "01", "10", "11")`) or `corr_pade.npz` (scalar path), holding one
   `(t, y)` pair per case under the case name, the time axis as `t_<case>`.  The reference is
   `corrmat_heom.npz` (`qhm`).  The observables are contractions of the correlation matrix
   (`library/corrmat.py`), not separate archives.  `save_time` remains available for a single

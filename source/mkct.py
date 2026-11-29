@@ -11,12 +11,12 @@ default engine's moments and replaces the Pade kernel by the shared barycentric
 denominator of ``library/mkct_rational`` (one pole set for the whole matrix), which is
 what ``bary.py`` drives.
 
-Only the correlation matrix is stored (``corrmat_mkct.npz``, or
+Only the correlation matrix is stored (``corrmat_pade.npz``, or
 ``corrmat_bary.npz`` for that worker, one ``(t, C)``
 pair per case with ``C(0) = I``); the populations, coherences and
 auto-/cross-correlations are contractions of ``C`` and are rebuilt by the
 plotting and comparison scripts from ``library/corrmat.py``.  A scalar-only
-prefix keeps its single autocorrelation in ``corr_mkct.npz``.
+prefix keeps its single autocorrelation in ``corr_pade.npz``.
 """
 # 1. Requirements
 import numpy as np
@@ -137,13 +137,13 @@ def run(prefix: str, names: list, params: dict, T: float, projection: str,
         method: str = METHOD, moments_method: str = BARY_MOMENTS, nmax = None):
     """Solve each case and save its correlation archive.
 
-    The matrix projection writes ``corrmat_mkct.npz``: one ``(t, C)`` pair per
+    The matrix projection writes ``corrmat_pade.npz``: one ``(t, C)`` pair per
     case under the case name, with ``C`` the ``(nt, 4, 4)`` basis correlation
     matrix in the ``basis_list`` order and its two axes labelled by ``BASIS``.
-    The scalar projection writes its autocorrelation in ``corr_mkct.npz``.
+    The scalar projection writes its autocorrelation in ``corr_pade.npz``.
     """
     solve = MATRIX_SOLVE if projection == "matrix" else SCALAR_SOLVE
-    tag = method if method == "bary" else "mkct"
+    tag = method if method == "bary" else "pade"
     corr, cmat = {}, {}
     for name in names:
         if method == "bary":
