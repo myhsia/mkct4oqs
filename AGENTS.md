@@ -489,11 +489,14 @@ Library in `./source/library`:
   **enlarging** a window requires re-running those drivers, whereas **shrinking** it only requires
   re-running `FIG4@robustness.py`.
 - **`xlims_plot`** (optional, display only): two groups that re-assign the plotting windows per page
-  family, e.g. `- [[0, 32], 8]` for the population and `- [[0, 24], 4]` for the correlation and
-  coherence pages. Without it both families share `xlims_calc`, which is the current behaviour of
-  every config. A plotting window that reaches past `xlims_calc[0][1]` warns (that part of the panel
+  family, e.g. `- [[0, 32], 4]` for the population and `- [[0, 24], 4]` for the correlation and
+  coherence pages. Without it both families share `xlims_calc`. A plotting window that reaches past `xlims_calc[0][1]` warns (that part of the panel
   is blank, and the calculation range does not move); a cut `xlims_calc` rejects `xlims_plot`,
-  because a cut page already assigns two windows of its own. The combined page then sizes its three
+  because a cut page already assigns two windows of its own. `A-base_line` is the one config that
+  sets the split (population `[0, 32]`, correlation and coherence `[0, 24]`, over an unchanged
+  `xlims_calc` of `[0, 36]`); every config that inherits it — `A-base_line_tf6` and `B`–`G` —
+  carries `xlims_plot: null`, so their figures keep their own window and, for `G-linear_quad`'s cut,
+  do not hit that rejection. The combined page then sizes its three
   columns as `[pop span, corr span, corr span]`, so one time scale runs across the page instead of
   the former fixed `1:1:1`.
 - **`mkct.py` time settings.** `DT = 1e-3` and `TF = 20` are shared by both paths; the solver runs to

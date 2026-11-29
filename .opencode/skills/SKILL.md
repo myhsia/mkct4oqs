@@ -31,7 +31,10 @@ Project-specific figure layout:
   (16:9, no legend).  The optional `xlims_plot` block gives the population and the
   correlation/coherence families their own windows, and the combined page then sizes its three columns
   as `[pop span, corr span, corr span]` so one time scale runs across it; without the block both
-  families share `xlims_calc` and the columns stay equal.
+  families share `xlims_calc` and the columns stay equal.  `A-base_line` sets it — population
+  `[0, 32]`, correlation and coherence `[0, 24]`, `xlims_calc` still `[0, 36]` — and every config
+  that inherits `A-base_line` carries `xlims_plot: null` to keep its own window (and to keep
+  `G-linear_quad`'s cut from being rejected).
   A cut (two-window) config is shorter: page 1 the bar, page 2 the population page (a 1×2 cut, no
   Re/Im row), pages 3–4 the correlation and coherence bodies, both the standard single-window 4-grid
   over the config's full span with its own tick spacing (`FIG4@robustness.py::std_xlims` derives
