@@ -53,7 +53,7 @@ def march(prefix, mom):
     """One production march; returns the time axis and the 4x4 correlation matrix."""
     params = load_config(prefix)
     scale = params["scale"]
-    tf = core.parse_xlims(params["xlims"], reorder = True)[0][1]
+    tf = core.parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     frac = fraction_from_moments(mom, rescale = scale, tau_ref = tf / scale)
     solver = MKCT_solver.init(mom, rescale = scale,
                               engine = KernelConvolution(frac))
@@ -92,7 +92,7 @@ def curve_at(prefix, mom, degree):
     scale = params["scale"]
     d = f"./output/data/{prefix}/"
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0]["qhm"]
-    tf = core.parse_xlims(params["xlims"], reorder = True)[0][1]
+    tf = core.parse_xlims(params["xlims_calc"], reorder = True)[0][1]
     win = t_ref <= tf * (1.0 + 1e-9)
     series = kernel_series(mom)
     live = active_elements(series)
@@ -118,7 +118,7 @@ def scan_prefix(prefix):
         try:
             params = load_config(prefix)
             scale = params["scale"]
-            tf = core.parse_xlims(params["xlims"], reorder = True)[0][1]
+            tf = core.parse_xlims(params["xlims_calc"], reorder = True)[0][1]
             series = kernel_series(mom)
             live = active_elements(series)
             frac = build_bary(series, live, degree, tf / scale)
@@ -154,7 +154,7 @@ def scan_prefix(prefix):
     curves = {}
     try:
         t_ref, c_ref = load_group(f"./output/data/{prefix}/corrmat_heom.npz")[0]["qhm"]
-        tf = core.parse_xlims(load_config(prefix)["xlims"], reorder = True)[0][1]
+        tf = core.parse_xlims(load_config(prefix)["xlims_calc"], reorder = True)[0][1]
         win = t_ref <= tf * (1.0 + 1e-9)
         curves["t"] = [float(v) for v in t_ref[win]]
         curves["heom"] = [[float(v.real), float(v.imag)]
@@ -172,7 +172,7 @@ def scan_prefix(prefix):
     if os.path.exists(base):
         t_ref, c_ref = load_group(f"./output/data/{prefix}/corrmat_heom.npz")[0]["qhm"]
         tc, cc = load_group(base)[0]["qhm"]
-        tf = core.parse_xlims(load_config(prefix)["xlims"], reorder = True)[0][1]
+        tf = core.parse_xlims(load_config(prefix)["xlims_calc"], reorder = True)[0][1]
         win = t_ref <= tf * (1.0 + 1e-9)
         err, esc = score(prefix, tc, cc, tf)
         reference = {"reference_E": float(err), "reference_E_scalar": float(esc)}

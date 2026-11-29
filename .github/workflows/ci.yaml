@@ -156,14 +156,14 @@ jobs:
           from pltools import parse_xlims
 
           KEYS = ("Pade_m", "Pade_n", "linear", "quadratic", "Delta", "epsilon",
-                  "beta", "lambd", "wC", "anharmon", "scale", "xlims")
+                  "beta", "lambd", "wC", "anharmon", "scale", "xlims_calc")
 
           for path in sorted(glob.glob("config/*.yaml")):
               prefix = os.path.splitext(os.path.basename(path))[0]
               params = load_config(prefix)
               missing = [key for key in KEYS if key not in params]
               assert not missing, f"{prefix}: missing {missing}"
-              parse_xlims(params["xlims"], reorder=True)
+              parse_xlims(params["xlims_calc"], reorder=True)
               print(f"{prefix}: OK")
 
           print("configs OK")
