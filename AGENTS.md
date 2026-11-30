@@ -220,9 +220,13 @@ scripts in `./source`:
   **north-east** corner (the curves start at the north-west one, `C(0) = 1` and `rho_11(0) = 1`, so a
   box there would land on the data), and the `Re`/`Im` tags at the south-east corner.  A
   **legend** fills the right of the wider canvas: `left = 0.04`, `right = 0.84` and a frameless
-  legend axes at `[0.878, 0.13, 0.10, 0.84]`, one entry per case in the `VARIANTS` order with its
-  own line sample, `labelspacing = 2.2` so the five entries use the panel height, and the
-  **frame left at matplotlib's default** — the rounded light box with a grey edge that the
+  legend axes at `[0.8878, 0.15, 0.10, 0.81]` (the population panel's band), one entry per case in
+  the `VARIANTS` order with its
+  own line sample.  The entry spacing is **fitted**, not fixed: the frame grows by
+  `(n-1) * font.size` per unit of `labelspacing`, so the driver draws, measures the frame
+  against the population panel's band and corrects `labelspacing` (at most three passes); the
+  two rectangles then coincide at `y 43.74..279.94 pt` (height 236.20) with residuals
+  `+0.00 / -0.00 pt`.  The **frame is matplotlib's default** — the rounded light box with a grey edge that the
   `_legend_bar` pages also carry, so the two legible legends of the family look alike; nothing
   about that box is retyped here.  The margins
   are **fractions of a 14.4 in page**, so matching the family's 0.08 would double them in
