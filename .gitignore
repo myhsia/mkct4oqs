@@ -2,6 +2,7 @@
 /source/testfiles
 *.zip
 *.pdf
+*.docx
 *.curlopt
 *Notes.bib
 
