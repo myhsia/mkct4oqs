@@ -66,6 +66,14 @@ Project-specific figure layout:
   mirrored in both in the same task; the rule and the build commands are in `AGENTS.md`, under
   *Manuscript* → *Talk*.
 
+- The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
+  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/` (the twelve text parts,
+  verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
+  (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
+  gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
+  from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
+  `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
+  matches, reports the difference as an encoding change (Python/zlib), which is accepted.
 (Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
 
 ## Background
