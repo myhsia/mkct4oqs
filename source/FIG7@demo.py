@@ -274,14 +274,25 @@ def main(a: str = "A-base_line", b: str = "F-highT",
         if lab and lab not in names_leg:
             handles.append(h)
             names_leg.append(lab)
-    leg_ax = fig.add_axes([0.8878, 0.13, 0.10, 0.84])
+    # the legend axes sit on the population panel band, and the entry spacing is
+    # fitted so the frame's top and bottom land on that band's edges (the frame
+    # grows by 4 * font.size per unit of labelspacing)
+    leg_ax = fig.add_axes([0.8878, 0.15, 0.10, 0.81])
     leg_ax.axis("off")
-    # the family's own legend box: matplotlib's default frame (fancybox, light
-    # face, grey edge) — the bar pages carry exactly this, so nothing is
-    # retyped here
-    leg_ax.legend(handles, names_leg, loc = "center",
-                  ncol = 1, handlelength = 2.6, labelspacing = 2.2,
-                  borderaxespad = 0.0)
+    pop_box = ax["apop"].get_position()
+    target = pop_box.height * fig.get_size_inches()[1] * 72
+    spacing = 2.2
+    for _ in range(3):
+        leg_ax.legend(handles, names_leg, loc = "center",
+                      ncol = 1, handlelength = 2.6, labelspacing = spacing,
+                      borderaxespad = 0.0)
+        fig.canvas.draw()
+        h = leg_ax.get_legend().get_window_extent(fig.canvas.get_renderer()).height
+        h_pt = h * 72 / fig.dpi
+        if abs(h_pt - target) < 0.1:
+            break
+        spacing += (target - h_pt) / ((len(handles) - 1) * plt.rcParams["font.size"])
+    print("legend frame %.2f pt vs population frame %.2f pt" % (h_pt, target))
 
     ensure_dir(os.path.dirname(out))
     with PdfPages(out) as pdf:
