@@ -5,16 +5,13 @@
 *.docx
 *.curlopt
 *Notes.bib
-
-# macOS DS
 .DS_Store
 
 # Bib files: only reference.bib is tracked
 *.bib
 !reference.bib
 
-# LaTeX aux files (context/figures/ holds local copies of the figures and is
-# not tracked; beamer and the westlakethesis class write .nav/.snm/.toc)
+# LaTeX aux files
 *.aux
 *.bbl
 *.bbl-SAVE-ERROR
@@ -32,13 +29,14 @@
 *.synctex(busy)
 *.toc
 *.vrb
-*.xml
+*.run.xml
 
 # Python aux files
 /**/__pycache__
-/**/output/
 /**/*_legacy/
 /**/drafts/
 
-# Frozen-binary output (tools/build_binary.sh, tools/fetch-binaries.sh)
-/dist/
+# Frozen-binary output
+/**/output/
+/**/dist/
+/**/media/

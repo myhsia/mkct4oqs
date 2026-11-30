@@ -1171,6 +1171,17 @@ in those panels (it is "largest where the quantum and classical variances differ
 the populations").  Maths in the `.docx` is OMML (`m:oMath`), never plain text with a superscript
 written as a character, and the caption's text runs split around it.
 
+**The docx is built, not tracked.**  A `.docx` is a zip, and git cannot review a zip, so the document
+is kept as its unpacked tree under `context/NCTCC2026/` (the twelve text parts, verbatim) and rebuilt
+by `tools/pack-docx.py`; `*.docx` stays ignored, as `source/output/**` already is.  The packer pins
+what a folder cannot hold: the entry order, `date_time = (2026, 11, 30, 20, 0, 0)` on every entry,
+`external_attr = 0o600 << 16` and `create_system = 3`, which is what the submitted file carries.
+The one binary, `word/media/compare@AF.png`, is **not** in the tree: the packer reads it from
+`source/output/figures/compare@AF.png`, so re-rendering the figure makes `--check` fail until the
+docx is rebuilt — that is the stale-document alarm, not a defect.  `python3 tools/pack-docx.py`
+writes the docx, `--check` rebuilds in a temporary directory and compares sha256; a mismatch that
+still shows every part byte-identical is a Python/zlib change, which is accepted.  Measured at the
+2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file.
 **Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
 `context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
 per beamer stop). The deck is the university class in beamer mode,
