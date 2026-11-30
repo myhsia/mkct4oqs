@@ -205,7 +205,56 @@ scripts in `./source`:
   The **degree** ladder -- where the error has an interior optimum, so `L` is not a knob and the
   method carries one parameter -- is text, not a figure: `output/bary_scan.md` lists it per config
   beside the depth ladder, with the optimum starred.
-
+- `FIG7@demo.py` — **the demo page** `output/figures/demoT.pdf` for the conference abstract: four
+  columns, two rows, each config drawn as the same pair — population spanning both rows, then the
+  auto-correlation with `Re` above `Im` (HEOM overlaid).  The reference scenario (`-a`, default
+  `A-base_line`) comes first and a second scenario (`-b`, default `F-highT`) second, so the two
+  halves are read identically; the column widths keep each config's own population:correlation
+  window ratio while each config takes half the page.  **Only the two outer edges carry a scale**:
+  the reference population keeps `0/0.5/1.0` on the left with its `rho` labels inside that band,
+  between the ticks (the family's `_pop_split_labels` pin), while the high-temperature population
+  and the reference correlation column are bare — they share those scales — and the
+  high-temperature correlation column carries `+-1` on the right of *both* `Re` and `Im`, its label
+  at the same pin, inside the numbers' column at the height the dropped `0` would occupy.  The panel letters `(a)`, `(b_1)`, `(b_2)`, `(c)`, `(d_1)`, `(d_2)` are plain `$\mathtt{(b_1)}$` text with **no frame** — `pltools` sets `text.usetex`, so the typesetting goes through LaTeX and `\mathtt` covers the parentheses and the subscript digit as well (matplotlib's own mathtext would take the parens from the symbol font whatever is wrapped).  `_align_letters` pins their **ink** box **4 pt inside the right spine and 4 pt below the top spine, both constants**, measured after a draw and corrected once — the relative inset of `_align_corner_badges` would put a full-height population panel's letter 5.8 pt down against a half-height correlation panel's 2.8 pt, and a wider panel's 2.9 pt in against 2.2 pt, so neither the tops nor the right-hand gaps would match.  Measured: 4.00 pt on both axes for all six, glyph tops 275.94 pt for `(a) (b_1) (c) (d_1)` and 147.63 pt for `(b_2) (d_2)`.  One per grid,
+  `(a)`/`(c)` for the two populations and a pair for each correlation column — sit at the
+  **north-east** corner (the curves start at the north-west one, `C(0) = 1` and `rho_11(0) = 1`, so a
+  box there would land on the data), and the `Re`/`Im` tags at the south-east corner.  A
+  **legend** fills the right of the wider canvas: `left = 0.04`, `right = 0.84` and a frameless
+  legend axes at `[0.878, 0.13, 0.10, 0.84]`, one entry per case in the `VARIANTS` order with its
+  own line sample, `labelspacing = 2.2` so the five entries use the panel height, and the
+  **frame left at matplotlib's default** — the rounded light box with a grey edge that the
+  `_legend_bar` pages also carry, so the two legible legends of the family look alike; nothing
+  about that box is retyped here.  The margins
+  are **fractions of a 14.4 in page**, so matching the family's 0.08 would double them in
+  points: `left = 0.04` gives the same 41.5 pt as `target-*.pdf`; the legend sits in its own band on the right (there is no
+  separator rule; one was drawn and removed, its position kept): the frame is
+  `x 922.3..1022.3 pt`, `y 46.2..274.6 pt`, 51.4 pt clear of the last panel and 14.5 pt from the
+  page edge.  The labels are `FIG4`'s `\ttfamily` strings, so the legend matches the panel
+  letters, and `Time` is centred on the plotting area (`x = (0.04 + 0.84)/2`), not on the figure.  Both are
+  placed by `GridPlt._align_corner_badges` (a 2.5 % inset of the axes width and height, measured on
+  the patch), not by a fraction of the axes given at the call site.  The **letters** use a local
+  `_align_letters` instead, with both insets constant at 4 pt, so the six letters match in
+  their top and right-hand gaps whatever each panel's size; the top row lands on one line
+  (measured `y = 275.94 pt` for all four) and `(b_2) (d_2)` on another (`147.63 pt`).  The page is **nested grids** — an outer `2 x 2`
+  (`wspace = SEAM = 0.10`) holding one `subgridspec(2, 2, wspace = hspace = 0.1)` per scenario —
+  so the pair keeps the family's geometry while the scenario seam gets its own value: measured
+  `9.9 / 20.7 / 9.9 pt`, the seam twice the inner gap.  The same numeric `0.10` gives both because
+  the outer gap is a fraction of a *half* page and the inner one of a panel.  Margins are the
+  family's (`left = 0.08`, `right = 0.92`, `top = 0.96`, `bottom = 0.12`) and the labelled ink stays
+  20.4 pt inside them; the narrow inner gaps are only possible because no panel carries numbers on
+  an inner edge.  The page is drawn **twice the family's width**,
+  `figsize = 2 * GridPlt.W` = 14.4 x 4.05 in, so each panel carries twice the points per unit time;
+  the fonts are absolute points and are raised to **16 pt** for this page (`plt.rcParams[...] = 16`,
+  set after `pltools`' 15), so the figure is meant to be inserted at its **natural size** (~28 cm) —
+  squeezed back into 14 cm the text would halve.  The correlation label sits *between* the `+-1`
+  numbers (`GridPlt._pin_ylabel`, 10.3 pt from the spine) with 2.95 pt of vertical clearance, and
+  the `Time` label needs `bottom = 0.15` with `va = "bottom"` to clear the x tick labels
+  (measured 3.9 pt).  At that width the config's own tick
+  count fits again (four x labels; the three-label cap was for the narrow page, where a fourth
+  collided into `2432`).  Measured clearances: `rho` labels 28.9 pt from the
+  nearest number, the correlation labels 8.1 pt, the two middle columns none.  The case styles and
+  the loader are imported from `FIG4@robustness.py`, so the two figures cannot drift; `--bar`
+  prepends the 16:1 legend bar.  It reads the archives only and solves nothing.
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
 qutip's `HEOMSolver`; polynomial (quadratic) coupling against the extended DEOM
 (`source/library/extended_deom.py`), i.e. the extended dissipaton equation of motion of
@@ -830,6 +879,16 @@ interaction term sits centred in the upper space and the `J(ω)` inset, an Ohmic
 marked at `ω_C`, centred in the lower one. The bath panel runs title, Hamiltonian, the four cases
 (`QHM`/`QAH`/`CHM`/`CAH` in typewriter, against `Harmonic`/`Anharmonic` and `Quantum`/`Classical`)
 with the thermal variance of each statistics, then the ladder.
+
+`context/NCTCC2026摘要_夏明宇.docx` is the NCTCC submission (kept local, like the figure): the
+shortened abstract body, one figure, a centred caption and the keywords.  The figure is
+`output/figures/demoT.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
+population + auto-correlation pair (`Re` above `Im`), the reference on the left and the
+high-temperature one on the right — so the caption carries the left/right contrast and the legend
+bar carries the encoding; the body sentence about the anharmonic correction must stay visible
+in those panels (it is "largest where the quantum and classical variances differ most", not "loud in
+the populations").  Maths in the `.docx` is OMML (`m:oMath`), never plain text with a superscript
+written as a character, and the caption's text runs split around it.
 
 **Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
 `context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
