@@ -582,7 +582,8 @@ Library in `./source/library`:
   in steps of four and size the memory from the string count -- the run dies in the
   *basis*, before any matvec, so a short wall time buys no diagnosis.
   `REJECTED.md` section 19 records what the higher budgets actually bought: nothing
-  (1.3567 -> 1.0966 -> 1.1629 % at N = 25, 36, 46).
+  (1.3567 / 1.0966 / 1.5821 / 1.1629 % at N = 25, 36, 42, 46 -- a wandering plateau,
+  not a trend).
 - **Coded Hamiltonians**: `spin_boson` builds the manuscript's convention directly. `LSBM`:
   `H_sys = (epsilon/2)*sigma_z + Delta*sigma_x`, `V = sigma_z/2`; `QSBM` (config
   `G-linear_quad`): `H_sys = epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (whose `sigma_z` part

@@ -471,10 +471,10 @@ The nine that matter, in one line each:
   range.  That last fact blocks any resolvent-based construction, including section
   12a's `(D - gamma S)` solve.
 - **raising the moment budget** -- not a lever (`REJECTED.md` section 19): `bary` gives
-  `1.3567 / 1.0966 / 1.1629 %` at `N = 25 / 36 / 46`, so it is **non-monotone**, the
-  optimum tracks `L ~ 0.55 N`, and the closure *diverges* at 22 levels where it gave
-  19.31 % at 17.  The engine caps it anyway: the string basis grows `x1.21` per order and
-  `-nmax 64` OOM-killed at 156 GiB.
+  `1.3567 / 1.0966 / 1.5821 / 1.1629 %` at `N = 25 / 36 / 42 / 46`, so it **wanders**
+  inside a 1.1-1.6 % band, the optimum tracks `L ~ 0.55 N`, and the closure *diverges*
+  at 22 levels where it gave 19.31 % at 17.  The engine caps it anyway: the string basis
+  grows `x1.21` per order and `-nmax 64` OOM-killed at 156 GiB.
 
 **The kernel's own series is a positive measure (new).**  `mu_n = i^n n! c_n/c_0` from
 `kernel_series` has rotation defect `0.00e+00` and `beta_n > 0` for **12/12** Jacobi
@@ -567,13 +567,14 @@ archive reproduce the production archive), the best degree and its error are
 |---:|---:|---:|---:|
 | 25 | 12 | 14 | 1.3567 % |
 | 36 | 17 | 20 | **1.0966 %** |
+| 42 | 21 | 22 | 1.5821 % |
 | 46 | 22 | 25 | 1.1629 % |
 
-so the budget is **not monotone**: 25 -> 36 gains 19 % and 36 -> 46 gives it back.  The rule
-`L = N - 11` is wrong at both higher budgets (`L = 25` at N=36 gives 7.186 %) and the optimum
+so the budget is **not monotone**: 25 -> 36 gains 19 %, 36 -> 42 loses 44 %, and the error
+wanders inside a 1.1-1.6 % band.  The rule
+`L = N - 11` is wrong at the higher budgets (`L = 25` at N=36 gives 7.186 %) and the optimum
 tracks `L ~ 0.55 N` instead, keeping the V shape at every N.  Extending the budget therefore
-needs its own degree scan, and buys at most a fifth of the error before it starts returning it
-(`REJECTED.md` section 19).
+needs its own degree scan, and buys nothing net (`REJECTED.md` section 19).
 
 **One knob, and the control-variable discipline.**  `N` (moments consumed) is the
 only free parameter; the denominator degree is a **deterministic function of it**,

@@ -711,11 +711,14 @@ the current convention; the N=46 archive reproduces the production 25 moments to
 |---:|---:|---:|---:|
 | 25 | 12 | 14 | 1.3567 % |
 | 36 | 17 | 20 | **1.0966 %** |
+| 42 | 21 | 22 | 1.5821 % |
 | 46 | 22 | 25 | 1.1629 % |
 
-**It is not monotone.** 25 -> 36 improves 19 %; 36 -> 46 *gives it back* (a 6 %
-regression). The optimal degree tracks `L ~ 0.55 N` and the ladder keeps its V shape at
-every budget, so the "no interior optimum" admissibility criterion is never met.
+**It is not monotone -- it wanders.** 25 -> 36 improves 19 %, 36 -> 42 loses 44 %, 42 -> 46
+recovers, and the best value over the whole range is `1.0966 %` at `N = 36`.  So the error is
+a **plateau in the 1.1-1.6 % band** whose position depends on the budget by more than the gain
+any budget supplies.  The optimal degree tracks `L ~ 0.55 N` and the ladder keeps its V shape
+at every budget, so the "no interior optimum" admissibility criterion is never met.
 
 **The methods that were supposed to need higher order did not improve either:**
 
