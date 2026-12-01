@@ -12,7 +12,7 @@
 \hypersetup{pdfauthor = {Mingyu Xia}}
 \expandafter \def\csname westlake@lbadge\endcsname {westlake-badge-en.pdf}
 \usepackage{microtype, bm, mathtools, fixdif, derivative, physics3,
-            booktabs, caption}
+            booktabs, caption, subcaption}
 \captionsetup{font = small, justification   = raggedright,
                             singlelinecheck = false}
 \usetikzlibrary{arrows.meta, calc, positioning, decorations.pathmorphing}
@@ -140,56 +140,32 @@
 
 \section{WHY A MEMORY KERNEL}
 
-\begin{frame}{One Spin, One Oscillator}
+\begin{frame}{One Mode, Then the Solvent}
   \vspread
-  \begin{columns}[c]
-    \begin{column}{.44\linewidth}
+  \begin{figure}[htbp]
+    \begin{subfigure}{.48\linewidth}
       \centering
-      \begin{tikzpicture}[scale = 1.1]
+      \begin{tikzpicture}[scale = 1.0]
         \draw [thick] (0,0) -- (1.5,0) node [right, font = \scriptsize] {$|0\rangle$};
         \draw [thick] (0,1.1) -- (1.5,1.1) node [right, font = \scriptsize] {$|1\rangle$};
         \draw [<->, thick, red] (.75,.07) -- (.75,1.03);
         \node [red, font = \scriptsize, left = 1pt] at (.72,.55) {$\Delta$};
-        \node [font = \scriptsize, below] at (.75,-.35) {one spin};
         \draw [decorate,
                decoration = {snake, amplitude = .5mm, segment length = 2.5mm},
                thick, gray] (1.75,.55) -- (3.5,.55);
         \filldraw [draw = westlake, fill = westlake!25] (3.75,.55) circle (.25);
         \draw [thick] (4.0,.2) -- (4.0,.9);
-        \node [font = \scriptsize, above] at (2.6,.75) {$\hat\sigma_z\hat q/2$};
-        \node [font = \scriptsize, below] at (3.85,-.12) {one mode};
+        \node [font = \scriptsize, above] at (2.6,.8) {$\hat\sigma_z\hat q/2$};
       \end{tikzpicture}
-    \end{column}
-    \begin{column}{.52\linewidth}
-      \begin{block}{The whole problem}
-        \[
-          \hat H = \frac{\epsilon}2\hat\sigma_z + \Delta\hat\sigma_x
-          + \omega\ab(\hat b^\dagger \hat b + \tfrac12)
-          + \tfrac12\hat q \hat\sigma_z
-        \]
-      \end{block}
-      \vspread
-      \begin{exampleblock}{And it closes}
-\begin{itemize}
-      \item spin precesses, oscillator rings
-      \item answer: one Rabi oscillation
-    \end{itemize}
-  \end{exampleblock}
-    \end{column}
-  \end{columns}
-  \vspread
-\end{frame}
-
-\begin{frame}{One Spin, a Solvent}
-  \vspread
-  \begin{columns}[c]
-    \begin{column}{.44\linewidth}
+      \caption{one mode: it closes, a Rabi oscillation}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{.48\linewidth}
       \centering
-      \begin{tikzpicture}[scale = 1.1]
+      \begin{tikzpicture}[scale = 1.0]
         \draw [thick] (0,0) -- (1.5,0);
         \draw [thick] (0,1.1) -- (1.5,1.1);
         \draw [<->, thick, red] (.75,.07) -- (.75,1.03);
-        \node [font = \scriptsize, below] at (.75,-.35) {the same spin};
         \foreach \y in {-1.0, -.5, 0, .5, 1.0, 1.5, 2.0}
           \draw [decorate,
                  decoration = {snake, amplitude = .35mm, segment length = 2mm},
@@ -199,18 +175,16 @@
         \node [font = \scriptsize, align = center] at (3.9,.5)
           {$10^2$--$10^3$\\ modes};
       \end{tikzpicture}
-    \end{column}
-    \begin{column}{.52\linewidth}
-      \begin{alertblock}{Nothing closes}
-        The state lives in a space of dimension $2\cdot 2^{N}$: no closed form,
-        no small matrix.
-      \end{alertblock}
-      \vspread
-      \begin{block}{The question of the talk}
-        What survives, and can it be computed without carrying the $2^{N}$?
-      \end{block}
-    \end{column}
-  \end{columns}
+      \caption{a solvent: dimension $2\cdot 2^{N}$, no closed form}
+    \end{subfigure}
+  \end{figure}
+  \vspread
+  \begin{block}{The question of the talk}
+\begin{itemize}
+      \item what survives of that exact solution
+      \item can it be computed without carrying the $2^{N}$
+    \end{itemize}
+  \end{block}
   \vspread
 \end{frame}
 
