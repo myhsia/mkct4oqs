@@ -450,3 +450,189 @@ history, and `git show <sha>:source/check.py` returns the code. Rebuilding it is
 afternoon: load two archives with `fsutils.load_moments`, compute the per-order
 Frobenius relative error, compare to a tolerance. The numbers it used to print are
 reproducible from the same archives, which are unchanged.
+
+---
+
+## 15. Closing the kernel reconstruction: two variants, both measured dead
+
+**What it was.** The dialog of 2026-11-24 lists closure as the one open item ("用有
+物理内容的尾部取代这个突变截断", the hard cut being `K_{N+1} = 0`). Two independent
+readings of "put a physical tail on it" were built and scored on `A-base_line`
+(`qhm`, the archive of 2026-11-29), through the **unchanged** production march
+(`KernelConvolution` -> `MoriGQMESolver`, `conv_domain = "time"`, `dt = 1e-2`), with
+`mre._corrmat_error` against `corrmat_heom.npz`. The same harness reproduces `bary`
+at **1.3567 %**, i.e. the recorded 1.362 % for `N = 25`, so the comparison is
+apples-to-apples.
+
+**Enabling fact (new, and worth keeping).** The kernel's own series is a *positive
+Stieltjes measure*. With `mu_n = i^n n! c_n / c_0` (`c` from
+`mkct_rational.algebra.kernel_series`) the rotation defect is `0.00e+00` on all
+eight live elements and the Jacobi coefficients are real with **`beta_n > 0` for
+12/12 levels at `N = 25`** -- far better than the *correlation's* ladder, which
+`jfraction.py` and section 1 of this file already treat as the harder object. The
+measured tail is `beta_n ~= 2.46 n^2` and `alpha_n ~= -0.49` (constant).
+
+### 15a. The spectral closure: a constant (Mori) tail on the kernel's ladder
+
+**Construction.** One ladder per live element; the tail beyond the measured
+`L` levels replaced by `alpha_n = alpha_inf`, `beta_n = beta_inf`; the resulting
+fraction evaluated in closed form on its branch cut,
+`Sigma(z) = (z - a - sqrt((z-a)^2 - 4b))/2`, giving the spectral density
+`rho(x) = -Im F(x + i0)/pi` and `K1(tau) = tau^m c_m int rho(x) exp(-i x tau) dx`.
+
+**What was right.** The construction is exact where it can be checked: a synthetic
+semicircle is recovered to `L1 = 8e-17`, `int rho = 1.0000000`, `min rho >= 0`
+everywhere, and the density reproduces **all 23 Taylor coefficients to `5e-12`**
+(element `(1,1)`). So the algebra, the rotation, the branch and the normalisation
+are not the failure.
+
+**Measured failure.** Marching it gives **22.41 %** against `bary`'s **1.36 %**
+(`C(0) = 1` exactly for both). The two kernels agree to
+`4.0e-2` relative at low `tau` and diverge at long time: the closure's kernel is
+already `4e-10` at `tau = 20` and `1e-13` at `tau = 128`, where `bary`'s envelope
+stays around `1e-6`.
+
+**Mechanism, measured rather than guessed.** Inverting each reconstructed kernel to
+its own density (`rho = (1/2 pi c_0) int K exp(i x tau) d tau`, `int rho = 1.000`
+for both) shows the two spectra carry the same average weight --
+`<x^2> ~= 4.95` for both, and both match the 23 moments -- but different *shape*:
+`bary`'s has its mass on `0 < x < 1.5` with a **sharp edge near `x ~= 3`**
+(mass in `0.1 < x < 1`: 0.359, in `1 < x < 5`: 0.563, above 20: `3e-6`), while the
+closure's is smooth and thins out to `|x| ~= 25`. A sharp edge gives an algebraic
+long-time kernel; a smooth one dies fast. **The moments do not discriminate the
+shape that decides the long-time kernel** -- that is the information ceiling of
+section 13, localised at the density's edge.
+
+### 15b. The time-domain chain closure: `K_{N+1} = -kappa K_N`
+
+**What it was.** The notes' own reading ("时域上 closure 会好一些"): march the
+auxiliary-kernel chain and replace the hard `K_{N+1} = 0` by a decay of the top
+mode, which is the single change the manuscript's instability paragraph
+(`eqn:instability`) suggests.
+
+**Measured failure.** It cannot stabilise the chain. Diagonalising the block
+companion of `dK_n/dt = K_{n+1} - Omega_n K_1` on the archived `A_base_line` moments
+(matrix: `4N = 100`; scalar: `N = 25`), for `kappa = 0, 0.5, 1, 2, 5, 10, 20, 50,
+200`:
+
+| `kappa` | 0 | 0.5 | 1 | 2 | 5 | 10 | 20 | 50 | 200 |
+|---|---|---|---|---|---|---|---|---|---|
+| `max Re lambda` (matrix) | **+8.106** | +8.091 | +8.077 | +8.054 | +8.003 | +7.957 | +7.922 | +7.916 | **+7.914** |
+| `#Re > 0` | 49 | 48 | 48 | 48 | 48 | 48 | 48 | 48 | 48 |
+
+and the scalar chain moves `+8.108 -> +7.927` with `12/25` right-half-plane poles
+throughout. `kappa` changes **one** eigenvalue by 2.4 %. The right-half-plane poles
+are the roots of the moment series' own denominator, not an artefact of the cut, so
+no closure applied at the top of the chain can move them. As a side result this
+confirms the manuscript's "half of its eigenvalues have positive real part" on the
+current data (49/100, 12/25).
+
+**Lesson.** At this moment budget the closure is not the binding constraint; the
+information in `{Omega_n}` is, and it is spent on the bulk of the density, not on
+its edge. A closure that could win would have to supply the kernel's long-time
+content from physics the moments do not contain -- a different and larger claim.
+
+**How to regenerate.** Two throw-away prototypes (not in the tree):
+`tail_full.py` (ladder -> constant tail -> density -> march -> metric, plus the
+`bary` comparison in the same harness) and `closure_spectrum.py` (block companion
+spectrum versus `kappa`). Both are described above well enough to rebuild in an
+afternoon from `output/data/A-base_line/moments.block_sp.mat.npz` and
+`corrmat_heom.npz`; `kernel_series` supplies `c_n`, `jacobi_coeffs(..., precise =
+True, dps = 60)` the ladder.
+
+---
+
+## 16. Chebyshev / KPM on the current data: the gate fails by two orders
+
+**What it was.** The next method of the queue: recompute the moments as Chebyshev
+coefficients of `(L - a)/sigma` by the three-term recurrence (which *is* the
+tridiagonalisation) and reconstruct with Jackson damping. Section 6 of this file
+measured that route on a dressed two-mode object and found the band set by the
+truncated generator's spectrum (`+/-31.2`) rather than by the weight (`+/-7.3`),
+i.e. a ratio of 4.3. This entry re-measures the gateway that decides its cost on
+the **production** data, before any engine is written.
+
+**Measured (`A_base_line`, `qhm`, block-sparse Liouvillian rebuilt exactly as
+`moments.py` builds it: `K_max = 25`, CSR `37184 x 37184`, `nnz = 1 404 160`).**
+
+- the operator's spectral radius, ARPACK `LM`: **`sigma_all = 30.673`**
+  (six largest moduli `27.922, 27.922, 28.879, 28.879, 29.676, 30.673`), against
+  the moment growth `|Omega_n|^{1/n} = 8.118` at `n = 25`;
+- the weight-carrying support of the same functional, from the rotated ladder's
+  Gauss nodes and weights (12 levels): `qhm` `|x| in [0.09, 25.70]`, weighted
+  `rms = 0.747`, `q95 = 0.866`, `q99 = 2.187`; `chm` `rms = 0.707`,
+  `q95 = q99 = 1.474`;
+- therefore **`sigma_all / support = 41.1` (`rms`), `35.4` (`q95`), `14.0` (`q99`)**
+  -- 3-10x worse than the 4.3 recorded in section 6, on the object that matters.
+
+**The cost, from the resolution formula.** KPM's Jackson-damped resolution in the
+scaled variable is `pi/N`, i.e. `sigma pi/N` in the physical one. Reproducing the
+`A_base_line` window `T = 32` needs `delta_omega <~ 1/T`, hence
+`N >= pi * sigma_all * T = 3084` Chebyshev moments, against a budget of 25.
+
+**The second wall, which is the fatal one.** `Omega_n` is exact only while
+`K_max >= d n`, so `N = 3084` moments require `K_max = 3084`. The string basis is
+counted by total degree, so its block count grows like `K^2` (2324 blocks at
+`K = 25`); at `K = 3084` that is `~3e7` blocks and `~5e8` rows (derived from the
+measured `K = 25` count and the `O(K^2)` counting, not measured), three orders
+above the present `1.4e6` nonzeros.
+
+**Verdict.** Not a tuning problem. The band ratio *and* the truncation depth both
+scale with the order the window demands, so the route is closed at this generator
+until there is a representation whose truncation is orthogonal (section 12) or whose
+spurious high-frequency modes carry no weight -- which is a new representation, not
+a new order.
+
+**How to regenerate.** One throw-away script (`cheb_gate.py`): build the model as
+`moments.py` does (`spin_boson`, `parse_coeffs`, `memory_cache`,
+`BlockLiouvillian.build(K_max, Nmax, Hsp, V, poly_coeffs, theta, quantum = True,
+beta = beta)`), take `eigs(csr, k = 6, which = "LM")`, and compare with the Gauss
+quadrature of `frequency_moments(Omega)`.
+
+---
+
+## 17. The single-ratio reconstruction (notes section 9): the hypothesis is false
+
+**What it was.** The dialog of 2026-11-24 proposes reconstructing the kernel from one
+number-like object: adjacent moments fix a ratio `R`,
+`Omega_{n+1} = -Omega_n R` and `K_{n+1} = -K_n R`, with **the same `R`** for both
+sets, and the notes flag it correctly as "a structural hypothesis that needs a
+numerical test". This entry is that test.
+
+**The trap, and why the first look is misleading.** Fitting one `4x4` `R` by least
+squares to **all** 24 transitions and predicting the next moment gives `1.1e-3`
+(`qhm`), `2.5e-4` (`qah`), `1.1e-6` (`chm`) -- which reads as success. It is a
+one-step-ahead interpolation on a smooth sequence, and it says nothing about the
+relation. Fitting on the early part and predicting the rest is the honest test.
+
+**Measured (`A_base_line`, matrix channel, `Omega_1..Omega_25`).** With `R` fitted on
+the first `nfit` transitions and used to predict the rest:
+
+| `nfit` | spectrum of `R` | extrapolated rel. error, `Omega_{nfit+2}..Omega_25` |
+|---|---|---|
+| 6 | `+-4.647i`, `0`, `0` | 0.37 - 0.91 |
+| 9 | `+-7.108i`, `0`, `0` | 0.20 - 1.85 |
+| 12 | `+-12.881i`, `0`, `0` | 0.13 - 0.71 |
+| 16 | `+-16.015i`, `0`, `0` | 0.07 - 0.68 |
+
+So the sequence is **not** a single geometric mode: `R` keeps only a two-dimensional
+oscillatory pair (its other two eigenvalues are exactly zero), and every fit
+extrapolates at 7-90 % error. Two further measurements close it:
+
+- the kernel coefficients do **not** share the moment ratio: with `R` from the moments,
+  `|c_{n+1} + c_n R| / |c_{n+1}|` is `38 - 197` for `n = 1..9`, i.e. the notes'
+  "one `R` for both sets" fails by two orders;
+- the implied kernel `K1(tau) = c_0 exp(-R tau)` is **undamped** (the eigenvalues are
+  pure imaginary), and marching it diverges: errors above `1e70 %` at every fit depth,
+  against `bary`'s 1.36 %.
+
+**What survives.** The parity structure the notes also state -- `Omega_n = i^n R_n`
+with `R_n` real -- is exact and is what made the scalar ratios alternate between two
+branches (`qhm` `Omega_11`: `-7.69i, -35.60i, -8.60i, -40.00i, ...`). Any future
+statement of a ratio relation has to be made on the parity-reduced sequence
+(`nu_n = (-i)^n Omega_n`), never on `Omega_n` directly.
+
+**How to regenerate.** One throw-away script (`ratio_full.py`): `fit_R` stacks
+`seq[n+1] = -seq[n] R` into a least-squares problem, the extrapolation loop reports
+`||-Omega_n R - Omega_{n+1}|| / ||Omega_{n+1}||`, and `KernelConvolution` with
+`K1 = c_0 V exp(-Lambda tau) V^-1` gives the march.
