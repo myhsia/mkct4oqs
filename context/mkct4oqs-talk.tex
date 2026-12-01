@@ -156,16 +156,16 @@
                thick, gray] (1.75,.55) -- (3.5,.55);
         \filldraw [draw = westlake, fill = westlake!25] (3.75,.55) circle (.25);
         \draw [thick] (4.0,.2) -- (4.0,.9);
-        \node [font = \scriptsize, above] at (2.6,.75) {$\hat\sigma_z\,c\,\hat q$};
+        \node [font = \scriptsize, above] at (2.6,.75) {$\hat\sigma_z\hat q/2$};
         \node [font = \scriptsize, below] at (3.85,-.12) {one mode};
       \end{tikzpicture}
     \end{column}
     \begin{column}{.52\linewidth}
       \begin{block}{The whole problem}
         \[
-          \hat H = \epsilon\hat\sigma_z + \Delta\hat\sigma_x
+          \hat H = \frac{\epsilon}2\hat\sigma_z + \Delta\hat\sigma_x
           + \omega\ab(\hat b^\dagger \hat b + \tfrac12)
-          + c\,\hat q\,\hat\sigma_z
+          + \tfrac12\hat q \hat\sigma_z
         \]
       \end{block}
       \vspread
@@ -214,18 +214,29 @@
   \vspread
 \end{frame}
 
+\begin{frame}{The Model at a Glance}
+  \vspread
+  \begin{center}
+  \includegraphics[width = \linewidth]{abstract.pdf}
+  \end{center}
+  \vspread
+  \alert{System, coupling, Ohmic bath: two numbers $\lambda$ and $\omega_C$;
+  one variance decides quantum vs classical}
+  \vspread
+\end{frame}
+
 \begin{frame}{The Minimal Model}
   \vspread
   \begin{block}{Hamiltonian}
     \[
-      \hat H = \epsilon\hat\sigma_z + \Delta\hat\sigma_x
+      \hat H = \frac{\epsilon}2\hat\sigma_z + \Delta\hat\sigma_x
       + \sum_j \frac{\hbar\omega_j}2 (\hat p_j^2 + \hat q_j^2)
       + \hat V U(\hat q),
       \qquad
       \hat q = \sum_j c_j \hat q_j,
     \]
     $U(\hat q)$: coupling polynomial \quad
-    $\hat V = \hat\sigma_z$: linear \quad
+    $\hat V = \hat\sigma_z/2$: linear \quad
     $\hat V = \kbproj1$: linear--quadratic
   \end{block}
   \vspread
@@ -266,22 +277,26 @@
     \toprule
     \textbf{model} & & \textbf{method} & \\
     \midrule
-    $\epsilon$, $\Delta$ & bias, tunnelling & $\bm\Omega_n$ & moment of order $n$ \\
+    $\epsilon$, $\Delta$ & level gap, tunnelling & $\bm\Omega_n$
+      & moment of order $n$; $M_1$, $M_2$: Pad\'e orders \\
     $\beta$ & inverse temperature ($k_B = 1$) & $\bm{\mathcal K}_n(t)$ & order-$n$ kernel \\
     $\lambda$ & reorganization energy & $\hat f_i(t)$ & fluctuation operator \\
-    $\omega_C$ & bath cutoff frequency & $\theta_n$ & bath moment (commutator) \\
+    $\omega_C$ & bath cutoff frequency & $\theta_n$
+      & bath moment; $\bm\Theta$: its coefficient matrix \\
     $a'$, $a$ & Morse range, quartic strength & $\eta_n^{\text{(q)}}$, $\eta_n^{\text{(c)}}$
       & thermal variances \\
     \midrule
     \textbf{bath} & & \textbf{observables} & \\
     \midrule
-    $\omega_j$, $c_j$ & frequency, coupling of mode $j$ & $\hat\sigma_{x,y,z}$ & Pauli operators \\
+    $\omega_j$, $c_j$ & frequency, coupling of mode $j$ & $\hat\sigma_{x,y,z}$
+      & Pauli operators \\
     $\hat q_j$, $\hat p_j$ & coordinate, momentum & $\hat\phi_0\dots\hat\phi_3$
       & operator basis \\
     $\hat Q_m$, $\hat P_n$ & collective position, momentum & $\mathcal C_{ij}(t)$
       & basis correlation matrix \\
     $\hat V$, $U(\hat q)$ & coupling operator, polynomial & $\rho_{ii}(t)$ & population \\
-    $\hat R_m$ & thermal-weight mode & $g(\beta\omega)$ & quantum--classical mismatch \\
+    $\hat R_m$ & thermal-weight mode & $g(\beta\omega)$ & quantum--classical
+      mismatch \\
     \bottomrule
   \end{tabular}
   \end{center}
@@ -571,46 +586,6 @@
 \end{frame}
 
 \section{FOUR BATHS IN ONE FRAMEWORK}
-
-\begin{frame}{The Four Cases}
-  \vspread
-  \begin{block}{Quantum or classical bath, harmonic or quartic potential}
-\begin{itemize}
-      \item system and coupling stay quantum
-      \item only the bath changes
-    \end{itemize}
-  \end{block}
-  \vspread
-  \begin{center}
-  \renewcommand \arraystretch {1.2}
-  \begin{tabular}{lcccl}
-    \toprule
-    case & $\iu\mathcal L_\text{bath}$
-         & $\theta$
-         & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
-         & variance $\expval*{\hat q_j^2}$ \\
-    \midrule
-    QHM & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
-        & $-\hat Q_{n+1}$ & $\frac12\coth(\beta\omega_j/2)$ \\
-    QAH & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed
-        & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
-        & $\frac12\coth(\beta\omega_j/2)$ \\
-    CHM & $\{\mathord\cdot,H_\text{bath}\}$ & no
-        & $-Q_{n+1}$ & $(\beta\omega_j)^{-1}$ \\
-    CAH & $\{\mathord\cdot,H_\text{bath}\}$ & no
-        & $-Q_{n+1} - \frac{3a^2}\beta Q_n$ & $(\beta\omega_j)^{-1}$ \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspread
-  \begin{alertblock}{The claim}
-\begin{itemize}
-      \item four ingredients, one operator algebra
-      \item one code path, four baths
-    \end{itemize}
-  \end{alertblock}
-  \vspread
-\end{frame}
 
 \begin{frame}{The Bath Action}
   \vspread
@@ -909,7 +884,8 @@
           & d_3 & = -8\iu\epsilon(\Delta^2 + 3\eta_0 + \epsilon^2),
       \end{aligned}
     \]
-    $\mathbf A_n^\#$: adjugate \quad $\eta_0$: the only bath input so far.
+    $\mathbf A_n^\#$: adjugate \quad
+    $\eta_0 = \expval*{\hat Q_0^2}$: the bath variance.
   \end{block}
   \vspread
   \pause
@@ -933,7 +909,8 @@
     \]
     quartic: $+24a^2\eta^{\text{(q)}}(2;0,1)$ quantum,
     $+48a^2\eta^{\text{(c)}}_1/\beta$ classical,
-    and only on $\Omega_{4,11}$, $\Omega_{4,22}$.
+    and only on $\Omega_{4,11}$, $\Omega_{4,22}$
+    ($\bm\Theta$: its $\theta_1$ coefficient matrix).
   \end{block}
   \vspread
   \begin{columns}[T]
@@ -1017,8 +994,8 @@
       \includegraphics[width = \linewidth, page = 4]{compare@A-base_line.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{$\epsilon = \Delta = 1$, $\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$,
-      $a' = 0.4$, $[9/14]$. Left: quantum bath vs HEOM (black). Right: classical
+  \captionof{figure}{$\epsilon = 2$, $\Delta = 1$, $\lambda = 0.5$, $\omega_C = 4$,
+      $\beta = 0.5$, $a' = 0.4$, $[10/13]$. Left: quantum bath, HEOM (black). Right: classical
       bath, FSSH dashed. Quantum keeps the splitting, classical relaxes to the
       middle.}
   \end{center}
@@ -1074,9 +1051,9 @@
     \includegraphics[width = \linewidth, page = 2]{target-pade@F-highT.pdf}
   \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{Left: cold bath $\beta = 1.2$, the quantum anharmonic line
+  \captionof{figure}{Left: cold bath $\beta = 0.8$, the quantum anharmonic line
     far from the quantum harmonic, the classical pair together. Right: hot bath
-    $\beta = 0.15$, all four collapse as $\coth\to2/\beta\omega$.}
+    $\beta = 0.2$, all four collapse as $\coth\to2/\beta\omega$.}
   \end{center}
   \vspread
 \end{frame}
@@ -1121,7 +1098,7 @@
       \includegraphics[width = \linewidth, page = 2]{target-pade@D-slow_bath.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{Left: fast bath $\omega_C = 12$, quantum unchanged, classical pushed to the
+  \captionof{figure}{Left: fast bath $\omega_C = 8$, quantum unchanged, classical pushed to the
       middle ($g$ of order one). Right: slow bath $\omega_C = 2$, anharmonic and
       classical coincide, QHM the outlier.}
   \end{center}
@@ -1142,7 +1119,7 @@
       \includegraphics[width = \linewidth, page = 3]{target-pade@G-linear_quad.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{$\hat V = \kbproj1$, $\alpha = 0.708/-1.19/0.384$, $[3/9]$. Left: the
+  \captionof{figure}{$\hat V = \kbproj1$, $\alpha = 0.708/-1.19/0.384$, $[5/10]$. Left: the
       populations never cross. Right: slowest convergence, largest
       quantum--classical gap.}
   \end{center}
@@ -1236,6 +1213,46 @@
 
 \appendix
 
+\begin{frame}{Backup: The Four Cases}
+  \vspread
+  \begin{block}{Quantum or classical bath, harmonic or quartic potential}
+\begin{itemize}
+      \item system and coupling stay quantum
+      \item only the bath changes
+    \end{itemize}
+  \end{block}
+  \vspread
+  \begin{center}
+  \renewcommand \arraystretch {1.2}
+  \begin{tabular}{lcccl}
+    \toprule
+    case & $\iu\mathcal L_\text{bath}$
+         & $\theta$
+         & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
+         & variance $\expval*{\hat q_j^2}$ \\
+    \midrule
+    QHM & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
+        & $-\hat Q_{n+1}$ & $\frac12\coth(\beta\omega_j/2)$ \\
+    QAH & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed
+        & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
+        & $\frac12\coth(\beta\omega_j/2)$ \\
+    CHM & $\{\mathord\cdot,H_\text{bath}\}$ & no
+        & $-Q_{n+1}$ & $(\beta\omega_j)^{-1}$ \\
+    CAH & $\{\mathord\cdot,H_\text{bath}\}$ & no
+        & $-Q_{n+1} - \frac{3a^2}\beta Q_n$ & $(\beta\omega_j)^{-1}$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspread
+  \begin{alertblock}{The claim}
+\begin{itemize}
+      \item four ingredients, one operator algebra
+      \item one code path, four baths
+    \end{itemize}
+  \end{alertblock}
+  \vspread
+\end{frame}
+
 \begin{frame}{Backup: Basis Algebra}
   \vspread
   \begin{columns}[T]
@@ -1261,10 +1278,10 @@
             & = +\iu\Delta\ab(\hat\phi_2 - \hat\phi_1),\\
             \iu\mathcal L\hat\phi_1
             & = +\iu\Delta\ab(\hat\phi_3 - \hat\phi_0)
-                + 2\iu\ab(\epsilon\hat\phi_1 + \hat\phi_1\hat Q_0),\\
+                + \iu\ab(\epsilon\hat\phi_1 + \hat\phi_1\hat Q_0),\\
             \iu\mathcal L\hat\phi_2
             & = -\iu\Delta\ab(\hat\phi_3 - \hat\phi_0)
-                - 2\iu\ab(\epsilon\hat\phi_2 + \hat\phi_2\hat Q_0),\\
+                - \iu\ab(\epsilon\hat\phi_2 + \hat\phi_2\hat Q_0),\\
             \iu\mathcal L\hat\phi_3
             & = -\iu\Delta\ab(\hat\phi_2 - \hat\phi_1).
           \end{aligned}
