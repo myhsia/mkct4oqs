@@ -440,6 +440,12 @@ Library in `./source/library`:
   `L = N - 11` lands on its optimum only at `N = 25` (`L = 10` at `N = 21` gives 8.515 %).  The
   configs therefore state pairs with `m + n + 2 = 25` (`A [10/13]`, `B [7/16]`, `C [9/14]`,
   `D [9/14]`, `E [8/15]`, `F [9/14]`) and no `Nmax_Omega`.
+  **The degree rule does not extrapolate (measured 2026-12-01).**  At `N = 36` (current
+  convention, `-nmax 36`; the first 25 moments reproduce the production archive exactly)
+  the `A_base_line`/`qhm` ladder is `5.478 % (L = 18)`, `1.0966 % (L = 20)`, `2.664 % (22)`,
+  `6.111 % (24)`, and the inherited rule `L = N - 11 = 25` gives **7.186 %**.  So the budget
+  buys little -- `1.3567 %` at `N = 25`/`L = 14` against `1.0966 %` at `N = 36`/`L = 20`, a
+  19 % relative gain -- and an extended run needs its own degree scan.
 
 - **The classical coherence plateaus; it does not decay.**  `CHM`/`CAH` relax their populations but
   keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `B-no_bias`

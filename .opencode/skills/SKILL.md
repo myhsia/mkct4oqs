@@ -554,6 +554,16 @@ error from `2.3e24 %` at `N = 10` to `0.953 %` at `N = 25`, with the intermediat
 The default degree is `n_coef - 10` (`L = N - 11`), at the remeasured A-base_line minimum
 (14) and at the C-fast_bath one.
 
+**The rule is calibrated at `N = 25` and must not be extrapolated (measured 2026-12-01).**
+With the moment budget raised to 36 (current convention, `-nmax 36`; the first 25 moments
+reproduce the production archive *exactly*), the degree ladder on `A_base_line`/`qhm` is
+`5.478 % (L = 18), **1.0966 % (L = 20)**, 2.664 % (22), 6.111 % (24)`, while the rule
+`L = N - 11 = 25` gives **7.186 %** -- better than nothing, but five times worse than
+`N = 25`'s own `1.3567 %` at `L = 14`.  So more moments buy little (1.36 -> 1.10, a 19 %
+relative gain) and only with a re-tuned degree; the ladder keeps its interior optimum at
+every `N`, so the "no interior optimum" admissibility criterion is never met.  Extending the
+budget therefore needs its own degree scan, not the inherited rule.
+
 **One knob, and the control-variable discipline.**  `N` (moments consumed) is the
 only free parameter; the denominator degree is a **deterministic function of it**,
 `L = N - 11` (clamped), i.e. the numerator degree is held at 9 and every extra moment
@@ -615,6 +625,14 @@ its own moments all plateaued at 33-93 %, while the pooled, well-conditioned *fi
 of `C` are local jets and the window is a 60-fold extrapolation.  What works is the
 structure the group already had — moments, then the kernel, then the GQME — with the
 denominator placed from dense pooled samples.
+
+**The ~1 % is the moment-to-kernel map, not the model.**  The bath kernels are analytic
+(`theta_n` by mpmath quadrature over the continuous `J`), the block-sparse string cap is
+inactive for `n <= Nmax_Omega` (`K_max = d N`), and the two moment engines agree to
+`<= 1.2e-7` per order -- two orders below the reconstruction error.  So no residual at the
+one-percent level can be attributed to the bath model or to the moment truncation, and the
+remaining error is the information the moment sequence carries about the kernel (sections
+15-18).  Raising the budget confirms it: `25 -> 36` moments buys `1.3567 -> 1.0966 %`.
 
 ## Conventions
 
