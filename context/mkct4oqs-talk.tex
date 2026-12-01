@@ -175,7 +175,7 @@
         \node [font = \scriptsize, align = center] at (3.9,.5)
           {$10^2$--$10^3$\\ modes};
       \end{tikzpicture}
-      \caption{a solvent: dimension $2\cdot 2^{N}$, no closed form}
+      \caption{a solvent: $N$ bath modes, dimension $2\cdot 2^{N}$, no closed form}
     \end{subfigure}
   \end{figure}
   \vspread
@@ -209,9 +209,14 @@
       \qquad
       \hat q = \sum_j c_j \hat q_j,
     \]
-    $U(\hat q)$: coupling polynomial \quad
+    $U(\hat q)$: coupling polynomial, coefficients $\alpha_i$ \quad
     $\hat V = \hat\sigma_z/2$: linear \quad
     $\hat V = \kbproj1$: linear--quadratic
+    \par\vskip1pt
+    {\scriptsize $\epsilon$: level gap \quad $\Delta$: tunnelling \quad
+    $\omega_j$, $c_j$: frequency, coupling of mode $j$ \quad
+    $\hat q_j$, $\hat p_j$: its coordinate, momentum \quad
+    $\hbar = k_B = 1$}
   \end{block}
   \vspread
   \begin{columns}[T]
@@ -242,44 +247,7 @@
   \refline{\refLeggett}
 \end{frame}
 
-\begin{frame}{Notation}
-  \vspread
-  \begin{center}
-  \footnotesize
-  \renewcommand \arraystretch {1.15}
-  \begin{tabular}{@{}ll@{\qquad}ll@{}}
-    \toprule
-    \textbf{model} & & \textbf{method} & \\
-    \midrule
-    $\epsilon$, $\Delta$ & level gap, tunnelling & $\bm\Omega_n$
-      & moment of order $n$; $M_1$, $M_2$: Pad\'e orders \\
-    $\beta$ & inverse temperature ($k_B = 1$) & $\bm{\mathcal K}_n(t)$ & order-$n$ kernel \\
-    $\lambda$ & reorganization energy & $\hat f_i(t)$ & fluctuation operator \\
-    $\omega_C$ & bath cutoff frequency & $\theta_n$
-      & bath moment; $\bm\Theta$: its coefficient matrix \\
-    $a'$, $a$ & Morse range, quartic strength & $\eta_n^{\text{(q)}}$, $\eta_n^{\text{(c)}}$
-      & thermal variances \\
-    \midrule
-    \textbf{bath} & & \textbf{observables} & \\
-    \midrule
-    $\omega_j$, $c_j$ & frequency, coupling of mode $j$ & $\hat\sigma_{x,y,z}$
-      & Pauli operators \\
-    $\hat q_j$, $\hat p_j$ & coordinate, momentum & $\hat\phi_0\dots\hat\phi_3$
-      & operator basis \\
-    $\hat Q_m$, $\hat P_n$ & collective position, momentum & $\mathcal C_{ij}(t)$
-      & basis correlation matrix \\
-    $\hat V$, $U(\hat q)$ & coupling operator, polynomial & $\rho_{ii}(t)$ & population \\
-    $\hat R_m$ & thermal-weight mode & $g(\beta\omega)$ & quantum--classical
-      mismatch \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspread
-  {\footnotesize Throughout, $\hbar = k_B = 1$; $\Tr$ is the trace and
-  $(\hat X, \hat Y) = \Tr(\hat X\hat Y^\dagger \hat\rho_\text{eq}^\text{bath})$
-  the Mori product.\par}
-  \vspread
-\end{frame}
+
 
 \begin{frame}{What Is Actually Measured}
   \vspread
@@ -374,6 +342,8 @@
           = \bm\Omega\bm{\mathcal C}(t)
           + \int_0^t\d\tau \bm{\mathcal K}(\tau)\bm{\mathcal C}(t-\tau)
         \]
+        {\scriptsize $\mathcal L$: the Liouvillian,
+        $\iu[\hat H,\mathord\cdot]$ \quad $\tau$: memory time}
       \end{block}
       \vspread
       \begin{exampleblock}{Exact, and only $4\times4$}
@@ -424,7 +394,8 @@
       = \bm{\mathcal K}_{n+1}(t) - \bm{\mathcal K}_1(t)\bm\Omega_n,
     \]
     initial data:
-    $\bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1$.
+    $\bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1$;
+    $\hat f_i$: the fluctuation operator, in the eliminated space.
   \end{block}
   \vspread
   \begin{alertblock}{What has been gained}
@@ -471,7 +442,10 @@
     approximate the kernel, not truncate it:
     \[
       \bm{\mathcal K}_1(t) \approx \frac{\bm p_{M_1}(t)}{\bm q_{M_2}(t)},
-      \qquad [M_1/M_2] \text{ Pad\'e of its Taylor series.}
+      \quad [M_1/M_2] \text{ Pad\'e of its Taylor series}
+    \]
+    \[
+      M_1, M_2 \text{: numerator, denominator orders}
     \]
   \end{block}
   \vspread
@@ -568,9 +542,8 @@
       \hat Q_m \equiv \sum_j c_j\omega_j^m\hat q_j,
       \qquad
       \hat P_n \equiv \sum_j c_j\omega_j^n\hat p_j,
-      \qquad
-      \hat G = \hat O\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k},
     \]
+    a generator: $\hat G = \hat O\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}$,
     with $\hat O$ a system operator.
   \end{block}
   \vspread
@@ -636,6 +609,7 @@
       \qquad
       a = \sqrt{\frac76}a',
     \]
+    $a'$: the Morse range, $D_j = \omega_j/2a'^2$: its depth\\
     cubic dropped: it only shifts the equilibrium.
   \end{block}\vspread
   \vspread
@@ -722,7 +696,8 @@
       + (-1)^n\frac{2\lambda}{\omega_C}\beta^{-(n+2)}
         \psi^{(n+1)}\ab(1 + \frac1{\beta\omega_C}),
     \]
-    $\psi^{(m)}$: polygamma \quad units of the computation.
+    $\eta_n$: thermal variance \quad $\psi^{(m)}$: polygamma \quad
+    units of the computation.
   \end{block}
   \vspread
   \begin{alertblock}{Why it matters}
@@ -1093,7 +1068,8 @@
       \includegraphics[width = \linewidth, page = 3]{target-pade@G-linear_quad.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{$\hat V = \kbproj1$, $\alpha = 0.708/-1.19/0.384$, $[5/10]$. Left: the
+  \captionof{figure}{$\hat V = \kbproj1$, coupling coefficients $\alpha_i =
+      0.708/-1.19/0.384$, $[5/10]$. Left: the
       populations never cross. Right: slowest convergence, largest
       quantum--classical gap.}
   \end{center}
