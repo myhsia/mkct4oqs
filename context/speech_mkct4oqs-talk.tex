@@ -92,23 +92,6 @@
   So from now on a bath is described by two numbers, lambda and omega C, plus the
   temperature.
   \newframe
-  This is the notation for the whole talk, and you can come back to it.
-  On the left, the model: epsilon and Delta are the bias and the tunnelling, beta
-  is the inverse temperature, lambda the reorganization energy, omega C the bath
-  cutoff, a prime the Morse range.
-  Below it the bath: omega j and c j are the frequency and the coupling of mode j,
-  q j and p j its coordinate and momentum, Q m and P n the collective modes, V and
-  U of q the coupling operator and its polynomial, and R m the thermal-weight mode
-  the quartic term needs.
-  On the right, the method: Omega n is the moment of order n, K n of t the
-  corresponding kernel, f i of t the fluctuation operator, theta n and the two eta
-  n the bath moments and thermal variances, and g of beta omega the mismatch
-  between the quantum and the classical variance.
-  And the observables: the Pauli operators, the four basis operators phi, the
-  correlation matrix C ij, the populations, and the mismatch again.
-  Throughout hbar and k B are one, and the rounded bracket is the Mori product,
-  a trace with the thermal bath density on the right.
-  \newframe
   What do we actually measure?
   Five things: the two populations, the coherence, the auto-correlation of sigma
   x, and the cross-correlation between sigma x and sigma y.
@@ -121,15 +104,11 @@
   Real parts are blue, imaginary parts are red.
   Every result I show later is a reading of one or two elements of this matrix.
   \newframe
-  Now, where do the methods we use every day stop?
-  Two lanes: with quantum nuclei we have ML-MCTDH, QUAPI, HEOM and tDMRG; with
-  classical nuclei, FSSH and MASH.
-  Read them along the arrow: the cost grows with the number of modes and with the
-  time span.
-  The shared difficulty is the same in all of them: each needs a time evolution of
-  something large, a tree, a path integral, a hierarchy, a tensor network, or a
-  swarm of trajectories, and the price is paid step by step in time.
-  \newframe
+  The methods we use every day all stop at the same wall: with quantum nuclei,
+  ML-MCTDH, QUAPI, HEOM or tDMRG; with classical nuclei, FSSH or MASH.
+  Each of them needs to evolve something large, a tree, a path integral, a
+  hierarchy, a tensor network, or a swarm of trajectories, and the price is paid
+  step by step in time.
   Here is the alternative, and it is a picture rather than a derivation.
   The composite state lives in the full space.
   We keep only four operators, the two projectors and the two coherences, and we
@@ -139,14 +118,14 @@
   Nothing is approximated in this step: everything the bath does to those four
   operators is carried by the kernel, and that is exactly what makes it
   difficult.
-  \newframe
-  But a kernel is worth having, for three reasons.
+  \newslide
+  But a kernel is worth the effort.
   It usually decays faster than the observables, because it is built from bath
-  correlations.
-  Once it is known on a short interval, the master equation can be integrated to
-  arbitrary time, and the only work is a convolution.
-  And it is the only object that carries the bath.
-  So the question of this talk is: how do we get the kernel without evolving the
+  correlations; once it is known on a short interval, the master equation can be
+  integrated to arbitrary time, and the only work is a convolution.
+  It is also the only object that carries the bath, so it is the only one we have
+  to approximate.
+  Which brings the question: how do we get the kernel without evolving the
   composite system?
   The answer, in one line, is that we get it from the moments, which are
   short-time objects and need no propagation at all.
@@ -201,10 +180,11 @@
   From the moments we build the Pade approximant of the kernel.
   With the kernel, the master equation gives the correlation matrix.
   And the observables are contractions of that matrix.
-  There are two consequences.
-  The cost is set by the number of moments, not by the size of the bath.
-  And because the moments are short-time objects, the bath can be treated in
-  whatever representation is cheapest to compute them.
+  Two things follow.
+  The cost is set by the number of moments, not by the size of the bath, and
+  because the moments are short-time objects the bath can be treated in whatever
+  representation is cheapest.
+  And the moments are the only place where the bath enters at all.
   \newframe
   The tensorial version is what makes the method useful for populations.
   In the basis of two projectors and two coherences, every expectation value is a
@@ -393,9 +373,9 @@
   The symbolic route grows faster.
   Including the basis construction, at twenty-five moments the block-sparse run
   is about an order of magnitude cheaper.
-  \newframe
-  Of course, cheaper is only interesting if it is still correct.
-  This figure compares the two engines order by order, up to thirty-six moments.
+  \newslide
+  Cheaper is only interesting if it is still correct, so the right-hand figure
+  compares the two engines order by order, up to thirty-six moments.
   The moments are real at even orders and purely imaginary at odd ones, so the
   two curves are the real and the imaginary content.
   Up to about twenty moments the two engines agree to better than eleven digits.
@@ -452,28 +432,18 @@
   The first is the bias.
   On the left, the unbiased system: the stationary state is maximally mixed, so
   all four variants converge to one half and only the transient differs.
-  For linear coupling the unbiased system has a parity symmetry, which keeps the
-  quantum reduced state real, so the imaginary part of the auto-correlation
-  vanishes identically for the quantum bath.
-  On the right are the two coherences of the same scenario, and this is a point
-  where I want to be careful.
-  The two classical cases keep a finite imaginary part over the whole window,
-  because the classical bath carries no zero-point fluctuations and does not
-  enforce that symmetry, while the quantum cases stay at the level of a few times
-  ten to the minus three.
-  This is the classical approximation at work, not a solver artefact: the
-  classical moments pass the cross-engine check, and the classical Liouvillian
-  annihilates the equilibrium state by construction.
+  It is the one scenario where all four cases must agree at long times, so it is
+  a check rather than a comparison: what differs is only how they get there.
   \newframe
   Temperature is the most informative parameter, because it enters the zero-point
   factor directly.
-  On the left, the cold bath, beta 1.2: the quantum anharmonic line is strongly
+  On the left, the cold bath, beta 0.8: the quantum anharmonic line is strongly
   shifted from the quantum harmonic one, while the two classical lines nearly
   coincide.
   The reason is the one I gave before: the quantum variance saturates at one half
   as the temperature goes to zero, while the classical variance vanishes, so only
   the quantum anharmonic correction survives.
-  On the right, the hot bath, beta 0.15, is the opposite and, in a sense, the
+  On the right, the hot bath, beta 0.2, is the opposite and, in a sense, the
   reassurance.
   All four lines are nearly coincident and smooth, because the cotangent
   approaches two over beta omega: the quantum variance approaches the classical
@@ -513,7 +483,7 @@
   The coupling operator is the projector onto the upper state, and the bath
   coupling polynomial has three coefficients, which come from the shifted-bath
   decomposition.
-  The Pade order is three over nine.
+  The Pade order is five over ten.
   On the left, the two populations never cross within the window: the equilibrium
   is strongly polarized in the lower state.
   On the right, the same model in the correlations: all four variants converge
