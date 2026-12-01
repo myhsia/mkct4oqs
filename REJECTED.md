@@ -694,3 +694,60 @@ A cheaper restart, if anyone wants the number: equilibrate the operator by a dia
 similarity before factorising, and solve `(L + gamma)` iteratively (GMRES) per order
 with a stated tolerance -- 25 solves, ~30-50 min, at the cost of an accuracy floor
 exactly where the answer is decided.
+
+---
+
+## 19. Raising the moment budget: it is not the lever, and the engine stops near 53
+
+**What it was.** The proposal of 2026-12-01: the block-sparse engine reaches high order,
+so generate more moments on the cluster and retry the reconstructions of sections 15-18.
+Measured on `A_base_line`/`qhm` at `N = 25` (production), 36 and 46 (regenerated under
+the current convention; the N=46 archive reproduces the production 25 moments to
+`3.7e-9` relative, median `1.2e-13`, so it is the same model at a larger basis).
+
+**Measured (bary, best degree over a full sweep `L = 14..31`, same march, `dt = 1e-2`):**
+
+| `N` | Jacobi levels | best `L` | matrix Frobenius error |
+|---:|---:|---:|---:|
+| 25 | 12 | 14 | 1.3567 % |
+| 36 | 17 | 20 | **1.0966 %** |
+| 46 | 22 | 25 | 1.1629 % |
+
+**It is not monotone.** 25 -> 36 improves 19 %; 36 -> 46 *gives it back* (a 6 %
+regression). The optimal degree tracks `L ~ 0.55 N` and the ladder keeps its V shape at
+every budget, so the "no interior optimum" admissibility criterion is never met.
+
+**The methods that were supposed to need higher order did not improve either:**
+
+| levels | 12 | 17 | 22 |
+|---|---|---|---|
+| closure (constant tail) | 22.41 % | 19.31 % | **diverges** (`1e100 %`) |
+| gauss / diagonalise | -- | `4.9e7 %` | diverges |
+
+So the closure is *structurally* unstable once the ladder is long, not starved of
+information: the branch-cut construction with a constant tail has no stable regime at
+`L = 22`.
+
+**Mechanism.** The moment sequence carries a bounded amount of usable information and
+the rest is conditioning: the correlation's Hankel has numerical rank 4-8 with condition
+`1.4e36` at `N = 36`, and the *kernel's* sequence is no better (rank 7 -> 4, condition
+`9.9e9 -> 2.8e35` from N=16 to 36). A linear inversion is spent by `N ~ 18`; the
+nonlinear fit reaches `~1.1 %` and stops there.
+
+**The engine's ceiling (same measurement).** The bath-string basis grows `x1.21` per
+order -- 9 296 strings at `K_max = 25`, 99 133 at 36, 313 065 at 42 -- and the peak RSS
+is 34.8 GiB at `K_max = 46` for 17.5 min. A `-nmax 64` job was OOM-killed at 156 GiB
+after 23 min, at level 62 with `6.6e6` strings. On a 160 GiB node the ceiling is
+`K ~ 53`. **Wall time is not the binding constraint** (the original N=46 estimate of
+~3 h was 10x too pessimistic); memory is.
+
+**Lesson.** The budget of 25 already sits at the precision of the moment-to-kernel map.
+36 buys 19 % and 46 gives it back, so "generate more moments" is not a route to a better
+method here -- it is a route to a larger basis, more conditioning and a slightly worse
+number.
+
+**How to regenerate.** `highn_test.py` (bary sweep + closure + gauss through the unchanged
+march) on any `moments.block_sp.mat.npz`; the archives are
+`output/data/A_base_line_n36/` and `..._n46/` (gitignored). The cluster scripts were
+`moments -prefix A-base_line -case qhm -nmax {36,46} -outdir ... -nproc 1 -njobs 64`
+on the frozen bundle, from `/tmp`.
