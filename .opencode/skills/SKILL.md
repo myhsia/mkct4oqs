@@ -427,7 +427,7 @@ numbers, in **`REJECTED.md` at the repository root**.  That file is the rule: a
 rejected method's code may be deleted, its lesson may not, and nothing authored
 outside this repository is deleted on the strength of a failure recorded there.
 
-The five that matter, in one line each:
+The seven that matter, in one line each:
 
 - **Continued fraction as a solver** -- 415/456/318 %, and 50/75/135 % with the
   constant-tail terminator; 5-11 usable quadrature levels from 25 moments
@@ -439,12 +439,37 @@ The five that matter, in one line each:
   **33-93 %** because the moments are local jets and the window is a sixty-fold
   extrapolation.
 - **Chebyshev / KPM** -- bounded moments work, but the resolution is
-  `sigma_spurious / N`, set by the truncated generator's spectrum (`+/-31`) rather
-  than the weight (`+/-7.3`).
+  `sigma_spurious / N`.  Re-measured on the production data (`REJECTED.md` section 16):
+  `sigma_all = 30.67` against a weighted support of `rms 0.75` (`q95 0.87`), i.e.
+  `sigma/support = 14-41`, so the `T = 32` window needs `N = pi sigma T = 3084`
+  moments, and `K_max = d N` then asks for a string basis `~1e4` times the present
+  block count.
+- **Closing the kernel reconstruction** -- the two readings of "physical tail" both
+  fail (`REJECTED.md` section 15): a constant (Mori) tail on the kernel's Jacobi
+  ladder is exact as algebra (`int rho = 1`, `rho >= 0`, 23 coefficients to `5e-12`)
+  but gives **22.41 %** against `bary`'s **1.36 %**, because the density's *edge* --
+  not its bulk -- decides the long-time kernel and the moments do not fix it; and
+  `K_{N+1} = -kappa K_N` cannot stabilise the chain (`kappa` 0 -> 200 moves
+  `max Re lambda` from +8.106 to +7.914 and leaves 48/49 poles in the right half
+  plane).
 - **the fitted denominator without its fit** (poles clustered from the elementwise Pade
   systems) --
   22.9 % against 0.6 %: deriving the poles instead of fitting them costs a factor of
   57, which is the evidence that the fit is the conditioning, not the method.
+- **the single-ratio reconstruction** (`Omega_{n+1} = -Omega_n R`, `K_{n+1} = -K_n R`,
+  one shared `R`) -- the notes' own hypothesis, tested and false (`REJECTED.md`
+  section 17): fitted on the early moments and extrapolated, it misses by `7-90 %`;
+  `R` carries only an imaginary pair and two zero eigenvalues, the kernel
+  coefficients do not share it (residual `38-197`), and `c_0 exp(-R tau)` is undamped,
+  so the march diverges.  Fitting on *all* transitions and predicting one step ahead
+  looks like `1e-3` -- an interpolation artefact worth remembering.
+
+**The kernel's own series is a positive measure (new).**  `mu_n = i^n n! c_n/c_0` from
+`kernel_series` has rotation defect `0.00e+00` and `beta_n > 0` for **12/12** Jacobi
+levels at `N = 25` -- a better-conditioned object than the correlation's ladder.  That
+is what made section 15's spectral closure exact as algebra; its failure is in the
+information, not the construction.
+
 
 **The one correction, kept as a result.**  The sequence *is* Stieltjes in the
 frequency variable: `Omega_n = i^n R_n` with `R_n` real, so `nu_n = (-i)^n Omega_n` has
