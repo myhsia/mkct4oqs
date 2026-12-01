@@ -754,3 +754,48 @@ march) on any `moments.block_sp.mat.npz`; the archives are
 `output/data/A_base_line_n36/` and `..._n46/` (gitignored). The cluster scripts were
 `moments -prefix A-base_line -case qhm -nmax {36,46} -outdir ... -nproc 1 -njobs 64`
 on the frozen bundle, from `/tmp`.
+
+---
+
+## 20. Multi-shift functionals: a conditioning gain that does not address the obstacle
+
+**What it was.** The last lever that is not "a longer single sequence": moments at several
+shifts of the generator, `nu_n(a) = phi (L - a)^n x0`, combined into one approximation.  The
+appeal is that they are **free** -- `(L - a)^n x0` is a linear recombination of the same
+Krylov vectors, so no new basis and no cluster time.
+
+**Measured (scalar and 4x4 matrix channels agree; `N = 25`, `A_base_line`/`qhm`).**  A
+*single* shift changes nothing: every single-shift Hankel has the same numerical rank as
+`a = 0` (5) and a comparable condition -- exactly the lemma of section 7, shift buys
+conditioning and never accuracy.  *Combining* shifts does help the description:
+
+| shifts | rank @1e-12 | condition |
+|---|---|---|
+| `a = 0` | 5 | 1.1e20 |
+| `0, 2` | 6 | 2.5e18 |
+| `0, 2, 8.118` | 7 | 3.7e17 |
+| `0, +-2, +-8.118` | 8 | **1.1e16** |
+
+Four decades of conditioning and three extra numerically independent constraints, in both
+channels.
+
+**Why it is still not the route.**  The shifts describe the *same* resolvent -- a Taylor
+expansion at another point is a linear combination of the moments at `a = 0` -- so this is a
+better-conditioned *representation* of the same information, which is precisely the mechanism
+that already makes section 12's shared fitted denominator work.  The reconstruction family it
+enables is the multi-point / rational-Krylov approximation of section 4, and that section
+measured its failure at `26 - 190 %` **on exact objects**, with a stated mechanism:
+"64 shifted samples over a support of width 12 cannot resolve a density with features of
+width 1".  The obstacle is *resolution*, and conditioning is the one thing this lever fixes.
+
+**The operator side is exhausted by construction.**  An operator-pair moment is
+`<phi_i, L^n phi_j>`; the four elementary matrices span the `2x2` space, so the 4x4 moment
+matrix already covers every pair.  There is no fifth functional of this kind to add.
+
+**Verdict.**  The information ceiling is real and no re-representation of the same data
+reaches it.  Recorded so the next reader does not rediscover the conditioning gain and
+mistake it for a way through.
+
+**How to regenerate.** `shift_info.py` (scalar, from the saved `L_scalar.npz` + `func.npz`)
+and `shift_matrix.py` (the 4x4 functional, rebuilt from the block-sparse Liouvillian); both
+iterate `(L - a)` directly, so no binomial transform is involved.
