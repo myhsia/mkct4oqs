@@ -46,22 +46,24 @@
   \newframe
   So, why a memory kernel?
   \newframe
-  The situation is the usual one in condensed-phase chemistry.
-  We have a few degrees of freedom that we care about: a molecule in a solvent, a
-  spin in a host crystal, an exciton in a pigment, or a site on an electrode.
-  Each of them is coupled to a structured environment, and the environment has
-  somewhere between a hundred and a thousand relevant modes.
-  The questions are also the usual ones.
-  In spectroscopy we want the absorption lineshape.
-  In transfer we want to know who arrives first and how much arrives.
-  In transport we want to know how fast the polarization is lost.
-  \newslide
-  The important observation for everything that follows is that we never measure
-  the bath.
-  We only measure the system, so the bath has to be integrated out.
-  Every method in the next few slides is a way of doing that integration.
+  Let me start with the simplest possible example.
+  One spin: two levels, a bias epsilon and a tunnelling amplitude Delta.
+  One oscillator: a single mode of frequency omega, coupled to the spin through
+  sigma z times c times q.
+  That is the whole problem on the slide, and it closes.
+  The spin precesses, the oscillator rings, and the exact answer is a Rabi
+  oscillation.
+  You can do this one on paper.
   \newframe
-  Let me write down the minimal model.
+  Now keep the same spin and add the rest of the solvent.
+  A hundred to a thousand modes, all coupled to the same sigma z.
+  The state no longer lives in a two-dimensional space plus one oscillator: it
+  lives in a space of dimension two times two to the N.
+  There is no closed form, and no small matrix to diagonalise.
+  So this is the question of the talk: what survives of that exact solution, and
+  can it be computed without carrying the two to the N?
+  \newframe
+  The general model is the many-mode version of the toy.
   The Hamiltonian has three parts: the system, the bath, and the interaction.
   The system is a two-level model with a bias epsilon and a tunnelling amplitude
   Delta.
@@ -80,6 +82,23 @@
   So from now on a bath is described by two numbers, lambda and omega C, plus the
   temperature.
   \newframe
+  This is the notation for the whole talk, and you can come back to it.
+  On the left, the model: epsilon and Delta are the bias and the tunnelling, beta
+  is the inverse temperature, lambda the reorganization energy, omega C the bath
+  cutoff, a prime the Morse range.
+  Below it the bath: omega j and c j are the frequency and the coupling of mode j,
+  q j and p j its coordinate and momentum, Q m and P n the collective modes, V and
+  U of q the coupling operator and its polynomial, and R m the thermal-weight mode
+  the quartic term needs.
+  On the right, the method: Omega n is the moment of order n, K n of t the
+  corresponding kernel, f i of t the fluctuation operator, theta n and the two eta
+  n the bath moments and thermal variances, and g of beta omega the mismatch
+  between the quantum and the classical variance.
+  And the observables: the Pauli operators, the four basis operators phi, the
+  correlation matrix C ij, the populations, and the mismatch again.
+  Throughout hbar and k B are one, and the rounded bracket is the Mori product,
+  a trace with the thermal bath density on the right.
+  \newframe
   What do we actually measure?
   Five things: the two populations, the coherence, the auto-correlation of sigma
   x, and the cross-correlation between sigma x and sigma y.
@@ -93,29 +112,23 @@
   Every result I show later is a reading of one or two elements of this matrix.
   \newframe
   Now, where do the methods we use every day stop?
-  The table lists five of them.
-  ML-MCTDH is exact on the system and on the bath, but the tensor tree grows with
-  the number of modes and with the occupation.
-  QUAPI is also exact on both, and its cost is set by the memory length of the
-  influence functional.
-  HEOM is exact on both as well, and its hierarchy depth grows with the coupling
-  and with the low-temperature tail.
-  tDMRG is a tensor network on a chain, and its cost is the bond dimension set by
-  the entanglement.
-  FSSH treats the nuclei classically, which is cheap, but it has no nuclear
-  quantum effect, and it is weakest for a cold, slow bath.
-  The shared difficulty is the same in all five: each of them needs a time
-  evolution of something large, and the price is paid step by step in time.
+  Two lanes: with quantum nuclei we have ML-MCTDH, QUAPI, HEOM and tDMRG; with
+  classical nuclei, FSSH and MASH.
+  Read them along the arrow: the cost grows with the number of modes and with the
+  time span.
+  The shared difficulty is the same in all of them: each needs a time evolution of
+  something large, a tree, a path integral, a hierarchy, a tensor network, or a
+  swarm of trajectories, and the price is paid step by step in time.
   \newframe
-  Here is the alternative.
-  We split the Liouville space into a relevant part and its complement, using the
-  Mori projection onto our operator basis.
-  We then eliminate the complement, and the relevant part obeys the generalized
-  quantum master equation: a frequency matrix times the correlation matrix, plus
-  a convolution with a memory kernel.
-  Nothing is approximated in this step.
-  The whole influence of the eliminated dynamics is carried by the fluctuation
-  operator, and that is exactly what makes the kernel difficult.
+  Here is the alternative, and it is a picture rather than a derivation.
+  The composite state lives in the full space.
+  We keep only four operators, the two projectors and the two coherences, and we
+  trace the bath out of everything else.
+  What is left obeys the generalized quantum master equation: a frequency matrix
+  times the correlation matrix, plus a convolution with a memory kernel.
+  Nothing is approximated in this step: everything the bath does to those four
+  operators is carried by the kernel, and that is exactly what makes it
+  difficult.
   \newframe
   But a kernel is worth having, for three reasons.
   It usually decays faster than the observables, because it is built from bath

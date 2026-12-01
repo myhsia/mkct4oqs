@@ -140,47 +140,77 @@
 
 \section{WHY A MEMORY KERNEL}
 
-\begin{frame}{A Quantum System in a Condensed Environment}
+\begin{frame}{One Spin, One Oscillator}
   \vspread
   \begin{columns}[c]
-    \begin{column}{.55\linewidth}
-      \begin{block}{The situation}
-        A few degrees of freedom couple to a structured environment: a molecule
-        in a solvent, a spin in a host, an exciton in a pigment.
-      \end{block}
-      \vskip1pt
-      \begin{exampleblock}{The questions}
-        \begin{itemize}
-          \item Spectroscopy: the absorption lineshape.
-          \item Transfer: who arrives first, and how much.
-          \item Transport: how fast polarization is lost.
-        \end{itemize}
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{.42\linewidth}
+    \begin{column}{.44\linewidth}
       \centering
-      \begin{tikzpicture}[scale = .8]
-        \node [draw, rounded corners, fill = red!8, minimum width = 1.9cm,
-               minimum height = 1.3cm, align = center, font = \scriptsize]
-          (sys) at (0,0) {system\\ 2 levels};
-        \node [draw, rounded corners, fill = blue!8, minimum width = 2.3cm,
-               minimum height = 3.1cm, align = center, font = \scriptsize]
-          (bath) at (4.3,0) {bath\\ $10^2$--$10^3$\\ modes};
-        \foreach \y in {-.5, 0, .5}
-          \draw [decorate,
-                 decoration = {snake, amplitude = .4mm, segment length = 2.2mm},
-                 thick, gray] (1.05,\y) -- (3.05,\y);
-        \node [red, font = \scriptsize] at (1.85,1.05) {$\hat VU(\hat q)$};
+      \begin{tikzpicture}[scale = 1.1]
+        \draw [thick] (0,0) -- (1.5,0) node [right, font = \scriptsize] {$|0\rangle$};
+        \draw [thick] (0,1.1) -- (1.5,1.1) node [right, font = \scriptsize] {$|1\rangle$};
+        \draw [<->, thick, red] (.75,.07) -- (.75,1.03);
+        \node [red, font = \scriptsize, left = 1pt] at (.72,.55) {$\Delta$};
+        \node [font = \scriptsize, below] at (.75,-.35) {one spin};
+        \draw [decorate,
+               decoration = {snake, amplitude = .5mm, segment length = 2.5mm},
+               thick, gray] (1.75,.55) -- (3.5,.55);
+        \filldraw [draw = westlake, fill = westlake!25] (3.75,.55) circle (.25);
+        \draw [thick] (4.0,.2) -- (4.0,.9);
+        \node [font = \scriptsize, above] at (2.6,.75) {$\hat\sigma_z\,c\,\hat q$};
+        \node [font = \scriptsize, below] at (3.85,-.12) {one mode};
       \end{tikzpicture}
+    \end{column}
+    \begin{column}{.52\linewidth}
+      \begin{block}{The whole problem}
+        \[
+          \hat H = \epsilon\hat\sigma_z + \Delta\hat\sigma_x
+          + \omega\ab(\hat b^\dagger \hat b + \tfrac12)
+          + c\,\hat q\,\hat\sigma_z
+        \]
+      \end{block}
+      \vspread
+      \begin{exampleblock}{And it closes}
+\begin{itemize}
+      \item spin precesses, oscillator rings
+      \item answer: one Rabi oscillation
+    \end{itemize}
+  \end{exampleblock}
     \end{column}
   \end{columns}
   \vspread
-  \pause
+\end{frame}
+
+\begin{frame}{One Spin, a Solvent}
   \vspread
-  \begin{alertblock}{The reduction}
-    Only system observables are measured, so the bath must be integrated out.
-    Every method below is a way of doing that.
-  \end{alertblock}
+  \begin{columns}[c]
+    \begin{column}{.44\linewidth}
+      \centering
+      \begin{tikzpicture}[scale = 1.1]
+        \draw [thick] (0,0) -- (1.5,0);
+        \draw [thick] (0,1.1) -- (1.5,1.1);
+        \draw [<->, thick, red] (.75,.07) -- (.75,1.03);
+        \node [font = \scriptsize, below] at (.75,-.35) {the same spin};
+        \foreach \y in {-1.0, -.5, 0, .5, 1.0, 1.5, 2.0}
+          \draw [decorate,
+                 decoration = {snake, amplitude = .35mm, segment length = 2mm},
+                 gray] (1.75,.55) -- (3.15,\y);
+        \shade [left color = westlake!8, right color = westlake!35]
+          (3.25,-1.25) rectangle (4.55,2.25);
+        \node [font = \scriptsize, align = center] at (3.9,.5)
+          {$10^2$--$10^3$\\ modes};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.52\linewidth}
+      \begin{alertblock}{Nothing closes}
+        The state lives in a space of dimension $2\cdot 2^{N}$: no closed form,
+        no small matrix.
+      \end{alertblock}
+      \vspread
+      \begin{block}{The question of the talk}
+        What survives, and can it be computed without carrying the $2^{N}$?
+      \end{block}
+    \end{column}
+  \end{columns}
   \vspread
 \end{frame}
 
@@ -194,40 +224,72 @@
       \qquad
       \hat q = \sum_j c_j \hat q_j,
     \]
-    with $U(\hat q) = \alpha_0 + \alpha_1\hat q + \alpha_2\hat q^2 + \cdots$ and
-    $\hat V = \hat\sigma_z$ (linear coupling) or $\hat V = \kbproj1$
-    (linear--quadratic coupling).
+    $U(\hat q)$: coupling polynomial \quad
+    $\hat V = \hat\sigma_z$: linear \quad
+    $\hat V = \kbproj1$: linear--quadratic
   \end{block}
   \vspread
   \begin{columns}[T]
     \begin{column}{.49\linewidth}
       \begin{exampleblock}{Initial state}
-        Throughout we use the factorized initial state
-        \[
-          \hat\rho_0 = \hat\sigma_0 \otimes \hat\rho_\text{eq}^\text{bath},
-          \quad
-          \hat\rho_\text{eq}^\text{bath} \propto \upe^{-\beta\hat H_\text{bath}},
-        \]
-        with the Mori product
-        \[
-          (\hat X,\hat Y)
-        = \Tr(\hat X\hat Y^\dagger\hat\rho_\text{eq}^\text{bath}).
-        \]
-      \end{exampleblock}
+    factorized initial state
+    \[
+      \hat\rho_0 = \hat\sigma_0 \otimes \hat\rho_\text{eq}^\text{bath},
+      \quad
+      \hat\rho_\text{eq}^\text{bath} \propto \upe^{-\beta\hat H_\text{bath}},
+    \]
+    Mori product
+    $(\hat X,\hat Y) = \Tr(\hat X\hat Y^\dagger\hat\rho_\text{eq}^\text{bath})$.
+  \end{exampleblock}
     \end{column}
     \begin{column}{.48\linewidth}
       \begin{alertblock}{Bath}
-        Macroscopically the comb of modes is replaced by the Ohmic density
-        \[
-          J(\omega) = \pi\frac\lambda{\omega_C}\omega \upe^{-\omega/\omega_C},
-        \]
-        with $\lambda = \pi^{-1}\int\d\omega \omega^{-1}J(\omega)$ the
-        reorganization energy.
-      \end{alertblock}
+    Ohmic density
+    \[
+      J(\omega) = \pi\frac\lambda{\omega_C}\omega \upe^{-\omega/\omega_C},
+    \]
+    $\lambda = \pi^{-1}\int\d\omega \omega^{-1}J(\omega)$: reorganization
+    energy.
+  \end{alertblock}
     \end{column}
   \end{columns}
   \vspread
   \refline{\refLeggett}
+\end{frame}
+
+\begin{frame}{Notation}
+  \vspread
+  \begin{center}
+  \footnotesize
+  \renewcommand \arraystretch {1.15}
+  \begin{tabular}{@{}ll@{\qquad}ll@{}}
+    \toprule
+    \textbf{model} & & \textbf{method} & \\
+    \midrule
+    $\epsilon$, $\Delta$ & bias, tunnelling & $\bm\Omega_n$ & moment of order $n$ \\
+    $\beta$ & inverse temperature ($k_B = 1$) & $\bm{\mathcal K}_n(t)$ & order-$n$ kernel \\
+    $\lambda$ & reorganization energy & $\hat f_i(t)$ & fluctuation operator \\
+    $\omega_C$ & bath cutoff frequency & $\theta_n$ & bath moment (commutator) \\
+    $a'$, $a$ & Morse range, quartic strength & $\eta_n^{\text{(q)}}$, $\eta_n^{\text{(c)}}$
+      & thermal variances \\
+    \midrule
+    \textbf{bath} & & \textbf{observables} & \\
+    \midrule
+    $\omega_j$, $c_j$ & frequency, coupling of mode $j$ & $\hat\sigma_{x,y,z}$ & Pauli operators \\
+    $\hat q_j$, $\hat p_j$ & coordinate, momentum & $\hat\phi_0\dots\hat\phi_3$
+      & operator basis \\
+    $\hat Q_m$, $\hat P_n$ & collective position, momentum & $\mathcal C_{ij}(t)$
+      & basis correlation matrix \\
+    $\hat V$, $U(\hat q)$ & coupling operator, polynomial & $\rho_{ii}(t)$ & population \\
+    $\hat R_m$ & thermal-weight mode & $g(\beta\omega)$ & quantum--classical mismatch \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspread
+  {\footnotesize Throughout, $\hbar = k_B = 1$; $\Tr$ is the trace and
+  $(\hat X, \hat Y) = \Tr(\hat X\hat Y^\dagger \hat\rho_\text{eq}^\text{bath})$
+  the Mori product.\par}
+  \vspread
 \end{frame}
 
 \begin{frame}{What Is Actually Measured}
@@ -246,14 +308,13 @@
       \end{block}
       \vskip1pt
       \begin{exampleblock}{One object behind all of them}
-        Expand any operator in an orthonormal basis; the basis correlation
-        matrix
-        \[
-          \mathcal C_{ij}(t) = \Tr\ab[(\upe^{\iu\mathcal Lt}\hat\phi_i)
-          \hat\phi_j^\dagger\hat\rho_\text{eq}^\text{bath}]
-        \]
-        then contains every observable as a contraction.
-      \end{exampleblock}
+    one orthonormal basis $\{\hat\phi_0,\dots,\hat\phi_3\}$;
+    every observable a contraction
+    \[
+      \mathcal C_{ij}(t) = \Tr\ab[(\upe^{\iu\mathcal Lt}\hat\phi_i)
+      \hat\phi_j^\dagger\hat\rho_\text{eq}^\text{bath}]
+    \]
+  \end{exampleblock}
     \end{column}
     \begin{column}{.5\linewidth}
       \begin{figure}[htbp]
@@ -271,67 +332,68 @@
 \begin{frame}{Where the Methods Stop}
   \vspread
   \begin{center}
-  \footnotesize
-  \renewcommand \arraystretch {1.25}
-  \begin{tabular}{*4l}
-    \toprule
-    \textbf{Method} & \textbf{System} & \textbf{Environment}
-      & \textbf{Where it stops} \\
-    \midrule
-    ML-MCTDH & quantum & quantum, tree
-      & the tensor tree grows with the mode number \\
-    QUAPI & quantum & quantum
-      & the path-integral tensor is set by the memory length \\
-    HEOM & quantum & quantum
-      & the depth grows with coupling and the low-temperature tail \\
-    tDMRG & quantum & quantum, chain
-      & the bond dimension set by the entanglement growth \\
-    FSSH & quantum & classical nuclei
-      & no nuclear quantum effect; weakest for a cold, slow bath \\
-    \bottomrule
-  \end{tabular}
+  \begin{tikzpicture}[font = \scriptsize,
+      box/.style = {draw, rounded corners, fill = westlake!10,
+                    minimum height = .8cm, minimum width = 1.9cm, inner sep = 3pt},
+      cold/.style = {box, fill = orange!12}]
+    \node [anchor = east, font = \scriptsize \bfseries] at (-.35,1.6)
+      {quantum nuclei};
+    \node [box] (a) at (0.95,1.6) {ML-MCTDH};
+    \node [box, right = 3mm of a] (b) {QUAPI};
+    \node [box, right = 3mm of b] (c) {HEOM};
+    \node [box, right = 3mm of c] (d) {tDMRG};
+    \node [anchor = east, font = \scriptsize \bfseries] at (-.35,.4)
+      {classical nuclei};
+    \node [cold] (e) at (0.95,.4) {FSSH};
+    \node [cold, right = 3mm of e] (f) {MASH};
+    \draw [->, thick, westlake] ($(a.south west) + (0,-1.15)$) --
+      node [midway, below, font = \scriptsize]
+        {cost grows with the number of modes and the time span}
+      ($(d.south east) + (0,-1.15)$);
+  \end{tikzpicture}
   \end{center}
   \vspread
   \begin{alertblock}{The shared difficulty}
-    Every entry needs a \emph{time evolution} of something large: the composite
-    state, an influence functional, a hierarchy, or a tensor network. The cost
-    is paid order by order in time.
+    Each evolves something large: a tree, a path integral, a hierarchy, a
+    tensor network, or trajectories.
   \end{alertblock}
   \vspread
 \end{frame}
 
 \begin{frame}{Reduction by Projection}
   \vspread
-  \begin{block}{Relevant part and eliminated part}
-    Split the Liouville space into a relevant part $\mathcal P$ and its
-    complement $\mathcal Q = \identity - \mathcal P$, with the
-    Mori projection
-    onto the orthonormal basis,
-    \[
-      \mathcal P_i\hat X = \hat\phi_i\ab(\hat X,\hat\phi_i),
-    \]
-    and eliminate $\mathcal Q$. The relevant part then obeys the generalized
-    quantum master equation (GQME)
-    \[
-      \odv*{\bm{\mathcal C}(t)}t
-      = \bm\Omega\bm{\mathcal C}(t)
-      + \int_0^t\d\tau \bm{\mathcal K}(\tau)\bm{\mathcal C}(t-\tau),
-    \]
-    with the frequency matrix and the memory kernel
-    \[
-      \Omega_{ij} = \ab(\iu\mathcal L\hat\phi_i,\hat\phi_j),
-      \qquad
-      \mathcal K_{ij}(t) = \ab(\iu\mathcal L\hat f_i(t),\hat\phi_j).
-    \]
-  \end{block}
-  \vspread
-  \begin{exampleblock}{Nothing is approximated yet}
-    The GQME is exact:
-    $\hat f_i(t) = \upe^{\mathcal Q\iu\mathcal Lt}\mathcal Q\iu\mathcal L\hat\phi_i$
-    carries the eliminated dynamics.
+  \begin{columns}[c]
+    \begin{column}{.44\linewidth}
+      \centering
+      \begin{tikzpicture}[scale = .95, font = \scriptsize]
+        \draw [rounded corners, fill = westlake!6] (0,0) rectangle (4.3,3.1);
+        \node [align = center] at (2.15,2.78)
+          {the composite state\\ $\hat\rho$ on system $\otimes$ bath};
+        \filldraw [draw = westlake, fill = westlake!20, rounded corners]
+          (.55,.75) rectangle (2.15,1.75);
+        \node [align = center] at (1.35,1.25) {four operators\\ $\hat\phi_0\dots\hat\phi_3$};
+        \draw [->, thick, red] (2.3,1.35) -- (3.35,1.35)
+          node [right, align = left] {trace out\\ the bath};
+        \draw [->, thick, westlake, dashed] (3.2,.55) to [bend right = 30]
+          node [below] {$\bm{\mathcal K}(t)$} (2.25,.55);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.52\linewidth}
+      \begin{block}{The generalized master equation}
+        \[
+          \odv*{\bm{\mathcal C}(t)}t
+          = \bm\Omega\bm{\mathcal C}(t)
+          + \int_0^t\d\tau \bm{\mathcal K}(\tau)\bm{\mathcal C}(t-\tau)
+        \]
+      \end{block}
+      \vspread
+      \begin{exampleblock}{Exact, and only $4\times4$}
+    bath enters only through $\bm{\mathcal K}(t)$;
+    how to get it is the question.
   \end{exampleblock}
+    \end{column}
+  \end{columns}
   \vspread
-  \refline{\refNakajima\\\refZwanzig\\\refMori}
 \end{frame}
 
 \begin{frame}{The Kernel Is the Bottleneck}
@@ -339,15 +401,13 @@
   \begin{columns}[T]
     \begin{column}{.52\linewidth}
       \begin{block}{Why a kernel is worth having}
-        \begin{itemize}
-          \item The kernel usually decays on a shorter timescale than the
-          observables, because it is built from bath correlations.
-          \item A short-time kernel, once known, integrates the GQME out to
-          arbitrary time at the cost of a convolution.
-          \item The kernel is the only object that carries the bath, and it is
-          the only object that has to be approximated.
-        \end{itemize}
-      \end{block}
+\begin{itemize}
+      \item decays faster than the observables
+      \item short kernel $\to$ any time, one convolution
+      \item only object that carries the bath
+      \item only object to approximate
+    \end{itemize}
+  \end{block}
     \end{column}
     \begin{column}{.45\linewidth}
       \begin{alertblock}{The question this talk answers}
@@ -356,9 +416,8 @@
       \end{alertblock}
       \vspread
       \begin{exampleblock}{The answer in one line}
-        From the moments $\bm\Omega_n = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$,
-        which are short-time objects and need no propagation at all.
-      \end{exampleblock}
+    moments $\bm\Omega_n = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$
+  \end{exampleblock}
     \end{column}
   \end{columns}
   \vspread
@@ -369,25 +428,22 @@
 \begin{frame}{The MKCT Hierarchy}
   \vspread
   \begin{block}{Higher-order kernels}
-    Define $\bm{\mathcal K}_n(t) = ((\iu\mathcal L)^n\hat f_i(t),\hat\phi_j)$.
-    Differentiating once and projecting with $\mathcal Q$ gives the closed
-    hierarchy
     \[
+      \bm{\mathcal K}_n(t) = ((\iu\mathcal L)^n\hat f_i(t),\hat\phi_j),
+      \qquad
       \odv*{\bm{\mathcal K}_n(t)}t
       = \bm{\mathcal K}_{n+1}(t) - \bm{\mathcal K}_1(t)\bm\Omega_n,
     \]
-    an initial-value problem whose data are the moments alone,
-    \[
-      \bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1,
-      \qquad
-      \bm\Omega_n = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j).
-    \]
+    initial data:
+    $\bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1$.
   \end{block}
   \vspread
   \begin{alertblock}{What has been gained}
-    The bath no longer appears as a state. It appears only through the sequence
-    $\{\bm\Omega_n\}$, which is a set of numbers: no time evolution, no bath
-    basis, no trajectory.
+\begin{itemize}
+      \item bath never appears as a state
+      \item only $\{\bm\Omega_n\}$: numbers
+      \item no evolution, no basis, no trajectory
+    \end{itemize}
   \end{alertblock}
   \vspread
   \refline{\refMKCT}
@@ -396,8 +452,7 @@
 \begin{frame}{A Na\"ive Closure Diverges}
   \vspread
   \begin{block}{Truncating at order $N$}
-    The hierarchy becomes $\dot{\bm K} = L_N\bm K + \bm K_{N+1}$ with the
-    companion matrix
+    $\dot{\bm K} = L_N\bm K + \bm K_{N+1}$, with
     \[
       L_N =
       \begin{pmatrix}
@@ -412,9 +467,11 @@
   \pause
   \vspread
   \begin{alertblock}{Half of its eigenvalues have a positive real part}
-    The truncated system therefore grows without bound, and the growth is not a
-    numerical accident: it is the structure of the companion form. Closing the
-    hierarchy by simply dropping $\bm{\mathcal K}_{N+1}$ cannot work.
+\begin{itemize}
+      \item half the eigenvalues: positive real part
+      \item growth is structural, not numerical
+      \item dropping $\bm{\mathcal K}_{N+1}$ cannot work
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -422,22 +479,18 @@
 \begin{frame}{Closure by a Pad\'e Approximant}
   \vspread
   \begin{block}{A rational function in time}
-    Instead of truncating the hierarchy, the first kernel itself is
-    approximated,
+    approximate the kernel, not truncate it:
     \[
       \bm{\mathcal K}_1(t) \approx \frac{\bm p_{M_1}(t)}{\bm q_{M_2}(t)},
+      \qquad [M_1/M_2] \text{ Pad\'e of its Taylor series.}
     \]
-    a $[M_1/M_2]$ Pad\'e approximant of its Taylor series around $t = 0$.
   \end{block}
   \vspread
   \begin{exampleblock}{Why this closes the hierarchy}
-    \begin{itemize}
-      \item The Taylor coefficients of $\bm{\mathcal K}_1$ are fixed by the
-      moments through the recursion above, so only $\{\bm\Omega_n\}$ is needed.
-      \item A rational function is not a polynomial: it reproduces the decay,
-      which the divergent polynomial closure cannot.
-      \item The required number of moments is finite,
-      $N = M_1 + M_2 + 2$.
+\begin{itemize}
+      \item coefficients fixed by the moments
+      \item rational $\ne$ polynomial: it decays
+      \item $N = M_1 + M_2 + 2$ moments
     \end{itemize}
   \end{exampleblock}
   \vspread
@@ -468,11 +521,9 @@
   \end{center}
   \vspread
   \begin{block}{Two consequences}
-    \begin{itemize}
-      \item The cost is set by the \emph{number of moments}, not by the size of
-      the bath.
-      \item The moments are short-time objects, so the bath can be treated in
-      whatever representation is cheapest.
+\begin{itemize}
+      \item cost set by the moment order, not the bath size
+      \item moments are short-time: cheapest representation wins
     \end{itemize}
   \end{block}
   \vspread
@@ -481,15 +532,14 @@
 \begin{frame}{Tensorial MKCT}
   \vspread
   \begin{block}{One matrix serves every initial state}
-    With the orthonormal basis
-    $\hat\phi_0 = \kbproj0$, $\hat\phi_1 = \ketbra|0><1|$,
-    $\hat\phi_2 = \ketbra|1><0|$, $\hat\phi_3 = \kbproj1$, every expectation
-    value is a contraction of the same matrix,
+    \[
+      \hat\phi_0 = \kbproj0, \quad \hat\phi_1 = \ketbra|0><1|, \quad
+      \hat\phi_2 = \ketbra|1><0|, \quad \hat\phi_3 = \kbproj1,
+    \]
     \[
       \expval*{\hat A(t)} = \sum_{ij} A_i \mathcal C_{ij}(t)\sigma_{0,j}^*,
+      \qquad A_i = \Tr(\hat A\hat\phi_i^\dagger).
     \]
-    where $A_i = \Tr(\hat A\hat\phi_i^\dagger)$ and $\hat\sigma_0$ is the
-    system part of the initial state.
   \end{block}
   \vspread
   \begin{columns}
@@ -514,9 +564,8 @@
     \end{column}
   \end{columns}
   \vspread
-  The scalar MKCT of 2025 carried the initial state inside the
-  correlation function, which restricted it to auto-correlations. Here the
-  initial state is a vector and the moments are matrices.
+  scalar MKCT (2025): initial state inside the correlation, auto only\\
+  here: initial state a vector, moments matrices
   \vspread
   \refline{\refGQME}
 \end{frame}
@@ -526,8 +575,10 @@
 \begin{frame}{The Four Cases}
   \vspread
   \begin{block}{Quantum or classical bath, harmonic or quartic potential}
-    In every case the system and the interaction remain quantum; only the bath
-    changes.
+\begin{itemize}
+      \item system and coupling stay quantum
+      \item only the bath changes
+    \end{itemize}
   \end{block}
   \vspread
   \begin{center}
@@ -553,8 +604,10 @@
   \end{center}
   \vspread
   \begin{alertblock}{The claim}
-    Only four ingredients change between the columns, and none of them touches
-    the operator algebra of the system. One code path, four baths.
+\begin{itemize}
+      \item four ingredients, one operator algebra
+      \item one code path, four baths
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -587,9 +640,7 @@
       \qquad
       \theta_n = \frac2\pi\int_0^\infty\d\omega J(\omega)\omega^n,
     \]
-    so moving a momentum past a product of positions leaves the ordering terms
-    $\theta_n$ behind: the quantum commutator, and the first place where the
-    branches part company.
+    ordering terms: the quantum commutator, where the branches split.
   \end{alertblock}
   \vspread
 \end{frame}
@@ -597,31 +648,27 @@
 \begin{frame}{The Classical Bath}
   \vspread
   \begin{block}{Poisson brackets, quantum system}
-    The bath becomes a canonical phase-space function with
-    $\{q_j,p_k\} = \delta_{jk}$, while the system and the interaction stay
-    quantum. The bath action is then the direct term of the harmonic action,
-    with no ordering terms from the bath itself.
+\begin{itemize}
+      \item bath: classical phase space, $\{q_j,p_k\} = \delta_{jk}$
+      \item system and coupling stay quantum
+      \item no ordering terms from the bath
+    \end{itemize}
   \end{block}
   \vspread
   \begin{exampleblock}{The interaction is fixed, not chosen}
-    Impose the canonical detailed-balance condition
-    $\mathcal L\hat\rho_\text{eq} = 0$ for the equilibrium state
-    \[
-      \hat\rho_\text{eq}
-      = \upe^{-\beta(\hat H_\text{sys}+\hat VU(q))}\hat\rho_\text{eq}^\text{bath},
-    \]
-    which fixes the Heisenberg action
+    detailed balance $\mathcal L\hat\rho_\text{eq} = 0$ fixes it:
     \[
       \iu\mathcal L_\text{int}\hat A
       = \iu\ab[\hat V,\hat A]U(q) - \hat V\ab\{U(q),\hat A\},
     \]
-    with $\hat V$ multiplying on the \emph{left}.
+    $\hat V$ on the left.
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Consequence}
-    The classical moments keep $\theta_n$, generated by the Poisson bracket of
-    the interaction. What they lose is the quantum thermal variance, not the
-    commutator bookkeeping.
+\begin{itemize}
+      \item classical moments keep $\theta_n$
+      \item they lose the thermal variance, not the bookkeeping
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -629,30 +676,27 @@
 \begin{frame}{The Anharmonic Bath}
   \vspread
   \begin{block}{From Morse to quartic}
-    Replace each harmonic mode by a Morse potential,
-    $V_\text{Morse}(\hat q_j) = D_j(1 - \upe^{-a'\hat q_j})^2$ with
-    $D_j = \omega_j/(2a'^2)$, whose harmonic part is
-    $\frac12\omega_j\hat q_j^2$. The quartic term of the expansion is
-    $\frac7{24}\omega_ja'^2\hat q_j^4$; dropping the cubic term, which only
-    shifts the equilibrium, leaves
+    \[
+      V_\text{Morse}(\hat q_j) = D_j(1 - \upe^{-a'\hat q_j})^2,
+      \qquad D_j = \frac{\omega_j}{2a'^2},
+    \]
     \[
       \hat H_\text{bath}^\text{anh}
       = \sum_j\ab[\frac12\omega_j(\hat p_j^2 + \hat q_j^2)
         + \frac14\omega_ja^2\hat q_j^4],
       \qquad
-      a = \sqrt{\frac76}a'.
+      a = \sqrt{\frac76}a',
     \]
+    cubic dropped: it only shifts the equilibrium.
   \end{block}\vspread
   \vspread
   \begin{alertblock}{The obstruction}
-    The coordinate equation is unchanged, but the momentum equation acquires a
-    residual,
+    coordinate equation unchanged; the momentum gains a residual:
     \[
       \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
       = -\hat Q_{n+1} - a^2\sum_j c_j\omega_j^{n+1}\hat q_j^3,
     \]
-    and $\hat q_j^3$ is \emph{not} a generalized mode. The hierarchy is no
-    longer closed as it stands.
+    $\hat q_j^3$ is not a generalized mode.
   \end{alertblock}
   \vspread
 \end{frame}
@@ -660,9 +704,7 @@
 \begin{frame}{Wick Linearisation and the Central Relation}
   \vspread
   \begin{block}{The cubic moment reduces to a variance}
-    \small
-    A Gaussian bath pairs the three coordinates off, so
-    $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ closes the bath:
+    Wick: $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$, and the bath closes:
     \[
       \begin{aligned}
         \text{QAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
@@ -676,7 +718,7 @@
   \end{block}
   \vspread
   \begin{alertblock}{The whole distinction in one line}
-    Two applications give $\omega_j^2(1 + 3a^2\expval*{\hat q_j^2})$:
+    two applications:
     \[
       \frac{\delta\omega_j^2}{\omega_j^2}
       \simeq 3a^2\expval*{\hat q_j^2}
@@ -705,14 +747,15 @@
               g^{f_a}g^{f_b}.
       \end{aligned}
     \]
-    The bare modes are $f = 0$; the quantum anharmonic correction uses $f = 1$,
-    because the linearized residual carries one thermal weight.
+    bare modes $f = 0$ \quad anharmonic: $f = 1$, one thermal weight.
   \end{block}
   \vspread
   \begin{alertblock}{The structural point}
-    The anharmonic correction changes the bath average and \emph{nothing else}.
-    The operator algebra, the basis, the projection, and the hierarchy are the
-    same in all four cases: a new bath is a new set of integrals.
+\begin{itemize}
+      \item anharmonicity changes the average only
+      \item same algebra, basis, projection, hierarchy
+      \item a new bath is a new set of integrals
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -730,13 +773,14 @@
       + (-1)^n\frac{2\lambda}{\omega_C}\beta^{-(n+2)}
         \psi^{(n+1)}\ab(1 + \frac1{\beta\omega_C}),
     \]
-    with $\psi^{(m)}(z) = \odv[m]{\ln\Gamma(z)}z$, all in the units of the
-    computation.
+    $\psi^{(m)}$: polygamma \quad units of the computation.
   \end{block}
   \vspread
   \begin{alertblock}{Why it matters}
-    The bath enters the moments only through these numbers, so a scenario is
-    specified by five parameters and a table of kernels, not by a bath state.
+\begin{itemize}
+      \item five parameters and a kernel table
+      \item never a bath state
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -758,26 +802,23 @@
 \begin{frame}{One Criterion}
   \vspread
   \begin{block}{The mismatch of the thermal variance}
-    The ratio of the quantum to the classical variance defines a single
-    dimensionless function of $\beta\omega$,
     \[
       g(\beta\omega) = \frac{\beta\omega}2\coth\ab(\frac{\beta\omega}2) - 1,
     \]
-    which vanishes at high temperature and grows with frequency:
-    $g = 0.08$ at $\beta\omega = 1$ and $g = 1.07$ at $\beta\omega = 4$.
+    $g = 0.08$ at $\beta\omega = 1$ \quad $g = 1.07$ at $\beta\omega = 4$.
   \end{block}
   \vspread
   \pause
   \vspread
   \begin{exampleblock}{What it predicts, before any calculation}
     \begin{itemize}
-      \item A \textbf{fast} bath probes the large-$\omega$ modes, where $g$ is of
-      order unity: the classical approximation is at its worst.
-      \item A \textbf{hot} bath makes $g\to0$: classical and quantum agree, and
-      so do the harmonic and anharmonic baths.
-      \item A \textbf{cold} bath saturates the quantum variance at $1/2$ while
-      the classical variance vanishes: the anharmonic shift survives quantum
-      mechanically and disappears classically.
+      \item \textbf{Fast} bath: large-$\omega$ modes, $g$ of order one, the
+      classical approximation at its worst.
+      \item \textbf{Hot} bath: $g\to0$, quantum and classical agree, and so do
+      harmonic and anharmonic.
+      \item \textbf{Cold} bath: the quantum variance saturates at $1/2$, the
+      classical one vanishes, so the anharmonic shift survives only
+      quantum mechanically.
     \end{itemize}
   \end{exampleblock}
   \vspread
@@ -788,23 +829,22 @@
 \begin{frame}{The Symbolic Recursion and Its Price}
   \vspread
   \begin{block}{How the moments were obtained until now}
-    Apply $\iu\mathcal L$ term by term to the Gaussian generating function of
-    the bath average, and project every resulting bath polynomial:
+    $\iu\mathcal L$ on the generating function, then project:
     \[
       \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)
       = \Tr\ab(\hat O\hat\phi_j^\dagger)
         \Tr\ab(\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}
         \hat\rho_\text{eq}^\text{bath}).
     \]
-    The first factor is a $4\times 4$ matrix trace, the second a Gaussian
-    average of a monomial.
+    $4\times4$ trace $\cdot$ Gaussian average.
   \end{block}
   \vspread
   \begin{alertblock}{The cost is in the term list}
-    Each application of the Liouvillian multiplies the number of terms
-    $\hat O\prod\hat Q\prod\hat P$ that must be carried, and each term needs its
-    own Gaussian average. The list grows faster than linearly, so the moment
-    order is what limits the method.
+\begin{itemize}
+      \item each order multiplies the terms
+      \item each term needs an average
+      \item the order limits the method
+    \end{itemize}
   \end{alertblock}
   \vspread
   \refline{\refMoments\\\refGQME}
@@ -813,10 +853,10 @@
 \begin{frame}{A Block-Sparse Representation}
   \vspread
   \begin{block}{Represent the Liouvillian once, then iterate}
-    A \textbf{bath string} is a normally ordered product of collective modes,
-    labeled by the sorted powers of its positions and momenta. The basis
-    collects every string reachable from the empty one by repeated application
-    of $\iu\mathcal L$, up to a total length $K$.
+\begin{itemize}
+      \item string: ordered product of modes
+      \item basis: every string up to length $K$
+    \end{itemize}
   \end{block}
   \vspread
   \begin{exampleblock}{One application never materialises the system operator}
@@ -827,14 +867,15 @@
       \qquad
       \hat A_k,\hat B_k \in \{\identity,\hat H_\text{sys},\hat V\},
     \]
-    so the system enters only through three operators.
+    the system enters through three operators.
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Truncation is exact at the chosen order}
-    One application raises the string length by at most $d = \deg U(\hat q)$,
-    so the $n$th moment is exact once $K \ge nd$. With $K = Nd$ the length
-    truncation is inactive, and every order costs one sparse
-    matrix--vector product.
+\begin{itemize}
+      \item length $+d$ per application, $d = \deg U$
+      \item $K \ge nd$: exact
+      \item one sparse matvec per order
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -842,25 +883,23 @@
 \begin{frame}{The First Moments, by Hand}
   \vspread
   \begin{block}{Each moment is fixed by three scalars}
-    For $n = 1,2,3$ the moment has the block form
     \[
       \bm\Omega_n =
       \begin{pmatrix}
         \mathbf A_n & \mathbf B_n\\
         \mathbf B_n & (-1)^n\mathbf A_n^\#
       \end{pmatrix},
-      \qquad
+      \quad
       \mathbf A_n =
       \begin{pmatrix}
         a_n & c_n\\ c_n & d_n
       \end{pmatrix},
-      \qquad
+      \quad
       \mathbf B_n =
       \begin{pmatrix}
         (-1)^nc_n & -a_n\\ -a_n & -c_n
       \end{pmatrix},
     \]
-    with $\mathbf A_n^\#$ the adjugate. The series begins
     \[
       \begin{aligned}
         a_1 & = 0, & c_1 & = -\iu\Delta, & d_1 & = 2\iu\epsilon,\\
@@ -870,15 +909,17 @@
           & d_3 & = -8\iu\epsilon(\Delta^2 + 3\eta_0 + \epsilon^2),
       \end{aligned}
     \]
-    where $\eta_0 = \expval*{\hat Q_0^2}$ is the only bath input so far.
+    $\mathbf A_n^\#$: adjugate \quad $\eta_0$: the only bath input so far.
   \end{block}
   \vspread
   \pause
   \vspread
   \begin{alertblock}{What this already says}
-    $\bm\Omega_1$ is identical in all four cases, and $\bm\Omega_2$,
-    $\bm\Omega_3$ differ only between the quantum and classical pairs, through
-    one number $\eta_0$. The bath enters the moments one variance at a time.
+\begin{itemize}
+      \item $\bm\Omega_1$: same in all four
+      \item $\bm\Omega_2$, $\bm\Omega_3$: one variance apart
+      \item the bath enters one variance at a time
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -890,27 +931,28 @@
       \bm\Omega_4 = \bm\Omega_4^{\text{(harmonic)}}
       + \theta_1\bm\Theta,
     \]
-    with the $\theta$-free part again given by a scalar triple
-    $(a_4,c_4,d_4)$, and the quartic correction adding
-    $24a^2\eta^{\text{(q)}}(2;0,1)$ (quantum) or $48a^2\eta^{\text{(c)}}_1/\beta$
-    (classical) to the two coherence-diagonal elements $\Omega_{4,11}$ and
-    $\Omega_{4,22}$ only.
+    quartic: $+24a^2\eta^{\text{(q)}}(2;0,1)$ quantum,
+    $+48a^2\eta^{\text{(c)}}_1/\beta$ classical,
+    and only on $\Omega_{4,11}$, $\Omega_{4,22}$.
   \end{block}
   \vspread
   \begin{columns}[T]
     \begin{column}{.47\linewidth}
       \begin{exampleblock}{Why only two entries}
-        The anharmonicity acts on the momentum modes, and the first momentum
-        mode appears at fourth order, in the coherence block. At third order the
-        correction averages to zero.
-      \end{exampleblock}
+\begin{itemize}
+      \item acts on the momentum modes
+      \item first $\hat P$ mode: fourth order, coherence block
+      \item third order: averages to zero
+    \end{itemize}
+  \end{exampleblock}
     \end{column}
     \begin{column}{.5\linewidth}
       \begin{alertblock}{Consequence for the whole study}
-        The entire quantum--classical and harmonic--anharmonic difference is
-        carried by a handful of entries of $\{\bm\Omega_n\}$, weighted by a
-        variance. Everything else in the hierarchy is common.
-      \end{alertblock}
+\begin{itemize}
+      \item a handful of entries carry the difference
+      \item everything else is common
+    \end{itemize}
+  \end{alertblock}
     \end{column}
   \end{columns}
   \vspread
@@ -924,11 +966,9 @@
   \end{center}
   \vspread
   \begin{block}{}
-    \small Accumulated CPU time against the number of moments $N$ for the four
-    cases, basis construction excluded. The block-sparse iteration (solid,
-    circles) grows linearly, one matvec per order; the symbolic one (dashed,
-    squares) grows faster. With the construction, $N = 25$ costs about an order
-    of magnitude less than the symbolic route.
+    \small block-sparse: linear in $N$, one matvec per order\\
+    symbolic: faster growth\\
+    $N = 25$: ten times cheaper with the construction
   \end{block}
   \vspread
 \end{frame}
@@ -954,8 +994,8 @@
       accumulation, and at $N = 36$ it spans $10^{-11}$ to $10^{-4}$
       depending on the case.
 
-      Each comparison is scored by the relative Frobenius error of the whole
-      basis correlation matrix over the displayed window.
+      score: $\|\mathcal C - \mathcal C'\|_F/\|\mathcal C'\|_F$ over the
+      displayed window.
     \end{column}
   \end{columns}
   \vspread
@@ -977,14 +1017,10 @@
       \includegraphics[width = \linewidth, page = 4]{compare@A-base_line.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{The reference scenario
-      ($\epsilon = \Delta = 1$, $\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$,
-      $a' = 0.4$; Pad\'e order $[9/14]$). Left, the quantum bath against HEOM
-      (black); right, the classical bath, the dashed curves being surface
-      hopping. The four variants split into two groups: the quantum pair keeps a
-      large population splitting, while the classical pair relaxes toward the
-      unpolarized state and oscillates more on the way, the zero-point deficit of
-      a bath without zero-point fluctuations.}
+  \captionof{figure}{$\epsilon = \Delta = 1$, $\lambda = 0.4$, $\omega_C = 4$, $\beta = 0.6$,
+      $a' = 0.4$, $[9/14]$. Left: quantum bath vs HEOM (black). Right: classical
+      bath, FSSH dashed. Quantum keeps the splitting, classical relaxes to the
+      middle.}
   \end{center}
   \vspread
   \refline{\refHEOM\\\refFSSH}
@@ -996,11 +1032,9 @@
     \includegraphics[width = .58\linewidth, page = 1]{pade@A-base_line.pdf}\par
     \includegraphics[width = .58\linewidth, page = 2]{pade@A-base_line.pdf}
   \par\vskip2pt
-  \captionof{figure}{Convergence with the Pad\'e order: the basis correlation
-      matrix at three scan-selected orders (left, the real part solid and the
-      imaginary part faded), and the relative error of every admissible $(m,n)$
-      pair against HEOM (right), the best pair starred and the displayed pairs
-      boxed. The order is read off the scan, not tuned by eye.}
+  \captionof{figure}{Three scan-selected orders (left, real solid, imaginary
+      faded) and the error of every admissible $(m,n)$ pair against HEOM (right;
+      star = best, boxes = displayed). The order comes from the scan.}
   \end{center}
   \vspread
 \end{frame}
@@ -1019,13 +1053,9 @@
       \includegraphics[width = \linewidth, page = 3]{target-pade@B-no_bias.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{$\epsilon = 0$, where the stationary state is maximally mixed and
-      only the transient differs. Left, the dynamics; right, the two coherences.
-      The parity operator $\hat P = \hat\sigma_x\otimes\hat\Pi$ keeps the quantum
-      reduced state real, so $\Im C_{xx}\equiv0$ for the quantum bath; the
-      classical cases keep a finite imaginary part over the whole window, since a
-      classical bath carries no zero-point fluctuations and does not enforce that
-      symmetry.}
+  \captionof{figure}{$\epsilon = 0$: maximally mixed equilibrium, only the transient differs.
+      Left: dynamics. Right: coherences. Parity keeps $\Im C_{xx}$ at zero for
+      the quantum bath; the classical bath keeps a finite part.}
   \end{center}
   \vspread
 \end{frame}
@@ -1044,14 +1074,9 @@
     \includegraphics[width = \linewidth, page = 2]{target-pade@F-highT.pdf}
   \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{Left, the cold bath ($\beta = 1.2$): the quantum
-    anharmonic line is shifted far from the quantum harmonic one while the two
-    classical lines nearly coincide, because the quantum variance saturates at
-    $1/2$ as $T\to0$ whereas the classical variance $(\beta\omega)^{-1}$
-    vanishes. Right, the hot bath ($\beta = 0.15$): all four lines collapse onto
-    one smooth curve, since $\coth(\beta\omega/2)\to2/(\beta\omega)$ makes the
-    quantum and classical variances agree and shrinks the frequency shift in
-    both branches.}
+  \captionof{figure}{Left: cold bath $\beta = 1.2$, the quantum anharmonic line
+    far from the quantum harmonic, the classical pair together. Right: hot bath
+    $\beta = 0.15$, all four collapse as $\coth\to2/\beta\omega$.}
   \end{center}
   \vspread
 \end{frame}
@@ -1060,31 +1085,25 @@
   \vspread
   \begin{block}{The anharmonic term rescales a frequency, and the two observables
     respond differently}
-    To leading order the quartic correction shifts
-    $\omega_j^2 \to \omega_j^2(1 + 3a^2\expval*{\hat q_j^2})$, i.e.\ it rescales
-    the reorganization energy that sets the adiabatic bias.
+    quartic: rescales
+    $\omega_j^2 \to \omega_j^2(1 + 3a^2\expval*{\hat q_j^2})$,\\
+    hence the reorganization energy and the bias
   \end{block}
   \vspread
   \begin{columns}[T]
     \begin{column}{.48\linewidth}
       \begin{exampleblock}{Populations}
-        The equilibrium populations depend on the adiabatic bias
-        \emph{exponentially}, so a small shift in the bias moves the stationary
-        splitting visibly.
+        bias enters \emph{exponentially}: a small shift moves the splitting
       \end{exampleblock}
     \end{column}
     \begin{column}{.48\linewidth}
       \begin{alertblock}{Correlation functions}
-        The auto- and cross-correlations probe the fluctuation spectrum about
-        that equilibrium and respond only \emph{linearly} to the same
-        correction, so the shift nearly cancels.
+        fluctuation spectrum: only \emph{linear}, the shift cancels
       \end{alertblock}
     \end{column}
   \end{columns}
   \vspread
-  {\small This asymmetry is the sharpest prediction of the framework: a bath
-  anharmonicity that is almost invisible in a correlation function can still be
-  large in a population.\par}
+  {\small anharmonicity invisible in $C(t)$, large in the populations.\par}
   \vspread
 \end{frame}
 
@@ -1102,14 +1121,9 @@
       \includegraphics[width = \linewidth, page = 2]{target-pade@D-slow_bath.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{Left, the fast bath ($\omega_C = 12$): the quantum group is barely
-      affected, while the classical group is pushed toward the unpolarized state
-      and fluctuates more before converging, because a fast bath probes the
-      large-$\omega$ modes where the mismatch $g(\beta\omega)$ is of order unity.
-      Right, the slow bath ($\omega_C = 2$): the anharmonic and classical lines
-      nearly coincide and the quantum harmonic line becomes the outlier, which is
-      also the regime in which the surface-hopping reference is most
-      trustworthy.}
+  \captionof{figure}{Left: fast bath $\omega_C = 12$, quantum unchanged, classical pushed to the
+      middle ($g$ of order one). Right: slow bath $\omega_C = 2$, anharmonic and
+      classical coincide, QHM the outlier.}
   \end{center}
   \vspread
 \end{frame}
@@ -1128,13 +1142,9 @@
       \includegraphics[width = \linewidth, page = 3]{target-pade@G-linear_quad.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{Linear--quadratic coupling ($\hat V = \kbproj1$, with the
-      shifted-bath coefficients $\alpha_0 = 0.708$, $\alpha_1 = -1.19$,
-      $\alpha_2 = 0.384$; Pad\'e order $[3/9]$). Left, the populations never
-      cross: the equilibrium is strongly $\ket{0}$-polarized. Right, all four
-      variants converge more slowly than under linear coupling, the classical
-      case slowest, and the quantum--classical separation is the largest of any
-      scenario.}
+  \captionof{figure}{$\hat V = \kbproj1$, $\alpha = 0.708/-1.19/0.384$, $[3/9]$. Left: the
+      populations never cross. Right: slowest convergence, largest
+      quantum--classical gap.}
   \end{center}
   \vspread
   \refline{\refDEOM}
@@ -1163,9 +1173,10 @@
   \end{center}
   \vspread
   \begin{alertblock}{One sentence}
-    Every row is a reading of the same thermal variance: what changes between
-    the cases is how strongly the bath fluctuates, not how the system is
-    propagated.
+\begin{itemize}
+      \item every row is the same thermal variance
+      \item what changes is how strongly the bath fluctuates
+    \end{itemize}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -1175,15 +1186,13 @@
 \begin{frame}{Conclusions}
   \vspread
   \begin{block}{The framework}
-    MKCT has been extended to quantum and classical baths with harmonic and
-    quartic-anharmonic potentials. The four cases share one operator algebra and
-    differ only in the bath Liouvillian and in the thermal bath average.
+    quantum/classical $\times$ harmonic/anharmonic\\
+    one operator algebra, four baths
   \end{block}
   \vspread
   \begin{exampleblock}{The one relation that organises the results}
-    The quartic residual is linearized with the first moment of the bath
-    coordinate, whose quantum weight $\coth(\beta\omega/2)$ and classical weight
-    $(\beta\omega)^{-1}$ encode the whole quantum--classical distinction through
+    quartic residual $\to$ thermal variance\\
+    the whole distinction in one number:
     \[
       \frac{\delta\omega_j^2}{\omega_j^2}
       \simeq 3a^2\expval*{\hat q_j^2}.
@@ -1191,9 +1200,9 @@
   \end{exampleblock}
   \vspread
   \begin{alertblock}{The cost}
-    The moment order is the only parameter that sets the price: linear in the
-    order, an order of magnitude below the symbolic evaluation at $N = 25$, and
-    independent of the size of the bath.
+    cost: the moment order, linear in it\\
+    ten times below symbolic at $N = 25$\\
+    independent of the bath size
   \end{alertblock}
   \vspread
 \end{frame}
@@ -1202,22 +1211,22 @@
   \vspread
   \begin{block}{Where the same machinery goes next}
     \begin{itemize}
-      \item \textbf{Fermionic baths}: the same operator-times-bath pattern, with
-      anticommutators in place of commutators.
-      \item \textbf{Projected variants}: a projection that keeps more of the
-      system, so that stronger coupling stays within reach.
-      \item \textbf{A better kernel}: the Pad\'e closure is one choice; a
-      rational reconstruction fitted to the same moments is another, and it
-      removes the order scan.
-      \item \textbf{A tensor-network bath}: a star-to-chain mapping followed by
-      a bond-dimension truncation would replace the per-mode cutoff.
+      \item \textbf{Fermionic baths}: anticommutators in place of commutators.
+      \item \textbf{Projected variants}: keep more of the system, reach stronger
+      coupling.
+      \item \textbf{A better kernel}: a rational fit to the same moments, no
+      order scan.
+      \item \textbf{A tensor-network bath}: star to chain, then a bond-dimension
+      cutoff.
     \end{itemize}
   \end{block}
   \vspread
   \begin{alertblock}{The practical rule this work buys}
-    Compare $\beta\omega_C$ against unity before choosing a classical bath: the
-    mismatch $g(\beta\omega)$ says how much is being thrown away, and it is
-    computable before any dynamics is run.
+\begin{itemize}
+      \item $\beta\omega_C$ against 1 decides the bath
+      \item $g(\beta\omega)$: what is thrown away
+      \item computable before any dynamics
+    \end{itemize}
   \end{alertblock}
   \vspread
   \refline{\refDMRG\\\refPMKCT}

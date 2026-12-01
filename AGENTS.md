@@ -916,7 +916,11 @@ written out as `\includegraphics[…, page = n]{…}`; the page maps are the one
 scenario, pages 2--3 for the quadratic one). **Every comparison frame carries the legend bar** as its
 first line, then its bodies: a scenario pair is a `figure` with two `minipage`s at
 `.48\linewidth`, and the physics of the pairing — not a description of the legend — goes into the
-`\caption`. **Vertical distribution is explicit:** `\vspread` (`\par\vskip0pt plus 1filll` — the
+`\caption`. **Slides speak in fragments, not sentences.**  A block body is at most three items of about eight
+words, a caption at most two lines; the argument lives in the speech, not on the slide.  Anything
+longer reads as a paragraph and is what the audience stops reading.
+
+**Vertical distribution is explicit:** `\vspread` (`\par\vskip0pt plus 1filll` — the
 definition the deck ships) stands before the first element of a frame, between each pair of top-level
 elements, and after the last.  The one exception is a frame whose last element is `\refline`: no
 `\vspread` goes after it, or the trailing glue lifts the line off the bottom (measured: 4.4 pt).
