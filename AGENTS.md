@@ -905,7 +905,7 @@ drawn as the article's quartic potential `V = q²/2 + a²q⁴/4` with its first-
 `E_n = (n+½) + (3/16)a²(2n²+2n+1)`, all derived from the file's `\anharmon` (a' of the reference
 scenario) and `\Etop`, the well's depth at the rim, which decides how many levels fit (`\nmax` is the floor of the inverted spectrum), so changing either number re-renders the well and its ladder. The middle column is the
 interaction: the two Hamiltonians and the `\hat H_\text{int}` box share one measured height
-(`\blockh`, from the two formula macros) and stand on one line, and three coupling springs hang from
+(`\blockh`, from the two formula macros and one `\pad`), and the block style also sets `text height`/`text depth` from `\syseq`, so the three `H` letters share one baseline (measured bottoms `59.39 pt` for all three) while the boxes stay equal at `y 38.93..92.51 pt` and stand on one line, and three coupling springs hang from
 that line — the first at the centre of the two titles, `\blockspace` further out each time — so the
 interaction term sits centred in the upper space and the `J(ω)` inset, an Ohmic curve whose peak is
 marked at `ω_C`, centred in the lower one. The bath panel runs title, Hamiltonian, the four cases
