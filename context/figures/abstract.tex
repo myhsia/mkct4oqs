@@ -59,6 +59,7 @@
 % the two Hamiltonians, measured so the three blocks share one height
 \def\syseq{$\displaystyle
   \hat H_\text{sys} = \frac\epsilon2\hat\sigma_z + \Delta\hat\sigma_x$}
+\def\intq{$\displaystyle \hat H_\text{int}$}
 \def\batheq{$\displaystyle
   \hat H_\text{bath}
   = \sum_j \ab[\frac12\omega_j(\hat p_j^2 + \hat q_j^2)
@@ -67,6 +68,15 @@
 \settototalheight{\scratch}{\Large\syseq}
 \ifdim\scratch>\blockh \blockh=\scratch \fi
 \advance\blockh by 2\pad
+\newlength{\eqh}
+\newlength{\eqd}
+\newlength{\eqt}
+\settoheight{\eqh}{\Large\syseq}
+\settodepth{\eqd}{\Large\syseq}
+\settoheight{\eqt}{\Large\syseq}
+\ifdim\eqt>\eqh \eqh=\eqt \fi
+\settodepth{\eqt}{\Large\intq}
+\ifdim\eqt>\eqd \eqd=\eqt \fi
 
 \tikzset{
   > = stealth', every path/.style = {line join = round, line cap = round},
@@ -98,6 +108,8 @@
     inner sep       = \pad,
     font            = \Large,
     align           = center,
+    text height     = \eqh,
+    text depth      = \eqd,
     minimum height  = \blockh
   },
   level/.style = {
@@ -303,8 +315,7 @@
   \draw[coupling] (spring -| sys.east) -- (spring -| bath.west);
 }
 
-\node[block, draw = couple, fill = violet!10] (int) at (blockline)
- {$\hat H_\text{int}$};
+\node[block, draw = couple, fill = violet!10] (int) at (blockline) {\intq};
 
 \node[tight, anchor = center] (spec) at ([yshift = -2\blockspace]blockline)
  {\spectral}
