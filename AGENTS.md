@@ -582,6 +582,15 @@ Library in `./source/library`:
   constants are therefore not supposed to agree.  The derivation of both, and of the
   `V = sigma_z/2` versus `V = sigma_z` bookkeeping in the two benchmark codes, is in
   `bibliography/01-scalar_MKCT/drafts/spectrum.tex`.
+- **A discrete bath must carry a band that grows with the moment order.**  The production
+  kernels are *continuous* (`theta_n = (2/pi) int J w^n dw` by mpmath quadrature), so every
+  mode-based representation (Gauss-Legendre modes, star-to-chain, an orthonormal basis) is a
+  discretisation of them and must state its band.  Measured on the reference bath
+  (`lambd = 0.5`, `w_C = 4`): `w_max = 8 w_C` gives a relative error of exactly **1.000** on
+  `theta_25` for every mode count from 16 to 256 -- more modes never repair a short cutoff --
+  while `w_max = 60 w_C` with 32 modes gives **6.4e-7**.  `E_r` and `sqrt(theta_1/theta_0)`
+  reach 0.5000 / 2.8284 in both cases, so the low orders cannot certify the discretisation:
+  check the *highest* order the moment budget consumes.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Figure side labels** (`library/pltools.py`): the side labels (the left/right y-labels and the

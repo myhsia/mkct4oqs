@@ -636,3 +636,61 @@ statement of a ratio relation has to be made on the parity-reduced sequence
 `seq[n+1] = -seq[n] R` into a least-squares problem, the extrapolation loop reports
 `||-Omega_n R - Omega_{n+1}|| / ||Omega_{n+1}||`, and `KernelConvolution` with
 `K1 = c_0 V exp(-Lambda tau) V^-1` gives the march.
+
+---
+
+## 18. The unit-circle (Cayley) functional: infeasible on the assembled generator
+
+**What it was.** The remaining item of the 2026-11-24 dialog: move the spectral
+variable to the unit circle, `U = (L - gamma)(L + gamma)^-1`, `mu_n = phi . U^n x_0`,
+whose moments are bounded (`|mu_n| <= 1`) iff every weight-carrying eigenvalue has
+`Re lambda < 0`.  The measurement was to be made **directly** -- one shifted solve per
+order on the current block-sparse Liouvillian -- rather than through section 10's
+binomial transform, which is ill conditioned by construction (`cond 1e19`).
+
+**What was established first, and is worth keeping.** The functional was rebuilt from
+scratch and validated against the archive before anything was solved: the scalar
+projection of `A_base_line`/`qhm` (`A = Pauli x`, `sigma_0 = |0><0|`, state started
+from `vec(A)`, covector from `A sigma_0`) reproduces the stored
+`Omega_1..Omega_25` to **`4.2e-9`** (median `2.7e-15`).  Two traps cost that
+validation: the initial state is `vec(A)`, **not** `vec(A sigma_0)`; and
+`key_order(key) = len(key[0]) + len(key[1])` counts **factors**, not total power, so a
+"sum of powers" parity filter silently returns the wrong covector (relative errors
+`1e3`-`1e7` on the moments while `Omega_1` still matches exactly).
+
+**Measured, on the current operator (CSR `37184 x 37184`, `nnz = 1 404 160`,
+`K_max = 25`, `gamma = 8.118`):**
+
+| step | result |
+|---|---|
+| `eigs(L, k = 6, which = "LR")` | **no convergence** (301 iterations, 3/6 converged) |
+| `splu(L + gamma I)` | **did not complete in 1500 s** (killed) |
+
+Both are consequences of the same non-normality that section 15b and section 16
+measured from other directions: the operator's bulk has `||L||_F = 1.6e24`, its
+Hermitian and anti-Hermitian parts have equal Frobenius norms, and ARPACK cannot
+reach the rightmost spectrum of it.  So the fresh `max_n |mu_n|` was **not obtained**,
+and this entry does not claim one.
+
+**What the verdict rests on.** Section 10's recorded measurement on the same object
+(old convention, depth 16, `gamma = 1`, operator basis): `max|mu| = 4.6e14` with
+moment growth `10.8`.  A growth of `10.8` at `gamma = 1` means weight-carrying modes
+with `|(lambda-1)/(lambda+1)| = 10.8`, i.e. `Re lambda > 0` -- the bounded-moments
+property the dialog asks for does not hold.  The route is therefore closed on
+**two** grounds: the recorded unboundedness, and the present infeasibility of even
+setting the functional up.
+
+**Consequence that reaches beyond this item.** Every resolvent-based construction on
+this generator needs the same kind of large sparse solve: the Cayley moments here,
+and the Hilbert-Schmidt metric of section 12a, which is a solve of
+`(D - gamma S) b' = (D + gamma S) b`.  At `37184 x 37184` with a `1e24` dynamic range
+that solve is not currently practical, so section 12a is blocked at the
+*implementation* layer as well as at `cond(S)`.
+
+**How to regenerate.** Two throw-away scripts: `unit_stage1.py` (build the scalar
+functional and the archive check) and `unit_stage2.py` (ARPACK, `splu`, the Cayley
+recursion; log to a file, since the factorisation outlives a foreground timeout).
+A cheaper restart, if anyone wants the number: equilibrate the operator by a diagonal
+similarity before factorising, and solve `(L + gamma)` iteratively (GMRES) per order
+with a stated tolerance -- 25 solves, ~30-50 min, at the cost of an accuracy floor
+exactly where the answer is decided.
