@@ -427,7 +427,7 @@ numbers, in **`REJECTED.md` at the repository root**.  That file is the rule: a
 rejected method's code may be deleted, its lesson may not, and nothing authored
 outside this repository is deleted on the strength of a failure recorded there.
 
-The seven that matter, in one line each:
+The eight that matter, in one line each:
 
 - **Continued fraction as a solver** -- 415/456/318 %, and 50/75/135 % with the
   constant-tail terminator; 5-11 usable quadrature levels from 25 moments
@@ -463,6 +463,13 @@ The seven that matter, in one line each:
   coefficients do not share it (residual `38-197`), and `c_0 exp(-R tau)` is undamped,
   so the march diverges.  Fitting on *all* transitions and predicting one step ahead
   looks like `1e-3` -- an interpolation artefact worth remembering.
+- **the unit-circle (Cayley) functional** -- closed on two grounds (`REJECTED.md`
+  section 18): section 10's recorded `max|mu| = 4.6e14` (weight-carrying `Re lambda > 0`,
+  so the moments are not bounded), and the route is not even *settable up* on the
+  current operator -- ARPACK `which="LR"` does not converge (3/6, 301 iterations) and
+  `splu(L + gamma I)` did not finish in 1500 s at `37184 x 37184` with a `1e24` dynamic
+  range.  That last fact blocks any resolvent-based construction, including section
+  12a's `(D - gamma S)` solve.
 
 **The kernel's own series is a positive measure (new).**  `mu_n = i^n n! c_n/c_0` from
 `kernel_series` has rotation defect `0.00e+00` and `beta_n > 0` for **12/12** Jacobi
@@ -612,6 +619,16 @@ denominator placed from dense pooled samples.
 ## Conventions
 
 - Run everything from `./source` with the `mkct` conda env active.
+- **A discrete bath must carry a band that grows with the moment order.**  The production
+  kernels are *continuous* (`theta_n = (2/pi) int J w^n dw` by mpmath quadrature), so any
+  mode-based representation (Gauss-Legendre modes, star-to-chain, an orthonormal basis) is a
+  discretisation of them and has to state its band.  A Gauss-Legendre rule reproduces `theta_n`
+  only when `w_max` covers the integrand's peak at `w ~ (n+1) w_C`: measured on the reference
+  bath (`lambd = 0.5`, `w_C = 4`), `w_max = 8 w_C` gives a relative error of exactly **1.000** at
+  `n = 25` for every mode count from 16 to 256 -- more modes never repair a short cutoff -- while
+  `w_max = 60 w_C` with 32 modes gives **6.4e-7**.  `E_r` and `sqrt(theta_1/theta_0)` reach
+  0.5000 / 2.8284 in both cases, so the low orders cannot certify the discretisation: check the
+  *highest* order the moment budget will consume.
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
   reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
