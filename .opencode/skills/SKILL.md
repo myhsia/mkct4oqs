@@ -647,6 +647,12 @@ remaining error is the information the moment sequence carries about the kernel 
   `w_max = 60 w_C` with 32 modes gives **6.4e-7**.  `E_r` and `sqrt(theta_1/theta_0)` reach
   0.5000 / 2.8284 in both cases, so the low orders cannot certify the discretisation: check the
   *highest* order the moment budget will consume.
+- **The block-sparse budget is memory-bound, not time-bound.**  The string basis grows `x1.21`
+  per order (9 296 strings at `K_max = 25`, 99 133 at 36, 313 065 at 42) and the triples list
+  costs `~24 KB` per string, so a 160 GiB node tops out near `N = 57`: measured `-nmax 64`
+  OOM-killed at 156 GiB, level 62, `6.6e6` strings.  Size on strings, not on `N^2`, and raise
+  the budget in steps of four; the run dies inside the basis construction, so a short wall time
+  buys no diagnosis.  The details and the sizing table are in `AGENTS.md`.
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
   reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.

@@ -571,6 +571,17 @@ Library in `./source/library`:
   stay serial.
   `FIG5@stability.py` compares `output/data/<prefix>/moments.block_sp.*` with
   `moments.symbolic.*` (same directory) by `||new-ref||/||ref||` per order.
+- **The string basis grows ×1.21 per order, so the moment budget is memory-bound at
+  `N ~ 57`** (measured 2026-12-01, `A_base_line` linear bath).  `K_max = d*Nmax_Omega`
+  makes `Ω_n` exact, but that ties the basis to the budget: `BathStringBasis` holds
+  9 296 strings at `K_max = 25`, 99 133 at 36, 215 308 at 40, 313 065 at 42 (0.7 / 15 /
+  46 / 94 s to build), and the triples list costs **~24 KB per string**.  A
+  `-nmax 64` job was therefore OOM-killed at 156 GiB after 23 min, at level 62 with
+  `6.6e6` strings.  Practical sizing on a 160 GiB node: `-nmax 42` ~ 7.5 GiB and
+  ~1.5 h, `-nmax 46` ~ 16 GiB and ~3 h, `-nmax 50` ~ 34 GiB but ~5 h (the recorded
+  `N = 36` run is 28 min), and nothing above `~57`.  Raise `N` in steps of 4 and size
+  the wall time from the string count -- the run dies in the *basis*, before any
+  matvec, so a time limit is wasted rather than diagnostic.
 - **Coded Hamiltonians**: `spin_boson` builds the manuscript's convention directly. `LSBM`:
   `H_sys = (epsilon/2)*sigma_z + Delta*sigma_x`, `V = sigma_z/2`; `QSBM` (config
   `G-linear_quad`): `H_sys = epsilon|1><1| + Delta*sigma_x`, `V = |1><1|` (whose `sigma_z` part
