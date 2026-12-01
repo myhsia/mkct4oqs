@@ -427,7 +427,7 @@ numbers, in **`REJECTED.md` at the repository root**.  That file is the rule: a
 rejected method's code may be deleted, its lesson may not, and nothing authored
 outside this repository is deleted on the strength of a failure recorded there.
 
-The nine that matter, in one line each:
+The ten that matter, in one line each:
 
 - **Continued fraction as a solver** -- 415/456/318 %, and 50/75/135 % with the
   constant-tail terminator; 5-11 usable quadrature levels from 25 moments
@@ -475,6 +475,14 @@ The nine that matter, in one line each:
   inside a 1.1-1.6 % band, the optimum tracks `L ~ 0.55 N`, and the closure *diverges*
   at 22 levels where it gave 19.31 % at 17.  The engine caps it anyway: the string basis
   grows `x1.21` per order and `-nmax 64` OOM-killed at 156 GiB.
+- **multi-shift functionals** (`REJECTED.md` section 20) -- the closest thing to a real
+  gain, and still not one: combining moments at several shifts lifts the stacked
+  block-Hankel from rank 5 to 8 and the condition from `1.1e20` to `1.1e16` in both
+  channels, but a *single* shift changes neither (section 7's lemma), the shifts describe
+  the same resolvent, and the reconstruction family they enable is section 4's
+  multi-point/Krylov route, whose measured failure is *resolution*, which conditioning
+  does not touch.  Operator-pair functionals are exhausted too: four elementary matrices
+  span the `2x2` space, so the 4x4 moment matrix already covers every pair.
 
 **The kernel's own series is a positive measure (new).**  `mu_n = i^n n! c_n/c_0` from
 `kernel_series` has rotation defect `0.00e+00` and `beta_n > 0` for **12/12** Jacobi
