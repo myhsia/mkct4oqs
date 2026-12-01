@@ -427,7 +427,7 @@ numbers, in **`REJECTED.md` at the repository root**.  That file is the rule: a
 rejected method's code may be deleted, its lesson may not, and nothing authored
 outside this repository is deleted on the strength of a failure recorded there.
 
-The eight that matter, in one line each:
+The nine that matter, in one line each:
 
 - **Continued fraction as a solver** -- 415/456/318 %, and 50/75/135 % with the
   constant-tail terminator; 5-11 usable quadrature levels from 25 moments
@@ -470,6 +470,11 @@ The eight that matter, in one line each:
   `splu(L + gamma I)` did not finish in 1500 s at `37184 x 37184` with a `1e24` dynamic
   range.  That last fact blocks any resolvent-based construction, including section
   12a's `(D - gamma S)` solve.
+- **raising the moment budget** -- not a lever (`REJECTED.md` section 19): `bary` gives
+  `1.3567 / 1.0966 / 1.1629 %` at `N = 25 / 36 / 46`, so it is **non-monotone**, the
+  optimum tracks `L ~ 0.55 N`, and the closure *diverges* at 22 levels where it gave
+  19.31 % at 17.  The engine caps it anyway: the string basis grows `x1.21` per order and
+  `-nmax 64` OOM-killed at 156 GiB.
 
 **The kernel's own series is a positive measure (new).**  `mu_n = i^n n! c_n/c_0` from
 `kernel_series` has rotation defect `0.00e+00` and `beta_n > 0` for **12/12** Jacobi
@@ -555,14 +560,20 @@ The default degree is `n_coef - 10` (`L = N - 11`), at the remeasured A-base_lin
 (14) and at the C-fast_bath one.
 
 **The rule is calibrated at `N = 25` and must not be extrapolated (measured 2026-12-01).**
-With the moment budget raised to 36 (current convention, `-nmax 36`; the first 25 moments
-reproduce the production archive *exactly*), the degree ladder on `A_base_line`/`qhm` is
-`5.478 % (L = 18), **1.0966 % (L = 20)**, 2.664 % (22), 6.111 % (24)`, while the rule
-`L = N - 11 = 25` gives **7.186 %** -- better than nothing, but five times worse than
-`N = 25`'s own `1.3567 %` at `L = 14`.  So more moments buy little (1.36 -> 1.10, a 19 %
-relative gain) and only with a re-tuned degree; the ladder keeps its interior optimum at
-every `N`, so the "no interior optimum" admissibility criterion is never met.  Extending the
-budget therefore needs its own degree scan, not the inherited rule.
+With the moment budget raised (current convention: the first 25 moments of each regenerated
+archive reproduce the production archive), the best degree and its error are
+
+| `N` | levels | best `L` | error |
+|---:|---:|---:|---:|
+| 25 | 12 | 14 | 1.3567 % |
+| 36 | 17 | 20 | **1.0966 %** |
+| 46 | 22 | 25 | 1.1629 % |
+
+so the budget is **not monotone**: 25 -> 36 gains 19 % and 36 -> 46 gives it back.  The rule
+`L = N - 11` is wrong at both higher budgets (`L = 25` at N=36 gives 7.186 %) and the optimum
+tracks `L ~ 0.55 N` instead, keeping the V shape at every N.  Extending the budget therefore
+needs its own degree scan, and buys at most a fifth of the error before it starts returning it
+(`REJECTED.md` section 19).
 
 **One knob, and the control-variable discipline.**  `N` (moments consumed) is the
 only free parameter; the denominator degree is a **deterministic function of it**,
@@ -648,11 +659,12 @@ remaining error is the information the moment sequence carries about the kernel 
   0.5000 / 2.8284 in both cases, so the low orders cannot certify the discretisation: check the
   *highest* order the moment budget will consume.
 - **The block-sparse budget is memory-bound, not time-bound.**  The string basis grows `x1.21`
-  per order (9 296 strings at `K_max = 25`, 99 133 at 36, 313 065 at 42) and the triples list
-  costs `~24 KB` per string, so a 160 GiB node tops out near `N = 57`: measured `-nmax 64`
-  OOM-killed at 156 GiB, level 62, `6.6e6` strings.  Size on strings, not on `N^2`, and raise
-  the budget in steps of four; the run dies inside the basis construction, so a short wall time
-  buys no diagnosis.  The details and the sizing table are in `AGENTS.md`.
+  per order (9 296 strings at `K_max = 25`, 99 133 at 36, 313 065 at 42); peak RSS is
+  **34.8 GiB at `K_max = 46`, which took 17.5 min** on 64 cores, and `-nmax 64` was
+  OOM-killed at 156 GiB (level 62, `6.6e6` strings).  A 160 GiB node tops out near `N = 53`.
+  Size on strings, not on `N^2`, and raise the budget in steps of four; the run dies inside
+  the basis construction, so a short wall time buys no diagnosis.  What the larger budgets
+  bought is in `REJECTED.md` section 19: nothing.
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
   reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
   and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
