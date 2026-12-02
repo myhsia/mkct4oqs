@@ -1678,7 +1678,8 @@ The block-sparse iteration advances the state by one sparse matrix--vector
 product per order, so its accumulated cost grows linearly with the number of
 moments, whereas the symbolic term list expands with the order and grows
 faster. Including the one-time basis construction, the total cost at
-$N = 25$ is about an order of magnitude below the symbolic evaluation.
+$N = 25$ is a factor of five to seven below the symbolic evaluation (4.6, 4.7,
+6.4 and 6.8 for the four cases).
 
 \section{Agreement of the two moment evaluations}
 \label{app:agreement}
@@ -1713,7 +1714,7 @@ component vanishes identically.
     part (even orders) and squares the imaginary part (odd orders), on a
     logarithmic error axis. In every case $\epsilon_n$ grows monotonically
     with the order, from the level of the floating-point noise at the lowest
-    orders to between $10^{-11}$ and $10^{-4}$ at $N = 36$
+    orders to between $10^{-12}$ and $10^{-4}$ at $N = 36$
     ($1.7\times10^{-4}$ quantum-harmonic, $1.8\times10^{-11}$
     quantum-anharmonic, $2.6\times10^{-8}$ classical-harmonic,
     $2.2\times10^{-12}$ classical-anharmonic); the straight lines are fits
@@ -1732,7 +1733,7 @@ quantum-harmonic, quantum-anharmonic, classical-harmonic and
 classical-anharmonic cases --- and it does not follow the size of the moments,
 which is largest in the quantum-anharmonic case ($3\times10^{51}$ at
 $N = 36$) yet drifts least. Up to $N \approx 20$ the two engines agree to
-better than $10^{-11}$ in every case, which is far below the precision at which
+better than $10^{-10}$ in every case, which is far below the precision at which
 the moments enter the memory kernel.
 
 \bibliography{reference}

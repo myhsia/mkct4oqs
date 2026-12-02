@@ -389,24 +389,20 @@
   matrix-vector product per order.
   The symbolic route grows faster.
   Including the basis construction, at twenty-five moments the block-sparse run
-  is about an order of magnitude cheaper.
+  is about five times cheaper.
   \newslide
   Cheaper is only interesting if it is still correct, so the right-hand figure
   compares the two engines order by order, up to thirty-six moments.
   The moments are real at even orders and purely imaginary at odd ones, so the
   two curves are the real and the imaginary content.
-  Up to about twenty moments the two engines agree to better than eleven digits.
+  Up to about twenty moments the two engines agree to better than ten digits.
   The widening afterwards is the double-precision accumulation against a
   thirty-one-digit symbolic evaluation, not a truncation of the hierarchy.
   At thirty-six moments the difference spans eleven to four digits depending on
   the case, and the ordering is instructive: it does not follow the size of the
   moments, which is largest in the quantum-anharmonic case, yet that case drifts
   least; the quantum-harmonic one drifts most.
-  You will notice that one panel is empty, the quantum anharmonic one: the
-  symbolic evaluation of that case at thirty-six orders has not been run, because
-  it is the expensive one.
-  The other three are enough to see the trend, and in every case where both
-  engines are present they agree where it matters.
+  All four cases carry both engines at thirty-six moments.
   And every comparison in the next part is scored by one number, the relative
   Frobenius error of the whole basis correlation matrix over the displayed
   window, which weights each element by its magnitude instead of averaging
