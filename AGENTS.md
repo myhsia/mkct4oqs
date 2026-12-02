@@ -60,7 +60,11 @@ scripts in `./source`:
   regeneration refreshes it as a by-product.  A forked run cannot see its workers' CPU, so it
   keeps whatever `timing_<case>` the archive already holds, guarded by
   `max(order) == len(moments)` (a run at a different `-nmax` inherits nothing) and printed as
-  `kept the timing of … (this run forked workers)`.  `-time` therefore only *forces* the serial
+  `kept the timing of … (this run forked workers)`.  A timed run also records **which machine**
+  measured it and **when it finished**, as `timing_host` (`paths.cpu_model()`, verbatim, e.g.
+  `AMD EPYC 7502 32-Core Processor, 8 cores`) and `timing_date` (ISO 8601 with the time zone);
+  a keeping run keeps them with the timing, so a figure can label the benchmark rather than the
+  machine that draws it.  `-time` therefore only *forces* the serial
   engine, which matters for a one-case run where the default `-njobs -1` would fork.  It also
   writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
@@ -131,7 +135,11 @@ scripts in `./source`:
   forks nothing (`-njobs 1`, or `-time` for a one-case run), so the figure tracks the machine and
   the run that last refreshed the moments: measure it deliberately on the machine the number is
   meant to describe, and re-read it after any moments regeneration elsewhere.  It plots the
-  accumulated iteration cost with the basis construction excluded.  The source of
+  accumulated iteration cost with the basis construction excluded.  The page names the machine and
+  the finish time the benchmark recorded, at the bottom left and bottom right of the frame, both
+  read from the archive (`-model TEXT` overrides the name).  The rotated y-label carries only
+  `CPU time (lg)`: the verbatim model string does not fit a 233-pt axes — measured 360 pt at
+  13 pt — so it is set horizontally in the footer instead of being trimmed.  The source of
   `fig:cputime`.
 - `FIG5@stability.py` — the high-order cross-engine check: reads the
   `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz` written at the **same**
@@ -389,7 +397,8 @@ Library in `./source/library`:
 - `fsutils.py`, `pltools.py`, `paths.py` — shared filesystem/plot utilities and the runtime
   resolver (`paths.resource_dir` picks `./config` or the frozen bundle's copy,
   `paths.install_cache_env` keeps the matplotlib/numba caches writable, `paths.n_cpus` honours
-  a Slurm allocation, `paths.version_string` backs `-version`).  `fsutils` holds the config
+  a Slurm allocation, `paths.cpu_model` names the chip and its usable cores for a benchmark's
+  `timing_host`, `paths.version_string` backs `-version`).  `fsutils` holds the config
   loader (`load_config`, which merges a config's relative `"*x"`/`"/x"`/`"+x"`/`"-x"` overrides onto
   its `base:`), `ensure_dir` (every writer creates its output directory), the writers and loaders
   (`save_time`/`load_npz` for one `(t, y, identifier)` series, `save_group`/`load_group` for
