@@ -39,6 +39,7 @@ Usage:
 # 1. Requirements
 import os, sys, argparse, multiprocessing
 from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime
 # single-threaded BLAS in the (process-parallel) moment workers
 for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
              "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
@@ -325,17 +326,25 @@ def main(source: str, method: str = METHOD, name: str = None):
 
     outdir = args.outdir or ("./output/data/" + name)
     ensure_dir(outdir)
+    # The benchmark describes the machine that measured it, not the one that
+    # later draws it, so both are stored with the timing.
+    finished = datetime.now().astimezone().isoformat(timespec = "seconds")
+    host = paths.cpu_model()
     # 6. Moments archives: one per (method, projection), one array per case
     for projection in ("scalar", "matrix"):
         if series[projection]:
+            timed = timings[projection]
             kept = save_moments(
                 os.path.join(outdir,
                              moments_filename(method, projection)),
                 series[projection],
-                timing = timings[projection] or None)
-            if timings[projection]:
+                timing = timed or None,
+                host = host if timed else None,
+                date = finished if timed else None)
+            if timed:
                 print(f"{projection}: timing recorded for "
-                      f"{', '.join(sorted(timings[projection]))}", flush = True)
+                      f"{', '.join(sorted(timed))} on {host} at {finished}",
+                      flush = True)
             elif kept:
                 print(f"{projection}: kept the timing of "
                       f"{', '.join(kept)} (this run forked workers)",

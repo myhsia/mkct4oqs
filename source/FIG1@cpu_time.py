@@ -6,14 +6,17 @@ Reads the ``timing_<case>`` arrays that a run with a serial engine
 ``output/data/A-base_line/moments.<method>.mat.npz`` (per-order CPU/wall time,
 order 0 the setup) and draws the accumulated iteration cost (setup excluded)
 against the number of moments for the four cases and the two engines.
-Colour encodes the case, marker/linestyle the engine.  Like the other figures,
-page 1 is the 16:1 legend bar and page 2 the 16:9 body; the PDF is
-``output/figures/cpu@A-base_line.pdf``.
+Colour encodes the case, marker/linestyle the engine.  The axis names the
+machine the benchmark was measured on and the frame's south-east corner its
+finish time, both recorded with the timing in the archive; ``-model`` overrides
+the name.  Like the other figures, page 1 is the 16:1 legend bar and page 2 the
+16:9 body; the PDF is ``output/figures/cpu@A-base_line.pdf``.
 
 Usage:
-    python FIG1@cpu_time.py
+    python FIG1@cpu_time.py [-model TEXT]
 """
-import os, sys, platform, subprocess
+import argparse
+import os, sys
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -25,7 +28,9 @@ from matplotlib.ticker import FuncFormatter
 sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 
-from fsutils import ensure_dir, moments_filename, load_timing   # noqa: E402
+from fsutils import (ensure_dir, moments_filename, load_timing,   # noqa: E402
+                     load_bench)
+from paths import cpu_model              # noqa: E402
 from pltools import GridPlt             # noqa: E402
 
 PREFIX = "A-base_line"
@@ -37,37 +42,6 @@ CASES  = ["qhm", "qah", "chm", "cah"]
 FS = 13                                # table font size
 
 
-def _sysctl(key):
-    try:
-        out = subprocess.run(["sysctl", "-n", key], capture_output = True,
-                             text = True, check = True).stdout
-        return " ".join(out.split())
-    except Exception:
-        return ""
-
-
-def cpu_model():
-    """Chip and logical core count of the current machine, e.g.
-    ``Apple M1, 8 cores``."""
-    cores = os.cpu_count() or 1
-    try:
-        if sys.platform == "darwin":
-            chip = _sysctl("machdep.cpu.brand_string") or _sysctl("hw.model")
-        elif sys.platform.startswith("linux"):
-            chip = ""
-            with open("/proc/cpuinfo") as f:
-                for line in f:
-                    if line.lower().startswith("model name"):
-                        chip = line.split(":", 1)[1].strip()
-                        break
-            chip = " ".join(chip.split()) or platform.processor()
-        else:
-            chip = platform.processor() or platform.machine()
-    except Exception:
-        chip = platform.machine()
-    return f"{chip or platform.machine()}, {cores} cores"
-
-
 def _tex(s):
     """Escape the LaTeX special characters (text.usetex is active)."""
     for ch in "&%$#_{}":
@@ -75,7 +49,26 @@ def _tex(s):
     return s.replace("~", r"\textasciitilde{}").replace("^", r"\textasciicircum{}")
 
 
-MODEL = _tex(cpu_model())
+def benchmark_label(model = None):
+    """``(host, date)`` of the run that measured these timings.
+
+    The archive names the machine and the finish time, so a benchmark taken on
+    the cluster is not labelled with the laptop that draws it; ``-model``
+    overrides the host, and an archive that predates the metadata falls back to
+    this machine, which is only right when the timings were made here.
+    """
+    hosts, dates = set(), set()
+    for method in METHOD:
+        host, date = load_bench(DATA + moments_filename(method, "matrix"))
+        if host or date:
+            hosts.add(host)
+            dates.add(date)
+    if len(hosts) > 1 or len(dates) > 1:
+        print("warning: the two archives were benchmarked on different runs: "
+              f"{sorted(hosts)} {sorted(dates)}", flush = True)
+    host = model or (sorted(hosts)[0] if hosts else "") or cpu_model()
+    date = sorted(dates)[0] if dates else ""
+    return host, date
 
 
 def load(data_dir = DATA):
@@ -95,8 +88,9 @@ def load(data_dir = DATA):
     return data
 
 
-def main():
+def main(model = None):
     data = load()
+    host, date = benchmark_label(model)
     nmax = max(n for pts in data.values() for n, _ in pts)
 
     def fit(method, case):
@@ -134,13 +128,24 @@ def main():
             ax.semilogy(nt, trend(nt), color = COLOR[case], ls = ls,
                         lw = 1.5, alpha = 0.6)
     ax.set_xlabel("Number of moments")
-    ax.set_ylabel(rf"CPU time ($\lg$) on \ttfamily {MODEL}",
+    ax.set_ylabel(r"CPU time ($\lg$)",
                   rotation = 270, labelpad = 15, fontsize = 13)
     ax.yaxis.set_label_position("right")
     ax.yaxis.set_major_formatter(
         FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
     ax.set_xticks(range(1, nmax + 1, 4))
     ax.set_xlim(1, nmax)
+    # The machine and the finish time of the run that measured this benchmark,
+    # in a footer under the frame: the model string is far too long to set
+    # rotated along a 233-pt axes (measured 360 pt at 13 pt), and trimming it
+    # would misname the machine.
+    fig.text(0.08, 0.02, _tex(host), ha = "left", va = "bottom", fontsize = 11)
+    if date:
+        # The archive keeps the full ISO stamp, time zone included; the page
+        # shows the day and minute.
+        stamp = date[:16].replace("T", " ") if len(date) >= 16 else date
+        fig.text(0.92, 0.02, _tex(stamp), ha = "right", va = "bottom",
+                 fontsize = 11)
 
     # north-west table: header text, then a case-colour dot + case row
     def _column(method, x_col):
@@ -218,4 +223,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description = __doc__)
+    ap.add_argument("-model", default = None,
+                    help = "override the machine named on the axis (default: "
+                           "the host recorded with the benchmark)")
+    args = ap.parse_args()
+    main(model = args.model)
