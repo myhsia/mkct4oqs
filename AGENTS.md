@@ -53,9 +53,15 @@ scripts in `./source`:
   as nested joblib adds overhead).  `-version` prints the build identity (git sha, interpreter,
   loaded dependency versions) identifies a binary; the frozen artifacts are verified by
   `tools/verify_binary.py`, which drives them through their normal flags.  Each worker returns its moments and the driver writes the
-  two archives once, after both groups, so no two processes write the same file.  `-time`
-  (benchmark mode) forces a serial engine and stores the per-order timing as
-  `timing_<case>` `(n_orders+1, 3)` = `[order, cpu_s, wall_s]` (order 0 the setup).  It also
+  two archives once, after both groups, so no two processes write the same file.  The per-order
+  timing is stored as `timing_<case>` `(n_orders+1, 3)` = `[order, cpu_s, wall_s]` (order 0 the
+  setup) on **every run whose engine forks nothing** -- `n_inner == 1` and the threads pinned,
+  which `-njobs 1` gives and which is the fastest multi-case setting anyway -- so a moments
+  regeneration refreshes it as a by-product.  A forked run cannot see its workers' CPU, so it
+  keeps whatever `timing_<case>` the archive already holds, guarded by
+  `max(order) == len(moments)` (a run at a different `-nmax` inherits nothing) and printed as
+  `kept the timing of … (this run forked workers)`.  `-time` therefore only *forces* the serial
+  engine, which matters for a one-case run where the default `-njobs -1` would fork.  It also
   writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
 - `FIG5@stability.py` — draws the scale-invariant per-order relative error between
@@ -121,8 +127,10 @@ scripts in `./source`:
 - `FIG1@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
   (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
   body; colour = case, marker = engine).  It reads the `timing_<case>` arrays of
-  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz`, produced by
-  `python moments.py -prefix A-base_line -time` (one per `-method`), and plots the
+  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz`, written by any run whose engine
+  forks nothing (`-njobs 1`, or `-time` for a one-case run), so the figure tracks the machine and
+  the run that last refreshed the moments: measure it deliberately on the machine the number is
+  meant to describe, and re-read it after any moments regeneration elsewhere.  It plots the
   accumulated iteration cost with the basis construction excluded.  The source of
   `fig:cputime`.
 - `FIG5@stability.py` — the high-order cross-engine check: reads the
@@ -424,6 +432,30 @@ Library in `./source/library`:
 
   All seven satisfy `m + n + 2 <= 25`.  `G-linear_quad` is the one config where bary loses to Padé
   by a wide margin, so its barycentric curve should not be presented without its own degree scan.
+  **Drift, 2026-12-02.**  The table predates the configs as they now stand: the shipped pairs are
+  `A 10/13`, `B 7/16`, `C 9/14`, `D 9/14`, `E 8/15`, `F 10/13`, `G 5/10`, and the windows are no
+  longer `[0, 36]` (`A`, `B`, `D` `[0, 32]`; `C`, `E` `[0, 48]`; `F` `[0, 16]`; `G` `[0, 13.5]`).
+  Only the rows above were measured, at `dt = 1e-3`; the pairs in the table are those
+  measurements, not the configs' current values, and none of the rows was re-verified after the
+  configs moved.  `A-base_line`'s scan was re-taken for the convergence page (`dt = 1e-2`,
+  `[0, 32]`, 138 feasible pairs): its best pair is `[7/15]` at 1.108 %, and the page displays
+  `[7/15]`, `[6/14]` (2.955 %) and `[5/7]` (10.696 %) — what the manuscript's `fig:pade`
+  paragraph quotes.  That best pair is **not** the config's production `[10/13]`, so the
+  headline claim of this bullet no longer holds for `A-base_line`.
+- **The Padé kernel is singular in the classical channel for A–D, so their `corrmat_pade.npz` cannot be
+  built.**  Measured 2026-12-02 with scipy 1.18.1: at the shipped pairs the kernel Padé of `chm` raises
+  `LinAlgError` for `A` (`10/13`), `C` and `D` (`9/14`), and `B` (`7/16`) raises for `chm` and `cah`; `E`, `F`
+  and `G` are fine.  The offending object is one element of the 4x4 kernel matrix (element `(0,2)` for
+  `A`/`chm`), whose Toeplitz block is exactly singular.  scipy now raises on an exactly singular `solve`
+  where the version that produced the old archives only warned, which is why those files existed once and
+  are gone.  For `A`/`chm` the only admissible block-sparse pairs are low order — the best is `(5,7)` at
+  **10.7 %** against HEOM — so no high-order Padé exists for that channel.  The symbolic engine does run at
+  the same pair but returns **10.08 %** where `block_sp` gives **1.72 %** for `A`/`qhm` (the moments agree to
+  1e-8; the derived coefficients reach ~1e23), so it is not a substitute.  `pade_scan.py` scores **QHM only**,
+  so its `null` rows are not a four-case certificate and the scan never sees this failure.  Consequence:
+  `FIG0`/`FIG4` draw whichever archive exists, and the talk uses the **bary family for every scenario**
+  (`target-bary@A…G`, `corrmat-bary@A`) instead of mixing the two methods.  Measured bary against HEOM (QHM,
+  the displayed window): `A` 1.362, `B` 0.576, `C` 1.588, `D` 1.146, `E` 1.125, `F` 0.369, `G` 2.475 %.
 - **The engines agree on the matrix moments, and that is what the figures use.**  block_sp versus
   symbolic, per order and case: worst relative difference 1.2e-07 on `A`, 6.0e-07 on `C`,
   1.5e-08 on `D`, 2.3e-07 on `E`, 7.8e-08 on `F`, 5.9e-10 on `G`.  `B-no_bias` differs in the
@@ -612,6 +644,19 @@ Library in `./source/library`:
   check the *highest* order the moment budget consumes.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
+- **Figure pages carry no artboard** (`library/pltools.py`): the module's `rcParams` block sets
+  `savefig.transparent = True`, so neither the figure nor any axes patch is painted and a PDF
+  page holds only strokes and glyphs.  A beamer slide's background (the westlake theme's
+  watermark sits behind every frame) therefore shows through instead of a white rectangle; on
+  paper the page looks unchanged.  Nothing is composited: the backend writes **no** background
+  fill at all, and the translucent legend frame (`alpha = 0.8`) and tag boxes (`alpha = 0.25`)
+  keep their real vector alpha as `ExtGState`, so no text or line is rasterised.  Measured on
+  `demoT.pdf`: the forced-opaque and transparent renders are pixel-identical over white
+  (max |diff| = 0.000 on all pages), while the opaque page carries one MediaBox-sized fill per
+  axes and the transparent page carries none.  Every `FIG*` driver inherits this because
+  `PdfPages.savefig` reads the rcParam through `Figure.savefig`; a new driver needs no call.
+  The one visual consequence: `FIG2`'s error matrix is a `pcolormesh`, so an infeasible (NaN)
+  pair is a hole that shows the background rather than white.
 - **Figure side labels** (`library/pltools.py`): the side labels (the left/right y-labels and the
   K-population split texts) are pinned by their **baseline** at `GridPlt.LABEL_BASE_PT` (10.3 pt)
   from the spine, via `_pin_ylabel`/`_pin_text` + `set_label_coords` (never measured by ink);
@@ -736,9 +781,15 @@ directory so the production archives stay intact, then the comparison figure):
 ```bash
 python moments.py -prefix A-base_line -method block_sp  -nmax 36 -outdir output/data/A-base_line_hi
 python moments.py -prefix A-base_line -method symbolic -nmax 36 -outdir output/data/A-base_line_hi
-python FIG5@stability.py -block "./output/data/A-base_line_hi/moments.block_sp.mat.npz" \
-                         -symbolic "./output/data/A-base_line_hi/moments.symbolic.mat.npz"
+python FIG5@stability.py -block "./output/data/A_base_line_hi/*/moments.block_sp.mat.npz" \
+                         -symbolic "./output/data/A_base_line_hi/*/moments.symbolic.mat.npz"
 ```
+
+The globs are needed because this checkout holds the high-order archives one subdirectory per
+case (`A_base_line_hi/qhm/`, ...); a flat `-outdir` run is one file and is passed as a path.
+The two `-outdir` lines above name the hyphenated `A-base_line_hi`, which does not exist here:
+the local directory is `A_base_line_hi` (underscore), so a rerun as written creates a second
+one and `FIG5` must then be pointed at whichever directory holds the archives.
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
 markdown lists the worst-to-best ranking per config above a `1e3 %` error cutoff (the JSON
