@@ -104,11 +104,10 @@
   Real parts are blue, imaginary parts are red.
   Every result I show later is a reading of one or two elements of this matrix.
   \newframe
-  The methods we use every day all stop at the same wall: with quantum nuclei,
-  ML-MCTDH, QUAPI, HEOM or tDMRG; with classical nuclei, FSSH or MASH.
+  The methods we use every day all stop at the same wall: ML-MCTDH, QUAPI, HEOM,
+  tDMRG.
   Each of them needs to evolve something large, a tree, a path integral, a
-  hierarchy, a tensor network, or a swarm of trajectories, and the price is paid
-  step by step in time.
+  hierarchy or a tensor network, and the price is paid step by step in time.
   Here is the alternative, and it is a picture rather than a derivation.
   The composite state lives in the full space.
   We keep only four operators, the two projectors and the two coherences, and we
@@ -187,10 +186,15 @@
   And the moments are the only place where the bath enters at all.
   \newframe
   The tensorial version is what makes the method useful for populations.
-  In the basis of two projectors and two coherences, every expectation value is a
-  contraction of the same correlation matrix, with the initial state as a vector.
-  Populations come from the two projectors, the auto-correlation from sigma x,
-  and the cross-correlation from sigma x with sigma y.
+  In the basis of two projectors and two coherences, the object we compute is the
+  correlation of an operator A at time t with an operator B at time zero.
+  Two vectors appear in that formula: A i is the overlap of A with the basis
+  operator phi i, and sigma nought j carries the initial state, traced against the
+  basis operator and against B; when B is the identity it is simply the initial
+  expectation of phi j.
+  Populations take A to be a projector and B the identity; the auto-correlation
+  takes A equal to B equal to sigma x; the cross-correlation takes sigma x and
+  sigma y.
   All of them come from one matrix, which is why later I can show populations
   and correlations side by side from the same calculation.
   \newframe
@@ -249,6 +253,14 @@
   And that cubic is not a generalized mode, so the hierarchy no longer closes as
   it stands.
   \newframe
+  Now that all four are on the table, this page lines them up: the Liouvillian,
+  whether the ordering terms appear, what the anharmonic residual does to a
+  momentum mode, and which variance the case uses.
+  Read the last two columns together and the whole quantum-classical question
+  reduces to one number per mode.
+  Four ingredients change; the operator algebra does not.
+  That is the claim of this part: one code path, four baths.
+  \newframe
   The closure uses Wick's theorem.
   For a Gaussian bath an odd number of coordinates contracts pairwise, and the
   three-fold product gives three times the variance times a single coordinate.
@@ -280,7 +292,12 @@
   in all four cases.
   A new bath is a new set of integrals.
   \newframe
-  For the Ohmic density those integrals are all elementary.
+  For the Ohmic density on the slide, those integrals are all elementary: the
+  classical kernel is a pure power, and the quantum one picks up a polygamma
+  because the cotangent splits into two over beta omega plus a Bose series that is
+  integrated term by term.
+  The classical kernel has no polygamma at all, since the classical variance
+  carries no Bose factor.
   The classical kernel is a pure power.
   The quantum kernel is a power plus a polygamma function of one plus one over
   beta omega C; the polygamma comes from expanding the cotangent and integrating
@@ -404,9 +421,9 @@
   The Pade order is ten over thirteen.
   The bar at the top of every figure in this part is the key: color is the bath
   case, linestyle is the method, and the black line is the quantum reference.
-  On the left is the quantum group against HEOM; on the right the classical
-  group, where the dashed curves are surface hopping.
-  Both citations are at the foot of the slide.
+  The populations and the two correlations are the same object seen twice, and
+  HEOM is the black line.
+  Its citation is at the foot of the slide.
   The four variants split into two clearly separated groups.
   The black curve is the HEOM reference we have stored, and it was computed with
   the previous model convention, so today I read the figure for the shape of the
@@ -464,7 +481,7 @@
   large in a population.
   \newframe
   Next, the bath timescale.
-  On the left the fast bath, omega C equal to twelve, so the memory time is
+  On the left the fast bath, omega C equal to eight, so the memory time is
   short: little effect on the quantum group, but the classical group is pushed
   strongly toward the unpolarized value, and its populations fluctuate more
   before converging.
@@ -474,8 +491,7 @@
   Here the anharmonic and classical lines nearly coincide, and now the quantum
   harmonic line is the outlier, because the bath is dominated by low-frequency
   modes where the cotangent again approaches two over beta omega.
-  This is also the regime in which I trust the surface-hopping reference most, so
-  the agreement there is a meaningful check rather than a coincidence.
+  And the four cases lie closest there, which is what the mismatch predicted.
   \newframe
   The last scenario is a different model altogether: the linear-quadratic
   coupling, whose reference is the extended dissipaton equation of motion, since
@@ -554,11 +570,6 @@
   the two coefficient matrices: the quantum one has four entries, the classical
   one is denser because the Poisson bracket of the interaction contributes at
   every position in the matrix.
-  \newframe
-  The Ohmic kernels, with the polygamma function and the integral representation
-  it comes from.
-  The classical kernel has no polygamma because the classical variance carries no
-  Bose factor.
   \newframe
   And the generating function of the bath average, which is what makes the
   Gaussian averages cheap: the average of a monomial is a derivative of one

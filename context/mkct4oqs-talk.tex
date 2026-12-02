@@ -56,8 +56,6 @@
                           Z.-H.~Chen, Y.~Wang, R.-X.~Xu, and Y.~Yan,
                           \emph{J. Chem. Phys.} \textbf{158}, 074102 (2023).}
                                                % Xu2018Nonlinear, Chen2023Quad
-\newcommand \refFSSH     {J.~C.~Tully, \emph{J. Chem. Phys.} \textbf{93},
-                          1061 (1990).}     % tully90fssh
 \newcommand \refDMRG     {Y.~Liu and W.~Dou, \emph{J. Chem. Phys.}
                           \textbf{163}, 214102 (2025).}  % liu_2025_dmrgmkct
 \newcommand \refPMKCT    {W.~Liu, R.-H.~Bi, Y.~Su, L.~Xu, Z.~Zhou, Y.~Wang,
@@ -226,7 +224,7 @@
   \begin{column}{.49\linewidth}
   \begin{exampleblock}{Initial state}
     \begin{minipage}[t][4\baselineskip][t]{\linewidth}
-      Factorized initial state
+      Factorized initial state, $\hat\sigma_0$: its system part
       \[
         \hat\rho_0 = \hat\sigma_0 \otimes \hat\rho_\text{eq}^\text{bath},
         \quad
@@ -257,7 +255,7 @@
 \begin{frame}{What Is Actually Measured}
   \vspread
   \begin{columns}[T]
-    \begin{column}{.46\linewidth}
+    \begin{column}{.45\linewidth}
       \begin{block}{Five observables}
         \begin{itemize}
           \item Populations $\rho_{00}(t)$ and $\rho_{11}(t)$.
@@ -290,8 +288,6 @@
   \end{columns}
   \vspread
 \end{frame}
-
-
 
 \begin{frame}{Reduction by Projection}
   \vspread
@@ -332,7 +328,8 @@
           + \int_0^t\d\tau \bm{\mathcal K}(\tau)\bm{\mathcal C}(t-\tau)
         \]
         {\scriptsize $\mathcal L$: the Liouvillian,
-        $\iu[\hat H,\mathord\cdot]$ \quad $\tau$: memory time}
+        $\iu[\hat H,\mathord\cdot]$ \quad $\bm\Omega$: the frequency matrix
+        \quad $\tau$: memory time}
       \end{block}
       \vspread
       \begin{alertblock}{Why a kernel is worth having}
@@ -410,12 +407,11 @@
   \begin{block}{A rational function in time}
     approximate the kernel, not truncate it:
     \[
-      \bm{\mathcal K}_1(t) \approx \frac{\bm p_{M_1}(t)}{\bm q_{M_2}(t)},
+      \bm{\mathcal K}_1(t) \approx \frac{\bm n_{M_1}(t)}{\bm d_{M_2}(t)},
       \quad [M_1/M_2] \text{ Pad\'e of its Taylor series}
     \]
-    \[
-      M_1, M_2 \text{: numerator, denominator orders}
-    \]
+    $n$, $d$: numerator, denominator polynomials \quad
+    $M_1$, $M_2$: their orders
   \end{block}
   \vspread
   \begin{exampleblock}{Why this closes the hierarchy}
@@ -472,35 +468,43 @@
       \hat\phi_2 = \ketbra|1><0|, \quad \hat\phi_3 = \kbproj1,
     \]
     \[
-      \expval*{\hat A(t)} = \sum_{ij} A_i \mathcal C_{ij}(t)\sigma_{0,j}^*,
-      \qquad A_i = \Tr(\hat A\hat\phi_i^\dagger).
+      \expval*{\hat A(t)\hat B(0)}
+      = \sum_{ij} A_i \mathcal C_{ij}(t)\sigma_{0,j}^*,\quad
+      A_i = \Tr(\hat A\hat\phi_i^\dagger), \quad
+      \sigma_{0,j} = \Tr\ab[\hat\phi_j(\hat B\hat\rho_0)^\dagger].
     \]
+    $\hat A$: measured at $t$\quad $\hat B$: at time $0$\quad
+    $\hat\rho_0$: the initial state
   \end{block}
   \vspread
   \begin{columns}
     \begin{column}{.48\linewidth}
       \begin{exampleblock}{Populations}
         \begin{itemize}
-          \item $\hat A = \hat\phi_0$ with
-          $\hat\sigma_0 = \kbproj0$ give $\rho_{00}(t)$.
-          \item $\hat A = \hat\phi_3$ with
-          $\hat\sigma_0 = \kbproj0$ give $\rho_{11}(t)$.
+          \item $\hat A = \hat\phi_0$, $\hat B = \identity$:
+          $\rho_{00}(t)$
+          \item $\hat A = \hat\phi_3$, $\hat B = \identity$:
+          $\rho_{11}(t)$
         \end{itemize}
       \end{exampleblock}
     \end{column}
     \begin{column}{.48\linewidth}
       \begin{alertblock}{Correlations}
         \begin{itemize}
-          \item $\hat A = \hat B = \hat\sigma_x$ gives $C_{xx}(t)$;
-          \item $\hat A = \hat\sigma_x$, $\hat B = \hat\sigma_y$
-          gives $C_{xy}(t)$.
+          \item $\hat A = \hat B = \hat\sigma_x$: $C_{xx}(t)$
+          \item $\hat A = \hat\sigma_x$, $\hat B = \hat\sigma_y$:
+          $C_{xy}(t)$
         \end{itemize}
       \end{alertblock}
     \end{column}
   \end{columns}
   \vspread
-  scalar MKCT (2025): initial state inside the correlation, auto only\\
-  here: initial state a vector, moments matrices
+  \begin{itemize}
+    \item Scalar MKCT: initial state inside the correlation\hfill
+    \alert{Auto-correlation only}
+    \item Tensorial MKCT: initial state a vector, moments matrices\hfill
+    \alert{Dynamics \& correlations}
+  \end{itemize}
   \vspread
   \refline{\refGQME}
 \end{frame}
@@ -552,10 +556,10 @@
   \begin{exampleblock}{The interaction is fixed, not chosen}
     detailed balance $\mathcal L\hat\rho_\text{eq} = 0$ fixes it:
     \[
-      \iu\mathcal L_\text{int}\hat A
-      = \iu\ab[\hat V,\hat A]U(q) - \hat V\ab\{U(q),\hat A\},
+      \iu\mathcal L_\text{int}\hat X
+      = \iu\ab[\hat V,\hat X]U(q) - \hat V\ab\{U(q),\hat X\},
     \]
-    $\hat V$ on the left.
+    $\hat X$: a test operator, $\hat V$ on the left.
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Consequence}
@@ -596,6 +600,46 @@
   \vspread
 \end{frame}
 
+\begin{frame}{The Four Cases}
+  \vspread
+  \begin{block}{Quantum or classical bath, harmonic or quartic potential}
+\begin{itemize}
+      \item system and coupling stay quantum
+      \item only the bath changes
+    \end{itemize}
+  \end{block}
+  \vspread
+  \begin{center}
+  \renewcommand \arraystretch {1.2}
+  \begin{tabular}{lcccl}
+    \toprule
+    case & $\iu\mathcal L_\text{bath}$
+         & $\theta$
+         & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
+         & variance $\expval*{\hat q_j^2}$ \\
+    \midrule
+    QHM & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
+        & $-\hat Q_{n+1}$ & $\frac12\coth(\beta\omega_j/2)$ \\
+    QAH & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed
+        & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
+        & $\frac12\coth(\beta\omega_j/2)$ \\
+    CHM & $\{\mathord\cdot,H_\text{bath}\}$ & no
+        & $-Q_{n+1}$ & $(\beta\omega_j)^{-1}$ \\
+    CAH & $\{\mathord\cdot,H_\text{bath}\}$ & no
+        & $-Q_{n+1} - \frac{3a^2}\beta Q_n$ & $(\beta\omega_j)^{-1}$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspread
+  \begin{alertblock}{The claim}
+\begin{itemize}
+      \item four ingredients, one operator algebra
+      \item one code path, four baths
+    \end{itemize}
+  \end{alertblock}
+  \vspread
+\end{frame}
+
 \begin{frame}{Wick Linearisation and the Central Relation}
   \vspread
   \begin{block}{The cubic moment reduces to a variance}
@@ -613,7 +657,7 @@
   \end{block}
   \vspread
   \begin{alertblock}{The whole distinction in one line}
-    two applications:
+    Two applications:
     \[
       \frac{\delta\omega_j^2}{\omega_j^2}
       \simeq 3a^2\expval*{\hat q_j^2}
@@ -629,17 +673,17 @@
 
 \begin{frame}{Weight Families: Only the Average Changes}
   \vspread
-  \begin{block}{A family label $f$ with weight $g(\omega) = \coth(\beta\omega/2)$}
+  \begin{block}{A family label $f$, weight $w(\omega) = \coth(\beta\omega/2)$}
     \[
       \begin{aligned}
         \theta(n;f_a,f_b)
-          & = \frac2\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b},\\
+          & = \frac2\pi\int\d\omega J(\omega)\omega^n w^{f_a}w^{f_b},\\
         \eta^{\text{(q)}}(n;f_a,f_b)
-          & = \frac1\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b}
+          & = \frac1\pi\int\d\omega J(\omega)\omega^n w^{f_a}w^{f_b}
               \coth\frac{\beta\omega}2,\\
         \eta^{\text{(c)}}(n;f_a,f_b)
           & = \frac2{\pi\beta}\int\d\omega J(\omega)\omega^{n-1}
-              g^{f_a}g^{f_b}.
+              w^{f_a}w^{f_b}.
       \end{aligned}
     \]
     bare modes $f = 0$ \quad anharmonic: $f = 1$, one thermal weight.
@@ -657,7 +701,12 @@
 
 \begin{frame}{Closed Forms for the Ohmic Bath}
   \vspread
-  \begin{block}{Every kernel is elementary}
+  \begin{block}{For the Ohmic density}
+    \[
+      J(\omega) = \pi\frac{\lambda}{\omega_C}\omega\upe^{-\omega/\omega_C},
+      \qquad
+      \lambda = \pi^{-1}\int\d\omega\,\omega^{-1}J(\omega),
+    \]
     \[
       \eta_n^{\text{(c)}} = \frac{2\lambda n!\omega_C^n}\beta,
       \qquad
@@ -668,17 +717,16 @@
       + (-1)^n\frac{2\lambda}{\omega_C}\beta^{-(n+2)}
         \psi^{(n+1)}\ab(1 + \frac1{\beta\omega_C}),
     \]
-    $\eta_n$: thermal variance \quad $\psi^{(m)}$: polygamma \quad
-    units of the computation.
+    $\eta_n$: thermal variance \quad $\psi^{(m)}$: polygamma, from the Bose
+    series of $\coth$ \quad units of the computation.
   \end{block}
   \vspread
   \begin{alertblock}{Why it matters}
-\begin{itemize}
-      \item five parameters and a kernel table
-      \item never a bath state
-    \end{itemize}
+    five parameters and a kernel table, never a bath state, and the classical
+    kernel needs no polygamma
   \end{alertblock}
   \vspread
+  \refline{\refDLMF}
 \end{frame}
 
 \begin{frame}{The Bath Kernels}
@@ -759,11 +807,12 @@
     \[
       \iu\mathcal L:\ \hat O\prod\hat Q\prod\hat P
       \;\longmapsto\;
-      \sum_k c_k \hat A_k\hat O\hat B_k\prod\hat Q'\prod\hat P',
+      \sum_k c_k \hat L_k\hat O\hat R_k\prod\hat Q'\prod\hat P',
       \qquad
-      \hat A_k,\hat B_k \in \{\identity,\hat H_\text{sys},\hat V\},
+      \hat L_k,\hat R_k \in \{\identity,\hat H_\text{sys},\hat V\},
     \]
-    the system enters through three operators.
+    the system enters through three operators only: $\hat L_k$ and
+    $\hat R_k$ on either side of $\hat O$.
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Truncation is exact at the chosen order}
@@ -805,6 +854,7 @@
           & d_3 & = -8\iu\epsilon(\Delta^2 + 3\eta_0 + \epsilon^2),
       \end{aligned}
     \]
+    $\mathbf A_n$, $\mathbf B_n$: block matrices \quad
     $\mathbf A_n^\#$: adjugate \quad
     $\eta_0 = \expval*{\hat Q_0^2}$: the bath variance.
   \end{block}
@@ -872,7 +922,8 @@
   \end{center}
   \vspread
   \captionof{figure}{Left: cost against $N$, block-sparse linear, ten times
-    cheaper at $N = 25$. Right: relative difference up to $N = 36$, agreeing to
+    cheaper at $N = 25$. Right: relative difference $\delta_n$ up to $N = 36$,
+    agreeing to
     $10^{-11}$ to $N \approx 20$, the fourth panel not yet run. The score:
     $\|\mathcal C - \mathcal C'\|_F/\|\mathcal C'\|_F$.}
   \vspread
@@ -882,63 +933,65 @@
 
 \begin{frame}{The Reference Scenario}
   \vspread
-  \begin{center}
-    \begin{minipage}[t]{.48\linewidth}
-      \centering
-      \includegraphics[width = \linewidth, page = 1]{compare@A-base_line.pdf}\par
-      \includegraphics[width = \linewidth, page = 3]{compare@A-base_line.pdf}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{.48\linewidth}
-      \centering
-      \includegraphics[width = \linewidth, page = 2]{compare@A-base_line.pdf}\par
-      \includegraphics[width = \linewidth, page = 4]{compare@A-base_line.pdf}
-    \end{minipage}
-  \par\vskip2pt
-  \captionof{figure}{$\epsilon = 2$, $\Delta = 1$, $\lambda = 0.5$, $\omega_C = 4$,
-      $\beta = 0.5$, $a' = 0.4$, $[10/13]$. Left: quantum bath, HEOM (black). Right: classical
-      bath, FSSH dashed. Quantum keeps the splitting, classical relaxes to the
-      middle.}
-  \end{center}
+  \begin{columns}
+  \begin{column}{.64\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{target-bary@A-base_line.pdf}\par
+    \includegraphics[width = \linewidth, page = 2]{target-bary@A-base_line.pdf}
+  \end{column}
+  \begin{column}{.32\linewidth}
+    \captionof{figure}{All four cases with HEOM in black: populations (left),
+      auto- and cross-correlations (right, real and imaginary). Quantum keeps the
+      splitting, classical relaxes to the middle. $\epsilon = 2$, $\Delta = 1$,
+      $\lambda = 0.5$, $\omega_C = 4$, $\beta = 0.5$, $a' = 0.4$, $[10/13]$.}
+  \end{column}
+  \end{columns}
   \vspread
-  \refline{\refHEOM\\\refFSSH}
+  \refline{\refHEOM}
 \end{frame}
 
 \begin{frame}{How the Pad\'e Order Is Chosen}
   \vspread
-  \begin{center}
-    \includegraphics[width = .58\linewidth, page = 1]{pade@A-base_line.pdf}\par
-    \includegraphics[width = .58\linewidth, page = 2]{pade@A-base_line.pdf}
-  \par\vskip2pt
-  \captionof{figure}{Three scan-selected orders (left, real solid, imaginary
-      faded) and the error of every admissible $(m,n)$ pair against HEOM (right;
-      star = best, boxes = displayed). The order comes from the scan.}
-  \end{center}
+  \begin{columns}[c]
+    \begin{column}{.64\linewidth}
+      \centering
+      \includegraphics[width = \linewidth, page = 1]{pade@A-base_line.pdf}\par
+      \includegraphics[width = \linewidth, page = 2]{pade@A-base_line.pdf}
+    \end{column}
+    \begin{column}{.32\linewidth}
+      \captionof{figure}{Three scan-selected orders (left, real solid,
+        imaginary faded) and the error of every admissible $(m,n)$ pair against
+        HEOM (right; star = best, boxes = displayed). The order comes from the
+        scan.}
+    \end{column}
+  \end{columns}
   \vspread
 \end{frame}
 
 \begin{frame}{The Unbiased System}
   \vspread
   \begin{columns}[c]
-    \begin{column}{.56\linewidth}
+    \begin{column}{.58\linewidth}
       \centering
       \includegraphics[width = \linewidth, page = 1]{target-pade@B-no_bias.pdf}\par
       \includegraphics[width = \linewidth, page = 2]{target-pade@B-no_bias.pdf}
     \end{column}
-    \begin{column}{.42\linewidth}
+    \begin{column}{.38\linewidth}
       \begin{block}{$\epsilon = 0$}
-\begin{itemize}
-      \item maximally mixed equilibrium: all four $\to 1/2$
-      \item only the transient differs
-    \end{itemize}
-  \end{block}
+      \begin{itemize}
+        \item maximally mixed equilibrium: all four $\to 1/2$
+        \item only the transient differs
+      \end{itemize}
+      \end{block}
       \vspread
       \begin{exampleblock}{Why this case matters}
         the one scenario where all four cases must agree at long times
       \end{exampleblock}
+      \vspread
+      \captionof{figure}{$\epsilon = 0$: same stationary state, different
+        transient.}
     \end{column}
   \end{columns}
-  \vspread
-  \captionof{figure}{$\epsilon = 0$: same stationary state, different transient.}
   \vspread
 \end{frame}
 
@@ -972,20 +1025,15 @@
     hence the reorganization energy and the bias
   \end{block}
   \vspread
-  \begin{columns}[T]
-    \begin{column}{.48\linewidth}
-      \begin{exampleblock}{Populations}
-        bias enters \emph{exponentially}: a small shift moves the splitting
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{.48\linewidth}
-      \begin{alertblock}{Correlation functions}
-        fluctuation spectrum: only \emph{linear}, the shift cancels
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+  \begin{exampleblock}{Populations}
+    bias enters \emph{exponentially}: a small shift moves the splitting
+  \end{exampleblock}
   \vspread
-  {\small anharmonicity invisible in $C(t)$, large in the populations.\par}
+  \begin{alertblock}{Correlation functions}
+    fluctuation spectrum: only \emph{linear}, the shift cancels
+  \end{alertblock}
+  \vspread
+  \alert{Anharmonicity invisible in $C(t)$, large in the populations.}
   \vspread
 \end{frame}
 
@@ -1003,9 +1051,9 @@
       \includegraphics[width = \linewidth, page = 2]{target-pade@D-slow_bath.pdf}
     \end{minipage}
   \par\vskip2pt
-  \captionof{figure}{Left: fast bath $\omega_C = 8$, quantum unchanged, classical pushed to the
-      middle ($g$ of order one). Right: slow bath $\omega_C = 2$, anharmonic and
-      classical coincide, QHM the outlier.}
+  \captionof{figure}{Left: fast bath $\omega_C = 8$, quantum unchanged, classical
+      pushed to the middle ($g$ of order one). Right: slow bath $\omega_C = 2$,
+      anharmonic and classical coincide, QHM the outlier.}
   \end{center}
   \vspread
 \end{frame}
@@ -1025,9 +1073,8 @@
     \end{minipage}
   \par\vskip2pt
   \captionof{figure}{$\hat V = \kbproj1$, coupling coefficients $\alpha_i =
-      0.708/-1.19/0.384$, $[5/10]$. Left: the
-      populations never cross. Right: slowest convergence, largest
-      quantum--classical gap.}
+      0.708/-1.19/0.384$, $[5/10]$. Left: the populations never cross. Right:
+      slowest convergence, largest quantum--classical gap.}
   \end{center}
   \vspread
   \refline{\refDEOM}
@@ -1090,79 +1137,39 @@
   \vspread
 \end{frame}
 
-\begin{frame}{Outlook}
-  \vspread
-  \begin{block}{Where the same machinery goes next}
-    \begin{itemize}
-      \item \textbf{Fermionic baths}: anticommutators in place of commutators.
-      \item \textbf{Projected variants}: keep more of the system, reach stronger
-      coupling.
-      \item \textbf{A better kernel}: a rational fit to the same moments, no
-      order scan.
-      \item \textbf{A tensor-network bath}: star to chain, then a bond-dimension
-      cutoff.
-    \end{itemize}
-  \end{block}
-  \vspread
-  \begin{alertblock}{The practical rule this work buys}
-\begin{itemize}
-      \item $\beta\omega_C$ against 1 decides the bath
-      \item $g(\beta\omega)$: what is thrown away
-      \item computable before any dynamics
-    \end{itemize}
-  \end{alertblock}
-  \vspread
-  \refline{\refDMRG\\\refPMKCT}
-\end{frame}
+% \begin{frame}{Outlook}
+%   \vspread
+%   \begin{block}{Where the same machinery goes next}
+%     \begin{itemize}
+%       \item \textbf{Fermionic baths}: anticommutators in place of commutators.
+%       \item \textbf{Projected variants}: keep more of the system, reach stronger
+%       coupling.
+%       \item \textbf{A better kernel}: a rational fit to the same moments, no
+%       order scan.
+%       \item \textbf{A tensor-network bath}: star to chain, then a bond-dimension
+%       cutoff.
+%     \end{itemize}
+%   \end{block}
+%   \vspread
+%   \begin{alertblock}{The practical rule this work buys}
+% \begin{itemize}
+%       \item $\beta\omega_C$ against 1 decides the bath
+%       \item $g(\beta\omega)$: what is thrown away
+%       \item computable before any dynamics
+%     \end{itemize}
+%   \end{alertblock}
+%   \vspread
+%   \refline{\refDMRG\\\refPMKCT}
+% \end{frame}
 
 \section{THANKS FOR LISTENING! Q\&A}
 
 \appendix
 
-\begin{frame}{Backup: The Four Cases}
-  \vspread
-  \begin{block}{Quantum or classical bath, harmonic or quartic potential}
-\begin{itemize}
-      \item system and coupling stay quantum
-      \item only the bath changes
-    \end{itemize}
-  \end{block}
-  \vspread
-  \begin{center}
-  \renewcommand \arraystretch {1.2}
-  \begin{tabular}{lcccl}
-    \toprule
-    case & $\iu\mathcal L_\text{bath}$
-         & $\theta$
-         & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
-         & variance $\expval*{\hat q_j^2}$ \\
-    \midrule
-    QHM & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
-        & $-\hat Q_{n+1}$ & $\frac12\coth(\beta\omega_j/2)$ \\
-    QAH & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed
-        & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
-        & $\frac12\coth(\beta\omega_j/2)$ \\
-    CHM & $\{\mathord\cdot,H_\text{bath}\}$ & no
-        & $-Q_{n+1}$ & $(\beta\omega_j)^{-1}$ \\
-    CAH & $\{\mathord\cdot,H_\text{bath}\}$ & no
-        & $-Q_{n+1} - \frac{3a^2}\beta Q_n$ & $(\beta\omega_j)^{-1}$ \\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspread
-  \begin{alertblock}{The claim}
-\begin{itemize}
-      \item four ingredients, one operator algebra
-      \item one code path, four baths
-    \end{itemize}
-  \end{alertblock}
-  \vspread
-\end{frame}
-
 \begin{frame}{Backup: Basis Algebra}
   \vspread
   \begin{columns}[T]
-    \begin{column}{.46\linewidth}
+    \begin{column}{.45\linewidth}
       \begin{block}{Products}
         \begin{alignat*}{2}
           \ab*[\hat\sigma_x, \hat\phi_0] & =   \hat\phi_2 - \hat\phi_1, & \quad
@@ -1216,7 +1223,7 @@
   \end{block}
   \vspread
   \begin{columns}[T]
-    \begin{column}{.46\linewidth}
+    \begin{column}{.45\linewidth}
       \begin{exampleblock}{Quantum coefficient matrix}
         \[
           \bm\Theta =
@@ -1244,31 +1251,6 @@
     \end{column}
   \end{columns}
   \vspread
-\end{frame}
-
-\begin{frame}{Backup: The Ohmic Kernels}
-  \vspread
-  \begin{block}{Where the polygamma comes from}
-    For $J(\omega) = \pi\lambda\omega\omega_C^{-1}\upe^{-\omega/\omega_C}$ the
-    quantum kernel is an integral of $\omega^n\coth(\beta\omega/2)$ against a
-    decaying exponential. Splitting the hyperbolic cotangent into its
-    $2/(\beta\omega)$ term and a Bose series and integrating term by term gives
-    \[
-      \eta_n^{\text{(q)}} = \lambda(n+1)!\omega_C^{n+1}
-      + (-1)^n\frac{2\lambda}{\omega_C}\beta^{-(n+2)}
-        \psi^{(n+1)}\ab(1 + \frac1{\beta\omega_C}),
-    \]
-    with the polygamma function
-    $\psi^{(m)}(z) = \odv[m]{\ln\Gamma(z)}z$ and the standard integral
-    representation of the Gamma function.
-  \end{block}
-  \vspread
-  \begin{alertblock}{The classical kernel has no polygamma}
-    $\eta_n^{\text{(c)}} = 2\lambda n!\omega_C^n/\beta$, a pure power, because
-    the classical variance carries no Bose factor.
-  \end{alertblock}
-  \vspread
-  \refline{\refDLMF}
 \end{frame}
 
 \begin{frame}{Backup: The Bath Average}

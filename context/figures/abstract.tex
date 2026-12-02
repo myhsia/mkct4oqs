@@ -37,10 +37,10 @@
 % the well V(q) = q^2/2 + a^2 q^4/4 and its first-order levels
 %   E_n = (n + 1/2) + (3/16) a^2 (2n^2 + 2n + 1),  a = anharmon*sqrt(7/6)
 % (first order: 0.6 mm off the exact levels on the drawn well)
-\def\anharmon{.4}
+\def\anharmon{.8}
 \edef\aq{\fpeval{\anharmon*sqrt(7/6)}}
 \edef\cquartic{\fpeval{3*\aq*\aq/16}}  % the quartic coefficient of E_n
-\def\Etop{5.25}                         % the well's depth at the rim, in omega
+\def\Etop{8}                           % the well's depth at the rim, in omega
 % the last level that fits under the rim
 \edef\nmax{\fpeval{floor((-(1 + 2*\cquartic)
   + sqrt((1 + 2*\cquartic)^2 + 8*\cquartic*(\Etop - .5 - \cquartic)))/(4*\cquartic))}}
@@ -242,7 +242,7 @@
      node [font = \large, right = .5ex] (up) {$\ket|1>$};
     \draw[<->, dashed, sysdark, line width = 1.2pt]
      ([xshift = -1em] dn-left) to[bend left = 37]
-     node [font = \Large, text = sysdark, right = .5ex] {$\Delta$}
+     node [font = \Large, text = sysdark, left = .5ex] {$\Delta$}
      ([xshift = -1em] up-left);
     \draw[|<->|, sysdark, line width = 1.2pt]
      ([xshift = 5mm] dn.east) --
