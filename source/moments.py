@@ -22,7 +22,8 @@ joblib workers (default: share the cores over the group's cases,
 For each config (a name, a ``.yaml`` path, or a glob such as
 ``'config/*.yaml'``) the moments go to
 ``output/data/<name>/moments.<method>.{scl,mat}.npz`` (one array per case;
-with ``-time`` the per-order CPU/wall time is stored as ``timing_<case>``) and
+a run whose engine forks nothing also stores the per-order CPU/wall time as
+``timing_<case>``, and a forked run keeps the timing already there) and
 the bath kernels to ``output/data/<prefix>/bathker.npz``.  ``-nmax`` and
 ``-outdir`` are diagnostic overrides for a high-order run, so the production
 archives stay untouched.
@@ -77,8 +78,9 @@ parser.add_argument("-method", type = str, default = METHOD,
                     choices = ["symbolic", "block_sp"],
                     help = "moment engine (default: %(default)s)")
 parser.add_argument("-time", action = "store_true",
-                    help = "record the per-order CPU/wall time in the archive "
-                           "(forces a serial engine; benchmark mode)")
+                    help = "force a serial engine so a one-case run still "
+                           "records the per-order CPU/wall time (a run with "
+                           "-njobs 1 records it without this flag)")
 parser.add_argument("-prefix", type = str, nargs = "+", default = None,
                     help = "run these configs: names, .yaml paths or glob "
                            "patterns such as 'config/*.yaml' (default: RUNLIST)")
@@ -295,6 +297,11 @@ def main(source: str, method: str = METHOD, name: str = None):
         n_inner = 1 if args.time else (
             njobs if njobs > 0 else max(1, paths.n_cpus() // workers))
         t_inner = 1 if args.time else inner_max_num_threads
+        # Per-case CPU time is only complete when nothing is forked and the
+        # threads are pinned, so every run in that mode records it (`-njobs 1`
+        # is the fastest multi-case setting anyway).  A forked run cannot
+        # measure it and keeps whatever benchmark the archive already holds.
+        timing_ok = (n_inner == 1 and t_inner == 1)
         if method == "block_sp":
             _JOB["settings"] = (Nmax_Omega, kmax, n_inner, t_inner)
             _JOB["kwargs"] = {}
@@ -312,7 +319,7 @@ def main(source: str, method: str = METHOD, name: str = None):
         for case, (moments, timing, diag) in zip(group, results):
             tag = _case_tag(case[0], case[1])
             series[projection][tag] = moments
-            if args.time:
+            if timing_ok:
                 timings[projection][tag] = \
                     np.asarray(timing, dtype = float).reshape(-1, 3)
 
@@ -321,11 +328,18 @@ def main(source: str, method: str = METHOD, name: str = None):
     # 6. Moments archives: one per (method, projection), one array per case
     for projection in ("scalar", "matrix"):
         if series[projection]:
-            save_moments(
+            kept = save_moments(
                 os.path.join(outdir,
                              moments_filename(method, projection)),
                 series[projection],
-                timing = timings[projection] if args.time else None)
+                timing = timings[projection] or None)
+            if timings[projection]:
+                print(f"{projection}: timing recorded for "
+                      f"{', '.join(sorted(timings[projection]))}", flush = True)
+            elif kept:
+                print(f"{projection}: kept the timing of "
+                      f"{', '.join(kept)} (this run forked workers)",
+                      flush = True)
 
     # 7. Bath kernels
     ns       = np.arange(Nmax_kernel)

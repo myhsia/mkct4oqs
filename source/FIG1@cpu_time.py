@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 """CPU time of the moment calculation for A-base_line (matrix projection).
 
-Reads the ``timing_<case>`` arrays stored by ``moments.py -time`` in
+Reads the ``timing_<case>`` arrays that a run with a serial engine
+(``-njobs 1``; ``-time`` forces it for a one-case run) writes into
 ``output/data/A-base_line/moments.<method>.mat.npz`` (per-order CPU/wall time,
 order 0 the setup) and draws the accumulated iteration cost (setup excluded)
 against the number of moments for the four cases and the two engines.
