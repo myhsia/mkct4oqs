@@ -61,9 +61,11 @@ scripts in `./source`:
   keeps whatever `timing_<case>` the archive already holds, guarded by
   `max(order) == len(moments)` (a run at a different `-nmax` inherits nothing) and printed as
   `kept the timing of … (this run forked workers)`.  A timed run also records **which machine**
-  measured it and **when it finished**, as `timing_host` (`paths.cpu_model()`, verbatim, e.g.
-  `AMD EPYC 7502 32-Core Processor, 8 cores`) and `timing_date` (ISO 8601 with the time zone);
-  a keeping run keeps them with the timing, so a figure can label the benchmark rather than the
+  measured it and **when its run began**, as `timing_host` (`paths.cpu_model()`, verbatim, e.g.
+  `AMD EPYC 7502 32-Core Processor, 8 cores`) and `timing_start` (ISO 8601 with the time zone);
+  the start and not the end, because the four cases run in parallel and stop minutes to hours
+  apart -- across midnight for a long config -- while they all begin together.
+  A keeping run keeps them with the timing, so a figure can label the benchmark rather than the
   machine that draws it.  `-time` therefore only *forces* the serial
   engine, which matters for a one-case run where the default `-njobs -1` would fork.  It also
   writes the four bath-kernel families to
@@ -135,9 +137,10 @@ scripts in `./source`:
   forks nothing (`-njobs 1`, or `-time` for a one-case run), so the figure tracks the machine and
   the run that last refreshed the moments: measure it deliberately on the machine the number is
   meant to describe, and re-read it after any moments regeneration elsewhere.  It plots the
-  accumulated iteration cost with the basis construction excluded.  The page names the machine and
-  the finish time the benchmark recorded, at the bottom left and bottom right of the frame, both
-  read from the archive (`-model TEXT` overrides the name).  The rotated y-label carries only
+  accumulated iteration cost with the basis construction excluded.  The page names the machine, at
+  the bottom left of the frame, and the start of the run that measured the benchmark, at the bottom
+  right; both are read from the archive (`-model TEXT` overrides the name), and the start is what
+  is recorded because the cases stop at different times.  The rotated y-label carries only
   `CPU time (lg)`: the verbatim model string does not fit a 233-pt axes — measured 360 pt at
   13 pt — so it is set horizontally in the footer instead of being trimmed.  The source of
   `fig:cputime`.
