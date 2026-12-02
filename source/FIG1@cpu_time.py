@@ -6,11 +6,12 @@ Reads the ``timing_<case>`` arrays that a run with a serial engine
 ``output/data/A-base_line/moments.<method>.mat.npz`` (per-order CPU/wall time,
 order 0 the setup) and draws the accumulated iteration cost (setup excluded)
 against the number of moments for the four cases and the two engines.
-Colour encodes the case, marker/linestyle the engine.  The axis names the
-machine the benchmark was measured on and the frame's south-east corner its
-finish time, both recorded with the timing in the archive; ``-model`` overrides
-the name.  Like the other figures, page 1 is the 16:1 legend bar and page 2 the
-16:9 body; the PDF is ``output/figures/cpu@A-base_line.pdf``.
+Colour encodes the case, marker/linestyle the engine.  The footer names the
+machine the benchmark was measured on at the left and the instant its run
+began at the right (not the finish: the four cases run in parallel and do not
+stop together), both recorded with the timing in the archive; ``-model``
+overrides the name.  Like the other figures, page 1 is the 16:1 legend bar and
+page 2 the 16:9 body; the PDF is ``output/figures/cpu@A-base_line.pdf``.
 
 Usage:
     python FIG1@cpu_time.py [-model TEXT]
@@ -50,25 +51,25 @@ def _tex(s):
 
 
 def benchmark_label(model = None):
-    """``(host, date)`` of the run that measured these timings.
+    """``(host, start)`` of the run that measured these timings.
 
     The archive names the machine and the finish time, so a benchmark taken on
     the cluster is not labelled with the laptop that draws it; ``-model``
     overrides the host, and an archive that predates the metadata falls back to
     this machine, which is only right when the timings were made here.
     """
-    hosts, dates = set(), set()
+    hosts, starts = set(), set()
     for method in METHOD:
-        host, date = load_bench(DATA + moments_filename(method, "matrix"))
-        if host or date:
+        host, start = load_bench(DATA + moments_filename(method, "matrix"))
+        if host or start:
             hosts.add(host)
-            dates.add(date)
-    if len(hosts) > 1 or len(dates) > 1:
+            starts.add(start)
+    if len(hosts) > 1 or len(starts) > 1:
         print("warning: the two archives were benchmarked on different runs: "
-              f"{sorted(hosts)} {sorted(dates)}", flush = True)
+              f"{sorted(hosts)} {sorted(starts)}", flush = True)
     host = model or (sorted(hosts)[0] if hosts else "") or cpu_model()
-    date = sorted(dates)[0] if dates else ""
-    return host, date
+    start = sorted(starts)[0] if starts else ""
+    return host, start
 
 
 def load(data_dir = DATA):
@@ -90,7 +91,7 @@ def load(data_dir = DATA):
 
 def main(model = None):
     data = load()
-    host, date = benchmark_label(model)
+    host, start = benchmark_label(model)
     nmax = max(n for pts in data.values() for n, _ in pts)
 
     def fit(method, case):
@@ -135,15 +136,16 @@ def main(model = None):
         FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
     ax.set_xticks(range(1, nmax + 1, 4))
     ax.set_xlim(1, nmax)
-    # The machine and the finish time of the run that measured this benchmark,
-    # in a footer under the frame: the model string is far too long to set
-    # rotated along a 233-pt axes (measured 360 pt at 13 pt), and trimming it
-    # would misname the machine.
+    # The machine and the start of the run that measured this benchmark, in a
+    # footer under the frame: the model string is far too long to set rotated
+    # along a 233-pt axes (measured 360 pt at 13 pt), and trimming it would
+    # misname the machine.
     fig.text(0.08, 0.02, _tex(host), ha = "left", va = "bottom", fontsize = 11)
-    if date:
+    if start:
         # The archive keeps the full ISO stamp, time zone included; the page
-        # shows the day and minute.
-        stamp = date[:16].replace("T", " ") if len(date) >= 16 else date
+        # shows the day and minute.  The start, not the end: the four cases run
+        # in parallel and do not stop together.
+        stamp = start[:16].replace("T", " ") if len(start) >= 16 else start
         fig.text(0.92, 0.02, _tex(stamp), ha = "right", va = "bottom",
                  fontsize = 11)
 

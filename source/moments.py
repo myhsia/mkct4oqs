@@ -184,6 +184,10 @@ def _run_case(case):
 
 def main(source: str, method: str = METHOD, name: str = None):
     """Moments for one config; ``source`` is a name or a ``.yaml`` path."""
+    # The start of this config's run, recorded with the timing.  The cases run
+    # in parallel and do not finish together (minutes to hours apart, across
+    # midnight for a long config), so their common instant is the start.
+    started = datetime.now().astimezone().isoformat(timespec = "seconds")
     # 4. Parameter & Model
     ## 4.1 Loading parameters from YAML
     name        = name or os.path.splitext(os.path.basename(source))[0]
@@ -326,9 +330,8 @@ def main(source: str, method: str = METHOD, name: str = None):
 
     outdir = args.outdir or ("./output/data/" + name)
     ensure_dir(outdir)
-    # The benchmark describes the machine that measured it, not the one that
-    # later draws it, so both are stored with the timing.
-    finished = datetime.now().astimezone().isoformat(timespec = "seconds")
+    # The benchmark describes the machine that measured it and the instant its
+    # config's run began, not the machine that later draws it.
     host = paths.cpu_model()
     # 6. Moments archives: one per (method, projection), one array per case
     for projection in ("scalar", "matrix"):
@@ -340,10 +343,10 @@ def main(source: str, method: str = METHOD, name: str = None):
                 series[projection],
                 timing = timed or None,
                 host = host if timed else None,
-                date = finished if timed else None)
+                start = started if timed else None)
             if timed:
                 print(f"{projection}: timing recorded for "
-                      f"{', '.join(sorted(timed))} on {host} at {finished}",
+                      f"{', '.join(sorted(timed))} on {host}, started {started}",
                       flush = True)
             elif kept:
                 print(f"{projection}: kept the timing of "
