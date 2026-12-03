@@ -417,7 +417,10 @@ Library in `./source/library`:
   fallback when no rasteriser exists), and writes the wider sheet.  `strip_ground` turns every
   white fill into an unpainted path end (`f` → `n`, `b` → `S`), so no page carries a white artboard
   or an opaque axes patch and a beamer background reads through; it is applied to every page
-  written, our own included.  Needs `pypdf` (plotting-only; no frozen entrypoint imports it).
+  written, our own included, and `strip_file(path)` applies it to an existing PDF in place — the
+  repair for a figure produced before pages were drawn without an artboard, since a regenerated
+  figure already comes out transparent.  Needs `pypdf` (plotting-only; no frozen entrypoint
+  imports it).
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
   operator tables `A`/`Brho0` of the reported observables, with `observables(C)` contracting a

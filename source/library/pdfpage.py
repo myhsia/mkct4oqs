@@ -137,3 +137,28 @@ def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
     with open(out_pdf, "wb") as f:
         writer.write(f)
     return width
+
+
+def strip_file(path: str, out_path: str | None = None) -> int:
+    """Strip every page of ``path`` of its white ground; returns the page count.
+
+    Rewrites in place by default (through a temporary file), for the figures
+    another script produced before pages were drawn without an artboard; a
+    regenerated figure already comes out transparent, so this is the repair for
+    old artefacts rather than the usual path.
+    """
+    reader = PdfReader(path)
+    writer = PdfWriter()
+    for p in reader.pages:
+        strip_ground(p, reader)
+        writer.add_page(p)
+    target = out_path or path
+    if out_path is None:
+        with tempfile.NamedTemporaryFile(dir = os.path.dirname(path),
+                                         suffix = ".pdf", delete = False) as tmp:
+            tmp_path = tmp.name
+        writer.write(tmp_path)
+        os.replace(tmp_path, path)
+    else:
+        writer.write(target)
+    return len(reader.pages)
