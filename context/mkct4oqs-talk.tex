@@ -948,25 +948,6 @@
   \refline{\refDEOM}
 \end{frame}
 
-\begin{frame}{Why the Correlations Barely Move}
-  \vspread
-  \begin{block}{The quartic term rescales a frequency}
-    $\omega_j^2 \to \omega_j^2(1 + 3a^2\expval*{\hat q_j^2})$, hence the
-    reorganization energy and the bias
-  \end{block}
-  \vspread
-  \begin{exampleblock}{Populations}
-    The bias enters \emph{exponentially}: a small shift moves the splitting
-  \end{exampleblock}
-  \vspread
-  \begin{alertblock}{Correlation functions}
-    A fluctuation spectrum: only \emph{linear}, so the shift cancels
-  \end{alertblock}
-  \vspread
-  \alert{Anharmonicity invisible in $C(t)$, large in the populations.}
-  \vspread
-\end{frame}
-
 \section{SUMMARY AND OUTLOOK}
 
 \begin{frame}{The Same Question at Both Ends}
@@ -975,7 +956,7 @@
     \begin{minipage}[c]{.42\linewidth}
       $\beta = 0.8$, cold:\\ quantum shift stands alone
     \end{minipage}\hfill
-    {\Large\textcolor{westlake}{$\leftrightarrow$}}\hfill
+    {\large $\leftrightarrow$}\hfill
     \begin{minipage}[c]{.42\linewidth}
       $\beta = 0.2$, hot:\\ all four overlap
     \end{minipage}
@@ -991,7 +972,7 @@
     \end{minipage}
   \end{exampleblock}
   \vspread
-  \begin{alertblock}{Coupling form}
+  \begin{block}{Coupling form}
     \begin{minipage}[c]{.42\linewidth}
       linear:\\ the populations cross
     \end{minipage}\hfill
@@ -999,9 +980,16 @@
     \begin{minipage}[c]{.42\linewidth}
       quadratic:\\ they never cross
     \end{minipage}
-  \end{alertblock}
+  \end{block}
   \vspread
-  {\small every pair is the same thermal variance, read at its two ends\par}
+  \begin{alertblock}{Why the populations move and the correlations do not}
+    \begin{itemize}
+      \item The quartic term rescales $\omega_j^2 \to \omega_j^2(1 + 3a^2
+        \expval*{\hat q_j^2})$, hence the reorganization energy and the bias
+      \item The bias enters the populations exponentially, the spectrum
+        linearly
+    \end{itemize}
+  \end{alertblock}
   \vspread
 \end{frame}
 
