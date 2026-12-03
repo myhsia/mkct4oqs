@@ -137,13 +137,15 @@ scripts in `./source`:
   forks nothing (`-njobs 1`, or `-time` for a one-case run), so the figure tracks the machine and
   the run that last refreshed the moments: measure it deliberately on the machine the number is
   meant to describe, and re-read it after any moments regeneration elsewhere.  It plots the
-  accumulated iteration cost with the basis construction excluded.  The page names the machine, at
-  the bottom left of the frame, and the start of the run that measured the benchmark, at the bottom
-  right; both are read from the archive (`-model TEXT` overrides the name), and the start is what
-  is recorded because the cases stop at different times.  The rotated y-label carries only
-  `CPU time (lg)`: the verbatim model string does not fit a 233-pt axes — measured 360 pt at
-  13 pt — so it is set horizontally in the footer instead of being trimmed.  The source of
-  `fig:cputime`.
+  accumulated iteration cost with the basis construction excluded.  One line inside the frame, at
+  its south-east corner, reads `Run on \texttt{<model>} on \underline{\texttt{<date>}}`: the machine
+  and the day the benchmark's run began (the archive keeps the full ISO start; the cases stop at
+  different times, so the start is the one they share), both read from the archive, with
+  `-model TEXT` overriding the name.  The line is right-aligned inside the axes, where the
+  block-sparse curves reach only ~0.2 of the height at `N = 25`; at 13 pt it is 395 pt wide against
+  a 435-pt axes, measured.  The rotated y-label carries only `CPU time (lg)` — the verbatim model
+  string does not fit a 233-pt axes (measured 360 pt at 13 pt) and trimming it would misname the
+  machine.  The source of `fig:cputime`.
 - `FIG5@stability.py` — the high-order cross-engine check: reads the
   `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz` written at the **same**
   `-nmax` (normally one cluster job per case, `-case` and `-outdir`), collects the cases

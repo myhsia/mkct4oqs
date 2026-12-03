@@ -6,12 +6,13 @@ Reads the ``timing_<case>`` arrays that a run with a serial engine
 ``output/data/A-base_line/moments.<method>.mat.npz`` (per-order CPU/wall time,
 order 0 the setup) and draws the accumulated iteration cost (setup excluded)
 against the number of moments for the four cases and the two engines.
-Colour encodes the case, marker/linestyle the engine.  The footer names the
-machine the benchmark was measured on at the left and the instant its run
-began at the right (not the finish: the four cases run in parallel and do not
-stop together), both recorded with the timing in the archive; ``-model``
-overrides the name.  Like the other figures, page 1 is the 16:1 legend bar and
-page 2 the 16:9 body; the PDF is ``output/figures/cpu@A-base_line.pdf``.
+Colour encodes the case, marker/linestyle the engine.  One line inside the
+frame, at its south-east corner, names the machine the benchmark was measured
+on and the day its run began (not the finish: the four cases run in parallel
+and do not stop together); both are recorded with the timing in the archive,
+and ``-model`` overrides the name.  Like the other figures, page 1 is the 16:1
+legend bar and page 2 the 16:9 body; the PDF is
+``output/figures/cpu@A-base_line.pdf``.
 
 Usage:
     python FIG1@cpu_time.py [-model TEXT]
@@ -136,18 +137,18 @@ def main(model = None):
         FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
     ax.set_xticks(range(1, nmax + 1, 4))
     ax.set_xlim(1, nmax)
-    # The machine and the start of the run that measured this benchmark, in a
-    # footer under the frame: the model string is far too long to set rotated
-    # along a 233-pt axes (measured 360 pt at 13 pt), and trimming it would
-    # misname the machine.
-    fig.text(0.08, 0.02, _tex(host), ha = "left", va = "bottom", fontsize = 11)
+    # Which machine measured this benchmark, and on what day, in one line at
+    # the frame's south-east corner: right-aligned inside the axes, where the
+    # block-sparse curves reach only ~0.2 of the height at N = 25.  The date is
+    # the day of the run's start -- the cases stop at different times -- and it
+    # is set without the time: the archive keeps the full ISO stamp.
     if start:
-        # The archive keeps the full ISO stamp, time zone included; the page
-        # shows the day and minute.  The start, not the end: the four cases run
-        # in parallel and do not stop together.
-        stamp = start[:16].replace("T", " ") if len(start) >= 16 else start
-        fig.text(0.92, 0.02, _tex(stamp), ha = "right", va = "bottom",
-                 fontsize = 11)
+        day = start[:10] if len(start) >= 10 else start
+        ax.text(0.99, 0.02,
+                rf"Run on \texttt{{{_tex(host)}}} on "
+                rf"\underline{{\texttt{{{_tex(day)}}}}}",
+                transform = ax.transAxes, ha = "right", va = "bottom",
+                fontsize = 13)
 
     # north-west table: header text, then a case-colour dot + case row
     def _column(method, x_col):
