@@ -51,6 +51,20 @@ def order_label(m, n):
     return rf"\ttfamily $[{m}/{n}]$"
 
 
+def panel_xmax(rows):
+    """Right x-limit of the error panel.
+
+    The scan saturates beyond ``keep_m``; crop those columns (plus two) so the
+    colour scale resolves the informative region.  Shared by the drawing and by
+    the column's data aspect, so the reserved width matches what is drawn.
+    """
+    _, vmax = GridPlt.log_range(rows)
+    sat = 10.0 ** vmax
+    keep_m = max(r["m"] for r in rows
+                 if np.isfinite(r["E"]) and r["E"] <= sat)
+    return float(keep_m) + 3.5
+
+
 def load_scan(prefix = PREFIX, path = SCAN_JSON):
     """The feasible scan pairs for ``prefix`` (infeasible ones dropped)."""
     with open(path) as f:
@@ -97,15 +111,13 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0][CASE]
     drawn = [(t, C, color, "-", label)
              for (label, t, C), color in zip(series, COLORS)]
+    xhi = panel_xmax(rows)
+    nmax = max(r["n"] for r in rows)
+    panel_aspect = (nmax + 0.5 - 1.5) / (xhi - 1.5)
 
-    def right(ax):
+    def right(ax, cax):
         vmin, vmax = GridPlt.log_range(rows)
-        # The scan saturates beyond keep_m; crop those columns (plus two) so the
-        # colour scale resolves the informative region.
-        sat = 10.0 ** vmax
-        keep_m = max(r["m"] for r in rows
-                     if np.isfinite(r["E"]) and r["E"] <= sat)
-        pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = keep_m + 3.5)
+        pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = xhi)
         ax.set_aspect("equal")
         ax.set_anchor("N")
         # Each selected order gets a cell-sized rectangle in its curve colour,
@@ -133,14 +145,14 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         ax.yaxis.set_label_position("right")
         GridPlt._pin_ylabel(ax, "right")
         GridPlt._pin_xlabel(ax, "bottom", inline = True)
-        cb = fig.colorbar(pcm, ax = ax, orientation = "horizontal",
-                          fraction = 0.055, pad = 0.12)
+        cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
         cb.set_label(r"$\lg$ error (\%)", fontsize = 12)
         cb.ax.tick_params(labelsize = 11)
 
     fig, handles, labels = convergence(
         CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref),
-        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True)
+        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True,
+        panel_aspect = panel_aspect)
     ensure_dir("./output/figures")
     with PdfPages(pdf_path) as pdf:
         GridPlt._legend_bar(handles, labels,

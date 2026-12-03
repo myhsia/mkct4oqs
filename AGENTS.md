@@ -391,7 +391,12 @@ Library in `./source/library`:
   for the single-method case and one colour per series otherwise, the reference dashed black, and
   `parts = ("re",)` / `("im",)` for the split pages.  `convergence(case, series, tf, right, ...)`
   is the same grid beside a right-hand panel, which is what the two convergence pages (`FIG2`,
-  `FIG6`) draw.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
+  `FIG6`) draw.  The panel callback is `right(ax, cax)`: `cax` is that panel's colour-bar axes
+  (`None` when the panel has none).  Passing `panel_aspect` (the panel's data `dy / dx`) sizes the
+  column to it instead of to a flat share — the panel's top lands on the grid's top spine, its bar
+  (thickness `GridPlt.panel_bar_height`) flush with the grid's bottom spine, the cells square — so
+  the column carries no dead space; the grid yields the width.  `FIG2` passes it, `FIG6` keeps the
+  flat slot.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
   render was verified pixel-identical across all four pages after the panel split.
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
@@ -414,7 +419,9 @@ Library in `./source/library`:
   `GridPlt.log_range` (the log-colour limits, `ERROR_DECADES` decades wide, saturating the
   divergent tail), `GridPlt.matrix_panel` (one `m`/`n` error matrix drawn into an axes), and the
   private `_error_matrix` that turns scan rows into the displayed values — used by
-  `FIG2@pade_conv.py`.  `GridPlt._pin_ylabel` pins a side label 10.3 pt from its spine, and
+  `FIG2@pade_conv.py`.  `GridPlt.panel_bar_height` sizes a side matrix's colour bar from its data
+  aspect (`BAR_IN_MIN`…`BAR_IN_MAX`, thickest at 1:1), and
+  `GridPlt._pin_ylabel` pins a side label 10.3 pt from its spine, while
   `GridPlt._pin_xlabel` does the same below the tick labels; `_pin_xlabel(..., inline = True)`
   instead centres the label **in** the tick row (the x counterpart of the y-label, used by
   `FIG2@pade_conv.py` for the `m` of the error matrix), so it costs no extra height.
@@ -1208,10 +1215,15 @@ its YAMLs from the filesystem.  The platforms are `linux-x64`, `linux-arm64` and
   node killed `tar` mid-extraction twice), runs `--version` and the verifier there and closes
   the connection.  Manual only; it never runs in CI.
 
-**The rule.**  A *fundamental* change — anything under `source/` that changes a driver, a shared
-library module, a config, or the requirements — is not finished until the `CI` run on `main` is
+**The rule.**  A *fundamental* change is one that can change what the frozen bundle **computes or
+writes** (the `.npz` path): a driver the bundle freezes, a library module on its import graph, a
+`config/`, or the requirements.  It is not finished until the `CI` run on `main` is
 green, the `bin-<sha7>` release exists for that commit, and `fetch-binaries.sh` has downloaded it
-into `dist/` with a passing numeric check.  `context/**` and `*.md` are not fundamental.  The
+into `dist/` with a passing numeric check.  `context/**` and `*.md` are not fundamental; neither is
+plotting and layout — `source/FIG*.py`, `library/pltools.py`, `library/corrmat.py`,
+`library/corrmat_page.py` and `library/mre.py` are on no frozen driver's import graph (the
+entrypoints are `moments`, `dmrg`, `sh`), so a change there is verified locally instead: regenerate
+the PDF, then `latexmk` with 0 overfull and 0 undefined, and CI runs only `syntax`.  The
 report quotes the sha and the verification line.
 
 On the cluster: copy `dist/moments-linux-x64.tar.gz` and the configs into the home directory,

@@ -106,7 +106,7 @@ def plot(prefix, rows, picked, curves, tf, path):
     series.reverse()                      # deepest first, so it is drawn last
     colors = {p[0]: c for p, c in zip(picked, COLORS)}
 
-    def right(ax):
+    def right(ax, cax):
         # The shallow end of the ladder spans many decades (the first depth is a
         # truncated hierarchy), and an unclipped axis would flatten the region the
         # figure is about.  Clip to two decades above the best measured error and
