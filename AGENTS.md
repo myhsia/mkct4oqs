@@ -125,7 +125,10 @@ scripts in `./source`:
   The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
   y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
   y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
-  full computed window `[0, xlims_calc[0][1]]`, not the cut of the dynamics figures.  The `qhm`
+  correlation/coherence window — `xlims_plot`'s second group, with that group's tick
+  spacing, so the page stops where the dynamics pages stop — not the cut of the dynamics
+  figures; a cut config keeps its full computed width `[0, xlims_calc[0][1]]`, and `-tmax`
+  overrides either.  The `qhm`
   page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
   read from `-ref DIR` (default `.`, the same data directory) in dashed black when it
   exists; the other pages stay method-only.  `-prefix NAME` restricts the run to one
@@ -209,25 +212,44 @@ scripts in `./source`:
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
   range), solves the QHM GQME at those orders **in memory** and writes
   `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
-  auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
-  its colour bar (right; best pair starred, selected orders boxed), all overlaying the HEOM
-  reference.  The solved curves are not archived: every curve a figure or a comparison draws is
+  auto-/cross-correlation Re/Im grid beside the square reference-scenario error
+  matrix with its colour bar (best pair starred, selected orders boxed), and page 3 a
+  **wide** page pairing `target-pade@<prefix>.pdf`'s second page (copied, never
+  redrawn, width unchanged) with that same matrix scaled to the page's ink top and
+  bottom.  The page carries no case tag, and all panels overlay the HEOM
+  reference.  The grid's x window and ticks are the correlation/coherence group of
+  `xlims_plot` (the dynamics window), while the solve still runs to `xlims_calc`; a cut config
+  keeps the full computed width.  The solved curves are not archived: every curve a figure or a comparison draws is
   rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
   be a second source of truth that nothing reads.
 - `FIG6@bary_conv.py` — **the barycentric convergence page**: `output/figures/bary@<prefix>.pdf`,
-  page 1 the 16:1 legend bar and page 2 the 16:9 body, the 4x4 basis-correlation grid of the
+  page 1 the 16:1 legend bar, page 2 the 16:9 body, the 4x4 basis-correlation grid of the
   quantum-harmonic case at three moment depths (left, the HEOM matrix dashed underneath) beside the
-  error against the moments consumed (right, log axis).  It is the barycentric counterpart of
+  error against the moments consumed (right, log axis), page 3 the same wide `target-bary@…` +
+  error-panel pairing as `FIG2` (with the ladder in place of the matrix).
+  It is the barycentric counterpart of
   `FIG2`, and the same `library/corrmat_page.py::convergence` layout draws both, so the two pages
   cannot drift apart.  Reads `output/bary_scan.json` for the ladder and the selected depths and
   `corrmat_bary_orders.npz` for the curves; repeats no solve.  The error axis is clipped to a decade
   above the best measured value with the out-of-band points pinned to the top edge and ringed,
   because the shallow end of the ladder spans many decades and an unclipped axis flattens the region
-  the figure is about.  `-picks N1 N2 ...` overrides the three depths.
+  the figure is about.  `-picks N1 N2 ...` overrides the three depths.  Its x window, and its tick
+  spacing, are the correlation/coherence group of `xlims_plot` — the same as the dynamics and
+  `FIG0` pages, and a cut config keeps the full computed width.
   The **degree** ladder -- where the error has an interior optimum, so `L` is not a knob and the
   method carries one parameter -- is text, not a figure: `output/bary_scan.md` lists it per config
   beside the depth ladder, with the optimum starred.
-- `FIG7@demo.py` — **the demo page** `output/figures/demoT.pdf` for the conference abstract: four
+- `FIG7@demo.py` — **the paired demo pages** for the conference abstract, one per entry of its
+  `PAIRS` list (`A/F`, `C/D`, `E/F`) and one per entry of its `STACKS` list (`EFCD`: the two
+  temperature limits above the two bath timescales), written as
+  `output/figures/compare@<letters>.pdf` and named after the config letters unless `-out` overrides
+  it for a single `-pair`/`-stack`; `-stack EFCD` rebuilds the stacked page alone.  A stacked page
+  puts one pair per band (band seam `PAIRSEAM = 0.095`, chosen so the gap between two stacked pairs is 2x the gap
+  between the Re and Im panels of one pair (measured 26.5 against 13.25 pt)), gives the letters in order (`a b1 b2 c d1 d2`
+  then `e f1 f2 g h1 h2`) and stretches a single legend across the whole panel band (measured
+  583.45 = 583.45 pt), and the `Time` label hangs under the bottom row's tick labels, with the
+  bottom margin a **fixed 36 pt** rather than a fraction of the page (`bottom = 36 / page height`),
+  so its ink sits 6.48 pt above the page edge on a 291.6 pt and on a 638.6 pt page alike; four
   columns, two rows, each config drawn as the same pair — population spanning both rows, then the
   auto-correlation with `Re` above `Im` (HEOM overlaid).  The reference scenario (`-a`, default
   `A-base_line`) comes first and a second scenario (`-b`, default `F-highT`) second, so the two
@@ -396,8 +418,19 @@ Library in `./source/library`:
   column to it instead of to a flat share — the panel's top lands on the grid's top spine, its bar
   (thickness `GridPlt.panel_bar_height`) flush with the grid's bottom spine, the cells square — so
   the column carries no dead space; the grid yields the width.  `FIG2` passes it, `FIG6` keeps the
-  flat slot.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
+  flat slot.  `page` and `convergence` draw **no case tag** when `tag = None`, which is how `FIG2`
+  emits its two panels.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
   render was verified pixel-identical across all four pages after the panel split.
+- `pdfpage.py` — PDF composition for the wide figure pages: `attach_right(base, page, panel, gap,
+  out, front)` copies a page at its own width, scales a tight-cropped panel to that page's **ink**
+  top and bottom (measured by rendering at 300 dpi and thresholding, with a warning-and-page-box
+  fallback when no rasteriser exists), and writes the wider sheet.  `strip_ground` turns every
+  white fill into an unpainted path end (`f` → `n`, `b` → `S`), so no page carries a white artboard
+  or an opaque axes patch and a beamer background reads through; it is applied to every page
+  written, our own included, and `strip_file(path)` applies it to an existing PDF in place — the
+  repair for a figure produced before pages were drawn without an artboard, since a regenerated
+  figure already comes out transparent.  Needs `pypdf` (plotting-only; no frozen entrypoint
+  imports it).
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
   operator tables `A`/`Brho0` of the reported observables, with `observables(C)` contracting a
@@ -424,7 +457,8 @@ Library in `./source/library`:
   `GridPlt._pin_ylabel` pins a side label 10.3 pt from its spine, while
   `GridPlt._pin_xlabel` does the same below the tick labels; `_pin_xlabel(..., inline = True)`
   instead centres the label **in** the tick row (the x counterpart of the y-label, used by
-  `FIG2@pade_conv.py` for the `m` of the error matrix), so it costs no extra height.
+  `FIG2@pade_conv.py` for the `m` of the error matrix), so it costs no extra height.  The key bar
+  (`_legend_bar`) keeps its legend border but no fill, so a slide background reads through.
 
 ## Conventions and pitfalls
 
@@ -676,7 +710,7 @@ Library in `./source/library`:
   paper the page looks unchanged.  Nothing is composited: the backend writes **no** background
   fill at all, and the translucent legend frame (`alpha = 0.8`) and tag boxes (`alpha = 0.25`)
   keep their real vector alpha as `ExtGState`, so no text or line is rasterised.  Measured on
-  `demoT.pdf`: the forced-opaque and transparent renders are pixel-identical over white
+  `compare@AF.pdf`: the forced-opaque and transparent renders are pixel-identical over white
   (max |diff| = 0.000 on all pages), while the opaque page carries one MediaBox-sized fill per
   axes and the transparent page carries none.  Every `FIG*` driver inherits this because
   `PdfPages.savefig` reads the rcParam through `Figure.savefig`; a new driver needs no call.
@@ -990,7 +1024,7 @@ with the thermal variance of each statistics, then the ladder.
 
 `context/NCTCC2026摘要_夏明宇.docx` is the NCTCC submission (kept local, like the figure): the
 shortened abstract body, one figure, a centred caption and the keywords.  The figure is
-`output/figures/demoT.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
+`output/figures/compare@AF.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
 population + auto-correlation pair (`Re` above `Im`), the reference on the left and the
 high-temperature one on the right — so the caption carries the left/right contrast and the legend
 bar carries the encoding; the body sentence about the anharmonic correction must stay visible

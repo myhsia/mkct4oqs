@@ -33,7 +33,8 @@ from corrmat_page import convergence
 from fsutils import (ensure_dir, load_config, load_group, load_moments,
                      moments_filename)
 from mkct_pade.mkct_solver import MKCT_solver
-from pltools import GridPlt, parse_xlims
+from pdfpage import attach_right
+from pltools import GridPlt, parse_xlims, parse_xlims_plot
 
 PREFIX = "A-base_line"
 CASE = "qhm"
@@ -49,6 +50,20 @@ HEOM_LABEL = r"\ttfamily HEOM"
 
 def order_label(m, n):
     return rf"\ttfamily $[{m}/{n}]$"
+
+
+def target_page(prefix, group = "pade"):
+    """The reference-scenario page to pair with the error panel.
+
+    The figure directory is preferred; the manuscript's copy is the fallback,
+    and it is the page Fig.~2 itself includes, so the two figures agree.
+    """
+    name = "target-" + group + "@" + prefix + ".pdf"
+    for d in ("./output/figures", "../context/figures"):
+        path = os.path.join(d, name)
+        if os.path.exists(path):
+            return path
+    raise FileNotFoundError(name)
 
 
 def panel_xmax(rows):
@@ -105,8 +120,14 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
     return xlims, series
 
 
-def plot(prefix, xlims, series, picks, rows, pdf_path):
-    """Two pages: the legend bar, then the grid beside the scan's error matrix."""
+def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
+    """Three pages: the key bar, the grid beside the error matrix, and a wide
+    page pairing the reference scenario with that same error matrix.
+
+    The third page copies ``target-<group>@<prefix>.pdf``'s second page (never
+    redraws it), keeps its width, and attaches the matrix at the right, scaled to
+    the copied page's ink top and bottom.
+    """
     d = "./output/data/" + prefix + "/"
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0][CASE]
     drawn = [(t, C, color, "-", label)
@@ -114,8 +135,10 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     xhi = panel_xmax(rows)
     nmax = max(r["n"] for r in rows)
     panel_aspect = (nmax + 0.5 - 1.5) / (xhi - 1.5)
+    held = {}
 
     def right(ax, cax):
+        held["panel"], held["cax"] = ax, cax
         vmin, vmax = GridPlt.log_range(rows)
         pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = xhi)
         ax.set_aspect("equal")
@@ -150,15 +173,30 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         cb.ax.tick_params(labelsize = 11)
 
     fig, handles, labels = convergence(
-        CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref),
-        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True,
+        CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref), xticks = xy_ticks,
+        ref_label = HEOM_LABEL, fade_imag = True,
         panel_aspect = panel_aspect)
     ensure_dir("./output/figures")
-    with PdfPages(pdf_path) as pdf:
+    panel, cax = held["panel"], held["cax"]
+    grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
+    head, part = ("./output/figures/.pade-head.pdf",
+                  "./output/figures/.pade-panel.pdf")
+    with PdfPages(head) as pdf:
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
-        pdf.savefig(fig)
+        pdf.savefig(fig)                                  # page 2: both panels
+    for ax in grid_axes:
+        ax.set_visible(False)
+    for t in fig.texts:                                   # "Time", any tag
+        t.set_visible(False)
+    with PdfPages(part) as pdf:                           # page 3's right half
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0)
     plt.close(fig)
+    src = target_page(prefix)
+    wide = attach_right(src, 1, part, 0.15, pdf_path, head)
+    for f in (head, part):
+        os.remove(f)
+    print(f"page 3: {src} + panel, {wide / 72:.3f} in wide")
     print("wrote " + pdf_path)
 
 
@@ -169,9 +207,18 @@ def main(prefix = PREFIX, case = CASE, method = "block_sp", picks = None):
     errors = {(r["m"], r["n"]): r["E"] for r in rows}
     selected = ([(m, n, errors[(m, n)]) for m, n in picks] if picks
                 else select_orders(rows))
-    xlims, series = compute(prefix, case, selected, method)
-    plot(prefix, xlims, series, selected, rows,
-         "./output/figures/pade@" + prefix + ".pdf")
+    xcal, series = compute(prefix, case, selected, method)
+    # The axis is the correlation/coherence window (``xlims_plot``'s second
+    # group) with its tick spacing, so the page stops where the dynamics pages
+    # stop; the solve above still ran to ``xlims_calc``.  A cut config keeps the
+    # full computed width, like every other page of that family.
+    _, cor = parse_xlims_plot(load_config(prefix))
+    if len(cor) == 2:
+        plot_xlims, xy_ticks = cor, GridPlt._xticks(cor)
+    else:
+        plot_xlims, xy_ticks = [[0.0, xcal[0][1]], 4], None
+    plot(prefix, plot_xlims, series, selected, rows,
+         "./output/figures/pade@" + prefix + ".pdf", xy_ticks)
 
 
 if __name__ == "__main__":
