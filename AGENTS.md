@@ -240,8 +240,16 @@ scripts in `./source`:
   method carries one parameter -- is text, not a figure: `output/bary_scan.md` lists it per config
   beside the depth ladder, with the optimum starred.
 - `FIG7@demo.py` — **the paired demo pages** for the conference abstract, one per entry of its
-  `PAIRS` list (`A/F`, `C/D`, `E/F`), written as `output/figures/compare@<a><b>.pdf` and named after
-  the two config letters unless `-out` overrides it for a single `-pair`; four
+  `PAIRS` list (`A/F`, `C/D`, `E/F`) and one per entry of its `STACKS` list (`EFCD`: the two
+  temperature limits above the two bath timescales), written as
+  `output/figures/compare@<letters>.pdf` and named after the config letters unless `-out` overrides
+  it for a single `-pair`/`-stack`; `-stack EFCD` rebuilds the stacked page alone.  A stacked page
+  puts one pair per band (band seam `PAIRSEAM = 0.095`, chosen so the gap between two stacked pairs is 2x the gap
+  between the Re and Im panels of one pair (measured 26.5 against 13.25 pt)), gives the letters in order (`a b1 b2 c d1 d2`
+  then `e f1 f2 g h1 h2`) and stretches a single legend across the whole panel band (measured
+  583.45 = 583.45 pt), and the `Time` label hangs under the bottom row's tick labels, with the
+  bottom margin a **fixed 36 pt** rather than a fraction of the page (`bottom = 36 / page height`),
+  so its ink sits 6.48 pt above the page edge on a 291.6 pt and on a 638.6 pt page alike; four
   columns, two rows, each config drawn as the same pair — population spanning both rows, then the
   auto-correlation with `Re` above `Im` (HEOM overlaid).  The reference scenario (`-a`, default
   `A-base_line`) comes first and a second scenario (`-b`, default `F-highT`) second, so the two
