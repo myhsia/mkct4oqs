@@ -893,10 +893,36 @@
   \vspread
 \end{frame}
 
-\begin{frame}{Cold, Hot, Fast and Slow Baths}
+\begin{frame}{Temperature and Bath Timescale}
   \vspread
-  \centering
-  \includegraphics[width = .86\linewidth]{compare@EFCD.pdf}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{.64\linewidth}
+      \centering
+      \includegraphics[width = \linewidth, height = .66\textheight,
+                      keepaspectratio]{compare@EFCD.pdf}
+    \end{column}
+    \hfill
+    \begin{column}{.32\linewidth}
+      \begin{block}{Temperature}
+        \begin{itemize}
+          \item Cold: the quantum shift stands alone
+          \item Hot: all four collapse
+        \end{itemize}
+      \end{block}
+      \vspread
+      \begin{exampleblock}{Bath timescale}
+      \begin{itemize}
+        \item Fast, $\omega_C = 8$: the classical bath fails where $m$ is large
+        \item Slow, $\omega_C = 2$: QHM is the outlier
+      \end{itemize}
+    \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \vspread
+  \captionof{figure}{Top row: temperature, $\beta = 0.8$ and $0.2$. Bottom
+    row: bath timescale, $\omega_C = 8$ and $2$. Each block: populations on
+    the left, the auto-correlation $\Re/\Im$ on the right,
+    HEOM in black.}
   \vspread
 \end{frame}
 
