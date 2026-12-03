@@ -414,8 +414,10 @@ Library in `./source/library`:
 - `pdfpage.py` — PDF composition for the wide figure pages: `attach_right(base, page, panel, gap,
   out, front)` copies a page at its own width, scales a tight-cropped panel to that page's **ink**
   top and bottom (measured by rendering at 300 dpi and thresholding, with a warning-and-page-box
-  fallback when no rasteriser exists), and writes the wider sheet; `append_page` adds a single-page
-  PDF to an existing one.  Needs `pypdf` (plotting-only; no frozen entrypoint imports it).
+  fallback when no rasteriser exists), and writes the wider sheet.  `strip_ground` turns every
+  white fill into an unpainted path end (`f` → `n`, `b` → `S`), so no page carries a white artboard
+  or an opaque axes patch and a beamer background reads through; it is applied to every page
+  written, our own included.  Needs `pypdf` (plotting-only; no frozen entrypoint imports it).
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
   operator tables `A`/`Brho0` of the reported observables, with `observables(C)` contracting a
@@ -442,7 +444,8 @@ Library in `./source/library`:
   `GridPlt._pin_ylabel` pins a side label 10.3 pt from its spine, while
   `GridPlt._pin_xlabel` does the same below the tick labels; `_pin_xlabel(..., inline = True)`
   instead centres the label **in** the tick row (the x counterpart of the y-label, used by
-  `FIG2@pade_conv.py` for the `m` of the error matrix), so it costs no extra height.
+  `FIG2@pade_conv.py` for the `m` of the error matrix), so it costs no extra height.  The key bar
+  (`_legend_bar`) keeps its legend border but no fill, so a slide background reads through.
 
 ## Conventions and pitfalls
 

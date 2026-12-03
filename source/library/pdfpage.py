@@ -20,6 +20,7 @@ import warnings
 
 from PIL import Image
 from pypdf import PageObject, PdfReader, PdfWriter, Transformation
+from pypdf.generic import ContentStream, DecodedStreamObject, NameObject
 
 #: Resolution of the ink measurement (dpi); 300 puts one pixel at 0.24 pt.
 INK_DPI = 300
@@ -61,6 +62,45 @@ def ink_box(pdf_path: str, page_index: int = 0) -> tuple[float, float, float, fl
     return x0 * k, (im.height - y1) * k, x1 * k, (im.height - y0) * k
 
 
+def strip_ground(page, reader) -> None:
+    """Remove the page's white fills, so it has no paper of its own.
+
+    A generator that saves with an opaque figure patch, and older figures whose
+    axes carried their own white patch, paint filled white paths; on a coloured
+    background (a beamer frame) those are white boxes.  Each fill whose colour is
+    white is turned into an unpainted path end (``f`` -> ``n``, ``b``/``B`` ->
+    ``S``), which keeps the path, its clip and every graphics-state operator in
+    place -- only the paint goes.  Strokes, glyphs and non-white fills are
+    untouched.
+    """
+    try:
+        cs = ContentStream(page.get_contents(), reader)
+    except Exception:
+        return
+    ops = list(cs.operations)
+    white = False
+    changed = False
+    for i, (operands, op) in enumerate(ops):
+        if op in (b"g", b"rg", b"k"):
+            white = bool(operands) and all(abs(float(v) - 1.0) < 1e-6
+                                           for v in operands)
+            continue
+        if not white:
+            continue
+        if op in (b"f", b"f*"):
+            ops[i] = (operands, b"n")
+            changed = True
+        elif op in (b"b", b"B", b"b*", b"B*"):
+            ops[i] = (operands, b"S")
+            changed = True
+    if not changed:
+        return
+    cs.operations = ops
+    stream = DecodedStreamObject()
+    stream.set_data(cs.get_data())
+    page[NameObject("/Contents")] = stream
+
+
 def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
                  gap_in: float, out_pdf: str, front_pdf: str | None = None) -> int:
     """Write ``out_pdf`` = ``front_pdf``'s pages, then base page + panel.
@@ -68,23 +108,30 @@ def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
     ``base_pdf``'s page ``page_index`` keeps its size at the left; the single
     page of ``panel_pdf`` is scaled uniformly so its top and bottom edges meet
     the base page's ink top and bottom, and placed ``gap_in`` inches to the
-    right.  Returns the composed page's width in points.
+    right.  Every page written here has its white ground stripped, so the sheet
+    is strokes and glyphs only.  Returns the composed page's width in points.
     """
-    base = PdfReader(base_pdf).pages[page_index]
-    panel = PdfReader(panel_pdf).pages[0]
+    base_reader = PdfReader(base_pdf)
+    panel_reader = PdfReader(panel_pdf)
+    base = base_reader.pages[page_index]
+    panel = panel_reader.pages[0]
     bw, bh = float(base.mediabox.width), float(base.mediabox.height)
     pw, ph = float(panel.mediabox.width), float(panel.mediabox.height)
     _, ink_y0, _, ink_y1 = ink_box(base_pdf, page_index)
     scale = (ink_y1 - ink_y0) / ph
     gap = gap_in * 72.0
     width = bw + gap + pw * scale
+    for pg, rd in ((base, base_reader), (panel, panel_reader)):
+        strip_ground(pg, rd)
     page = PageObject.create_blank_page(width = width, height = bh)
     page.merge_transformed_page(base, Transformation())
     page.merge_transformed_page(
         panel, Transformation().scale(scale).translate(bw + gap, ink_y0))
     writer = PdfWriter()
     if front_pdf is not None:
-        for p in PdfReader(front_pdf).pages:
+        front_reader = PdfReader(front_pdf)
+        for p in front_reader.pages:
+            strip_ground(p, front_reader)
             writer.add_page(p)
     writer.add_page(page)
     with open(out_pdf, "wb") as f:
