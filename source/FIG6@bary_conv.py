@@ -30,7 +30,7 @@ from matplotlib.ticker import FuncFormatter
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 
-from corrmat_page import convergence
+from corrmat_page import convergence, panel_page
 from fsutils import ensure_dir, load_config, load_group, parse_xlims_plot
 from pdfpage import attach_right
 from pltools import GridPlt
@@ -145,9 +145,15 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
         GridPlt._pin_ylabel(ax, "right")
         GridPlt._pin_xlabel(ax, "bottom")
 
+    # The error panel is a line plot, so its box aspect is free: fix it to the
+    # width of the body's correlation columns, which also makes its top and
+    # bottom land on the grid's band.
+    band_pt = (GridPlt.GRID_KW["top"] - GridPlt.GRID_KW["bottom"]) \
+        * GridPlt.H_BODY * 72
     fig, handles, labels = convergence(
         CASE, series, tf, right, ref = (t_ref, c_ref),
-        ref_label = HEOM_LABEL, fade_imag = True, xticks = xy_ticks)
+        ref_label = HEOM_LABEL, fade_imag = True, xticks = xy_ticks,
+        panel_aspect = band_pt / 122.4, bar = False)
     ensure_dir("./output/figures")
     panel, cax = held["panel"], held["cax"]
     grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
@@ -157,21 +163,32 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
         pdf.savefig(fig)                                  # page 2: both panels
-    for ax in grid_axes:
-        ax.set_visible(False)
-    for t in fig.texts:                                   # "Time", any tag
-        t.set_visible(False)
-    with PdfPages(part) as pdf:                           # page 3's right half
-        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0)
     plt.close(fig)
+    # page 3's right half: its own full-height page, so the panel page and the
+    # body page share a coordinate system (no rescaling at attach time) and the
+    # two bottom labels sit on one baseline
+    figp = panel_page(right, xlabel = "Moments consumed")
+    with PdfPages(part) as pdf:
+        pdf.savefig(figp)
+    plt.close(figp)
     src = "target-bary@" + prefix + ".pdf"
     for d in ("./output/figures", "../context/figures"):
         cand = os.path.join(d, src)
         if os.path.exists(cand):
             src = cand
             break
-    wide = attach_right(src, 1, part, 0.15, path, head)
-    for f in (head, part):
+    # the legend column, attached to the right of the composed page: its
+    # frame spans the panels' band and its entries are spread over it
+    leg = "./output/figures/.leg-bary.pdf"
+    with PdfPages(leg) as pdf:
+        GridPlt.legend_column(handles, labels, pdf = pdf)
+    tmp = "./output/figures/.page3-bary.pdf"
+    # the panel page has the body's geometry, so it is placed page-to-page:
+    # no rescaling, and its bottom label keeps the body's baseline
+    attach_right(src, 1, part, 0.15, tmp, match = "page")
+    wide = attach_right(tmp, 0, leg, 0.15, path, head,
+                          match = "page")
+    for f in (head, part, leg, tmp):
         os.remove(f)
     print(f"page 3: {src} + panel, {wide / 72:.3f} in wide")
     print("wrote " + path)

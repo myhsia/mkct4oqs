@@ -241,17 +241,20 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     # across the whole drawing width (both column pairs); a single pair keeps the
     # legend column on the right.  The strip needs its own height and a gap.
     stacked = n > 1
-    bar_pt, bar_gap_pt = 34.0, 14.0
+    bar_pt = 34.0
     height_in = GridPlt.H_BODY * n * (1 + PAIRSEAM * (n - 1))
+    # the strip's gap is the top margin the label-free pages use, so the page has
+    # the same breathing space above its first band as they do above their frame
+    page_pt = (height_in + bar_pt / 72 * (1 if stacked else 0)) * 72
+    bar_gap_pt = (1 - GridPlt.GRID_KW["top"]) * page_pt
     height_in += (bar_pt + bar_gap_pt) / 72 if stacked else 0
     # a doubled width, one band per pair plus the seam between bands
     fig = plt.figure(figsize = (2 * GridPlt.W, height_in))
     page_pt = height_in * 72
-    # a *fixed* bottom margin in points: the tick labels and the Time label need
-    # ~26 pt, so a fraction of the page would leave a hole under them on a tall
-    # stacked page
-    bottom = 36.0 / page_pt
-    top = 1 - (bar_pt + bar_gap_pt) / page_pt if stacked else 0.97
+    # the bottom margin follows the tick font, not a fraction of the page, so
+    # the gap to the paper edge is the same as on every other page
+    bottom = GridPlt._bottom_frac(fig)
+    top = 1 - (bar_pt + bar_gap_pt) / page_pt if stacked else GridPlt.GRID_KW["top"]
     # with the legend out of the way the panels take the family's own margins
     left_x = 0.04
     right_x = 0.96 if stacked else 0.84
@@ -305,19 +308,6 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     GridPlt._align_corner_badges(fig, badges)
     _align_letters(fig, _LETTERS)
 
-    # "Time" hangs under the bottom row's tick labels: the family's 10.3 pt
-    # baseline offset from the tick box, computed so a tall stacked page does not
-    # leave it at the page edge
-    fig.canvas.draw()
-    _r = fig.canvas.get_renderer()
-    low = min(a.get_position().y0 for a in ax.values())
-    tick_boxes = [t.get_window_extent(_r) for a in ax.values()
-                  for t in a.get_xticklabels() if t.get_text()]
-    low_px = min(low * fig.get_size_inches()[1] * fig.dpi,
-                 min(b.y0 for b in tick_boxes))
-    _h = fig.get_size_inches()[1] * fig.dpi
-    fig.text((left_x + right_x) / 2, low_px / _h - 10.3 / _h,
-             "Time", ha = "center", va = "baseline")
 
     # the legend: a 16:1 strip above the bands on a stacked page (transparent,
     # stretched to the drawing width), a fitted column on the right otherwise

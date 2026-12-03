@@ -102,13 +102,16 @@ def strip_ground(page, reader) -> None:
 
 
 def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
-                 gap_in: float, out_pdf: str, front_pdf: str | None = None) -> int:
+                 gap_in: float, out_pdf: str, front_pdf: str | None = None,
+                 match: str = "ink", width_pt: float | None = None) -> int:
     """Write ``out_pdf`` = ``front_pdf``'s pages, then base page + panel.
 
     ``base_pdf``'s page ``page_index`` keeps its size at the left; the single
-    page of ``panel_pdf`` is scaled uniformly so its top and bottom edges meet
-    the base page's ink top and bottom, and placed ``gap_in`` inches to the
-    right.  Every page written here has its white ground stripped, so the sheet
+    page of ``panel_pdf`` is scaled uniformly and placed ``gap_in`` inches to the
+    right.  ``match = "ink"`` scales the panel's ink to the base's ink box (a
+    plotted panel); ``match = "page"`` scales its page so the two pages are the
+    same height, which is what a legend column needs: its frame is drawn at the
+    body's panel band and must stay there.  Every page written here has its white ground stripped, so the sheet
     is strokes and glyphs only.  Returns the composed page's width in points.
     """
     base_reader = PdfReader(base_pdf)
@@ -117,10 +120,21 @@ def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
     panel = panel_reader.pages[0]
     bw, bh = float(base.mediabox.width), float(base.mediabox.height)
     pw, ph = float(panel.mediabox.width), float(panel.mediabox.height)
-    _, ink_y0, _, ink_y1 = ink_box(base_pdf, page_index)
-    scale = (ink_y1 - ink_y0) / ph
+    if width_pt is not None:
+        # a panel fitted to an explicit ink width, its height following the
+        # aspect; used to make the error panel as wide as a body column
+        x0, y0, x1, _ = ink_box(panel_pdf, 0)
+        scale = width_pt / (x1 - x0)
+        ink_y0 = y0
+        bw_panel = width_pt
+    elif match == "page":
+        ink_y0, ink_y1 = 0.0, bh
+        scale = bh / ph
+    else:
+        _, ink_y0, _, ink_y1 = ink_box(base_pdf, page_index)
+        scale = (ink_y1 - ink_y0) / ph
     gap = gap_in * 72.0
-    width = bw + gap + pw * scale
+    width = bw + gap + (bw_panel if width_pt is not None else pw * scale)
     for pg, rd in ((base, base_reader), (panel, panel_reader)):
         strip_ground(pg, rd)
     page = PageObject.create_blank_page(width = width, height = bh)

@@ -22,6 +22,12 @@ matplotlib.rcParams.update({
     "lines.dotted_pattern":  [1.0, 2.65],
     "lines.dashdot_pattern": [6.4, 2.6, 1.0, 2.6],
     "axes.formatter.use_mathtext": True,
+    # every legend: transparent interior, a visible frame line.  Set here so
+    # that hand-rolled legends in the drivers inherit the same look as the
+    # ``_legend_bar`` pages instead of each one choosing its own.
+    "legend.frameon": True,
+    "legend.facecolor": "none",
+    "legend.edgecolor": "0.5",
     "savefig.transparent": True,
 })
 PlotLine: TypeAlias = (
@@ -44,6 +50,45 @@ class GridPlt:
     #: (data aspect 1) takes the thickest bar, an elongated one the thinnest.
     BAR_IN_MIN = 0.1
     BAR_IN_MAX = 0.2
+    # The 2-column page grid: margins and gaps every body page uses.
+    # The 2-column page grid: the margins and gaps the majority of the pages
+    # already used (11 pt above, 35 below on the 291.6 pt body), so a page that
+    # needs a special grid overrides this dict rather than inventing four new
+    # numbers.
+    #: One gap everywhere, half of matplotlib's own default, so a page never
+    #: writes its own: the panels of a 2-, 3- or 4-column grid are separated by
+    #: the same *fraction* of a panel.
+    GAP = 0.5 * matplotlib.rcParamsDefault["figure.subplot.wspace"]
+    #: Four equal margins: the grid keeps its 0.84 x 0.84 span on the 16:9 page,
+    #: so the frame's distance to the paper edge is the same above and below.
+    #: The label-free body page: the grid keeps its 0.84 x 0.84 span and the
+    #: leftover vertical 0.16 is split 1 : 4, so the top margin is a quarter of
+    #: the bottom (9.3 against 37.3 pt on the 291.6 pt page).
+    #: (``top`` is the coordinate of the frame's top edge, so the top *margin*
+    #: is 1 - top = 0.032, a quarter of the bottom margin 0.064.  The horizontal
+    #: margins stay at 0.08, the value every page has always used.)
+    GRID_KW = dict(left = 0.08, right = 0.92, top = 0.968, bottom = 0.064,
+                   wspace = GAP, hspace = GAP)
+    #: A page that keeps a bottom label needs the label's room: the tick numbers
+    #: reach 15.8 pt below the frame and the label sits under them, so this keeps
+    #: the margins those pages have always had.
+    GRID_KW_LABEL = dict(left = 0.08, right = 0.92, top = 0.92, bottom = 0.12,
+                         wspace = GAP, hspace = GAP)
+    #: The square matrix page: equal margins on all four sides, so with the
+    #: height derived from the cell size the page and every cell come out square.
+    GRID_KW_SQUARE = dict(left = 0.032, right = 0.968, top = 0.968,
+                          bottom = 0.032, wspace = GAP, hspace = GAP)
+    # Every bottom label: one size, and a baseline a fixed distance above the
+    # page edge (not a fraction of the page, and not an offset from the ticks),
+    # so the label sits at the same height on every page and two labels on one
+    # page share a baseline.
+    BOTTOM_LABEL_SIZE = 12
+    BOTTOM_LABEL_EDGE = 6.9
+    #: Gap between the paper edge and the lowest tick ink, and the tick row's
+    #: depth as a multiple of the tick font: ``bottom_pt = 1.44 * fs + gap``
+    #: reproduces 18.7 pt at 12 pt and gives 24.4 pt at 16 pt, so the visible
+    #: gap is the same whatever the page's font size or height.
+    BOTTOM_GAP_PT = 1.4
     # Figure width/heights (in): 16:1 legend bar, 16:9 legend-free bodies,
     # 16:10 (8:5) kernel page (which carries its own legend).
     W        = 7.2
@@ -155,10 +200,51 @@ class GridPlt:
         return patch
 
     @staticmethod
-    def _new_grid(gridspec_kw: dict, figsize = None, nrow: int = 2):
-        return plt.subplots(nrow, 2, sharey = 'row', sharex = 'col',
-                            figsize  = figsize,
-                            gridspec_kw  = gridspec_kw)
+    def _bottom_frac(fig, fontsize: float | None = None) -> float:
+        """The bottom margin as a page fraction: the tick row plus the fixed gap."""
+        fs = plt.rcParams["font.size"] if fontsize is None else fontsize
+        # Measured: the tick row is 17.3 pt deep at 12 pt and 17.8 pt at 16 pt --
+        # tick length and pad dominate, the digits add only a fraction of the
+        # size -- so the depth grows by 0.13 pt per point of font, not linearly.
+        depth = 17.3 + 0.13 * (fs - 12)
+        return (depth + GridPlt.BOTTOM_GAP_PT) / \
+            (fig.get_size_inches()[1] * 72)
+
+    @staticmethod
+    def _grid_kw(fig, ncol: int, nrow: int, labelled: bool = False,
+                 **overrides) -> dict:
+        """gridspec_kw whose gaps are the same *width in points* on every page.
+
+        ``GAP`` is a fraction of a reference panel -- a third of the usable
+        width for a column, a half of the usable height for a row -- so a
+        2-, 3- or 4-column page is separated by the same distance instead of
+        the same fraction of a differently sized panel.
+        """
+        d = GridPlt.GRID_KW_LABEL if labelled else GridPlt.GRID_KW
+        w_pt = fig.get_size_inches()[0] * 72
+        h_pt = fig.get_size_inches()[1] * 72
+        usable_w = (d["right"] - d["left"]) * w_pt
+        usable_h = (d["top"] - d["bottom"]) * h_pt
+        gap_w = GridPlt.GAP * usable_w / 3.0
+        gap_h = GridPlt.GAP * usable_h / 2.0
+        wspace = gap_w * ncol / (usable_w - (ncol - 1) * gap_w)
+        hspace = gap_h * nrow / (usable_h - (nrow - 1) * gap_h)
+        return {**d, "wspace": wspace, "hspace": hspace, **overrides}
+
+    @staticmethod
+    def _new_grid(gridspec_kw: dict | None = None, figsize = None, nrow: int = 2,
+                  share_x = "col", share_y = "row", labelled: bool = False):
+        """The family's 2-column grid: ``GRID_KW`` unless a page overrides it.
+        Rows share y and columns share x by default, which suits a Re/Im
+        quantity grid; a grid of *cases* wants no sharing
+        (``share_x = share_y = False``) so each panel can hide its own interior
+        labels, and sets identical limits explicitly."""
+        fig = plt.figure(figsize = figsize) if figsize else plt.figure()
+        kw = GridPlt._grid_kw(fig, 2, nrow, labelled = labelled,
+                             **(gridspec_kw or {}))
+        return fig, fig.subplots(nrow, 2, sharey = share_y, sharex = share_x,
+                                 gridspec_kw = kw)
+
 
     @staticmethod
     def _style_axes(ax) -> None:
@@ -397,6 +483,25 @@ class GridPlt:
             GridPlt._pin_text(ax, txt, side)
 
     @staticmethod
+    def _supxlabel(fig, text: str, axs = None, x: float | None = None,
+                   size: float | None = None,
+                   edge_pt: float | None = None) -> None:
+        """The page's bottom label: one size, one height above the paper edge.
+
+        Anchoring to the page edge rather than to the tick labels is what makes
+        the clearance identical on every page: a fraction of the page (or an
+        offset from the ticks) moves with the page height, and an axes label
+        (``ax.set_xlabel``) cannot share a baseline with a figure label at all.
+        ``axs`` is accepted and ignored, kept so the call sites read as before.
+        """
+        h_pt = fig.get_size_inches()[1] * 72
+        fig.text(x if x is not None else 0.5,
+                 (edge_pt if edge_pt is not None
+                  else GridPlt.BOTTOM_LABEL_EDGE) / h_pt,
+                 text, ha = "center", va = "baseline",
+                 fontsize = size if size is not None else GridPlt.BOTTOM_LABEL_SIZE)
+
+    @staticmethod
     def _save_bar_and_body(fig, span_axs, handle_ax, pdf,
                            supxlabel: str, close_fig: bool = True,
                            emit_bar: bool = True) -> None:
@@ -405,7 +510,8 @@ class GridPlt:
 
         ``emit_bar`` can be turned off for a body whose legend is emitted
         separately."""
-        fig.supxlabel(supxlabel, y = 0)
+        if supxlabel:
+            GridPlt._supxlabel(fig, supxlabel, span_axs)
         if emit_bar:
             handles, labels = handle_ax.get_legend_handles_labels()
             x0, x1 = GridPlt._legend_xy(span_axs)
@@ -440,6 +546,72 @@ class GridPlt:
             plt.close(fig)
 
     @staticmethod
+    def legend_column(handles, labels, pad_in: float = 0.10,
+                      pdf: PdfPages | None = None,
+                      close_fig: bool = True):
+        """A legend-only column page, the vertical counterpart of the bar.
+
+        The frame is drawn at the body's panel band (``GRID_KW``'s top and
+        bottom) rather than grown to it, and the column is as wide as the widest
+        entry plus ``pad_in`` on each side, so no label can reach the page edge
+        whatever its text is.
+        """
+        from matplotlib.patches import FancyBboxPatch
+
+        band = GridPlt.GRID_KW["top"] - GridPlt.GRID_KW["bottom"]
+        height = GridPlt.H_BODY
+
+        def draw(fig, frame: bool):
+            # the frame is inset by ``pad_in`` from the page edges, so a column
+            # attached to the right of a body keeps the same gap on both sides
+            bx = pad_in / fig.get_size_inches()[0]
+            ax = fig.add_axes([bx, GridPlt.GRID_KW["bottom"], 1.0 - 2 * bx, band])
+            ax.axis("off")
+            if frame:
+                ax.add_patch(FancyBboxPatch(
+                    (0, 0), 1, 1, transform = ax.transAxes,
+                    boxstyle = "round,pad=0", linewidth = 1.0,
+                    edgecolor = plt.rcParams["legend.edgecolor"],
+                    facecolor = "none", clip_on = False, zorder = 1))
+            lg = ax.legend(handles, labels, loc = "center", ncol = 1,
+                           frameon = False, handlelength = 2.6,
+                           borderaxespad = 0.0)
+            lg.set_zorder(2)
+            fig.canvas.draw()
+            return ax, lg
+
+        # 1. measure the entries on a scratch page, frame off
+        probe = plt.figure(figsize = (2.0, height))
+        ax, lg = draw(probe, frame = False)
+        w_pt = lg.get_window_extent(probe.canvas.get_renderer()).width * 72 / probe.dpi
+        plt.close(probe)
+
+        # 2. the real page: the frame at the band, the entries centred in it
+        width_in = w_pt / 72 + 2 * pad_in
+        fig = plt.figure(figsize = (width_in, height))
+        ax, lg = draw(fig, frame = True)
+        # spread the entries over the band: the frame is drawn, so the legend
+        # inside it is grown to the band by its labelspacing alone
+        target = band * height * 72
+        spacing = 2.2
+        for _ in range(6):
+            lg = ax.legend(handles, labels, loc = "center", ncol = 1,
+                           frameon = False, handlelength = 2.6,
+                           borderaxespad = 0.0, labelspacing = spacing)
+            lg.set_zorder(2)
+            fig.canvas.draw()
+            h_pt = lg.get_window_extent(fig.canvas.get_renderer()).height * 72 / fig.dpi
+            if abs(h_pt - target) < 0.5:
+                break
+            spacing += (target - h_pt) / ((len(handles) - 1)
+                                          * plt.rcParams["font.size"])
+        if pdf is not None:
+            pdf.savefig(fig)
+        if close_fig:
+            plt.close(fig)
+        return fig
+
+    @staticmethod
     def semilog_page(pdf, lines: list[LogLine], xlabel: str, ylabel: str,
                      x_ticks = None, legend_kwargs: dict | None = None,
                      decorate = None, close_fig: bool = True) -> None:
@@ -452,7 +624,10 @@ class GridPlt:
         saving for caller-specific annotations."""
         fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_LEGEND))
         ax = fig.add_subplot(111)
-        fig.subplots_adjust(left = 0.08, right = 0.92)
+        fig.subplots_adjust(left = GridPlt.GRID_KW_LABEL['left'],
+                            right = GridPlt.GRID_KW_LABEL['right'],
+                            top = GridPlt.GRID_KW_LABEL['top'],
+                            bottom = GridPlt.GRID_KW_LABEL['bottom'])
         for x, y, color, ls, lw, marker, ms, label in lines:
             ax.semilogy(x, y, color = color, ls = ls, lw = lw,
                         marker = marker, ms = ms, label = label)
@@ -478,10 +653,11 @@ class GridPlt:
             plt.close(fig)
 
     @staticmethod
-    def _legend(fig, span_axs, handle_ax, supxlabel: str) -> tuple:
+    def _legend(fig, span_axs, handle_ax, supxlabel: str | None) -> tuple:
         """Add a full-width top legend spanning ``span_axs``; returns the
         legend's handles/labels and its x-span (for building the legend bar)."""
-        fig.supxlabel(supxlabel, y = 0)
+        if supxlabel:
+            GridPlt._supxlabel(fig, supxlabel, span_axs)
         handles, labels = handle_ax.get_legend_handles_labels()
         x0, x1 = GridPlt._legend_xy(span_axs)
         y1 = max(a.get_position().y1 for a in span_axs)
@@ -494,13 +670,14 @@ class GridPlt:
         return handles, labels, x0, x1
 
     @staticmethod
-    def _finalize(fig, axs, supxlabel: str,
+    def _finalize(fig, axs, supxlabel: str | None,
                   pdf: PdfPages | None, close_fig: bool,
                   legend: bool = True, pin_axes = None) -> None:
         if legend:
             GridPlt._legend(fig, [axs[0, 0], axs[0, 1]], axs[0, 0], supxlabel)
         else:
-            fig.supxlabel(supxlabel, y = 0)
+            if supxlabel:
+                GridPlt._supxlabel(fig, supxlabel, axs.ravel())
         # Pin the right labels by their baseline (no extent-based auto-adjust)
         for ax in (pin_axes or []):
             GridPlt._pin_ylabel(ax, "right")
@@ -512,7 +689,7 @@ class GridPlt:
     @staticmethod
     def reim4gridplt(
         biylabel: list[str],
-        supxlabel: str,
+        supxlabel: str | None,
         xlims: list[tuple[float, float] | float],
         plot_data: list[list[PlotLine]],
         pop_lines: list[PlotLine] | None = None,
@@ -550,8 +727,7 @@ class GridPlt:
             if pop_lines is None:
                 nrow = len(plot_data)
                 fig, axs = GridPlt._new_grid(
-                    {'wspace': 0.1, 'hspace': 0.2, 'width_ratios': [1, 1],
-                     'left': 0.08, 'right': 0.92, 'top': 0.96, 'bottom': 0.12},
+                    {'width_ratios': [1, 1]},
                     figsize = (GridPlt.W, GridPlt.H_BODY),
                     nrow = nrow
                 )
@@ -583,11 +759,9 @@ class GridPlt:
                 raise ValueError(
                     "the xlims/pop_xlims windows must have a positive span")
             fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
-            gs = fig.add_gridspec(2, 3,
-                                  width_ratios = [span_pop, span_cor, span_cor],
-                                  wspace = 0.1, hspace = 0.1,
-                                  left = 0.08, right = 0.92,
-                                  top = 0.96, bottom = 0.12)
+            gs = fig.add_gridspec(
+                2, 3, width_ratios = [span_pop, span_cor, span_cor],
+                **GridPlt._grid_kw(fig, 3, 2, labelled = bool(supxlabel)))
             ax_pop = fig.add_subplot(gs[:, 0])
             axs = np.empty((2, 2), dtype = object)
             for row in range(2):
@@ -632,8 +806,7 @@ class GridPlt:
         if pop_lines is not None:
             figp, axsp = plt.subplots(
                 1, 2, sharey = True, figsize = (GridPlt.W, GridPlt.H_BODY),
-                gridspec_kw = {'left': 0.08, 'right': 0.92, 'top': 0.96,
-                               'bottom': 0.12, 'wspace': 0.05,
+                gridspec_kw = {**GridPlt.GRID_KW, 'wspace': 0.05,
                                'width_ratios': [3, 2]})
             for col in range(2):
                 GridPlt._pop_panel(axsp[col], pop_lines, windows[col], xticks,
@@ -648,10 +821,8 @@ class GridPlt:
         for q, lines in enumerate(plot_data):
             ylim = GridPlt._group_ylim(lines)
             fig, axs = GridPlt._new_grid(
-                {'wspace': .05, 'hspace': 0, 'width_ratios': [3, 2],
-                 'left': 0.08, 'right': 0.92, 'top': 0.96, 'bottom': 0.12},
-                figsize = (GridPlt.W, GridPlt.H_BODY)
-            )
+                {'hspace': 0, 'width_ratios': [3, 2]},
+                figsize = (GridPlt.W, GridPlt.H_BODY))
             # Strip the outer "$...$" wrapper to rebuild Re/Im labels
             body = biylabel[q][1:-1] \
                 if biylabel[q].startswith('$') else biylabel[q]

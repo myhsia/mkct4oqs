@@ -469,7 +469,7 @@ Library in `./source/library`:
   `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
   quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
-  still the old-convention plots until the text is migrated.  `A_base_line_tf6` and
+  still the old-convention plots until the text is migrated.  `A-base_line_tf6` and
   `CF-verification` data still carry the doubled convention and their quoted numbers are the
   pre-migration ones until those scenarios are regenerated; `CF-verification`'s config also moved
   to `epsilon = 20` (see its bullet), so its existing archive is no longer what that config
@@ -529,13 +529,13 @@ Library in `./source/library`:
   8 cores, a ~5x gain) and 2 h 31 m for `G-linear_quad` (`K_max = 75`); seven jobs at once ask for
   448 of the 640 free cores and cost nothing.
 - **The moment budget is the pair's, and 25 is the number to hit.**  With the degree chosen by a
-  scan, 21 moments reach 2.139 % on `A_base_line` while 25 reach 1.362 %, and the rule
+  scan, 21 moments reach 2.139 % on `A-base_line` while 25 reach 1.362 %, and the rule
   `L = N - 11` lands on its optimum only at `N = 25` (`L = 10` at `N = 21` gives 8.515 %).  The
   configs therefore state pairs with `m + n + 2 = 25` (`A [10/13]`, `B [7/16]`, `C [9/14]`,
   `D [9/14]`, `E [8/15]`, `F [9/14]`) and no `Nmax_Omega`.
   **The degree rule does not extrapolate (measured 2026-12-01).**  At `N = 36` (current
   convention, `-nmax 36`; the first 25 moments reproduce the production archive exactly)
-  the `A_base_line`/`qhm` ladder is `5.478 % (L = 18)`, `1.0966 % (L = 20)`, `2.664 % (22)`,
+  the `A-base_line`/`qhm` ladder is `5.478 % (L = 18)`, `1.0966 % (L = 20)`, `2.664 % (22)`,
   `6.111 % (24)`, and the inherited rule `L = N - 11 = 25` gives **7.186 %**.  So the budget
   buys little -- `1.3567 %` at `N = 25`/`L = 14` against `1.0966 %` at `N = 36`/`L = 20`, a
   19 % relative gain -- and an extended run needs its own degree scan.
@@ -665,7 +665,7 @@ Library in `./source/library`:
   `FIG5@stability.py` compares `output/data/<prefix>/moments.block_sp.*` with
   `moments.symbolic.*` (same directory) by `||new-ref||/||ref||` per order.
 - **The string basis grows ×1.21 per order, so the moment budget is memory-bound near
-  `N = 53`** (measured 2026-12-01, `A_base_line` linear bath).  `K_max = d*Nmax_Omega`
+  `N = 53`** (measured 2026-12-01, `A-base_line` linear bath).  `K_max = d*Nmax_Omega`
   makes `Ω_n` exact, but that ties the basis to the budget: `BathStringBasis` holds
   9 296 strings at `K_max = 25`, 99 133 at 36, 215 308 at 40, 313 065 at 42 (0.7 / 15 /
   46 / 94 s to build).  Peak RSS is **34.8 GiB** at `K_max = 46`, which ran in **17.5 min**
@@ -703,6 +703,80 @@ Library in `./source/library`:
   while `w_max = 60 w_C` with 32 modes gives **6.4e-7**.  `E_r` and `sqrt(theta_1/theta_0)`
   reach 0.5000 / 2.8284 in both cases, so the low orders cannot certify the discretisation:
   check the *highest* order the moment budget consumes.
+- **Legends are transparent with a frame line, everywhere.**  `library/pltools.py` sets
+  `legend.frameon = True`, `legend.facecolor = "none"` and `legend.edgecolor = "0.5"` in its
+  rcParams block, so every legend — the `_legend_bar` page, an in-body legend, or a driver's own
+  `ax.legend` — has a transparent interior and the same grey frame.  `FIG5@stability.py` used to
+  build its bar with `frameon = False`; it now calls `GridPlt._legend_bar(...)` with
+  `GridPlt._legend_xy([axs[0, 0], axs[0, 1]])` like the other drivers.
+- **The error panel's column is fixed at the correlation columns' width.**
+  `corrmat_page.convergence` takes `panel_width_in`, which gives the panel a column of that
+  width and the grid the rest, so its top and bottom land on the grid's band instead of
+  following an aspect.  `FIG6` (a line plot, aspect free) reaches the same shape through
+  `panel_aspect = band / 122.4` and `bar = False`; `FIG2` passes `panel_width_in = 122.4/72`
+  and drops `set_aspect("equal")` so the map fills the column — its cells are therefore
+  rectangular, the price of matching the grid's width with square data cells being a column
+  172.8 pt wide against the grid's 122.4.
+- **`GridPlt.GRID_KW` is the page grid.**  The margins and gaps (`left 0.08`, `right 0.92`,
+  `top 0.96`, `bottom 0.12`, `wspace 0.1`, `hspace 0.2`) live in one class constant — the values
+  the majority of the pages already used, so a page with a different grid adopts these rather
+  than the reference pages being changed.
+  `_new_grid` merges it unless a page overrides a key, and every other layout reads it too: the
+  combined body, the 1x2 population page, the two-window 2x2, `semilog_page`, `FIG1`'s body and
+  `corrmat_page`'s 4x4 and convergence grids.
+- **`cpu@` and `stability@` use the label-free layout too.**  Both take `GRID_KW`
+  (top 9.1, bottom 18.7, sides 41.3 pt) and carry no bottom label: the x quantity joins the
+  right-hand rotated label instead — `CPU time ($\lg$) vs number of moments` and
+  `relative error ($\lg$) vs moment order`, both at `rotation = 270` and pinned by
+  `_pin_ylabel`.  `stability@`'s interior panels hide their ticks with
+  `tick_params(axis="y", left=False, labelleft=False)` and the same for x, which removes the
+  *marks* as well; `set_yticklabels([])` leaves the dashes and is not the interface to use.
+- **No bottom label on `corrmat-*`/`target-*`, and three margin sets.**  `GRID_KW` (label-free body
+  pages) keeps the 0.84 x 0.84 grid span and gives `top = 0.968` (margin 9.1 pt) and
+  `bottom = 0.064` (18.7 pt), the top a quarter of the bottom and the horizontal pair unchanged
+  at 0.08.  The grid grows to 0.904 vertically inside the same 16:9 page, which is the point:
+  the tick numbers then end ~1 pt above the paper edge (measured 0.5-1.0 pt), so this is the
+  tightest margin in the family.  `GRID_KW_LABEL` keeps the labelled pages as they were
+  (0.92/0.12, i.e. 23.0/35.0 pt), and `GRID_KW_SQUARE` gives the `corrmat-*` page equal margins
+  on all four sides at 0.032 of the page (16.3 pt measured on the 518.4 pt sheet), so the page
+  stays square and every cell stays square; at that width the y tick labels reach 1.4 pt from
+  the paper edge, so this is the tightest horizontal margin in the family, which with the derived height makes the page and every cell
+  square; that page also carries **no key row** any more — the vertical labels name the
+  quantities and the caption carries the encoding.  These two families carry no `Time` label:
+  the vertical labels name the quantities, and the tick numbers now end 15.8 pt below the frame
+  with 7.2 pt to spare.  A page that *does* keep a label takes `GRID_KW_LABEL`, which restores
+  `bottom = 0.12`; measured bands below the frame: ticks 7.7–16.3, label 19.2–26.9.
+- **`GridPlt._grid_kw` equalises the gaps in points.**  `GAP = 0.5 x matplotlib's default
+  wspace` is applied as a fraction of a *reference* panel (a third of the usable width, half the
+  usable height) and converted to `wspace`/`hspace` for the page at hand, so a 2- or 3-column
+  page is separated by the same distance: measured 13.9 / 14.4 pt across the pop+corr page and
+  13.9 pt on the 2x2, with 12.0 pt vertically on both.  The square-celled `corrmat-*` grid keeps
+  its own 10.1 pt: there the height is derived from the cell size, so a wider gap would make the
+  page tall rather than square.
+- **One bottom label, one size, one height.**  `GridPlt.BOTTOM_LABEL_SIZE = 12` and
+  `BOTTOM_LABEL_EDGE = 6.9` (the baseline above the page edge), and `_supxlabel` places every
+  bottom label — `Time`, `Moment order`, `Number of moments`, `Moments consumed` — at that
+  baseline, so the clearance measures 6.78 pt on every page, whatever its height, and two
+  labels on one page share a baseline.  Anchoring to the page edge is the point: a fraction of
+  the page, or an offset from the tick labels, moves with the page height, and an axes label
+  (`ax.set_xlabel`) cannot share a baseline with a figure label at all.
+- **The error panel is its own page.**  `corrmat_page.panel_page` draws it at the body's
+  geometry (`H_BODY`, axes on `GRID_KW`'s band), so `attach_right(..., match="page")` places it
+  page-to-page with no rescaling and its label keeps the body's baseline.  A tight-cropped panel
+  cannot do that: its label lives at its own page edge and the ink scaling moves it.
+- **The bottom margin is in points, not a fraction.**  `GridPlt._bottom_frac` returns
+  `(depth + BOTTOM_GAP_PT) / page height` with `depth = 17.3 + 0.13 (fs - 12)`, measured: the
+  tick row is 17.3 pt deep at 12 pt and 17.8 pt at 16 pt, because tick length and pad dominate
+  and the digits add only a fraction of the size.  That keeps a **1.4 pt** gap between the paper
+  edge and the lowest tick ink on every page, whatever its height: `FIG7`'s 16 pt pages take
+  19.2 pt (they took 24.5 with a linear guess, and 44.6 with a page fraction on the 695 pt
+  stacked page, i.e. a 26.9 pt gap).
+- **`GridPlt._supxlabel` hangs the page label from the tick labels.**  `fig.supxlabel(y = 0)` pins
+  it to the page edge and collides with the ticks once the bottom margin shrinks; the helper
+  measures the tick-label boxes and puts the baseline 14 pt below them.
+- **`GridPlt._new_grid` takes `share_x`/`share_y`.**  The default (`"col"`/`"row"`) suits a Re/Im
+  quantity grid; a grid of *cases* passes `share_x = share_y = False`, because shared ticks cannot be
+  hidden per panel and set identical limits are enough.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Figure pages carry no artboard** (`library/pltools.py`): the module's `rcParams` block sets
@@ -842,14 +916,14 @@ directory so the production archives stay intact, then the comparison figure):
 ```bash
 python moments.py -prefix A-base_line -method block_sp  -nmax 36 -outdir output/data/A-base_line_hi
 python moments.py -prefix A-base_line -method symbolic -nmax 36 -outdir output/data/A-base_line_hi
-python FIG5@stability.py -block "./output/data/A_base_line_hi/*/moments.block_sp.mat.npz" \
-                         -symbolic "./output/data/A_base_line_hi/*/moments.symbolic.mat.npz"
+python FIG5@stability.py -block "./output/data/A-base_line_hi/*/moments.block_sp.mat.npz" \
+                         -symbolic "./output/data/A-base_line_hi/*/moments.symbolic.mat.npz"
 ```
 
 The globs are needed because this checkout holds the high-order archives one subdirectory per
-case (`A_base_line_hi/qhm/`, ...); a flat `-outdir` run is one file and is passed as a path.
+case (`A-base_line_hi/qhm/`, ...); a flat `-outdir` run is one file and is passed as a path.
 The two `-outdir` lines above name the hyphenated `A-base_line_hi`, which does not exist here:
-the local directory is `A_base_line_hi` (underscore), so a rerun as written creates a second
+the local directory is `A-base_line_hi` (underscore), so a rerun as written creates a second
 one and `FIG5` must then be pointed at whichever directory holds the archives.
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the
