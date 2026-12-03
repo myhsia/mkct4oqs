@@ -665,22 +665,19 @@
 
 \begin{frame}{The Kernels, and One Criterion}
   \vspread
+  \begin{block}{The mismatch of the thermal variance}
+    The ratio of the quantum to the classical variance, minus one:
+    \[
+      m(\beta\omega) = \frac{\beta\omega}2\coth\ab(\frac{\beta\omega}2) - 1,
+    \]
+    $m = 0.08$ at $\beta\omega = 1$ \quad $m = 1.07$ at $\beta\omega = 4$
+  \end{block}
   \begin{columns}[c]
     \begin{column}{.48\linewidth}
       \centering
       \includegraphics[width = \linewidth, page = 7]{compare@A-base_line.pdf}
-      \par\vskip2pt
-      \captionof{figure}{The four families against the mode order $n$: the
-        family-$(0,1)$ kernel diverges at $n = 0$ and is drawn from $n = 1$.}
     \end{column}
     \begin{column}{.48\linewidth}
-      \begin{block}{The mismatch of the thermal variance}
-        The ratio of the quantum to the classical variance, minus one:
-        \[
-          m(\beta\omega) = \frac{\beta\omega}2\coth\ab(\frac{\beta\omega}2) - 1,
-        \]
-        $m = 0.08$ at $\beta\omega = 1$ \quad $m = 1.07$ at $\beta\omega = 4$
-      \end{block}
       \begin{alertblock}{What it predicts, before any calculation}
         \begin{itemize}
           \item \textbf{Fast} bath: $m$ of order one, the classical
@@ -691,6 +688,7 @@
           classical one vanishes
         \end{itemize}
       \end{alertblock}
+      \captionof{figure}{The four families against the mode order.}
     \end{column}
   \end{columns}
   \vspread
@@ -854,39 +852,16 @@
 
 \begin{frame}{The Reference Scenario}
   \vspread
-  \begin{columns}
-  \begin{column}{.64\linewidth}
-    \centering
-    \includegraphics[width = \linewidth, page = 1]{target-bary@A-base_line.pdf}\par
-    \includegraphics[width = \linewidth, page = 2]{target-bary@A-base_line.pdf}
-  \end{column}
-  \begin{column}{.32\linewidth}
-    \captionof{figure}{All four cases with HEOM in black: populations (left),
-      auto- and cross-correlations (right, real and imaginary). Quantum keeps the
-      splitting, classical relaxes to the middle. $\epsilon = 2$, $\Delta = 1$,
-      $\lambda = 0.5$, $\omega_C = 4$, $\beta = 0.5$, $a' = 0.4$, $[10/13]$.}
-  \end{column}
-  \end{columns}
+  \centering
+  \includegraphics[width = .86\linewidth, page = 1]{target-pade@A-base_line.pdf}\par
+  \includegraphics[width = .86\linewidth, page = 3]{pade@A-base_line.pdf}
+  \vspread
+  \captionof{figure}{Left: the four cases with HEOM in black; $\epsilon = 2$,
+    $\Delta = 1$, $\lambda = 0.5$, $\omega_C = 4$, $\beta = 0.5$.
+    Right: the error of every admissible Pad\'e pair against HEOM, the best
+    starred and the selected pairs boxed -- the order is read off this scan.}
   \vspread
   \refline{\refHEOM}
-\end{frame}
-
-\begin{frame}{How the Pad\'e Order Is Chosen}
-  \vspread
-  \begin{columns}[c]
-    \begin{column}{.64\linewidth}
-      \centering
-      \includegraphics[width = \linewidth, page = 1]{pade@A-base_line.pdf}\par
-      \includegraphics[width = \linewidth, page = 2]{pade@A-base_line.pdf}
-    \end{column}
-    \begin{column}{.32\linewidth}
-      \captionof{figure}{Three scan-selected orders (left, real solid,
-        imaginary faded) and the error of every admissible $(m,n)$ pair against
-        HEOM (right; star = best, boxes = displayed). The order comes from the
-        scan.}
-    \end{column}
-  \end{columns}
-  \vspread
 \end{frame}
 
 \begin{frame}{The Unbiased System}

@@ -17,7 +17,7 @@ HEOM reference is overlaid when the data directory holds ``corrmat_heom.npz``.
 
 Usage:
     python FIG7@demo.py [-a A-base_line] [-b F-highT] [-method bary]
-                        [-out ./output/figures/demoT.pdf] [--bar]
+                        [-out ./output/figures/compare@AF.pdf] [--bar]
 """
 # %%
 # 1. Requirements
@@ -81,6 +81,12 @@ def _series(obs, names, labels):
 # page, not of a panel, so 0.10 here is twice the 0.10 that separates a
 # population from its correlation inside a half.
 SEAM = 0.10
+# vertical seam between two stacked pairs, as a fraction of a band
+# band seam, chosen so the gap between two stacked pairs is 1.5x the gap
+# between the Re and Im panels of one pair (see the fit in main)
+# band seam: the gap between two stacked pairs is 2x the gap between the Re
+# and Im panels of one pair (fitted from the panel rectangles in main)
+PAIRSEAM = 0.095
 
 # this page only: everything inherits ``font.size``, and the doubled
 # canvas carries 16 pt at its natural size
@@ -151,7 +157,9 @@ def _corr_panel(ax, lines, xlim, real, labelled: bool, letter = None):
     GridPlt._normalize(ax, GridPlt._group_ylim(lines))
     # only +-1: the family drops the zero label
     ax.set_yticks([v for v in ax.get_yticks() if not np.isclose(v, 0.0)])
-    ax.tick_params(pad = 1.5)
+    # only the y numbers hug the axis; the x labels keep matplotlib's default
+    # 3.5 pt so they sit on the same baseline as the population columns'
+    ax.tick_params(axis = "y", pad = 1.5)
     if labelled:
         ax.yaxis.tick_right()
         ax.tick_params(left = False, labelleft = False,
@@ -174,115 +182,147 @@ def _corr_panel(ax, lines, xlim, real, labelled: bool, letter = None):
     return badges
 
 
+# The scenario pairs the page compares, (first, second), named after the config
+# letters: compare@AF is A against F.  The two bath timescales (C, D) and the
+# two temperature limits (E, F) mirror the manuscript's paired robustness
+# figures.
+PAIRS = [
+    ("A-base_line", "F-highT"),
+    ("C-fast_bath", "D-slow_bath"),
+    ("E-lowT",      "F-highT"),
+]
+
+# The stacked pages: one band per pair, top to bottom, with a single legend
+# across the bands.  compare@EFCD is the temperature limits above the two bath
+# timescales.
+STACKS = [
+    [("E-lowT", "F-highT"), ("C-fast_bath", "D-slow_bath")],
+]
+
+
 # %%
 # 4. Main
-def main(a: str = "A-base_line", b: str = "F-highT",
-         method: str = "bary", out: str = "./output/figures/demoT.pdf",
+def main(pairs = None, method: str = "bary", out: str | None = None,
          bar: bool = False):
+    """One page per run: ``pairs`` is a list of (first, second) configs, one
+    pair per band of the page, stacked top to bottom."""
+    pairs = list(pairs or [("A-base_line", "F-highT")])
+    if out is None:
+        out = "./output/figures/compare@%s.pdf" % "".join(
+            a[0].upper() + b[0].upper() for a, b in pairs)
+
     names = list(_fig4.VARIANTS)
     labels = {n: (r"\ttfamily HEOM" if n == "heom" else r"\ttfamily " + n.upper())
               for n in names}
 
-    obs_a = _fig4._load(f"./output/data/{a}/", f"./output/data/{a}/", method, names)
-    obs_b = _fig4._load(f"./output/data/{b}/", f"./output/data/{b}/", method, names)
-    pop_a, corr_a = _series(obs_a, names, labels)
-    pop_b, corr_b = _series(obs_b, names, labels)
-    if not (pop_a and corr_a and pop_b and corr_b):
-        raise SystemExit("a data directory is missing a population or a "
-                         "correlation series")
+    # one series and one window per config of the page
+    series, windows = {}, {}
+    for a, b in pairs:
+        for cfg in (a, b):
+            obs = _fig4._load(f"./output/data/{cfg}/", f"./output/data/{cfg}/",
+                              method, names)
+            pop, corr = _series(obs, names, labels)
+            if not (pop and corr):
+                raise SystemExit("a data directory is missing a population or a "
+                                 "correlation series")
+            series[cfg], windows[cfg] = (pop, corr), parse_xlims_plot(load_config(cfg))
 
-    pop_wa, cor_wa = parse_xlims_plot(load_config(a))
-    pop_wb, cor_wb = parse_xlims_plot(load_config(b))
-
-    # Column widths keep each config's own population:correlation ratio (one
-    # time scale within a config) while each config takes half the page, so the
-    # two are mirrored rather than sized by their absolute spans (the high-T
-    # window is half as long and would otherwise be squeezed to half the width).
     span = lambda w: w[0][1] - w[0][0]
-    pa_s, ca_s = span(pop_wa), span(cor_wa)
-    pb_s, cb_s = span(pop_wb), span(cor_wb)
-    widths = [pa_s / (pa_s + ca_s), ca_s / (pa_s + ca_s),
-              pb_s / (pb_s + cb_s), cb_s / (pb_s + cb_s)]
-
-    # A doubled width: the panels carry twice as many points per unit time, and
-    # the figure is meant to be inserted at its natural size (~28 cm), not
-    # squeezed back into the text width — the fonts are absolute points, so at
-    # 14 cm they would halve.
-    fig = plt.figure(figsize = (2 * GridPlt.W, GridPlt.H_BODY))
-    # Nested grids: each scenario is a pair with the family's own geometry
-    # (``wspace = hspace = 0.1``), and the seam between the two scenarios is
-    # its own value, so the pair reads as one block and the scenario change as
-    # a break.  No phantom spacer axes: still four plotting columns.
+    # first pair fixes the column widths; every config here is 4:3, so the
+    # columns line up down the page
+    a0, b0 = pairs[0]
+    pa_s, ca_s = span(windows[a0][0]), span(windows[a0][1])
+    pb_s, cb_s = span(windows[b0][0]), span(windows[b0][1])
     wide = [pa_s / (pa_s + ca_s), ca_s / (pa_s + ca_s)]
-    outer = fig.add_gridspec(2, 2, wspace = SEAM, hspace = 0,
+    widths = wide + [pb_s / (pb_s + cb_s), cb_s / (pb_s + cb_s)]
+
+    n = len(pairs)
+    # a doubled width, one band per pair plus the seam between bands
+    fig = plt.figure(figsize = (2 * GridPlt.W,
+                                GridPlt.H_BODY * n * (1 + PAIRSEAM * (n - 1))))
+    # nested grids: each pair is a block with the family's geometry, the seam
+    # between the two scenarios its own value, and the band seam its own too
+    # a *fixed* bottom margin in points: the tick labels and the Time label need
+    # ~26 pt, so a fraction of the page would leave a hole under them on a tall
+    # stacked page
+    bottom = 36.0 / (fig.get_size_inches()[1] * 72)
+    outer = fig.add_gridspec(n, 2, wspace = SEAM, hspace = PAIRSEAM,
                              left = 0.04, right = 0.84,
-                             top = 0.96, bottom = 0.15)
-    left = outer[:, 0].subgridspec(2, 2, width_ratios = wide,
-                                   wspace = 0.1, hspace = 0.1)
-    right = outer[:, 1].subgridspec(2, 2, width_ratios = wide,
-                                    wspace = 0.1, hspace = 0.1)
-    ax = {
-        "apop": fig.add_subplot(left[:, 0]),
-        "are":  fig.add_subplot(left[0, 1]),
-        "aim":  fig.add_subplot(left[1, 1]),
-        "bpop": fig.add_subplot(right[:, 0]),
-        "bre":  fig.add_subplot(right[0, 1]),
-        "bim":  fig.add_subplot(right[1, 1]),
-    }
+                             top = 0.97, bottom = bottom)
+    ax = {}
+    for k, (a, b) in enumerate(pairs):
+        left = outer[k, 0].subgridspec(2, 2, width_ratios = wide,
+                                       wspace = 0.1, hspace = 0.1)
+        right = outer[k, 1].subgridspec(2, 2, width_ratios = wide,
+                                        wspace = 0.1, hspace = 0.1)
+        ax[(k, "apop")] = fig.add_subplot(left[:, 0])
+        ax[(k, "are")] = fig.add_subplot(left[0, 1])
+        ax[(k, "aim")] = fig.add_subplot(left[1, 1])
+        ax[(k, "bpop")] = fig.add_subplot(right[:, 0])
+        ax[(k, "bre")] = fig.add_subplot(right[0, 1])
+        ax[(k, "bim")] = fig.add_subplot(right[1, 1])
 
-    # populations, outside edges: the reference reads on the left, the
-    # high-temperature one on the right, so their ticks never meet the
-    # correlation columns
-    GridPlt._pop_panel(ax["apop"], pop_a, tuple(pop_wa[0]), _ticks(pop_wa))
-    GridPlt._pop_split_labels(ax["apop"], "left")
-    GridPlt._pop_panel(ax["bpop"], pop_b, tuple(pop_wb[0]), _ticks(pop_wb))
-    # shares the reference population's 0..1 scale: no numbers, no labels
-    ax["bpop"].tick_params(left = False, labelleft = False,
-                           right = False, labelright = False)
+    letters = "abcdefghijkl"
+    badges, tops = [], []
+    for k, (a, b) in enumerate(pairs):
+        (pop_a, corr_a), (pop_b, corr_b) = series[a], series[b]
+        pop_wa, cor_wa = windows[a]
+        pop_wb, cor_wb = windows[b]
+        L = letters[4 * k: 4 * k + 4]
 
-    # autocorrelations, Re above Im, tags and ticks on the outside edge
-    # the reference column is bare; the high-T column carries both scales
-    badges = [
-        _corr_panel(ax["are"], corr_a, cor_wa, True,  labelled = False,
-                    letter = r"$\mathtt{(b_1)}$"),
-        _corr_panel(ax["aim"], corr_a, cor_wa, False, labelled = False,
-                    letter = r"$\mathtt{(b_2)}$"),
-        _corr_panel(ax["bre"], corr_b, cor_wb, True,  labelled = True,
-                    letter = r"$\mathtt{(d_1)}$"),
-        _corr_panel(ax["bim"], corr_b, cor_wb, False, labelled = True,
-                    letter = r"$\mathtt{(d_2)}$"),
-    ]
-    for key, text in (("apop", r"$\mathtt{(a)}$"), ("bpop", r"$\mathtt{(c)}$")):
-        _LETTERS.append((_letter(ax[key], text), ax[key]))
-    GridPlt._align_corner_badges(fig, [b for pair in badges[:4] for b in pair])
+        GridPlt._pop_panel(ax[(k, "apop")], pop_a, tuple(pop_wa[0]),
+                           _ticks(pop_wa))
+        GridPlt._pop_split_labels(ax[(k, "apop")], "left")
+        GridPlt._pop_panel(ax[(k, "bpop")], pop_b, tuple(pop_wb[0]),
+                           _ticks(pop_wb))
+        ax[(k, "bpop")].tick_params(left = False, labelleft = False,
+                                    right = False, labelright = False)
+
+        badges += _corr_panel(ax[(k, "are")], corr_a, cor_wa, True, labelled = False,
+                              letter = r"$\mathtt{(%s_1)}$" % L[1])
+        badges += _corr_panel(ax[(k, "aim")], corr_a, cor_wa, False, labelled = False,
+                              letter = r"$\mathtt{(%s_2)}$" % L[1])
+        badges += _corr_panel(ax[(k, "bre")], corr_b, cor_wb, True, labelled = True,
+                              letter = r"$\mathtt{(%s_1)}$" % L[3])
+        badges += _corr_panel(ax[(k, "bim")], corr_b, cor_wb, False, labelled = True,
+                              letter = r"$\mathtt{(%s_2)}$" % L[3])
+        for key, text in (((k, "apop"), r"$\mathtt{(%s)}$" % L[0]),
+                          ((k, "bpop"), r"$\mathtt{(%s)}$" % L[2])):
+            _LETTERS.append((_letter(ax[key], text), ax[key]))
+        for key in ((k, "are"), (k, "bre")):
+            ax[key].xaxis.set_tick_params(labelbottom = False, bottom = False)
+        tops.append((ax[(k, "apop")], ax[(k, "bpop")]))
+
+    GridPlt._align_corner_badges(fig, badges)
     _align_letters(fig, _LETTERS)
 
-    # the top row carries no x tick labels (house rule for a two-row grid)
-    for key in ("are", "bre"):
-        ax[key].xaxis.set_tick_params(labelbottom = False, bottom = False)
+    # "Time" hangs under the bottom row's tick labels: the family's 10.3 pt
+    # baseline offset from the tick box, computed so a tall stacked page does not
+    # leave it at the page edge
+    fig.canvas.draw()
+    _r = fig.canvas.get_renderer()
+    low = min(a.get_position().y0 for a in ax.values())
+    tick_boxes = [t.get_window_extent(_r) for a in ax.values()
+                  for t in a.get_xticklabels() if t.get_text()]
+    low_px = min(low * fig.get_size_inches()[1] * fig.dpi,
+                 min(b.y0 for b in tick_boxes))
+    _h = fig.get_size_inches()[1] * fig.dpi
+    fig.text((0.04 + 0.84) / 2, low_px / _h - 10.3 / _h,
+             "Time", ha = "center", va = "baseline")
 
-
-
-    # centred over the plotting area
-    fig.supxlabel("Time", x = (0.04 + 0.84) / 2, y = 0, va = "bottom")
-
-
-    # one entry per case, in the VARIANTS order, in the space the wider canvas
-    # leaves on the right
+    # one legend for the whole stack, fitted to the band the panels span
     handles, names_leg = [], []
-    for h, lab in zip(*ax["apop"].get_legend_handles_labels()):
+    for h, lab in zip(*ax[(0, "apop")].get_legend_handles_labels()):
         if lab and lab not in names_leg:
             handles.append(h)
             names_leg.append(lab)
-    # the legend axes sit on the population panel band, and the entry spacing is
-    # fitted so the frame's top and bottom land on that band's edges (the frame
-    # grows by 4 * font.size per unit of labelspacing)
-    leg_ax = fig.add_axes([0.8878, 0.15, 0.10, 0.81])
+    lo = min(a.get_position().y0 for a in ax.values())
+    hi = max(a.get_position().y1 for a in ax.values())
+    leg_ax = fig.add_axes([0.8878, lo, 0.10, hi - lo])
     leg_ax.axis("off")
-    pop_box = ax["apop"].get_position()
-    target = pop_box.height * fig.get_size_inches()[1] * 72
+    target = (hi - lo) * fig.get_size_inches()[1] * 72
     spacing = 2.2
-    for _ in range(3):
+    for _ in range(4):
         leg_ax.legend(handles, names_leg, loc = "center",
                       ncol = 1, handlelength = 2.6, labelspacing = spacing,
                       borderaxespad = 0.0)
@@ -292,28 +332,57 @@ def main(a: str = "A-base_line", b: str = "F-highT",
         if abs(h_pt - target) < 0.1:
             break
         spacing += (target - h_pt) / ((len(handles) - 1) * plt.rcParams["font.size"])
-    print("legend frame %.2f pt vs population frame %.2f pt" % (h_pt, target))
+    print("legend frame %.2f pt vs panel band %.2f pt" % (h_pt, target))
 
     ensure_dir(os.path.dirname(out))
     with PdfPages(out) as pdf:
         if bar:
-            handles, labs = ax["apop"].get_legend_handles_labels()
-            x0, x1 = GridPlt._legend_xy([ax["apop"], ax["bpop"]])
-            GridPlt._legend_bar(handles, labs, x0, x1, pdf)
+            hs, labs = ax[(0, "apop")].get_legend_handles_labels()
+            x0, x1 = GridPlt._legend_xy([ax[(0, "apop")], ax[(0, "bpop")]])
+            GridPlt._legend_bar(hs, labs, x0, x1, pdf)
         pdf.savefig(fig)
     plt.close(fig)
-    print(f"wrote {out}: 2x4 demo panel, widths {widths}")
+    print("wrote %s: %d pair(s), widths %s" % (out, n, widths))
 
 
 # %%
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description = __doc__)
-    p.add_argument("-a", default = "A-base_line")
-    p.add_argument("-b", default = "F-highT")
+    p.add_argument("-pair", default = None,
+                   help = "one pair by its letters, e.g. AF (default: every "
+                          "pair of PAIRS)")
+    p.add_argument("-stack", default = None,
+                   help = "a stacked page by its letters, e.g. EFCD (default: "
+                          "every entry of STACKS)")
     p.add_argument("-method", default = "bary")
-    p.add_argument("-out", default = "./output/figures/demoT.pdf")
+    p.add_argument("-out", default = None,
+                   help = "only with -pair or -stack: override the file name")
     p.add_argument("--bar", action = "store_true",
                    help = "emit the 16:1 legend bar as the first page")
     args = p.parse_args()
-    main(a = args.a, b = args.b, method = args.method,
-         out = args.out, bar = args.bar)
+
+    def by_letters(pairs, want):
+        w = want.upper()
+        found = [[pr] for pr in pairs
+                 if (pr[0][0] + pr[1][0]).upper() == w]
+        if not found:
+            raise SystemExit("no pair %r in PAIRS (%s)" % (
+                want, ", ".join(a[0] + b[0] for a, b in pairs)))
+        return found[0]
+
+    runs = []
+    if args.stack:
+        w = args.stack.upper()
+        runs = [[pr for pr in grp if (pr[0][0] + pr[1][0]).upper() in
+                 (w[0:2], w[2:4])] for grp in STACKS]
+        runs = [r for r in runs if len(r) == 2]
+        if not runs:
+            raise SystemExit("no stack %r in STACKS" % args.stack)
+    elif args.pair:
+        runs = [by_letters(PAIRS, args.pair)]
+    else:
+        runs = [[pr] for pr in PAIRS] + [list(grp) for grp in STACKS]
+
+    for pairs in runs:
+        main(pairs = pairs, method = args.method,
+             out = args.out if len(runs) == 1 else None, bar = args.bar)
