@@ -32,6 +32,7 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 
 from corrmat_page import convergence
 from fsutils import ensure_dir, load_config, load_group, parse_xlims_plot
+from pdfpage import append_page, attach_right
 from pltools import GridPlt
 
 PREFIX = "A-base_line"
@@ -98,15 +99,22 @@ def load_depths(prefix, depths):
 
 
 def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
-    """Two pages: the legend bar, then the grid beside the error curve."""
+    """Three pages: the key bar, the grid beside the error curve, and a wide page
+    pairing ``target-bary@<prefix>.pdf``'s second page with that same error panel.
+
+    The error panel is *not* a matrix here, so page 3 carries the ladder; the
+    layout is otherwise identical to ``FIG2``'s.
+    """
     d = "./output/data/" + prefix + "/"
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0][CASE]
     series = [(curves[depth][0], curves[depth][1], color, "-", depth_label(depth))
               for depth, color in zip([p[0] for p in picked], COLORS)]
     series.reverse()                      # deepest first, so it is drawn last
     colors = {p[0]: c for p, c in zip(picked, COLORS)}
+    held = {}
 
     def right(ax, cax):
+        held["panel"], held["cax"] = ax, cax
         # The shallow end of the ladder spans many decades (the first depth is a
         # truncated hierarchy), and an unclipped axis would flatten the region the
         # figure is about.  Clip to two decades above the best measured error and
@@ -139,14 +147,37 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
 
     fig, handles, labels = convergence(
         CASE, series, tf, right, ref = (t_ref, c_ref),
-        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True,
-        xticks = xy_ticks)
+        ref_label = HEOM_LABEL, fade_imag = True, xticks = xy_ticks)
     ensure_dir("./output/figures")
-    with PdfPages(path) as pdf:
+    panel, cax = held["panel"], held["cax"]
+    grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
+    head, part, alone = ("./output/figures/.bary-head.pdf",
+                         "./output/figures/.bary-panel.pdf",
+                         "./output/figures/.bary-alone.pdf")
+    with PdfPages(head) as pdf:
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
-        pdf.savefig(fig)
+        pdf.savefig(fig)                                  # page 2: both panels
+    for ax in grid_axes:
+        ax.set_visible(False)
+    for t in fig.texts:                                   # "Time", any tag
+        t.set_visible(False)
+    with PdfPages(part) as pdf:                           # page 3's right half
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0)
+    with PdfPages(alone) as pdf:                          # page 4: the deck's
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0.10)
     plt.close(fig)
+    src = "target-bary@" + prefix + ".pdf"
+    for d in ("./output/figures", "../context/figures"):
+        cand = os.path.join(d, src)
+        if os.path.exists(cand):
+            src = cand
+            break
+    wide = attach_right(src, 1, part, 0.15, path, head)
+    append_page(path, alone)
+    for f in (head, part, alone):
+        os.remove(f)
+    print(f"page 3: {src} + panel, {wide / 72:.3f} in wide; page 4: panel alone")
     print("wrote " + path)
 
 

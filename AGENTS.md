@@ -212,20 +212,23 @@ scripts in `./source`:
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
   range), solves the QHM GQME at those orders **in memory** and writes
   `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
-  auto-/cross-correlation Re/Im grid, page 3 the square reference-scenario error
-  matrix with its colour bar (best pair starred, selected orders boxed); the two
-  panels keep the size they have on the combined page, each cropped tight with an
-  equal 0.10 in margin so either can be inserted alone, and the page carries no
-  case tag.  All overlay the HEOM
+  auto-/cross-correlation Re/Im grid beside the square reference-scenario error
+  matrix with its colour bar (best pair starred, selected orders boxed), page 3 a
+  **wide** page pairing `target-pade@<prefix>.pdf`'s second page (copied, never
+  redrawn, width unchanged) with that same matrix scaled to the page's ink top and
+  bottom, and page 4 the matrix alone, which the deck's narrow column uses.  The
+  page carries no case tag, and all panels overlay the HEOM
   reference.  The grid's x window and ticks are the correlation/coherence group of
   `xlims_plot` (the dynamics window), while the solve still runs to `xlims_calc`; a cut config
   keeps the full computed width.  The solved curves are not archived: every curve a figure or a comparison draws is
   rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
   be a second source of truth that nothing reads.
 - `FIG6@bary_conv.py` — **the barycentric convergence page**: `output/figures/bary@<prefix>.pdf`,
-  page 1 the 16:1 legend bar and page 2 the 16:9 body, the 4x4 basis-correlation grid of the
+  page 1 the 16:1 legend bar, page 2 the 16:9 body, the 4x4 basis-correlation grid of the
   quantum-harmonic case at three moment depths (left, the HEOM matrix dashed underneath) beside the
-  error against the moments consumed (right, log axis).  It is the barycentric counterpart of
+  error against the moments consumed (right, log axis), page 3 the same wide `target-bary@…` +
+  error-panel pairing as `FIG2` (with the ladder in place of the matrix), page 4 the ladder alone.
+  It is the barycentric counterpart of
   `FIG2`, and the same `library/corrmat_page.py::convergence` layout draws both, so the two pages
   cannot drift apart.  Reads `output/bary_scan.json` for the ladder and the selected depths and
   `corrmat_bary_orders.npz` for the curves; repeats no solve.  The error axis is clipped to a decade
@@ -409,6 +412,11 @@ Library in `./source/library`:
   flat slot.  `page` and `convergence` draw **no case tag** when `tag = None`, which is how `FIG2`
   emits its two panels.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
   render was verified pixel-identical across all four pages after the panel split.
+- `pdfpage.py` — PDF composition for the wide figure pages: `attach_right(base, page, panel, gap,
+  out, front)` copies a page at its own width, scales a tight-cropped panel to that page's **ink**
+  top and bottom (measured by rendering at 300 dpi and thresholding, with a warning-and-page-box
+  fallback when no rasteriser exists), and writes the wider sheet; `append_page` adds a single-page
+  PDF to an existing one.  Needs `pypdf` (plotting-only; no frozen entrypoint imports it).
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
   operator tables `A`/`Brho0` of the reported observables, with `observables(C)` contracting a

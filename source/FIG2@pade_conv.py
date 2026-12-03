@@ -33,6 +33,7 @@ from corrmat_page import convergence
 from fsutils import (ensure_dir, load_config, load_group, load_moments,
                      moments_filename)
 from mkct_pade.mkct_solver import MKCT_solver
+from pdfpage import append_page, attach_right
 from pltools import GridPlt, parse_xlims, parse_xlims_plot
 
 PREFIX = "A-base_line"
@@ -49,6 +50,20 @@ HEOM_LABEL = r"\ttfamily HEOM"
 
 def order_label(m, n):
     return rf"\ttfamily $[{m}/{n}]$"
+
+
+def target_page(prefix, group = "pade"):
+    """The reference-scenario page to pair with the error panel.
+
+    The figure directory is preferred; the manuscript's copy is the fallback,
+    and it is the page Fig.~2 itself includes, so the two figures agree.
+    """
+    name = "target-" + group + "@" + prefix + ".pdf"
+    for d in ("./output/figures", "../context/figures"):
+        path = os.path.join(d, name)
+        if os.path.exists(path):
+            return path
+    raise FileNotFoundError(name)
 
 
 def panel_xmax(rows):
@@ -106,13 +121,13 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
 
 
 def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
-    """Three pages: the key bar, the error matrix alone, then the grid alone.
+    """Three pages: the key bar, the grid beside the error matrix, and a wide
+    page pairing the reference scenario with that same error matrix.
 
-    The panels keep the geometry of the combined page, and each is emitted on
-    its own with a tight crop and an equal ``PAD`` on all four sides, so it can
-    be inserted by itself with symmetric margins.
+    The third page copies ``target-<group>@<prefix>.pdf``'s second page (never
+    redraws it), keeps its width, and attaches the matrix at the right, scaled to
+    the copied page's ink top and bottom.
     """
-    PAD = 0.10
     d = "./output/data/" + prefix + "/"
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0][CASE]
     drawn = [(t, C, color, "-", label)
@@ -164,22 +179,28 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
     ensure_dir("./output/figures")
     panel, cax = held["panel"], held["cax"]
     grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
-    time_lbl = [t for t in fig.texts if t.get_text() == "Time"]
-    with PdfPages(pdf_path) as pdf:
+    head, part, alone = ("./output/figures/.pade-head.pdf",
+                         "./output/figures/.pade-panel.pdf",
+                         "./output/figures/.pade-alone.pdf")
+    with PdfPages(head) as pdf:
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
-        # Page 2: the 4x4 grid (its own "Time" label), page 3: the matrix.
-        for ax in (panel, cax):
-            ax.set_visible(False)
-        pdf.savefig(fig, bbox_inches = "tight", pad_inches = PAD)
-        for ax in (panel, cax):
-            ax.set_visible(True)
-        for ax in grid_axes:
-            ax.set_visible(False)
-        for t in time_lbl:
-            t.set_visible(False)
-        pdf.savefig(fig, bbox_inches = "tight", pad_inches = PAD)
+        pdf.savefig(fig)                                  # page 2: both panels
+    for ax in grid_axes:
+        ax.set_visible(False)
+    for t in fig.texts:                                   # "Time", any tag
+        t.set_visible(False)
+    with PdfPages(part) as pdf:                           # page 3's right half
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0)
+    with PdfPages(alone) as pdf:                          # page 4: the deck's
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0.10)
     plt.close(fig)
+    src = target_page(prefix)
+    wide = attach_right(src, 1, part, 0.15, pdf_path, head)
+    append_page(pdf_path, alone)
+    for f in (head, part, alone):
+        os.remove(f)
+    print(f"page 3: {src} + panel, {wide / 72:.3f} in wide; page 4: panel alone")
     print("wrote " + pdf_path)
 
 
