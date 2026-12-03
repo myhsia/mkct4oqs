@@ -119,7 +119,7 @@
   \begin{alertblock}{What people use, and where it stops}
     \begin{itemize}
       \item HEOM: the depth grows with coupling and with $1/T$
-      \item TDMRG: the bond dimension grows with entanglement
+      \item TD-DMRG: the bond dimension grows with entanglement
       \item Classical trajectories: no nuclear quantum effect
     \end{itemize}
   \end{alertblock}
@@ -135,48 +135,27 @@
   \vspread
   \begin{block}{An extension, not the method}
     \begin{itemize}
-      \item MKCT, its moments and its tensorial form: prior work
+      \item Scalar MKCT, universal moments, tensorial MKCT: the method exists
       \item What changes here: the bath
     \end{itemize}
   \end{block}
   \vspread
   \begin{alertblock}{Two new baths}
     \begin{itemize}
-      \item Classical bath, quantum system $\Rightarrow$ a solvent at room
-      temperature
-      \item Quartic-anharmonic bath $\Rightarrow$ a cage that is not harmonic
+      \item Classical bath, quantum system --- a solvent at room temperature
+      \item Quartic-anharmonic bath --- a cage that is not harmonic
     \end{itemize}
   \end{alertblock}
   \vspread
-  \begin{exampleblock}{Then the comparison}
-    The four cases against $\lambda$, $\beta$, $\omega_C$ and the coupling form,
-    decided by one number $m(\beta\omega)$
+  \begin{exampleblock}{Why it is not free, and what answers it}
+    \begin{itemize}
+      \item The quartic residual does not close the hierarchy
+      \item A classical bath carries no zero-point variance
+      \item One algebra for four baths, and the criterion $m(\beta\omega)$
+    \end{itemize}
   \end{exampleblock}
   \vspread
   \refline{\refMKCT\\\refMoments\\\refGQME}
-\end{frame}
-
-\begin{frame}{The Problem, Stated}
-  \vspread
-  \begin{block}{Two things this work does}
-    \begin{itemize}
-      \item Computes the kernel for a bath that is \textbf{classical}, or
-      \textbf{anharmonic}
-      \item Says when that bath is legitimate
-    \end{itemize}
-  \end{block}
-  \vspread
-  \begin{alertblock}{Why it is not free}
-    \begin{itemize}
-      \item A quartic residual does not close the hierarchy
-      \item A classical bath has no commutator, and no zero-point variance
-    \end{itemize}
-  \end{alertblock}
-  \vspread
-  \begin{exampleblock}{What answers it}
-    One algebra for four baths, and the criterion $m(\beta\omega)$
-  \end{exampleblock}
-  \vspread
 \end{frame}
 
 \section{FROM THE MODEL TO THE KERNEL}
@@ -574,28 +553,32 @@
   \begin{tabular}{lcccl}
     \toprule
     Case & $\iu\mathcal L_\text{bath}$
-         & $\theta$
+         & $\theta$ terms
          & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
          & Variance $\expval*{\hat q_j^2}$ \\
     \midrule
     \makebox[10em][l]{Quantum Harmonic}\ttfamily     (QHM)
-  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
+  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & all
   & $-\hat Q_{n+1}$
   & $\frac12\coth(\beta\omega_j/2)$ \\
     \makebox[10em][l]{Quantum Anharmonic}\ttfamily   (QAH)
-  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed
+  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & part
   & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
   & $\frac12\coth(\beta\omega_j/2)$ \\
     \makebox[10em][l]{Classical Harmonic}\ttfamily   (CHM)
-  & $\{\mathord\cdot,H_\text{bath}\}$ & no
+  & $\{\mathord\cdot,H_\text{bath}\}$ & none
   & $-Q_{n+1}$
   & $(\beta\omega_j)^{-1}$ \\
     \makebox[10em][l]{Classical Anharmonic}\ttfamily (CAH)
-  & $\{\mathord\cdot,H_\text{bath}\}$ & no
+  & $\{\mathord\cdot,H_\text{bath}\}$ & none
   & $-Q_{n+1} - \frac{3a^2}\beta Q_n$
   & $(\beta\omega_j)^{-1}$ \\
     \bottomrule
   \end{tabular}
+  \par\vskip3pt
+  {\footnotesize $\theta$: the ordering terms of
+   $\ab[\hat Q_m,\hat P_n] = \iu\theta_{m+n}$; QAH is \emph{part} because its
+   residual carries the thermal weight $\hat R_m$ instead.}
   \end{center}
   \vspread
   \begin{alertblock}{The claim}
@@ -828,12 +811,12 @@
 \begin{frame}{The Two Evaluations}
   \vspread
   \begin{center}
-  \begin{minipage}[t]{.48\linewidth}
+  \begin{minipage}[t]{.5\linewidth}
     \centering
     \includegraphics[width = \linewidth, page = 1]{cpu@A-base_line.pdf}\\
     \includegraphics[width = \linewidth, page = 2]{cpu@A-base_line.pdf}
   \end{minipage}\hfill
-  \begin{minipage}[t]{.48\linewidth}
+  \begin{minipage}[t]{.5\linewidth}
     \centering
     \includegraphics[width = \linewidth, page = 1]{stability@A-base_line.pdf}\\
     \includegraphics[width = \linewidth, page = 2]{stability@A-base_line.pdf}
@@ -852,8 +835,7 @@
 \begin{frame}{The Reference Scenario}
   \vspread
   \centering
-  \includegraphics[width = .82\linewidth, page = 1]{target-pade@A-base_line.pdf}\\
-  \includegraphics[width = .82\linewidth, page = 3]{pade@A-base_line.pdf}
+  \includegraphics[width = \linewidth, page = 3]{pade@A-base_line.pdf}
   \vspread
   \captionof{figure}{Left: populations and correlations of the four cases;
     HEOM in black is the reference for the quantum bath. $\epsilon = 2$,
@@ -928,12 +910,12 @@
 \begin{frame}{Linear--Quadratic Coupling}
   \vspread
   \begin{center}
-    \begin{minipage}[t]{.48\linewidth}
+    \begin{minipage}[t]{.5\linewidth}
       \centering
       \includegraphics[width = \linewidth, page = 1]{target-bary@G-linear_quad.pdf}\\
       \includegraphics[width = \linewidth, page = 2]{target-bary@G-linear_quad.pdf}
     \end{minipage}\hfill
-    \begin{minipage}[t]{.48\linewidth}
+    \begin{minipage}[t]{.5\linewidth}
       \centering
       \includegraphics[width = \linewidth, page = 1]{target-bary@G-linear_quad.pdf}\\
       \includegraphics[width = \linewidth, page = 3]{target-bary@G-linear_quad.pdf}
