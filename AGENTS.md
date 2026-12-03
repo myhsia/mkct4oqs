@@ -217,7 +217,9 @@ scripts in `./source`:
   panels keep the size they have on the combined page, each cropped tight with an
   equal 0.10 in margin so either can be inserted alone, and the page carries no
   case tag.  All overlay the HEOM
-  reference.  The solved curves are not archived: every curve a figure or a comparison draws is
+  reference.  The grid's x window and ticks are the correlation/coherence group of
+  `xlims_plot` (the dynamics window), while the solve still runs to `xlims_calc`; a cut config
+  keeps the full computed width.  The solved curves are not archived: every curve a figure or a comparison draws is
   rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
   be a second source of truth that nothing reads.
 - `FIG6@bary_conv.py` — **the barycentric convergence page**: `output/figures/bary@<prefix>.pdf`,

@@ -33,7 +33,7 @@ from corrmat_page import convergence
 from fsutils import (ensure_dir, load_config, load_group, load_moments,
                      moments_filename)
 from mkct_pade.mkct_solver import MKCT_solver
-from pltools import GridPlt, parse_xlims
+from pltools import GridPlt, parse_xlims, parse_xlims_plot
 
 PREFIX = "A-base_line"
 CASE = "qhm"
@@ -105,7 +105,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
     return xlims, series
 
 
-def plot(prefix, xlims, series, picks, rows, pdf_path):
+def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
     """Three pages: the key bar, the error matrix alone, then the grid alone.
 
     The panels keep the geometry of the combined page, and each is emitted on
@@ -158,7 +158,7 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         cb.ax.tick_params(labelsize = 11)
 
     fig, handles, labels = convergence(
-        CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref),
+        CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref), xticks = xy_ticks,
         ref_label = HEOM_LABEL, fade_imag = True,
         panel_aspect = panel_aspect)
     ensure_dir("./output/figures")
@@ -190,9 +190,18 @@ def main(prefix = PREFIX, case = CASE, method = "block_sp", picks = None):
     errors = {(r["m"], r["n"]): r["E"] for r in rows}
     selected = ([(m, n, errors[(m, n)]) for m, n in picks] if picks
                 else select_orders(rows))
-    xlims, series = compute(prefix, case, selected, method)
-    plot(prefix, xlims, series, selected, rows,
-         "./output/figures/pade@" + prefix + ".pdf")
+    xcal, series = compute(prefix, case, selected, method)
+    # The axis is the correlation/coherence window (``xlims_plot``'s second
+    # group) with its tick spacing, so the page stops where the dynamics pages
+    # stop; the solve above still ran to ``xlims_calc``.  A cut config keeps the
+    # full computed width, like every other page of that family.
+    _, cor = parse_xlims_plot(load_config(prefix))
+    if len(cor) == 2:
+        plot_xlims, xy_ticks = cor, GridPlt._xticks(cor)
+    else:
+        plot_xlims, xy_ticks = [[0.0, xcal[0][1]], 4], None
+    plot(prefix, plot_xlims, series, selected, rows,
+         "./output/figures/pade@" + prefix + ".pdf", xy_ticks)
 
 
 if __name__ == "__main__":
