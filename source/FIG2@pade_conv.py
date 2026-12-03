@@ -168,17 +168,16 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     with PdfPages(pdf_path) as pdf:
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
+        # Page 2: the 4x4 grid (its own "Time" label), page 3: the matrix.
+        for ax in (panel, cax):
+            ax.set_visible(False)
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = PAD)
+        for ax in (panel, cax):
+            ax.set_visible(True)
         for ax in grid_axes:
             ax.set_visible(False)
         for t in time_lbl:
             t.set_visible(False)
-        pdf.savefig(fig, bbox_inches = "tight", pad_inches = PAD)
-        for ax in grid_axes:
-            ax.set_visible(True)
-        for t in time_lbl:
-            t.set_visible(True)
-        for ax in (panel, cax):
-            ax.set_visible(False)
         pdf.savefig(fig, bbox_inches = "tight", pad_inches = PAD)
     plt.close(fig)
     print("wrote " + pdf_path)

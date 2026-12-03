@@ -208,11 +208,12 @@ scripts in `./source`:
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
   range), solves the QHM GQME at those orders **in memory** and writes
-  `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the square
-  reference-scenario error matrix with its colour bar (best pair starred, selected orders boxed),
-  page 3 the auto-/cross-correlation Re/Im grid; the two panels keep the size they have on the
-  combined page, each cropped tight with an equal 0.10 in margin so either can be inserted alone,
-  and the page carries no case tag.  All overlay the HEOM
+  `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
+  auto-/cross-correlation Re/Im grid, page 3 the square reference-scenario error
+  matrix with its colour bar (best pair starred, selected orders boxed); the two
+  panels keep the size they have on the combined page, each cropped tight with an
+  equal 0.10 in margin so either can be inserted alone, and the page carries no
+  case tag.  All overlay the HEOM
   reference.  The solved curves are not archived: every curve a figure or a comparison draws is
   rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
   be a second source of truth that nothing reads.
