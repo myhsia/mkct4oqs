@@ -274,7 +274,7 @@ time step.
    `Re lambda > 0`. The Cayley map sends those to `|(lambda + gamma)/(lambda - gamma)| > 1`,
    so the moment sequence grows geometrically and the reconstruction diverges.
 
-**Measured** (`A-base_line`, depth 16, `gamma = 1`, `output/data/A_base_line/cayley_meta.json`
+**Measured** (`A-base_line`, depth 16, `gamma = 1`, `output/data/A-base_line/cayley_meta.json`
 and `output/cayley_report.md`; residuals are the shifted-solve residuals):
 
 | case | residual | `max abs mu` (operator basis) | growth `max abs(w)` | Laguerre error vs HEOM |
@@ -511,7 +511,7 @@ mode, which is the single change the manuscript's instability paragraph
 (`eqn:instability`) suggests.
 
 **Measured failure.** It cannot stabilise the chain. Diagonalising the block
-companion of `dK_n/dt = K_{n+1} - Omega_n K_1` on the archived `A_base_line` moments
+companion of `dK_n/dt = K_{n+1} - Omega_n K_1` on the archived `A-base_line` moments
 (matrix: `4N = 100`; scalar: `N = 25`), for `kappa = 0, 0.5, 1, 2, 5, 10, 20, 50,
 200`:
 
@@ -552,7 +552,7 @@ truncated generator's spectrum (`+/-31.2`) rather than by the weight (`+/-7.3`),
 i.e. a ratio of 4.3. This entry re-measures the gateway that decides its cost on
 the **production** data, before any engine is written.
 
-**Measured (`A_base_line`, `qhm`, block-sparse Liouvillian rebuilt exactly as
+**Measured (`A-base_line`, `qhm`, block-sparse Liouvillian rebuilt exactly as
 `moments.py` builds it: `K_max = 25`, CSR `37184 x 37184`, `nnz = 1 404 160`).**
 
 - the operator's spectral radius, ARPACK `LM`: **`sigma_all = 30.673`**
@@ -567,7 +567,7 @@ the **production** data, before any engine is written.
 
 **The cost, from the resolution formula.** KPM's Jackson-damped resolution in the
 scaled variable is `pi/N`, i.e. `sigma pi/N` in the physical one. Reproducing the
-`A_base_line` window `T = 32` needs `delta_omega <~ 1/T`, hence
+`A-base_line` window `T = 32` needs `delta_omega <~ 1/T`, hence
 `N >= pi * sigma_all * T = 3084` Chebyshev moments, against a budget of 25.
 
 **The second wall, which is the fatal one.** `Omega_n` is exact only while
@@ -605,7 +605,7 @@ squares to **all** 24 transitions and predicting the next moment gives `1.1e-3`
 one-step-ahead interpolation on a smooth sequence, and it says nothing about the
 relation. Fitting on the early part and predicting the rest is the honest test.
 
-**Measured (`A_base_line`, matrix channel, `Omega_1..Omega_25`).** With `R` fitted on
+**Measured (`A-base_line`, matrix channel, `Omega_1..Omega_25`).** With `R` fitted on
 the first `nfit` transitions and used to predict the rest:
 
 | `nfit` | spectrum of `R` | extrapolated rel. error, `Omega_{nfit+2}..Omega_25` |
@@ -650,7 +650,7 @@ binomial transform, which is ill conditioned by construction (`cond 1e19`).
 
 **What was established first, and is worth keeping.** The functional was rebuilt from
 scratch and validated against the archive before anything was solved: the scalar
-projection of `A_base_line`/`qhm` (`A = Pauli x`, `sigma_0 = |0><0|`, state started
+projection of `A-base_line`/`qhm` (`A = Pauli x`, `sigma_0 = |0><0|`, state started
 from `vec(A)`, covector from `A sigma_0`) reproduces the stored
 `Omega_1..Omega_25` to **`4.2e-9`** (median `2.7e-15`).  Two traps cost that
 validation: the initial state is `vec(A)`, **not** `vec(A sigma_0)`; and
@@ -701,7 +701,7 @@ exactly where the answer is decided.
 
 **What it was.** The proposal of 2026-12-01: the block-sparse engine reaches high order,
 so generate more moments on the cluster and retry the reconstructions of sections 15-18.
-Measured on `A_base_line`/`qhm` at `N = 25` (production), 36 and 46 (regenerated under
+Measured on `A-base_line`/`qhm` at `N = 25` (production), 36 and 46 (regenerated under
 the current convention; the N=46 archive reproduces the production 25 moments to
 `3.7e-9` relative, median `1.2e-13`, so it is the same model at a larger basis).
 
@@ -751,7 +751,7 @@ number.
 
 **How to regenerate.** `highn_test.py` (bary sweep + closure + gauss through the unchanged
 march) on any `moments.block_sp.mat.npz`; the archives are
-`output/data/A_base_line_n36/` and `..._n46/` (gitignored). The cluster scripts were
+`output/data/A-base_line_n36/` and `..._n46/` (gitignored). The cluster scripts were
 `moments -prefix A-base_line -case qhm -nmax {36,46} -outdir ... -nproc 1 -njobs 64`
 on the frozen bundle, from `/tmp`.
 
@@ -764,7 +764,7 @@ shifts of the generator, `nu_n(a) = phi (L - a)^n x0`, combined into one approxi
 appeal is that they are **free** -- `(L - a)^n x0` is a linear recombination of the same
 Krylov vectors, so no new basis and no cluster time.
 
-**Measured (scalar and 4x4 matrix channels agree; `N = 25`, `A_base_line`/`qhm`).**  A
+**Measured (scalar and 4x4 matrix channels agree; `N = 25`, `A-base_line`/`qhm`).**  A
 *single* shift changes nothing: every single-shift Hankel has the same numerical rank as
 `a = 0` (5) and a comparable condition -- exactly the lemma of section 7, shift buys
 conditioning and never accuracy.  *Combining* shifts does help the description:
