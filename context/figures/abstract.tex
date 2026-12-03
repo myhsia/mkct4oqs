@@ -294,17 +294,19 @@
 % ==============================================================================
 % the panel boxes: equal height, shared top
 % ==============================================================================
+\coordinate (systop)  at ([yshift = \pad] sysbody.north);
+\coordinate (bathtop) at ([yshift = \pad] bathbody.north);
 \coordinate (panelbase) at (bathbody.south -| sysbody.west);
 
 \begin{scope}[on background layer]
   \node[panel,
         draw      = sys,
         top color = syslight,
-        fit       = (sysbody) (panelbase)] (sys) {};
+        fit       = (sysbody) (systop) (panelbase)] (sys) {};
   \node[panel,
         draw      = bath,
         top color = bathlight,
-        fit       = (bathbody)] (bath) {};
+        fit       = (bathbody) (bathtop)] (bath) {};
 \end{scope}
 
 % ==============================================================================

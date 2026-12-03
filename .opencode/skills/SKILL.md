@@ -759,6 +759,11 @@ python moments.py -prefix A-base_line -method symbolic -time
 python FIG1@cpu_time.py
 ```
 
+The label names the machine that *recorded* the benchmark (`timing_host`) and its usable core
+count.  `/proc/cpuinfo` gives the SKU, which carries its own count (`AMD EPYC 7502 32-Core
+Processor`), so the figure strips that count before display: a 32-core node running an 8-core
+Slurm job reads `AMD EPYC 7502, 8 cores`, never `32-Core ... , 8 cores`.
+
 The tests and checks that run in CI, and the shared cached environment they use, are recorded in
 `AGENTS.md` under "Continuous integration"; that section is the single source of truth.
 
