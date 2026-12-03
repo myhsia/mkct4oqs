@@ -246,7 +246,8 @@ scripts in `./source`:
   it for a single `-pair`/`-stack`; `-stack EFCD` rebuilds the stacked page alone.  A stacked page
   puts one pair per band (band seam `PAIRSEAM = 0.095`, chosen so the gap between two stacked pairs is 2x the gap
   between the Re and Im panels of one pair (measured 26.5 against 13.25 pt)), gives the letters in order (`a b1 b2 c d1 d2`
-  then `e f1 f2 g h1 h2`) and carries the legend as a **transparent 16:1 strip above the bands**, stretched across the
+  then `e f1 f2 g h1 h2`) and carries the legend as a **transparent 16:1 strip above the bands** — the frame's face is
+  `"none"` while its grey edge stays, which `framealpha` alone cannot do — stretched across the
   whole drawing width (`left = 0.04`, `right = 0.96`, no legend column), while a single pair
   keeps the fitted column on the right, and the `Time` label hangs under the bottom row's tick labels, with the
   bottom margin a **fixed 36 pt** rather than a fraction of the page (`bottom = 36 / page height`),

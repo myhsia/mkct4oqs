@@ -334,9 +334,14 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         # edge), so the strip looks like the target-*.pdf bar
         # expanded across the strip's own width, so the frame's edges land on the
         # two columns' outer frame lines (the bar pages use the same trick)
-        bar_ax.legend(handles, names_leg, loc = "center", mode = "expand",
-                      ncol = len(handles), bbox_to_anchor = (0, 0, 1, 1),
-                      handlelength = 2.6, borderaxespad = 0.0)
+        lg = bar_ax.legend(handles, names_leg, loc = "center", mode = "expand",
+                           ncol = len(handles), bbox_to_anchor = (0, 0, 1, 1),
+                           handlelength = 2.6, borderaxespad = 0.0,
+                           framealpha = 1.0)
+        # the frame line stays, the interior is left to whatever is behind it:
+        # ``framealpha`` alone scales face and edge together, so the face colour
+        # is cleared instead of the alpha
+        lg.get_frame().set_facecolor("none")
     else:
         lo = min(a.get_position().y0 for a in ax.values())
         hi = max(a.get_position().y1 for a in ax.values())
