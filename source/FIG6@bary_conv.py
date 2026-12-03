@@ -145,9 +145,15 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
         GridPlt._pin_ylabel(ax, "right")
         GridPlt._pin_xlabel(ax, "bottom")
 
+    # The error panel is a line plot, so its box aspect is free: fix it to the
+    # width of the body's correlation columns, which also makes its top and
+    # bottom land on the grid's band.
+    band_pt = (GridPlt.GRID_KW["top"] - GridPlt.GRID_KW["bottom"]) \
+        * GridPlt.H_BODY * 72
     fig, handles, labels = convergence(
         CASE, series, tf, right, ref = (t_ref, c_ref),
-        ref_label = HEOM_LABEL, fade_imag = True, xticks = xy_ticks)
+        ref_label = HEOM_LABEL, fade_imag = True, xticks = xy_ticks,
+        panel_aspect = band_pt / 122.4, bar = False)
     ensure_dir("./output/figures")
     panel, cax = held["panel"], held["cax"]
     grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
@@ -176,6 +182,8 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
     with PdfPages(leg) as pdf:
         GridPlt.legend_column(handles, labels, pdf = pdf)
     tmp = "./output/figures/.page3-bary.pdf"
+    # the panel keeps its own aspect: scaled so its ink height meets the
+    # body's, which is what makes its top and bottom line up with the grid
     attach_right(src, 1, part, 0.15, tmp)
     wide = attach_right(tmp, 0, leg, 0.15, path, head,
                           match = "page")

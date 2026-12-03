@@ -709,6 +709,14 @@ Library in `./source/library`:
   `ax.legend` — has a transparent interior and the same grey frame.  `FIG5@stability.py` used to
   build its bar with `frameon = False`; it now calls `GridPlt._legend_bar(...)` with
   `GridPlt._legend_xy([axs[0, 0], axs[0, 1]])` like the other drivers.
+- **The error panel's column is fixed at the correlation columns' width.**
+  `corrmat_page.convergence` takes `panel_width_in`, which gives the panel a column of that
+  width and the grid the rest, so its top and bottom land on the grid's band instead of
+  following an aspect.  `FIG6` (a line plot, aspect free) reaches the same shape through
+  `panel_aspect = band / 122.4` and `bar = False`; `FIG2` passes `panel_width_in = 122.4/72`
+  and drops `set_aspect("equal")` so the map fills the column — its cells are therefore
+  rectangular, the price of matching the grid's width with square data cells being a column
+  172.8 pt wide against the grid's 122.4.
 - **`GridPlt.GRID_KW` is the page grid.**  The margins and gaps (`left 0.08`, `right 0.92`,
   `top 0.96`, `bottom 0.12`, `wspace 0.1`, `hspace 0.2`) live in one class constant — the values
   the majority of the pages already used, so a page with a different grid adopts these rather

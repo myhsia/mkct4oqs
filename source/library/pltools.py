@@ -477,31 +477,62 @@ class GridPlt:
             plt.close(fig)
 
     @staticmethod
-    def legend_column(handles, labels, width_in: float = 1.05,
+    def legend_column(handles, labels, pad_in: float = 0.10,
                       pdf: PdfPages | None = None,
                       close_fig: bool = True):
         """A legend-only column page, the vertical counterpart of the bar.
 
-        The frame spans the panel band of a body page (``GRID_KW``'s top and
-        bottom) with the entries spread over it, so the column can be attached to
-        the right of a body and read as one block with its panels.
+        The frame is drawn at the body's panel band (``GRID_KW``'s top and
+        bottom) rather than grown to it, and the column is as wide as the widest
+        entry plus ``pad_in`` on each side, so no label can reach the page edge
+        whatever its text is.
         """
-        fig = plt.figure(figsize = (width_in, GridPlt.H_BODY))
-        ax = fig.add_axes([0.0, GridPlt.GRID_KW["bottom"], 1.0,
-                           GridPlt.GRID_KW["top"] - GridPlt.GRID_KW["bottom"]])
-        ax.axis("off")
-        target = (GridPlt.GRID_KW["top"] - GridPlt.GRID_KW["bottom"]) * \
-            fig.get_size_inches()[1] * 72
+        from matplotlib.patches import FancyBboxPatch
+
+        band = GridPlt.GRID_KW["top"] - GridPlt.GRID_KW["bottom"]
+        height = GridPlt.H_BODY
+
+        def draw(fig, frame: bool):
+            # the frame is inset by ``pad_in`` from the page edges, so a column
+            # attached to the right of a body keeps the same gap on both sides
+            bx = pad_in / fig.get_size_inches()[0]
+            ax = fig.add_axes([bx, GridPlt.GRID_KW["bottom"], 1.0 - 2 * bx, band])
+            ax.axis("off")
+            if frame:
+                ax.add_patch(FancyBboxPatch(
+                    (0, 0), 1, 1, transform = ax.transAxes,
+                    boxstyle = "round,pad=0", linewidth = 1.0,
+                    edgecolor = plt.rcParams["legend.edgecolor"],
+                    facecolor = "none", clip_on = False, zorder = 1))
+            lg = ax.legend(handles, labels, loc = "center", ncol = 1,
+                           frameon = False, handlelength = 2.6,
+                           borderaxespad = 0.0)
+            lg.set_zorder(2)
+            fig.canvas.draw()
+            return ax, lg
+
+        # 1. measure the entries on a scratch page, frame off
+        probe = plt.figure(figsize = (2.0, height))
+        ax, lg = draw(probe, frame = False)
+        w_pt = lg.get_window_extent(probe.canvas.get_renderer()).width * 72 / probe.dpi
+        plt.close(probe)
+
+        # 2. the real page: the frame at the band, the entries centred in it
+        width_in = w_pt / 72 + 2 * pad_in
+        fig = plt.figure(figsize = (width_in, height))
+        ax, lg = draw(fig, frame = True)
+        # spread the entries over the band: the frame is drawn, so the legend
+        # inside it is grown to the band by its labelspacing alone
+        target = band * height * 72
         spacing = 2.2
         for _ in range(6):
-            ax.legend(handles, labels, loc = "center", ncol = 1,
-                      handlelength = 2.6, labelspacing = spacing,
-                      borderaxespad = 0.0)
+            lg = ax.legend(handles, labels, loc = "center", ncol = 1,
+                           frameon = False, handlelength = 2.6,
+                           borderaxespad = 0.0, labelspacing = spacing)
+            lg.set_zorder(2)
             fig.canvas.draw()
-            h = ax.get_legend().get_window_extent(
-                fig.canvas.get_renderer()).height
-            h_pt = h * 72 / fig.dpi
-            if abs(h_pt - target) < 0.1:
+            h_pt = lg.get_window_extent(fig.canvas.get_renderer()).height * 72 / fig.dpi
+            if abs(h_pt - target) < 0.5:
                 break
             spacing += (target - h_pt) / ((len(handles) - 1)
                                           * plt.rcParams["font.size"])

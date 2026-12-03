@@ -141,8 +141,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
         held["panel"], held["cax"] = ax, cax
         vmin, vmax = GridPlt.log_range(rows)
         pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = xhi)
-        ax.set_aspect("equal")
-        ax.set_anchor("N")
+        # the map fills the column the page gives it (the grid columns' width)
+        ax.set_aspect("auto")
         # Each selected order gets a cell-sized rectangle in its curve colour,
         # framed by a white halo so it reads on top of the colour map.
         lw, gap = 1.0, 0.5
@@ -175,7 +175,7 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
     fig, handles, labels = convergence(
         CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref), xticks = xy_ticks,
         ref_label = HEOM_LABEL, fade_imag = True,
-        panel_aspect = panel_aspect)
+        panel_width_in = 122.4 / 72)
     ensure_dir("./output/figures")
     panel, cax = held["panel"], held["cax"]
     grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
@@ -199,6 +199,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
     with PdfPages(leg) as pdf:
         GridPlt.legend_column(handles, labels, pdf = pdf)
     tmp = "./output/figures/.page3-pade.pdf"
+    # the panel keeps its own aspect: scaled so its ink height meets the
+    # body's, which is what makes its top and bottom line up with the grid
     attach_right(src, 1, part, 0.15, tmp)
     wide = attach_right(tmp, 0, leg, 0.15, pdf_path, head,
                           match = "page")
