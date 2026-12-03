@@ -17,7 +17,7 @@ HEOM reference is overlaid when the data directory holds ``corrmat_heom.npz``.
 
 Usage:
     python FIG7@demo.py [-a A-base_line] [-b F-highT] [-method bary]
-                        [-out ./output/figures/demoT.pdf] [--bar]
+                        [-out ./output/figures/compare@AF.pdf] [--bar]
 """
 # %%
 # 1. Requirements
@@ -174,11 +174,25 @@ def _corr_panel(ax, lines, xlim, real, labelled: bool, letter = None):
     return badges
 
 
+# The scenario pairs the page compares, (first, second), named after the config
+# letters: compare@AF is A against F.  The two bath timescales (C, D) and the
+# two temperature limits (E, F) mirror the manuscript's paired robustness
+# figures.
+PAIRS = [
+    ("A-base_line", "F-highT"),
+    ("C-fast_bath", "D-slow_bath"),
+    ("E-lowT",      "F-highT"),
+]
+
+
 # %%
 # 4. Main
 def main(a: str = "A-base_line", b: str = "F-highT",
-         method: str = "bary", out: str = "./output/figures/demoT.pdf",
+         method: str = "bary", out: str | None = None,
          bar: bool = False):
+    # the page is named after the two config letters unless told otherwise
+    if out is None:
+        out = "./output/figures/compare@%s%s.pdf" % (a[0].upper(), b[0].upper())
     names = list(_fig4.VARIANTS)
     labels = {n: (r"\ttfamily HEOM" if n == "heom" else r"\ttfamily " + n.upper())
               for n in names}
@@ -308,12 +322,24 @@ def main(a: str = "A-base_line", b: str = "F-highT",
 # %%
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description = __doc__)
-    p.add_argument("-a", default = "A-base_line")
-    p.add_argument("-b", default = "F-highT")
+    p.add_argument("-pair", default = None,
+                   help = "one pair by its letters, e.g. AF (default: every "
+                          "pair of PAIRS)")
     p.add_argument("-method", default = "bary")
-    p.add_argument("-out", default = "./output/figures/demoT.pdf")
+    p.add_argument("-out", default = None,
+                   help = "only with -pair: override the file name")
     p.add_argument("--bar", action = "store_true",
                    help = "emit the 16:1 legend bar as the first page")
     args = p.parse_args()
-    main(a = args.a, b = args.b, method = args.method,
-         out = args.out, bar = args.bar)
+    if args.pair:
+        want = args.pair.upper()
+        chosen = [pr for pr in PAIRS
+                  if (pr[0][0] + pr[1][0]).upper() == want]
+        if not chosen:
+            raise SystemExit("no pair %r in PAIRS (%s)"
+                             % (args.pair, ", ".join(a[0] + b[0] for a, b in PAIRS)))
+    else:
+        chosen = PAIRS
+    for a, b in chosen:
+        main(a = a, b = b, method = args.method,
+             out = args.out if len(chosen) == 1 else None, bar = args.bar)

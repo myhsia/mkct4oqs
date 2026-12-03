@@ -239,7 +239,9 @@ scripts in `./source`:
   The **degree** ladder -- where the error has an interior optimum, so `L` is not a knob and the
   method carries one parameter -- is text, not a figure: `output/bary_scan.md` lists it per config
   beside the depth ladder, with the optimum starred.
-- `FIG7@demo.py` — **the demo page** `output/figures/demoT.pdf` for the conference abstract: four
+- `FIG7@demo.py` — **the paired demo pages** for the conference abstract, one per entry of its
+  `PAIRS` list (`A/F`, `C/D`, `E/F`), written as `output/figures/compare@<a><b>.pdf` and named after
+  the two config letters unless `-out` overrides it for a single `-pair`; four
   columns, two rows, each config drawn as the same pair — population spanning both rows, then the
   auto-correlation with `Re` above `Im` (HEOM overlaid).  The reference scenario (`-a`, default
   `A-base_line`) comes first and a second scenario (`-b`, default `F-highT`) second, so the two
@@ -700,7 +702,7 @@ Library in `./source/library`:
   paper the page looks unchanged.  Nothing is composited: the backend writes **no** background
   fill at all, and the translucent legend frame (`alpha = 0.8`) and tag boxes (`alpha = 0.25`)
   keep their real vector alpha as `ExtGState`, so no text or line is rasterised.  Measured on
-  `demoT.pdf`: the forced-opaque and transparent renders are pixel-identical over white
+  `compare@AF.pdf`: the forced-opaque and transparent renders are pixel-identical over white
   (max |diff| = 0.000 on all pages), while the opaque page carries one MediaBox-sized fill per
   axes and the transparent page carries none.  Every `FIG*` driver inherits this because
   `PdfPages.savefig` reads the rcParam through `Figure.savefig`; a new driver needs no call.
@@ -1014,7 +1016,7 @@ with the thermal variance of each statistics, then the ladder.
 
 `context/NCTCC2026摘要_夏明宇.docx` is the NCTCC submission (kept local, like the figure): the
 shortened abstract body, one figure, a centred caption and the keywords.  The figure is
-`output/figures/demoT.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
+`output/figures/compare@AF.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
 population + auto-correlation pair (`Re` above `Im`), the reference on the left and the
 high-temperature one on the right — so the caption carries the left/right contrast and the legend
 bar carries the encoding; the body sentence about the anharmonic correction must stay visible
