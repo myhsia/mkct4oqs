@@ -29,7 +29,7 @@ from matplotlib import patheffects
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 
-from corrmat_page import convergence
+from corrmat_page import convergence, panel_page
 from fsutils import (ensure_dir, load_config, load_group, load_moments,
                      moments_filename)
 from mkct_pade.mkct_solver import MKCT_solver
@@ -55,14 +55,14 @@ def order_label(m, n):
 def target_page(prefix, group = "pade"):
     """The reference-scenario page to pair with the error panel.
 
-    The figure directory is preferred; the manuscript's copy is the fallback,
-    and it is the page Fig.~2 itself includes, so the two figures agree.
+    Only this repository's figure directory is consulted: a stale manuscript
+    copy carries the label sizes of an earlier build, which no longer match the
+    rest of the page.  When the page is absent the caller draws the grid itself.
     """
     name = "target-" + group + "@" + prefix + ".pdf"
-    for d in ("./output/figures", "../context/figures"):
-        path = os.path.join(d, name)
-        if os.path.exists(path):
-            return path
+    path = os.path.join("./output/figures", name)
+    if os.path.exists(path):
+        return path
     raise FileNotFoundError(name)
 
 
@@ -141,8 +141,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
         held["panel"], held["cax"] = ax, cax
         vmin, vmax = GridPlt.log_range(rows)
         pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = xhi)
-        ax.set_aspect("equal")
-        ax.set_anchor("N")
+        # the map fills the column the page gives it (the grid columns' width)
+        ax.set_aspect("auto")
         # Each selected order gets a cell-sized rectangle in its curve colour,
         # framed by a white halo so it reads on top of the colour map.
         lw, gap = 1.0, 0.5
@@ -169,13 +169,13 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
         GridPlt._pin_ylabel(ax, "right")
         GridPlt._pin_xlabel(ax, "bottom", inline = True)
         cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
-        cb.set_label(r"$\lg$ error (\%)", fontsize = 12)
+        cb.set_label(r"$\lg$ error (\%)", fontsize = GridPlt.BOTTOM_LABEL_SIZE)
         cb.ax.tick_params(labelsize = 11)
 
     fig, handles, labels = convergence(
         CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref), xticks = xy_ticks,
         ref_label = HEOM_LABEL, fade_imag = True,
-        panel_aspect = panel_aspect)
+        panel_width_in = 122.4 / 72)
     ensure_dir("./output/figures")
     panel, cax = held["panel"], held["cax"]
     grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
@@ -185,17 +185,44 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
         pdf.savefig(fig)                                  # page 2: both panels
-    for ax in grid_axes:
-        ax.set_visible(False)
-    for t in fig.texts:                                   # "Time", any tag
-        t.set_visible(False)
-    with PdfPages(part) as pdf:                           # page 3's right half
-        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0)
+    # page 3's right half: a full-height page of its own, so the panel page and
+    # the body page share a coordinate system at attach time
+    figp = panel_page(right, bar = True, bar_pt = 13.0)
+    with PdfPages(part) as pdf:
+        pdf.savefig(figp)
+    plt.close(figp)
+    # The left half is this group's target page when it exists.  When it does
+    # not (no archive for this group and prefix), fall back to a grid-only page
+    # drawn from this very figure rather than to an older manuscript copy, whose
+    # labels would not match the rest of the page.
+    try:
+        src, src_page, own = target_page(prefix), 1, False
+    except FileNotFoundError:
+        src, src_page, own = "./output/figures/.pade-src.pdf", 0, True
+        for ax in fig.axes:
+            if ax is panel or ax is cax:
+                ax.set_visible(False)
+        for t in fig.texts:
+            if t.get_text() not in ("Time",):
+                t.set_visible(False)
+        with PdfPages(src) as pdf:
+            pdf.savefig(fig)
     plt.close(fig)
-    src = target_page(prefix)
-    wide = attach_right(src, 1, part, 0.15, pdf_path, head)
-    for f in (head, part):
+    # the legend column, attached to the right of the composed page: its
+    # frame spans the panels' band and its entries are spread over it
+    leg = "./output/figures/.leg-pade.pdf"
+    with PdfPages(leg) as pdf:
+        GridPlt.legend_column(handles, labels, pdf = pdf)
+    tmp = "./output/figures/.page3-pade.pdf"
+    # the panel page has the body's geometry, so it is placed page-to-page:
+    # no rescaling, and its bottom label keeps the body's baseline
+    attach_right(src, src_page, part, 0.15, tmp, match = "page")
+    wide = attach_right(tmp, 0, leg, 0.15, pdf_path, head,
+                          match = "page")
+    for f in (head, part, leg, tmp):
         os.remove(f)
+    if own:
+        os.remove(src)
     print(f"page 3: {src} + panel, {wide / 72:.3f} in wide")
     print("wrote " + pdf_path)
 

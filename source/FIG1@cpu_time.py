@@ -112,7 +112,8 @@ def main(model = None):
 
     fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
     ax = fig.add_subplot(111)
-    fig.subplots_adjust(left = 0.08, right = 0.92, bottom = 0.17, top = 0.97)
+    fig.subplots_adjust(**{k: v for k, v in GridPlt.GRID_KW.items()
+                             if k in ('left', 'right', 'bottom', 'top')})
     trends = {}
     # symbolic first, block-sparse on top
     for method in ("symbolic", "block_sp"):
@@ -129,8 +130,8 @@ def main(model = None):
             nt = np.arange(1, nmax + 1)
             ax.semilogy(nt, trend(nt), color = COLOR[case], ls = ls,
                         lw = 1.5, alpha = 0.6)
-    ax.set_xlabel("Number of moments")
-    ax.set_ylabel(r"CPU time ($\lg$)",
+    # no bottom label: the x quantity joins the vertical label on the right
+    ax.set_ylabel(r"CPU time ($\lg$) vs number of moments",
                   rotation = 270, labelpad = 15, fontsize = 13)
     ax.yaxis.set_label_position("right")
     ax.yaxis.set_major_formatter(

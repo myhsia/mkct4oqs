@@ -177,7 +177,7 @@ def main(prefix: str = "A-base_line"):
             with PdfPages("./output/figures/compare@" + prefix + ".pdf") as pdf:
                 GridPlt.reim4gridplt(
                     biylabel  = [r"$\expval*{\sigma_x(t) \sigma_x(0)}$"],
-                    supxlabel = "Time",
+                    supxlabel = None,
                     xlims     = xlims,
                     plot_data = [lines],
                     pdf = pdf, close_fig = True,
@@ -292,7 +292,7 @@ def _draw(prefix: str, d: str, xlims, results: dict, groups: list,
                 continue
             GridPlt.reim4gridplt(
                 biylabel  = biylabel,
-                supxlabel = "Time",
+                supxlabel = None,
                 xlims     = xlims,
                 pop_lines = lines(grp, "pop"),
                 pop_xlims = pop_xlims,
@@ -305,7 +305,7 @@ def _draw(prefix: str, d: str, xlims, results: dict, groups: list,
                 continue
             GridPlt.reim4gridplt(
                 biylabel  = biylabel_c,
-                supxlabel = "Time",
+                supxlabel = None,
                 xlims     = xlims,
                 plot_data = [lines(grp, "cohe+"), lines(grp, "cohe-")],
                 pdf       = pdf, close_fig = True,
