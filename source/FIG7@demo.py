@@ -237,18 +237,27 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     widths = wide + [pb_s / (pb_s + cb_s), cb_s / (pb_s + cb_s)]
 
     n = len(pairs)
+    # A stacked page carries the legend as a 16:1 strip above the bands, stretched
+    # across the whole drawing width (both column pairs); a single pair keeps the
+    # legend column on the right.  The strip needs its own height and a gap.
+    stacked = n > 1
+    bar_pt, bar_gap_pt = 34.0, 14.0
+    height_in = GridPlt.H_BODY * n * (1 + PAIRSEAM * (n - 1))
+    height_in += (bar_pt + bar_gap_pt) / 72 if stacked else 0
     # a doubled width, one band per pair plus the seam between bands
-    fig = plt.figure(figsize = (2 * GridPlt.W,
-                                GridPlt.H_BODY * n * (1 + PAIRSEAM * (n - 1))))
-    # nested grids: each pair is a block with the family's geometry, the seam
-    # between the two scenarios its own value, and the band seam its own too
+    fig = plt.figure(figsize = (2 * GridPlt.W, height_in))
+    page_pt = height_in * 72
     # a *fixed* bottom margin in points: the tick labels and the Time label need
     # ~26 pt, so a fraction of the page would leave a hole under them on a tall
     # stacked page
-    bottom = 36.0 / (fig.get_size_inches()[1] * 72)
+    bottom = 36.0 / page_pt
+    top = 1 - (bar_pt + bar_gap_pt) / page_pt if stacked else 0.97
+    # with the legend out of the way the panels take the family's own margins
+    left_x = 0.04
+    right_x = 0.96 if stacked else 0.84
     outer = fig.add_gridspec(n, 2, wspace = SEAM, hspace = PAIRSEAM,
-                             left = 0.04, right = 0.84,
-                             top = 0.97, bottom = bottom)
+                             left = left_x, right = right_x,
+                             top = top, bottom = bottom)
     ax = {}
     for k, (a, b) in enumerate(pairs):
         left = outer[k, 0].subgridspec(2, 2, width_ratios = wide,
@@ -307,32 +316,47 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     low_px = min(low * fig.get_size_inches()[1] * fig.dpi,
                  min(b.y0 for b in tick_boxes))
     _h = fig.get_size_inches()[1] * fig.dpi
-    fig.text((0.04 + 0.84) / 2, low_px / _h - 10.3 / _h,
+    fig.text((left_x + right_x) / 2, low_px / _h - 10.3 / _h,
              "Time", ha = "center", va = "baseline")
 
-    # one legend for the whole stack, fitted to the band the panels span
+    # the legend: a 16:1 strip above the bands on a stacked page (transparent,
+    # stretched to the drawing width), a fitted column on the right otherwise
     handles, names_leg = [], []
     for h, lab in zip(*ax[(0, "apop")].get_legend_handles_labels()):
         if lab and lab not in names_leg:
             handles.append(h)
             names_leg.append(lab)
-    lo = min(a.get_position().y0 for a in ax.values())
-    hi = max(a.get_position().y1 for a in ax.values())
-    leg_ax = fig.add_axes([0.8878, lo, 0.10, hi - lo])
-    leg_ax.axis("off")
-    target = (hi - lo) * fig.get_size_inches()[1] * 72
-    spacing = 2.2
-    for _ in range(4):
-        leg_ax.legend(handles, names_leg, loc = "center",
-                      ncol = 1, handlelength = 2.6, labelspacing = spacing,
-                      borderaxespad = 0.0)
-        fig.canvas.draw()
-        h = leg_ax.get_legend().get_window_extent(fig.canvas.get_renderer()).height
-        h_pt = h * 72 / fig.dpi
-        if abs(h_pt - target) < 0.1:
-            break
-        spacing += (target - h_pt) / ((len(handles) - 1) * plt.rcParams["font.size"])
-    print("legend frame %.2f pt vs panel band %.2f pt" % (h_pt, target))
+    if stacked:
+        bar_ax = fig.add_axes([left_x, 1 - (bar_pt + 6) / page_pt,
+                               right_x - left_x, bar_pt / page_pt])
+        bar_ax.axis("off")
+        # the family's own bar frame (matplotlib's default: light face, grey
+        # edge), so the strip looks like the target-*.pdf bar
+        # expanded across the strip's own width, so the frame's edges land on the
+        # two columns' outer frame lines (the bar pages use the same trick)
+        bar_ax.legend(handles, names_leg, loc = "center", mode = "expand",
+                      ncol = len(handles), bbox_to_anchor = (0, 0, 1, 1),
+                      handlelength = 2.6, borderaxespad = 0.0)
+    else:
+        lo = min(a.get_position().y0 for a in ax.values())
+        hi = max(a.get_position().y1 for a in ax.values())
+        leg_ax = fig.add_axes([0.8878, lo, 0.10, hi - lo])
+        leg_ax.axis("off")
+        target = (hi - lo) * fig.get_size_inches()[1] * 72
+        spacing = 2.2
+        for _ in range(4):
+            leg_ax.legend(handles, names_leg, loc = "center",
+                          ncol = 1, handlelength = 2.6, labelspacing = spacing,
+                          borderaxespad = 0.0)
+            fig.canvas.draw()
+            h = leg_ax.get_legend().get_window_extent(
+                fig.canvas.get_renderer()).height
+            h_pt = h * 72 / fig.dpi
+            if abs(h_pt - target) < 0.1:
+                break
+            spacing += (target - h_pt) / ((len(handles) - 1)
+                                          * plt.rcParams["font.size"])
+        print("legend frame %.2f pt vs panel band %.2f pt" % (h_pt, target))
 
     ensure_dir(os.path.dirname(out))
     with PdfPages(out) as pdf:
