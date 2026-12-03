@@ -853,13 +853,15 @@
 \begin{frame}{The Reference Scenario}
   \vspread
   \centering
-  \includegraphics[width = .86\linewidth, page = 1]{target-pade@A-base_line.pdf}\par
-  \includegraphics[width = .86\linewidth, page = 3]{pade@A-base_line.pdf}
+  \includegraphics[width = .82\linewidth, page = 1]{target-pade@A-base_line.pdf}\par
+  \includegraphics[width = .82\linewidth, page = 3]{pade@A-base_line.pdf}
   \vspread
-  \captionof{figure}{Left: the four cases with HEOM in black; $\epsilon = 2$,
-    $\Delta = 1$, $\lambda = 0.5$, $\omega_C = 4$, $\beta = 0.5$.
-    Right: the error of every admissible Pad\'e pair against HEOM, the best
-    starred and the selected pairs boxed -- the order is read off this scan.}
+  \captionof{figure}{Left: populations and correlations of the four cases;
+    HEOM in black is the reference for the quantum bath. $\epsilon = 2$,
+    $\Delta = 1$, $\lambda = 0.5$, $\omega_C = 4$, $\beta = 0.5$, $a' = 0.4$;
+    Pad\'e order $[10/13]$. Right: the error of every admissible $(m,n)$ pair
+    against HEOM, the best starred and the displayed pairs boxed -- the order
+    comes from this scan.}
   \vspread
   \refline{\refHEOM}
 \end{frame}
@@ -867,12 +869,12 @@
 \begin{frame}{The Unbiased System}
   \vspread
   \begin{columns}[c]
-    \begin{column}{.58\linewidth}
+    \begin{column}{.64\linewidth}
       \centering
       \includegraphics[width = \linewidth, page = 1]{target-bary@B-no_bias.pdf}\par
       \includegraphics[width = \linewidth, page = 2]{target-bary@B-no_bias.pdf}
     \end{column}
-    \begin{column}{.38\linewidth}
+    \begin{column}{.32\linewidth}
       \begin{block}{$\epsilon = 0$}
         \begin{itemize}
           \item Maximally mixed equilibrium: all four reach $1/2$
@@ -891,46 +893,10 @@
   \vspread
 \end{frame}
 
-\begin{frame}{Temperature}
+\begin{frame}{Cold, Hot, Fast and Slow Baths}
   \vspread
-  \begin{center}
-  \begin{minipage}[t]{.48\linewidth}
-    \centering
-    \includegraphics[width = \linewidth, page = 1]{target-bary@E-lowT.pdf}\par
-    \includegraphics[width = \linewidth, page = 2]{target-bary@E-lowT.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{.48\linewidth}
-    \centering
-    \includegraphics[width = \linewidth, page = 1]{target-bary@F-highT.pdf}\par
-    \includegraphics[width = \linewidth, page = 2]{target-bary@F-highT.pdf}
-  \end{minipage}
-  \par\vskip2pt
-  \captionof{figure}{Left: cold bath $\beta = 0.8$, the quantum anharmonic line
-    far from the quantum harmonic, the classical pair together. Right: hot bath
-    $\beta = 0.2$, all four collapse as
-    $\coth(\beta\omega/2)\to2/(\beta\omega)$.}
-  \end{center}
-  \vspread
-\end{frame}
-
-\begin{frame}{Bath Timescale}
-  \vspread
-  \begin{center}
-    \begin{minipage}[t]{.48\linewidth}
-      \centering
-      \includegraphics[width = \linewidth, page = 1]{target-bary@C-fast_bath.pdf}\par
-      \includegraphics[width = \linewidth, page = 2]{target-bary@C-fast_bath.pdf}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{.48\linewidth}
-      \centering
-      \includegraphics[width = \linewidth, page = 1]{target-bary@D-slow_bath.pdf}\par
-      \includegraphics[width = \linewidth, page = 2]{target-bary@D-slow_bath.pdf}
-    \end{minipage}
-  \par\vskip2pt
-  \captionof{figure}{Left: fast bath $\omega_C = 8$, quantum unchanged, classical
-      pushed to the middle ($m$ of order one). Right: slow bath $\omega_C = 2$,
-      anharmonic and classical coincide, QHM the outlier.}
-  \end{center}
+  \centering
+  \includegraphics[width = .86\linewidth]{compare@EFCD.pdf}
   \vspread
 \end{frame}
 
