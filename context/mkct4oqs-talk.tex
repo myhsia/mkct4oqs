@@ -82,25 +82,25 @@
   \vspread
   \begin{block}{Part I: why a memory kernel}
     \begin{itemize}
-      \item why it is hard: one mode, then a solvent
-      \item the model, and what we measure
-      \item projection: the kernel is the bottleneck
+      \item Why it is hard: one mode, then a solvent
+      \item The model, and what we measure
+      \item Projection: the kernel is the bottleneck
     \end{itemize}
   \end{block}
   \vspread
   \begin{exampleblock}{Part II: MKCT, and the four baths of this work}
     \begin{itemize}
-      \item the MKCT hierarchy, its instability, and the Pad\'e closure
-      \item quantum or classical, harmonic or anharmonic: one operator algebra
-      \item the quartic residual, the thermal variance, one criterion
+      \item The MKCT hierarchy, its instability, and the Pad\'e closure
+      \item Quantum or classical, harmonic or anharmonic: one operator algebra
+      \item The quartic residual, the thermal variance, one criterion
     \end{itemize}
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Part III: moments, results, and what they say}
     \begin{itemize}
-      \item moments from a block-sparse Liouvillian
-      \item reference scenario, then one parameter at a time
-      \item the trends and the open questions
+      \item Moments from a block-sparse Liouvillian
+      \item Reference scenario, then one parameter at a time
+      \item The trends and the open questions
     \end{itemize}
   \end{alertblock}
   \vspread
@@ -109,22 +109,22 @@
 \begin{frame}{Why This Is Hard}
   \vspread
   \begin{block}{What we want}
-\begin{itemize}
-      \item populations and coherences, out to long times
-      \item a molecule in a solvent, a spin in a host, a site on an electrode
+    \begin{itemize}
+      \item Populations and coherences, out to long times
+      \item A molecule in a solvent, a spin in a host, a site on an electrode
     \end{itemize}
   \end{block}
   \vspread
   \begin{alertblock}{What people use, and where it stops}
-\begin{itemize}
+    \begin{itemize}
       \item HEOM: the depth grows with coupling and with $1/T$
-      \item tDMRG: the bond dimension grows with entanglement
-      \item classical trajectories: no nuclear quantum effect
+      \item TDMRG: the bond dimension grows with entanglement
+      \item Classical trajectories: no nuclear quantum effect
     \end{itemize}
   \end{alertblock}
   \vspread
   \begin{exampleblock}{The three knobs}
-    coupling $\lambda$ (reorganization energy) \quad temperature $\beta$
+    Coupling $\lambda$ (reorganization energy) \quad temperature $\beta$
     (inverse) \quad anharmonicity $a'$ (Morse range)
   \end{exampleblock}
   \vspread
@@ -133,22 +133,22 @@
 \begin{frame}{What This Talk Adds}
   \vspread
   \begin{block}{An extension, not the method}
-\begin{itemize}
+    \begin{itemize}
       \item MKCT, its moments and its tensorial form: prior work
-      \item what changes here: the bath
+      \item What changes here: the bath
     \end{itemize}
   \end{block}
   \vspread
   \begin{alertblock}{Two new baths}
-\begin{itemize}
-      \item classical bath, quantum system $\Rightarrow$ a solvent at room
+    \begin{itemize}
+      \item Classical bath, quantum system $\Rightarrow$ a solvent at room
       temperature
-      \item quartic-anharmonic bath $\Rightarrow$ a cage that is not harmonic
+      \item Quartic-anharmonic bath $\Rightarrow$ a cage that is not harmonic
     \end{itemize}
   \end{alertblock}
   \vspread
   \begin{exampleblock}{Then the comparison}
-    the four cases against $\lambda$, $\beta$, $\omega_C$ and the coupling form,
+    The four cases against $\lambda$, $\beta$, $\omega_C$ and the coupling form,
     decided by one number $m(\beta\omega)$
   \end{exampleblock}
   \vspread
@@ -158,22 +158,22 @@
 \begin{frame}{The Problem, Stated}
   \vspread
   \begin{block}{Two things this work does}
-\begin{itemize}
-      \item computes the kernel for a bath that is \textbf{classical}, or
+    \begin{itemize}
+      \item Computes the kernel for a bath that is \textbf{classical}, or
       \textbf{anharmonic}
-      \item says when that bath is legitimate
+      \item Says when that bath is legitimate
     \end{itemize}
   \end{block}
   \vspread
   \begin{alertblock}{Why it is not free}
-\begin{itemize}
-      \item a quartic residual does not close the hierarchy
-      \item a classical bath has no commutator, and no zero-point variance
+    \begin{itemize}
+      \item A quartic residual does not close the hierarchy
+      \item A classical bath has no commutator, and no zero-point variance
     \end{itemize}
   \end{alertblock}
   \vspread
   \begin{exampleblock}{What answers it}
-    one algebra for four baths, and the criterion $m(\beta\omega)$
+    One algebra for four baths, and the criterion $m(\beta\omega)$
   \end{exampleblock}
   \vspread
 \end{frame}
@@ -182,9 +182,8 @@
 
 \begin{frame}{The Model}
   \vspread
-  \begin{center}
-  \includegraphics[width = .9\linewidth]{abstract.pdf}
-  \end{center}
+  \medskip
+  \includegraphics[width = \linewidth]{abstract.pdf}
   \vspread
   {\small one mode: exact \quad$\cdot$\quad a solvent: $N$ modes,
   $2\cdot2^{N}$, no closed form\par}
@@ -210,14 +209,14 @@
       \end{block}
       \vskip1pt
       \begin{exampleblock}{One object behind all of them}
-    one orthonormal basis $\{\hat\phi_0,\dots,\hat\phi_3\}$;
+    One orthonormal basis $\{\hat\phi_0,\dots,\hat\phi_3\}$;
     every observable a contraction (the trace with $\hat\rho_\text{eq}$ on the
     right: the Mori product)
     \[
       \mathcal C_{ij}(t) = \Tr\ab[(\upe^{\iu\mathcal Lt}\hat\phi_i)
       \hat\phi_j^\dagger\hat\rho_\text{eq}^\text{bath}]
     \]
-  \end{exampleblock}
+      \end{exampleblock}
     \end{column}
     \begin{column}{.5\linewidth}
       \centering
@@ -300,13 +299,13 @@
       \end{block}
       \vspread
       \begin{alertblock}{Why a kernel is worth having}
-\begin{itemize}
-      \item decays faster than the observables
-      \item short kernel $\to$ any time, one convolution
-      \item the only object carrying the bath
-      \item the only one to approximate
-    \end{itemize}
-  \end{alertblock}
+        \begin{itemize}
+          \item Decays faster than the observables
+          \item Short kernel $\to$ any time, one convolution
+          \item The only object carrying the bath
+          \item The only one to approximate
+        \end{itemize}
+      \end{alertblock}
     \end{column}
   \end{columns}
   \vspread
@@ -331,14 +330,14 @@
   \end{block}
   \vspread
   \begin{alertblock}{Truncating it does not work}
-    order $N$: a companion matrix, and half its eigenvalues have a positive real
+    Order $N$: a companion matrix, and half its eigenvalues have a positive real
     part
   \end{alertblock}
   \vspread
   \begin{exampleblock}{What has been gained}
-\begin{itemize}
-      \item the bath never appears as a state: only $\{\bm\Omega_n\}$
-      \item the cost sits in the moment order, not in the bath
+    \begin{itemize}
+      \item The bath never appears as a state: only $\{\bm\Omega_n\}$
+      \item The cost sits in the moment order, not in the bath
     \end{itemize}
   \end{exampleblock}
   \vspread
@@ -359,27 +358,26 @@
   \end{block}
   \vspread
   \begin{exampleblock}{Why this closes it}
-\begin{itemize}
-      \item the coefficients are fixed by the same moments
-      \item a rational function decays; a polynomial cannot
+    \begin{itemize}
+      \item The coefficients are fixed by the same moments
+      \item A rational function decays; a polynomial cannot
     \end{itemize}
   \end{exampleblock}
   \vspread
   \begin{center}
   \begin{tikzpicture}[
-      box/.style = {draw, rounded corners, fill = blue!7, align = center,
-                    font = \scriptsize, minimum height = .9cm,
-                    text width = 1.9cm},
+      box/.style = {draw, rounded corners, fill = westlake!20, align = center,
+                    minimum height = 4em, text width = .16\linewidth},
       arr/.style = {->, thick}]
     \node [box] (mom) {moments\\ $\{\bm\Omega_n\}$};
-    \node [box, right = .4cm of mom] (pad) {Pad\'e\\ $\bm{\mathcal K}_1$};
-    \node [box, right = .4cm of pad] (gqme) {GQME\\ $\bm{\mathcal C}(t)$};
-    \node [box, right = .4cm of gqme] (obs) {observables\\ $\rho_{ii}$, $C$};
-    \draw [arr] (mom) -- (pad);
-    \draw [arr] (pad) -- (gqme);
+    \node [box, right = of mom] (pad) {Pad\'e\\ $\bm{\mathcal K}_1$};
+    \node [box, right = of pad] (gqme) {GQME\\ $\bm{\mathcal C}(t)$};
+    \node [box, right = of gqme] (obs) {observables\\ $\rho_{ii}$, $C$};
+    \draw [arr] (mom)  -- (pad);
+    \draw [arr] (pad)  -- (gqme);
     \draw [arr] (gqme) -- (obs);
-    \node [below = .12cm of gqme, font = \scriptsize] {one convolution};
-    \node [below = .12cm of mom, font = \scriptsize, red!70!black]
+    \node [below = .12cm of gqme, font = \small] {one convolution};
+    \node [below = .12cm of mom,  font = \small, red!70!black]
       {the expensive step};
   \end{tikzpicture}
   \end{center}
@@ -476,15 +474,15 @@
 \begin{frame}{The Classical Bath}
   \vspread
   \begin{block}{Poisson brackets, quantum system}
-\begin{itemize}
-      \item bath: classical phase space, $\{q_j,p_k\} = \delta_{jk}$
-      \item system and coupling stay quantum
-      \item no ordering terms from the bath
+    \begin{itemize}
+      \item Bath: classical phase space, $\{q_j,p_k\} = \delta_{jk}$
+      \item System and coupling stay quantum
+      \item No ordering terms from the bath
     \end{itemize}
   \end{block}
   \vspread
   \begin{exampleblock}{The interaction is fixed, not chosen}
-    detailed balance $\mathcal L\hat\rho_\text{eq} = 0$ fixes it:
+    Detailed balance $\mathcal L\hat\rho_\text{eq} = 0$ fixes it:
     \[
       \iu\mathcal L_\text{int}\hat X
       = \iu\ab[\hat V,\hat X]U(q) - \hat V\ab\{U(q),\hat X\},
@@ -493,9 +491,9 @@
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Consequence}
-\begin{itemize}
-      \item classical moments keep $\theta_n$
-      \item they lose the thermal variance, not the bookkeeping
+    \begin{itemize}
+      \item Classical moments keep $\theta_n$
+      \item They lose the thermal variance, not the bookkeeping
     \end{itemize}
   \end{alertblock}
   \vspread
@@ -520,7 +518,7 @@
   \end{block}\vspread
   \vspread
   \begin{alertblock}{The obstruction}
-    coordinate equation unchanged; the momentum gains a residual:
+    Coordinate equation unchanged; the momentum gains a residual:
     \[
       \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
       = -\hat Q_{n+1} - a^2\sum_j c_j\omega_j^{n+1}\hat q_j^3,
@@ -564,9 +562,9 @@
 \begin{frame}{The Four Cases}
   \vspread
   \begin{block}{Quantum or classical bath, harmonic or quartic potential}
-\begin{itemize}
-      \item system and coupling stay quantum
-      \item only the bath changes
+    \begin{itemize}
+      \item System and coupling stay quantum
+      \item Only the bath changes
     \end{itemize}
   \end{block}
   \vspread
@@ -574,28 +572,35 @@
   \renewcommand \arraystretch {1.2}
   \begin{tabular}{lcccl}
     \toprule
-    case & $\iu\mathcal L_\text{bath}$
+    Case & $\iu\mathcal L_\text{bath}$
          & $\theta$
          & $\iu\mathcal L_\text{bath}^\text{anh}\hat P_n$
-         & variance $\expval*{\hat q_j^2}$ \\
+         & Variance $\expval*{\hat q_j^2}$ \\
     \midrule
-    QHM & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
-        & $-\hat Q_{n+1}$ & $\frac12\coth(\beta\omega_j/2)$ \\
-    QAH & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed
-        & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
-        & $\frac12\coth(\beta\omega_j/2)$ \\
-    CHM & $\{\mathord\cdot,H_\text{bath}\}$ & no
-        & $-Q_{n+1}$ & $(\beta\omega_j)^{-1}$ \\
-    CAH & $\{\mathord\cdot,H_\text{bath}\}$ & no
-        & $-Q_{n+1} - \frac{3a^2}\beta Q_n$ & $(\beta\omega_j)^{-1}$ \\
+    \makebox[10em][l]{Quantum Harmonic}\ttfamily     (QHM)
+  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & yes
+  & $-\hat Q_{n+1}$
+  & $\frac12\coth(\beta\omega_j/2)$ \\
+    \makebox[10em][l]{Quantum Anharmonic}\ttfamily   (QAH)
+  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & mixed
+  & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
+  & $\frac12\coth(\beta\omega_j/2)$ \\
+    \makebox[10em][l]{Classical Harmonic}\ttfamily   (CHM)
+  & $\{\mathord\cdot,H_\text{bath}\}$ & no
+  & $-Q_{n+1}$
+  & $(\beta\omega_j)^{-1}$ \\
+    \makebox[10em][l]{Classical Anharmonic}\ttfamily (CAH)
+  & $\{\mathord\cdot,H_\text{bath}\}$ & no
+  & $-Q_{n+1} - \frac{3a^2}\beta Q_n$
+  & $(\beta\omega_j)^{-1}$ \\
     \bottomrule
   \end{tabular}
   \end{center}
   \vspread
   \begin{alertblock}{The claim}
-\begin{itemize}
-      \item four ingredients, one operator algebra
-      \item one code path, four baths
+    \begin{itemize}
+      \item Four ingredients, one operator algebra
+      \item One code path, four baths
     \end{itemize}
   \end{alertblock}
   \vspread
@@ -625,10 +630,10 @@
   \end{block}
   \vspread
   \begin{alertblock}{The structural point}
-\begin{itemize}
-      \item anharmonicity changes the average only
-      \item same algebra, basis, projection, hierarchy
-      \item a new bath is a new set of integrals
+    \begin{itemize}
+      \item Anharmonicity changes the average only
+      \item Same algebra, basis, projection, hierarchy
+      \item A new bath is a new set of integrals
     \end{itemize}
   \end{alertblock}
   \vspread
@@ -657,7 +662,7 @@
   \end{block}
   \vspread
   \begin{alertblock}{Why it matters}
-    five parameters and a kernel table, never a bath state, and the classical
+    Five parameters and a kernel table, never a bath state, and the classical
     kernel needs no polygamma
   \end{alertblock}
   \vspread
@@ -740,7 +745,7 @@
   \end{block}
   \vspread
   \begin{alertblock}{What this already says}
-\begin{itemize}
+    \begin{itemize}
       \item $\bm\Omega_1$: the same in all four
       \item $\bm\Omega_2$, $\bm\Omega_3$: one variance apart
     \end{itemize}
@@ -764,20 +769,20 @@
   \begin{columns}[T]
     \begin{column}{.47\linewidth}
       \begin{exampleblock}{Why only two entries}
-\begin{itemize}
-      \item acts on the momentum modes
-      \item first $\hat P$ mode: fourth order, coherence block
-      \item third order: averages to zero
-    \end{itemize}
-  \end{exampleblock}
+        \begin{itemize}
+          \item Acts on the momentum modes
+          \item First $\hat P$ mode: fourth order, coherence block
+          \item Third order: averages to zero
+        \end{itemize}
+      \end{exampleblock}
     \end{column}
     \begin{column}{.5\linewidth}
       \begin{alertblock}{Consequence for the whole study}
-\begin{itemize}
-      \item a handful of entries carry the difference
-      \item everything else is common
-    \end{itemize}
-  \end{alertblock}
+        \begin{itemize}
+          \item A handful of entries carry the difference
+          \item Everything else is common
+        \end{itemize}
+      \end{alertblock}
     \end{column}
   \end{columns}
   \vspread
@@ -797,10 +802,10 @@
   \end{block}
   \vspread
   \begin{alertblock}{The cost is in the term list}
-\begin{itemize}
-      \item each order multiplies the terms
-      \item each term needs an average
-      \item the order limits the method
+    \begin{itemize}
+      \item Each order multiplies the terms
+      \item Each term needs an average
+      \item The order limits the method
     \end{itemize}
   \end{alertblock}
   \vspread
@@ -810,9 +815,9 @@
 \begin{frame}{A Block-Sparse Representation}
   \vspread
   \begin{block}{Represent the Liouvillian once, then iterate}
-\begin{itemize}
-      \item string: an ordered product of modes
-      \item basis: every string up to length $K$
+    \begin{itemize}
+      \item String: an ordered product of modes
+      \item Basis: every string up to length $K$
     \end{itemize}
   \end{block}
   \vspread
@@ -828,8 +833,8 @@
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Truncation is exact at the chosen order}
-\begin{itemize}
-      \item length $+d$ per application, $d = \deg U$
+    \begin{itemize}
+      \item Length $+d$ per application, $d = \deg U$
       \item $K \ge nd$: exact; one sparse matvec per order
     \end{itemize}
   \end{alertblock}
@@ -907,14 +912,14 @@
     \end{column}
     \begin{column}{.38\linewidth}
       \begin{block}{$\epsilon = 0$}
-      \begin{itemize}
-        \item maximally mixed equilibrium: all four $\to 1/2$
-        \item only the transient differs
-      \end{itemize}
+        \begin{itemize}
+          \item Maximally mixed equilibrium: all four $\to 1/2$
+          \item Only the transient differs
+        \end{itemize}
       \end{block}
       \vspread
       \begin{exampleblock}{Why this case matters}
-        the one scenario where all four cases must agree at long times
+        The one scenario where all four cases must agree at long times
       \end{exampleblock}
       \vspread
       \captionof{figure}{$\epsilon = 0$: same stationary state, different
@@ -996,11 +1001,11 @@
   \end{block}
   \vspread
   \begin{exampleblock}{Populations}
-    the bias enters \emph{exponentially}: a small shift moves the splitting
+    The bias enters \emph{exponentially}: a small shift moves the splitting
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Correlation functions}
-    a fluctuation spectrum: only \emph{linear}, so the shift cancels
+    A fluctuation spectrum: only \emph{linear}, so the shift cancels
   \end{alertblock}
   \vspread
   \alert{Anharmonicity invisible in $C(t)$, large in the populations.}
@@ -1048,21 +1053,21 @@
 \begin{frame}{Conclusions}
   \vspread
   \begin{block}{The framework}
-    quantum/classical $\times$ harmonic/anharmonic: one algebra, four baths\\
+    Quantum/classical $\times$ harmonic/anharmonic: one algebra, four baths\\
     the extension is the bath, not the method
   \end{block}
   \vspread
   \begin{exampleblock}{What the four cases show}
-\begin{itemize}
-      \item a classical bath loses the zero-point variance: it relaxes to the
+    \begin{itemize}
+      \item A classical bath loses the zero-point variance: it relaxes to the
       middle
-      \item anharmonicity moves the populations, and hides in the correlations
-      \item cold: the quantum shift survives, the classical one vanishes
+      \item Anharmonicity moves the populations, and hides in the correlations
+      \item Cold: the quantum shift survives, the classical one vanishes
     \end{itemize}
   \end{exampleblock}
   \vspread
   \begin{alertblock}{The relation that organises it}
-    quartic residual $\to$ thermal variance, and $m(\beta\omega)$ decides before
+    Quartic residual $\to$ thermal variance, and $m(\beta\omega)$ decides before
     any dynamics:
     \[
       \frac{\delta\omega_j^2}{\omega_j^2}
@@ -1081,17 +1086,17 @@
   \end{block}
   \vspread
   \begin{exampleblock}{MKCT inside a tensor network}
-\begin{itemize}
-      \item density matrix renormalization group
-      \item operators as MPO, states as MPS
-      \item the Liouvillian applied by a DMRG-like sweep
+    \begin{itemize}
+      \item Density matrix renormalization group
+      \item Operators as MPO, states as MPS
+      \item The Liouvillian applied by a DMRG-like sweep
       \item Hubbard spectral function, Hubbard--Holstein friction
     \end{itemize}
     {\small same answer as TD-DMRG, without real-time propagation\par}
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Still true, and already usable}
-    compare $\beta\omega_C$ against 1 before choosing a classical bath
+    Compare $\beta\omega_C$ against 1 before choosing a classical bath
   \end{alertblock}
   \vspread
   \refline{\refDMRG}
