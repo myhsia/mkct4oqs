@@ -414,7 +414,10 @@ Library in `./source/library`:
   `GridPlt.log_range` (the log-colour limits, `ERROR_DECADES` decades wide, saturating the
   divergent tail), `GridPlt.matrix_panel` (one `m`/`n` error matrix drawn into an axes), and the
   private `_error_matrix` that turns scan rows into the displayed values — used by
-  `FIG2@pade_conv.py`.
+  `FIG2@pade_conv.py`.  `GridPlt._pin_ylabel` pins a side label 10.3 pt from its spine, and
+  `GridPlt._pin_xlabel` does the same below the tick labels; `_pin_xlabel(..., inline = True)`
+  instead centres the label **in** the tick row (the x counterpart of the y-label, used by
+  `FIG2@pade_conv.py` for the `m` of the error matrix), so it costs no extra height.
 
 ## Conventions and pitfalls
 

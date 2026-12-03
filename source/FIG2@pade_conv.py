@@ -132,7 +132,7 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
         ax.set_ylabel("$n$", rotation = 270)
         ax.yaxis.set_label_position("right")
         GridPlt._pin_ylabel(ax, "right")
-        GridPlt._pin_xlabel(ax, "bottom")
+        GridPlt._pin_xlabel(ax, "bottom", inline = True)
         cb = fig.colorbar(pcm, ax = ax, orientation = "horizontal",
                           fraction = 0.055, pad = 0.12)
         cb.set_label(r"$\lg$ error (\%)", fontsize = 12)
