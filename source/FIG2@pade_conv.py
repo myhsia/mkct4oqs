@@ -33,7 +33,7 @@ from corrmat_page import convergence
 from fsutils import (ensure_dir, load_config, load_group, load_moments,
                      moments_filename)
 from mkct_pade.mkct_solver import MKCT_solver
-from pdfpage import append_page, attach_right
+from pdfpage import attach_right
 from pltools import GridPlt, parse_xlims, parse_xlims_plot
 
 PREFIX = "A-base_line"
@@ -179,9 +179,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
     ensure_dir("./output/figures")
     panel, cax = held["panel"], held["cax"]
     grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
-    head, part, alone = ("./output/figures/.pade-head.pdf",
-                         "./output/figures/.pade-panel.pdf",
-                         "./output/figures/.pade-alone.pdf")
+    head, part = ("./output/figures/.pade-head.pdf",
+                  "./output/figures/.pade-panel.pdf")
     with PdfPages(head) as pdf:
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
@@ -192,15 +191,12 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
         t.set_visible(False)
     with PdfPages(part) as pdf:                           # page 3's right half
         pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0)
-    with PdfPages(alone) as pdf:                          # page 4: the deck's
-        pdf.savefig(fig, bbox_inches = "tight", pad_inches = 0.10)
     plt.close(fig)
     src = target_page(prefix)
     wide = attach_right(src, 1, part, 0.15, pdf_path, head)
-    append_page(pdf_path, alone)
-    for f in (head, part, alone):
+    for f in (head, part):
         os.remove(f)
-    print(f"page 3: {src} + panel, {wide / 72:.3f} in wide; page 4: panel alone")
+    print(f"page 3: {src} + panel, {wide / 72:.3f} in wide")
     print("wrote " + pdf_path)
 
 

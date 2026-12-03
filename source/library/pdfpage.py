@@ -61,16 +61,6 @@ def ink_box(pdf_path: str, page_index: int = 0) -> tuple[float, float, float, fl
     return x0 * k, (im.height - y1) * k, x1 * k, (im.height - y0) * k
 
 
-def append_page(pdf_path: str, page_pdf: str) -> None:
-    """Append the single page of ``page_pdf`` to ``pdf_path``."""
-    writer = PdfWriter()
-    for p in PdfReader(pdf_path).pages:
-        writer.add_page(p)
-    writer.add_page(PdfReader(page_pdf).pages[0])
-    with open(pdf_path, "wb") as f:
-        writer.write(f)
-
-
 def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
                  gap_in: float, out_pdf: str, front_pdf: str | None = None) -> int:
     """Write ``out_pdf`` = ``front_pdf``'s pages, then base page + panel.

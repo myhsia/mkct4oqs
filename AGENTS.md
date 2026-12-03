@@ -213,11 +213,10 @@ scripts in `./source`:
   range), solves the QHM GQME at those orders **in memory** and writes
   `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
   auto-/cross-correlation Re/Im grid beside the square reference-scenario error
-  matrix with its colour bar (best pair starred, selected orders boxed), page 3 a
+  matrix with its colour bar (best pair starred, selected orders boxed), and page 3 a
   **wide** page pairing `target-pade@<prefix>.pdf`'s second page (copied, never
   redrawn, width unchanged) with that same matrix scaled to the page's ink top and
-  bottom, and page 4 the matrix alone, which the deck's narrow column uses.  The
-  page carries no case tag, and all panels overlay the HEOM
+  bottom.  The page carries no case tag, and all panels overlay the HEOM
   reference.  The grid's x window and ticks are the correlation/coherence group of
   `xlims_plot` (the dynamics window), while the solve still runs to `xlims_calc`; a cut config
   keeps the full computed width.  The solved curves are not archived: every curve a figure or a comparison draws is
@@ -227,7 +226,7 @@ scripts in `./source`:
   page 1 the 16:1 legend bar, page 2 the 16:9 body, the 4x4 basis-correlation grid of the
   quantum-harmonic case at three moment depths (left, the HEOM matrix dashed underneath) beside the
   error against the moments consumed (right, log axis), page 3 the same wide `target-bary@…` +
-  error-panel pairing as `FIG2` (with the ladder in place of the matrix), page 4 the ladder alone.
+  error-panel pairing as `FIG2` (with the ladder in place of the matrix).
   It is the barycentric counterpart of
   `FIG2`, and the same `library/corrmat_page.py::convergence` layout draws both, so the two pages
   cannot drift apart.  Reads `output/bary_scan.json` for the ladder and the selected depths and
