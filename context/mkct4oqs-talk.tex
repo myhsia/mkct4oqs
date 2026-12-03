@@ -15,7 +15,8 @@
             booktabs, caption, subcaption}
 \captionsetup{font = small, justification   = raggedright,
                             singlelinecheck = false}
-\usetikzlibrary{arrows.meta, calc, positioning, decorations.pathmorphing}
+\usetikzlibrary{arrows.meta, calc, positioning, decorations.pathmorphing,
+                fit, backgrounds}
 \tikzset{> = Stealth}
 \usephxmodu{ab, ab.braket, operator}
 \derivset{\odv}[style-frac-/ = \slashfrac[none]]
@@ -68,10 +69,10 @@
 \newcommand \vspread {\par \vskip0pt plus 1filll}
 \linespread{1.0}
 \AtBeginDocument{%
-  \setlength \abovedisplayskip      {3pt}
-  \setlength \belowdisplayskip      {3pt}
-  \setlength \abovedisplayshortskip {3pt}
-  \setlength \belowdisplayshortskip {3pt}
+  \setlength \abovedisplayskip      {4pt}
+  \setlength \belowdisplayskip      {4pt}
+  \setlength \abovedisplayshortskip {4pt}
+  \setlength \belowdisplayshortskip {4pt}
 }
 
 \begin{document}
@@ -80,7 +81,7 @@
 
 \begin{frame}{Outline}
   \vspread
-  \begin{block}{Part I: why a memory kernel}
+  \begin{block}{Part I: from the model to the kernel}
     \begin{itemize}
       \item Why it is hard: one mode, then a solvent
       \item The model, and what we measure
@@ -178,7 +179,7 @@
   \vspread
 \end{frame}
 
-\section{WHY A MEMORY KERNEL}
+\section{FROM THE MODEL TO THE KERNEL}
 
 \begin{frame}{The Model}
   \vspread
@@ -188,15 +189,15 @@
   {\small one mode: exact \quad$\cdot$\quad a solvent: $N$ modes,
   $2\cdot2^{N}$, no closed form\par}
   \vspread
-  \alert{two numbers $\lambda$ and $\omega_C$ decide the bath;
+  \alert{Two numbers $\lambda$ and $\omega_C$ decide the bath;
   one variance decides quantum vs classical}
   \vspread
 \end{frame}
 
 \begin{frame}{What Is Actually Measured}
   \vspread
-  \begin{columns}[T]
-    \begin{column}{.45\linewidth}
+  \begin{columns}[c]
+    \begin{column}{.54\linewidth}
       \begin{block}{Five observables}
         \begin{itemize}
           \item Populations $\rho_{00}(t)$ and $\rho_{11}(t)$.
@@ -209,47 +210,37 @@
       \end{block}
       \vskip1pt
       \begin{exampleblock}{One object behind all of them}
-    One orthonormal basis $\{\hat\phi_0,\dots,\hat\phi_3\}$;
-    every observable a contraction (the trace with $\hat\rho_\text{eq}$ on the
-    right: the Mori product)
+    One orthonormal basis $\{\hat\phi_0,\dots,\hat\phi_3\}$: every operator is a
+    linear combination, every observable a contraction (the trace with
+    $\hat\rho_\text{eq}$ on the right: the Mori product)
     \[
       \mathcal C_{ij}(t) = \Tr\ab[(\upe^{\iu\mathcal Lt}\hat\phi_i)
       \hat\phi_j^\dagger\hat\rho_\text{eq}^\text{bath}]
     \]
       \end{exampleblock}
     \end{column}
-    \begin{column}{.5\linewidth}
+    \hfill
+    \begin{column}{.42\linewidth}
       \centering
-      \begin{tikzpicture}[font = \scriptsize, x = 1.12cm, y = 1.12cm]
-        \foreach \i in {0,1,2,3} {
-          \node at (\i, 1.5) {$\hat\phi_{\i}$};
-          \node at (-.95, -\i) {$\hat\phi_{\i}$};
-        }
+      \begin{tikzpicture}[
+          cell/.style = {draw = black!25, fill = black!3, rounded corners = 1pt,
+                         minimum size = 1cm, inner sep = 0pt},
+          pop/.style  = {cell, draw = westlake, fill = westlake!60},
+          lab/.style  = {font = \scriptsize, inner sep = 1pt}]
         \foreach \i in {0,1,2,3} {
           \foreach \j in {0,1,2,3} {
-            \pgfmathsetmacro{\kind}{(\i==0 && \j==0) || (\i==3 && \j==3)
-              ? "pop" : ((\i==1 && \j==2) || (\i==2 && \j==1) ? "coh" : "none")}
-            \ifx\kind\empty\fi
-            \ifnum\pdfstrcmp{\kind}{pop}=0
-              \filldraw [draw = westlake, fill = westlake!45, rounded corners = 1pt]
-                (\j-.42, -\i+.42) rectangle ++(.84,-.84);
-            \else
-              \ifnum\pdfstrcmp{\kind}{coh}=0
-                \filldraw [draw = westlake!70, fill = westlake!22, rounded corners = 1pt]
-                  (\j-.42, -\i+.42) rectangle ++(.84,-.84);
-              \else
-                \draw [draw = black!25, fill = black!3, rounded corners = 1pt]
-                  (\j-.42, -\i+.42) rectangle ++(.84,-.84);
-              \fi
-            \fi
+            \node [cell] (c\i\j) at (1.2 * \j, -1.2 * \i) {};
           }
         }
-        \node [align = center, text width = 6.2cm, font = \scriptsize]
-          at (1.5,-4.35)
-          {corners: populations \quad centre: coherences\\
-           $C_{xx}$, $C_{xy}$: sums of entries};
+        \foreach \p in {00, 33} { \node [pop] at (c\p) {}; }
+        \foreach \j in {0,1,2,3} {
+          \node [lab, above = 2pt of c0\j] {$\hat\phi_{\j}$};
+          \node [lab, left  = 2pt of c\j0] {$\hat\phi_{\j}$};
+        }
       \end{tikzpicture}
-
+      \captionof{figure}{Four orthonormal operators span the operator space,
+        so every $\hat A$ and $\hat B$ is a linear combination of them and the
+        matrix holds the correlation of any pair. Corners: populations.}
     \end{column}
   \end{columns}
   \vspread
@@ -260,33 +251,45 @@
   \begin{columns}[c]
     \begin{column}{.42\linewidth}
       \centering
-      \begin{tikzpicture}[font = \tiny, x = .98cm, y = 1.25cm]
-        % the composite state: a field of operators, four of which are kept
-        \draw [rounded corners = 3pt, fill = westlake!5, draw = westlake!40]
-          (0,1.55) rectangle (5.4,3.85);
-        \node [anchor = north] at (2.7,3.75) {the composite state $\hat\rho$};
-        \foreach \i/\n in {0/0,1/1,2/2,3/3} {
-          \filldraw [draw = westlake, fill = westlake!45]
-            (.5+\i*.85,2.05) rectangle ++(.7,.7);
-          \node at (.85+\i*.85,2.4) {$\hat\phi_{\n}$};
-        }
-        % everything else is the bath, not more of the same operators
-        \filldraw [draw = black!25, fill = black!8, rounded corners = 2pt]
-          (4.05,2.05) rectangle (5.25,2.75);
-        \node [text = black!60] at (4.65,2.4) {bath};
-        \node [below, text = black!60] at (2.02,2.02) {the four we keep};
-        % what is left of it
-        \draw [rounded corners = 3pt, fill = westlake!5, draw = westlake!40]
-          (.85,.1) rectangle (4.55,1.05);
-        \node at (2.7,.58) {$\mathcal C_{ij}(t)$, $4\times4$};
-        % the elimination, and the bath folded back in as the kernel
-        \draw [->, thick, red] (1.85,1.5) -- (1.85,1.1);
-        \node [right] at (1.95,1.3) {trace out the bath};
-        \draw [->, thick, westlake, dashed] (4.65,1.5) -- (4.65,1.1);
-        \node [right] at (4.75,1.3) {$\bm{\mathcal K}(t)$};
+      \begin{tikzpicture}[
+          op/.style   = {draw = westlake, fill = westlake!45,
+                         rounded corners = 3pt, minimum size  = 2em,
+                         font = \scriptsize, inner sep = 0pt},
+          bath/.style = {draw = black!25, fill = black!8, rounded corners = 6pt,
+                         minimum height = 2em, minimum width = 3em,
+                         font = \scriptsize, text = black!60},
+          box/.style  = {draw = westlake!40, fill = westlake!5,
+                         rounded corners = 3pt, inner sep = 8pt},
+          res/.style  = {box, inner xsep = 0pt, minimum height = 3em},
+          lab/.style  = {font = \scriptsize, inner sep = 1pt},
+          node distance = 2pt]
+        \node [op] (p0) {$\hat\phi_0$};
+        \node [op, right = of p0] (p1) {$\hat\phi_1$};
+        \node [op, right = of p1] (p2) {$\hat\phi_2$};
+        \node [op, right = of p2] (p3) {$\hat\phi_3$};
+        \node [bath, right = 1ex of p3] (b) {bath};
+        \begin{scope}[on background layer]
+          \node [box, fit = (p0) (b),
+                 label = {[anchor = south, font = \scriptsize]north:%
+                          The composite state $\hat\rho$}] (sys) {};
+        \end{scope}
+        \coordinate (lft) at (sys.west);
+        \coordinate (rgt) at (sys.east);
+        \node [res, fit = (lft) (rgt), below = 4em of sys] (res) {};
+        \node [font = \large] at (res.center)
+          {$\mathcal C_{ij}(t)$, $4\times4$};
+        \draw [->, thick, red] (sys.south) -- (res.north)
+         node [lab, yshift = 2ex, above left]
+              {Trace out the bath};
+        \draw [->, thick, westlake, dashed] (b.south) -- (b.south |- res.north)
+         node [lab, yshift = 2ex, above right]
+              {$\bm{\mathcal K}(t)$};
       \end{tikzpicture}
+      \par\vskip2pt
+      \captionof{figure}{Four operators kept, the bath traced out; what is
+        left of it returns as the kernel.}
     \end{column}
-    \begin{column}{.53\linewidth}
+    \begin{column}{.54\linewidth}
       \begin{block}{The generalized master equation}
         \[
           \odv*{\bm{\mathcal C}(t)}t
@@ -294,14 +297,15 @@
           + \int_0^t\d\tau \bm{\mathcal K}(\tau)\bm{\mathcal C}(t-\tau)
         \]
         {\scriptsize $\mathcal L$: the Liouvillian,
-        $\iu[\hat H,\mathord\cdot]$ \quad $\bm\Omega$: the frequency matrix
-        \quad $\tau$: memory time}
+        $\iu[\hat H,\mathord\cdot]$\quad
+        $\bm\Omega$: the frequency matrix\quad
+        $\tau$: memory time}
       \end{block}
       \vspread
       \begin{alertblock}{Why a kernel is worth having}
         \begin{itemize}
           \item Decays faster than the observables
-          \item Short kernel $\to$ any time, one convolution
+          \item Short kernel: any time, at the cost of one convolution
           \item The only object carrying the bath
           \item The only one to approximate
         \end{itemize}
@@ -309,8 +313,8 @@
     \end{column}
   \end{columns}
   \vspread
-  {\small the question: how is $\bm{\mathcal K}(t)$ obtained without evolving the
-  composite system?\par}
+  \alert{Question: how is $\bm{\mathcal K}(t)$ obtained without evolving the
+    composite system?}
   \vspread
 \end{frame}
 
@@ -344,8 +348,6 @@
   \refline{\refMKCT}
 \end{frame}
 
-
-
 \begin{frame}{Closure, and the Workflow}
   \vspread
   \begin{block}{Approximate the kernel, do not truncate it}
@@ -366,13 +368,15 @@
   \vspread
   \begin{center}
   \begin{tikzpicture}[
-      box/.style = {draw, rounded corners, fill = westlake!20, align = center,
+      box/.style = {draw, rounded corners, fill = westlake!30,
+                    align = center,
                     minimum height = 4em, text width = .16\linewidth},
       arr/.style = {->, thick}]
     \node [box] (mom) {moments\\ $\{\bm\Omega_n\}$};
-    \node [box, right = of mom] (pad) {Pad\'e\\ $\bm{\mathcal K}_1$};
+    \node [box, right = of mom] (pad) {Pad\'e\\ $\bm{\mathcal K}_1(t)$};
     \node [box, right = of pad] (gqme) {GQME\\ $\bm{\mathcal C}(t)$};
-    \node [box, right = of gqme] (obs) {observables\\ $\rho_{ii}$, $C$};
+    \node [box, right = of gqme] (obs) {observables\\
+      $\rho_{ii}(t)$, $C_{xx}(t)$};
     \draw [arr] (mom)  -- (pad);
     \draw [arr] (pad)  -- (gqme);
     \draw [arr] (gqme) -- (obs);
@@ -439,22 +443,21 @@
 \begin{frame}{The Bath Action}
   \vspread
   \begin{block}{Generalized modes}
+    A generator carries one power of the frequency per mode:
     \[
-      \hat Q_m \equiv \sum_j c_j\omega_j^m\hat q_j,
-      \qquad
-      \hat P_n \equiv \sum_j c_j\omega_j^n\hat p_j,
+      \hat Q_m \equiv \sum_j c_j\omega_j^m\hat q_j, \qquad
+      \hat P_n \equiv \sum_j c_j\omega_j^n\hat p_j, \qquad
+      \hat G = \hat O\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k},
     \]
-    a generator: $\hat G = \hat O\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}$,
     with $\hat O$ a system operator.
   \end{block}
-  \vspread
   \begin{exampleblock}{Harmonic bath}
+    The oscillator rotates position into momentum:
     \[
       \iu\mathcal L_\text{bath}\hat Q_m = +\hat P_{m+1},
       \qquad
-      \iu\mathcal L_\text{bath}\hat P_n = -\hat Q_{n+1} :
+      \iu\mathcal L_\text{bath}\hat P_n = -\hat Q_{n+1}.
     \]
-    position rotates into momentum.
   \end{exampleblock}
   \vspread
   \begin{alertblock}{But position and momentum do not commute}
@@ -464,9 +467,9 @@
       \theta_n = \frac2\pi\int_0^\infty\d\omega J(\omega)\omega^n,
     \]
     ordering terms: the quantum commutator, where the branches split.
-    \par\vskip1pt
-    {\scriptsize $J$: the spectral density \quad
-     $\theta_n$: its $n$th moment, the ordering term}
+    \par
+    {\scriptsize $J$: spectral density \quad
+     $\theta_n$: its $n$\textsuperscript{th} moment}
   \end{alertblock}
   \vspread
 \end{frame}
@@ -502,20 +505,18 @@
 \begin{frame}{The Anharmonic Bath}
   \vspread
   \begin{block}{From Morse to quartic}
+    The Morse well, with range $a'$ and depth $D_j = \omega_j/2a'^2$
     \[
       V_\text{Morse}(\hat q_j) = D_j(1 - \upe^{-a'\hat q_j})^2,
-      \qquad D_j = \frac{\omega_j}{2a'^2},
     \]
+    Its quartic expansion; the cubic term only shifts the equilibrium and
+    is dropped
     \[
       \hat H_\text{bath}^\text{anh}
-      = \sum_j\ab[\frac12\omega_j(\hat p_j^2 + \hat q_j^2)
-        + \frac14\omega_ja^2\hat q_j^4],
-      \qquad
-      a = \sqrt{\frac76}a',
+        = \sum_j\ab[\frac12\omega_j(\hat p_j^2 + \hat q_j^2)
+          + \frac14\omega_ja^2\hat q_j^4], \qquad a = \sqrt{\frac76}a'.
     \]
-    $a'$: the Morse range, $D_j = \omega_j/2a'^2$: its depth\\
-    cubic dropped: it only shifts the equilibrium.
-  \end{block}\vspread
+  \end{block}
   \vspread
   \begin{alertblock}{The obstruction}
     Coordinate equation unchanged; the momentum gains a residual:
@@ -540,7 +541,8 @@
           & = -Q_{n+1} - \frac{3a^2}\beta Q_n,
       \end{aligned}
       \qquad
-      \hat R_m = \sum_j c_j\omega_j^m\coth\frac{\beta\omega_j}2\hat q_j .
+      \hat R_m = \sum_j c_j\omega_j^m\coth\frac{\beta\omega_j}2\hat q_j
+      \quad\text{(thermal-weight mode).}
     \]
   \end{block}
   \vspread
@@ -608,57 +610,49 @@
 
 \begin{frame}{Weight Families: Only the Average Changes}
   \vspread
-  \begin{block}{A family label $f$, weight $g(\omega) = \coth(\beta\omega/2)$}
-    \[
-      \begin{aligned}
-        \theta(n;f_a,f_b)
-          & = \frac2\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b},\\
-        \eta^{\text{(q)}}(n;f_a,f_b)
-          & = \frac1\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b}
-              \coth\frac{\beta\omega}2,\\
-        \eta^{\text{(c)}}(n;f_a,f_b)
-          & = \frac2{\pi\beta}\int\d\omega J(\omega)\omega^{n-1}
-              g^{f_a}g^{f_b}.
-      \end{aligned}
-    \]
-    {\scriptsize
-     $\theta$: from the commutator $\ab[\hat Q_m,\hat P_n] = \iu\theta_{m+n}$,
-     the ordering terms\\
-     $\eta$: from the two-point average, the thermal variance\\
-     these are the only place where the bath enters $\bm\Omega_n$\\
-     $f$ counts thermal weights per factor: bare $f = 0$, anharmonic $f = 1$\par}
+  \begin{block}{A family label $f$}
+    \begin{align*}
+      \shortintertext{Weight $g(\omega) = \coth(\beta\omega/2)$; bare modes
+                      $f = 0$, the anharmonic correction $f = 1$}
+      \shortintertext{The commutator $\ab[\hat Q_m,\hat P_n] = \iu\theta_{m+n}$
+                      gives the ordering moment}
+      \theta(n;f_a,f_b)
+        & = \frac2\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b}.\\
+      \shortintertext{Two coordinates contract into the thermal variance;
+                      classically $\coth(\beta\omega_j/2) \mapsto
+                      2/(\beta\omega_j)$}
+      \eta^{\text{(q)}}(n;f_a,f_b)
+        & = \frac1\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b}
+            \coth\frac{\beta\omega}2,\\
+      \eta^{\text{(c)}}(n;f_a,f_b)
+        & = \frac2{\pi\beta}\int\d\omega J(\omega)\omega^{n-1}
+            g^{f_a}g^{f_b}.
+    \end{align*}
   \end{block}
-  \vspread
   \begin{alertblock}{The structural point}
-    \begin{itemize}
-      \item Anharmonicity changes the average only
-      \item Same algebra, basis, projection, hierarchy
-      \item A new bath is a new set of integrals
-    \end{itemize}
+    Anharmonicity changes the average only; a new bath is a new set of integrals
   \end{alertblock}
-  \vspread
 \end{frame}
 
 \begin{frame}{Closed Forms for the Ohmic Bath}
   \vspread
   \begin{block}{For the Ohmic density}
-    \[
-      J(\omega) = \pi\frac{\lambda}{\omega_C}\omega\upe^{-\omega/\omega_C},
-      \qquad
-      \lambda = \pi^{-1}\int\d\omega\,\omega^{-1}J(\omega),
-    \]
-    \[
-      \eta_n^{\text{(c)}} = \frac{2\lambda n!\omega_C^n}\beta,
-      \qquad
-      \theta_n = 2\lambda(n+1)!\omega_C^{n+1},
-    \]
-    \[
-      \eta_n^{\text{(q)}} = \lambda(n+1)!\omega_C^{n+1}
+    \begin{align*}
+      \shortintertext{Ohmic density $J(\omega) = \pi\frac{\lambda}{\omega_C}
+                      \omega\upe^{-\omega/\omega_C}$, with the reorganization
+                      energy $\lambda = \pi^{-1}\int\d\omega \omega^{-1}J(\omega)$}
+      \shortintertext{The ordering moment $\theta_n$ and the classical thermal
+                      variance $\eta_n^{\text{(c)}}$ come out as pure powers}
+      \theta_n & = 2\lambda(n+1)!\omega_C^{n+1}, \qquad
+      \eta_n^{\text{(c)}} = \frac{2\lambda n!\omega_C^n}{\beta},\\
+      \shortintertext{The quantum variance carries $\coth(\beta\omega/2)$, so its
+                      kernel gains a
+                      polygamma}
+      \eta_n^{\text{(q)}} & = \lambda(n+1)!\omega_C^{n+1}
       + (-1)^n\frac{2\lambda}{\omega_C}\beta^{-(n+2)}
-        \psi^{(n+1)}\ab(1 + \frac1{\beta\omega_C}),
-    \]
-    $\eta_n$: thermal variance \quad $\psi^{(m)}$: polygamma, from the Bose
-    series of $\coth$ \quad units of the computation.
+        \psi^{(n+1)}\ab(1 + \frac1{\beta\omega_C}).
+    \end{align*}
+    {\scriptsize $\psi^{(m)}$: polygamma \quad units of the computation}
   \end{block}
   \vspread
   \begin{alertblock}{Why it matters}
@@ -669,43 +663,36 @@
   \refline{\refDLMF}
 \end{frame}
 
-\begin{frame}{The Bath Kernels}
+\begin{frame}{The Kernels, and One Criterion}
   \vspread
-  \begin{center}
-  \includegraphics[width = .74\linewidth, page = 7]{compare@A-base_line.pdf}
-  \end{center}
-  \vspread
-  {\footnotesize\raggedright
-    The four families against the mode order $n$: $\theta_n(0,0)$,
-    $\eta_n^{\text{(q)}}(0,0)$, $\eta_n^{\text{(q)}}(0,1)$, and
-    $\eta_n^{\text{(c)}}(0,0)$. The family-$(0,1)$ kernel diverges at $n = 0$
-    and is drawn from $n = 1$.\par}
-  \vspread
-\end{frame}
-
-\begin{frame}{One Criterion}
-  \vspread
-  \begin{block}{The mismatch of the thermal variance}
-    \[
-      m(\beta\omega) = \frac{\beta\omega}2\coth\ab(\frac{\beta\omega}2) - 1,
-    \]
-    $m = 0.08$ at $\beta\omega = 1$ \quad $m = 1.07$ at $\beta\omega = 4$
-    \quad $m$: the mismatch, computable before any dynamics.
-  \end{block}
-  \vspread
-  \pause
-  \vspread
-  \begin{exampleblock}{What it predicts, before any calculation}
-    \begin{itemize}
-      \item \textbf{Fast} bath: large-$\omega$ modes, $m$ of order one, the
-      classical approximation at its worst.
-      \item \textbf{Hot} bath: $m\to0$, quantum and classical agree, and so do
-      harmonic and anharmonic.
-      \item \textbf{Cold} bath: the quantum variance saturates at $1/2$, the
-      classical one vanishes, so the anharmonic shift survives only
-      quantum mechanically.
-    \end{itemize}
-  \end{exampleblock}
+  \begin{columns}[c]
+    \begin{column}{.48\linewidth}
+      \centering
+      \includegraphics[width = \linewidth, page = 7]{compare@A-base_line.pdf}
+      \par\vskip2pt
+      \captionof{figure}{The four families against the mode order $n$: the
+        family-$(0,1)$ kernel diverges at $n = 0$ and is drawn from $n = 1$.}
+    \end{column}
+    \begin{column}{.48\linewidth}
+      \begin{block}{The mismatch of the thermal variance}
+        The ratio of the quantum to the classical variance, minus one:
+        \[
+          m(\beta\omega) = \frac{\beta\omega}2\coth\ab(\frac{\beta\omega}2) - 1,
+        \]
+        $m = 0.08$ at $\beta\omega = 1$ \quad $m = 1.07$ at $\beta\omega = 4$
+      \end{block}
+      \begin{alertblock}{What it predicts, before any calculation}
+        \begin{itemize}
+          \item \textbf{Fast} bath: $m$ of order one, the classical
+          approximation at its worst
+          \item \textbf{Hot} bath, $\beta\omega \ll 1$: $m \to 0$, quantum and
+          classical agree
+          \item \textbf{Cold} bath: the quantum variance saturates at $1/2$, the
+          classical one vanishes
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
   \vspread
 \end{frame}
 
@@ -737,7 +724,7 @@
         a_2 & = -2\Delta^2, & c_2 & = 2\Delta\epsilon,
           & d_2 & = -2(\Delta^2 + 2\eta_0 + 2\epsilon^2),\\
         a_3 & = 0, & c_3 & = 4\iu\Delta(\Delta^2 + \eta_0 + \epsilon^2),
-          & d_3 & = -8\iu\epsilon(\Delta^2 + 3\eta_0 + \epsilon^2),
+          & d_3 & = -8\iu\epsilon(\Delta^2 + 3\eta_0 + \epsilon^2).
       \end{aligned}
     \]
     $\mathbf A_n$, $\mathbf B_n$: block matrices \quad $\mathbf A_n^\#$:
@@ -859,7 +846,7 @@
   \captionof{figure}{Left: iteration cost against $N$ (basis excluded), two to
     three orders below symbolic at $N = 25$. Right: relative difference
     $\delta_n$ up to $N = 36$, ten digits to $N \approx 20$. The score:
-    $\|\mathcal C - \mathcal C'\|_F/\|\mathcal C'\|_F$.}
+    $\|\mathcal C(t) - \mathcal C'(t)\|_F/\|\mathcal C'(t)\|_F$.}
   \vspread
 \end{frame}
 
@@ -913,7 +900,7 @@
     \begin{column}{.38\linewidth}
       \begin{block}{$\epsilon = 0$}
         \begin{itemize}
-          \item Maximally mixed equilibrium: all four $\to 1/2$
+          \item Maximally mixed equilibrium: all four reach $1/2$
           \item Only the transient differs
         \end{itemize}
       \end{block}
@@ -945,7 +932,8 @@
   \par\vskip2pt
   \captionof{figure}{Left: cold bath $\beta = 0.8$, the quantum anharmonic line
     far from the quantum harmonic, the classical pair together. Right: hot bath
-    $\beta = 0.2$, all four collapse as $\coth\to2/\beta\omega$.}
+    $\beta = 0.2$, all four collapse as
+    $\coth(\beta\omega/2)\to2/(\beta\omega)$.}
   \end{center}
   \vspread
 \end{frame}
@@ -1119,7 +1107,7 @@
           \ab*[\hat\sigma_z, \hat\phi_1] & =  2\hat\phi_1,              & \quad
           \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,\\
           \ab*[\hat\sigma_z, \hat\phi_0] & =  0,                        & \quad
-          \ab*[\hat\sigma_z, \hat\phi_3] & =  0,
+          \ab*[\hat\sigma_z, \hat\phi_3] & =  0.
         \end{alignat*}
       \end{block}
     \end{column}
