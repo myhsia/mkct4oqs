@@ -709,6 +709,16 @@ Library in `./source/library`:
   `ax.legend` — has a transparent interior and the same grey frame.  `FIG5@stability.py` used to
   build its bar with `frameon = False`; it now calls `GridPlt._legend_bar(...)` with
   `GridPlt._legend_xy([axs[0, 0], axs[0, 1]])` like the other drivers.
+- **`GridPlt.GRID_KW` is the page grid.**  The margins and gaps (`left 0.08`, `right 0.92`,
+  `top 0.96`, `bottom 0.12`, `wspace 0.1`, `hspace 0.2`) live in one class constant — the values
+  the majority of the pages already used, so a page with a different grid adopts these rather
+  than the reference pages being changed.
+  `_new_grid` merges it unless a page overrides a key, and every other layout reads it too: the
+  combined body, the 1x2 population page, the two-window 2x2, `semilog_page`, `FIG1`'s body and
+  `corrmat_page`'s 4x4 and convergence grids.
+- **`GridPlt._supxlabel` hangs the page label from the tick labels.**  `fig.supxlabel(y = 0)` pins
+  it to the page edge and collides with the ticks once the bottom margin shrinks; the helper
+  measures the tick-label boxes and puts the baseline 14 pt below them.
 - **`GridPlt._new_grid` takes `share_x`/`share_y`.**  The default (`"col"`/`"row"`) suits a Re/Im
   quantity grid; a grid of *cases* passes `share_x = share_y = False`, because shared ticks cannot be
   hidden per panel and set identical limits are enough.

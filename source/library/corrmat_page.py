@@ -130,7 +130,9 @@ def page(case: str, series: list, tf: float, parts = ("re", "im"),
     a label on the page -- it belongs in the caption.
     """
     n = len(BASIS)
-    left, right, top, bottom, gap = 0.09, 0.93, 0.93, 0.10, 0.1
+    left, right = GridPlt.GRID_KW['left'], GridPlt.GRID_KW['right']
+    top, bottom = GridPlt.GRID_KW['top'], GridPlt.GRID_KW['bottom']
+    gap = 0.1
     cell = GridPlt.W * (right - left) / (n + (n - 1) * gap)
     height = cell * (n + (n - 1) * gap) / (top - bottom)
     fig, axs = plt.subplots(
@@ -203,7 +205,8 @@ def convergence(case: str, series: list, tf: float, right, ref = None,
     """
     n = len(BASIS)
     fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
-    left, rightm, top, bot = 0.055, 0.955, 0.92, 0.13
+    left, rightm = GridPlt.GRID_KW['left'], GridPlt.GRID_KW['right']
+    top, bot = GridPlt.GRID_KW['top'], GridPlt.GRID_KW['bottom']
     if panel_aspect is None:
         outer = fig.add_gridspec(1, 2, width_ratios = [2.05, 1.0], wspace = 0.24,
                                  left = left, right = rightm, top = top,

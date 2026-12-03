@@ -170,8 +170,16 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
         if os.path.exists(cand):
             src = cand
             break
-    wide = attach_right(src, 1, part, 0.15, path, head)
-    for f in (head, part):
+    # the legend column, attached to the right of the composed page: its
+    # frame spans the panels' band and its entries are spread over it
+    leg = "./output/figures/.leg-bary.pdf"
+    with PdfPages(leg) as pdf:
+        GridPlt.legend_column(handles, labels, pdf = pdf)
+    tmp = "./output/figures/.page3-bary.pdf"
+    attach_right(src, 1, part, 0.15, tmp)
+    wide = attach_right(tmp, 0, leg, 0.15, path, head,
+                          match = "page")
+    for f in (head, part, leg, tmp):
         os.remove(f)
     print(f"page 3: {src} + panel, {wide / 72:.3f} in wide")
     print("wrote " + path)

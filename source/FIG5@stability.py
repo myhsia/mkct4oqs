@@ -117,10 +117,9 @@ with PdfPages(args.out) as pdf:
     # Same grid as FIG0@corrmat: shared axes, one margin set, tight gaps, so
     # the tick labels live on the left column and the bottom row only.
     # a grid of cases, not of quantities: no sharing, so each panel can hide its
-    # own interior labels; the limits are set explicitly below
+    # own interior labels; the limits are set explicitly below.  The grid is the
+    # family's own (GridPlt.GRID_KW), so the margins match the coherence pages.
     fig, axs = GridPlt._new_grid(
-        {'wspace': 0.1, 'hspace': 0.1,
-         'left': 0.10, 'right': 0.93, 'top': 0.93, 'bottom': 0.16},
         figsize = (GridPlt.W, GridPlt.H_BODY), nrow = 2,
         share_x = False, share_y = False)
     nmax = max(len(v[0]) for v in errs.values())
@@ -180,8 +179,7 @@ with PdfPages(args.out) as pdf:
                 axs[row, col].set_yticklabels([])
             if row < 1:
                 axs[row, col].set_xticklabels([])
-    print('DEBUG visible', axs[0,1].yaxis.get_visible(), axs[0,0].yaxis.get_visible(), axs[0,1].get_yticklabels()[0].get_visible() if axs[0,1].get_yticklabels() else None)
-    fig.supxlabel("Moment order", y = 0.035, fontsize = 13)
+    GridPlt._supxlabel(fig, "Moment order", axs.ravel())
     # One label for the whole right column, pinned LABEL_BASE_PT from its
     # spine exactly as FIG4@robustness does it: a transparent overlay axes
     # spanning both right panels carries it (set_axis_off would hide the

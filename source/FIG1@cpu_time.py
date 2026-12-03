@@ -112,7 +112,8 @@ def main(model = None):
 
     fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
     ax = fig.add_subplot(111)
-    fig.subplots_adjust(left = 0.08, right = 0.92, bottom = 0.17, top = 0.97)
+    fig.subplots_adjust(**{k: v for k, v in GridPlt.GRID_KW.items()
+                             if k in ('left', 'right', 'bottom', 'top')})
     trends = {}
     # symbolic first, block-sparse on top
     for method in ("symbolic", "block_sp"):

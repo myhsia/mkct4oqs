@@ -102,13 +102,16 @@ def strip_ground(page, reader) -> None:
 
 
 def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
-                 gap_in: float, out_pdf: str, front_pdf: str | None = None) -> int:
+                 gap_in: float, out_pdf: str, front_pdf: str | None = None,
+                 match: str = "ink") -> int:
     """Write ``out_pdf`` = ``front_pdf``'s pages, then base page + panel.
 
     ``base_pdf``'s page ``page_index`` keeps its size at the left; the single
-    page of ``panel_pdf`` is scaled uniformly so its top and bottom edges meet
-    the base page's ink top and bottom, and placed ``gap_in`` inches to the
-    right.  Every page written here has its white ground stripped, so the sheet
+    page of ``panel_pdf`` is scaled uniformly and placed ``gap_in`` inches to the
+    right.  ``match = "ink"`` scales the panel's ink to the base's ink box (a
+    plotted panel); ``match = "page"`` scales its page so the two pages are the
+    same height, which is what a legend column needs: its frame is drawn at the
+    body's panel band and must stay there.  Every page written here has its white ground stripped, so the sheet
     is strokes and glyphs only.  Returns the composed page's width in points.
     """
     base_reader = PdfReader(base_pdf)
@@ -117,8 +120,12 @@ def attach_right(base_pdf: str, page_index: int, panel_pdf: str,
     panel = panel_reader.pages[0]
     bw, bh = float(base.mediabox.width), float(base.mediabox.height)
     pw, ph = float(panel.mediabox.width), float(panel.mediabox.height)
-    _, ink_y0, _, ink_y1 = ink_box(base_pdf, page_index)
-    scale = (ink_y1 - ink_y0) / ph
+    if match == "page":
+        ink_y0, ink_y1 = 0.0, bh
+        scale = bh / ph
+    else:
+        _, ink_y0, _, ink_y1 = ink_box(base_pdf, page_index)
+        scale = (ink_y1 - ink_y0) / ph
     gap = gap_in * 72.0
     width = bw + gap + pw * scale
     for pg, rd in ((base, base_reader), (panel, panel_reader)):
