@@ -324,6 +324,13 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         # edge), so the strip looks like the target-*.pdf bar
         # expanded across the strip's own width, so the frame's edges land on the
         # two columns' outer frame lines (the bar pages use the same trick)
+        # matplotlib draws a 0.2 x fontsize corner; the bar page (7.2 in wide,
+        # 15 pt legend) therefore has 3 pt corners.  Keep that as a fraction of
+        # the page so the corners look the same when both are printed at one
+        # width.
+        _pt = fig.get_size_inches()[0] * 72
+        _fs = plt.rcParams["font.size"]
+        round_kw = 0.2 * 15.0 * (_pt / (GridPlt.W * 72)) / _fs
         lg = bar_ax.legend(handles, names_leg, loc = "center", mode = "expand",
                            ncol = len(handles), bbox_to_anchor = (0, 0, 1, 1),
                            handlelength = 2.6, borderaxespad = 0.0,
@@ -332,6 +339,11 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         # ``framealpha`` alone scales face and edge together, so the face colour
         # is cleared instead of the alpha
         lg.get_frame().set_facecolor("none")
+        # matplotlib's radius is 0.2 x fontsize on every page; this page is twice
+        # as wide as the bar page, so scale it to keep the same fraction of the
+        # page and the corners match when both are printed at one width
+        lg.get_frame().set_boxstyle(
+            "round,pad=0,rounding_size=%.4f" % round_kw)
     else:
         lo = min(a.get_position().y0 for a in ax.values())
         hi = max(a.get_position().y1 for a in ax.values())
@@ -352,6 +364,15 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
             spacing += (target - h_pt) / ((len(handles) - 1)
                                           * plt.rcParams["font.size"])
         print("legend frame %.2f pt vs panel band %.2f pt" % (h_pt, target))
+        # matplotlib draws a 0.2 x fontsize corner; the bar page (7.2 in wide,
+        # 15 pt legend) therefore has 3 pt corners.  Keep that as a fraction of
+        # the page so the corners look the same when both are printed at one
+        # width.
+        _pt = fig.get_size_inches()[0] * 72
+        _fs = plt.rcParams["font.size"]
+        round_kw = 0.2 * 15.0 * (_pt / (GridPlt.W * 72)) / _fs
+        leg_ax.get_legend().get_frame().set_boxstyle(
+            "round,pad=0,rounding_size=%.4f" % round_kw)
 
     ensure_dir(os.path.dirname(out))
     with PdfPages(out) as pdf:

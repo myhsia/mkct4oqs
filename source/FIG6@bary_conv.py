@@ -17,6 +17,7 @@ Usage (from ``./source``, with the ``mkct`` environment active)::
 """
 # %%
 import argparse
+import importlib.util
 import json
 import math
 import os
@@ -25,6 +26,7 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "./library"))
@@ -48,8 +50,35 @@ COLORS = ["C2", "C3", "C0", "C4"]
 HEOM_LABEL = r"\ttfamily HEOM"
 
 
+CASE_ORDER = ("qhm", "qah", "chm", "cah")
+
+
 def depth_label(depth):
     return rf"\ttfamily $N = {depth}$"
+
+
+def case_key(prefix):
+    """Handles and labels of the paired body page's key.
+
+    The third page stands beside a body that draws the four cases and the
+    reference, so its column names those, not the moment depths of page 2.  The
+    styles come from ``FIG4@robustness.py``'s ``VARIANTS`` by import, not by a
+    copy, so the column and the body it labels cannot drift.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "fig4", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "FIG4@robustness.py"))
+    fig4 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fig4)
+    ref = (r"\ttfamily extDEOM" if load_config(prefix)["quadratic"]
+           else HEOM_LABEL)
+    names = list(CASE_ORDER) + ["heom"]
+    handles = [Line2D([], [], color = fig4.VARIANTS[n][0],
+                      ls = fig4.VARIANTS[n][1], lw = fig4.VARIANTS[n][2],
+                      alpha = fig4.VARIANTS[n][3]) for n in names]
+    labels = [ref if n == "heom" else r"\ttfamily " + n.upper()
+              for n in names]
+    return handles, labels
 
 
 def load_scan(prefix = PREFIX, path = SCAN):
@@ -136,9 +165,8 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
                         ls = "none", color = colors[depth], zorder = 5)
         ax.set_ylim(lo, 1.8 * hi)
         ax.set_xlim(min(x) - 1, max(x) + 1)
-        ax.set_xlabel("Moments consumed")
-        ax.set_ylabel("relative error against HEOM (percent)", rotation = 270,
-                      labelpad = 12, fontsize = 11)
+        ax.set_ylabel(r"relative error (\%) vs moments consumed",
+                      rotation = 270, labelpad = 12)
         ax.yaxis.set_label_position("right")
         ax.yaxis.set_major_formatter(
             FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
@@ -167,7 +195,7 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
     # page 3's right half: its own full-height page, so the panel page and the
     # body page share a coordinate system (no rescaling at attach time) and the
     # two bottom labels sit on one baseline
-    figp = panel_page(right, xlabel = "Moments consumed")
+    figp = panel_page(right)
     with PdfPages(part) as pdf:
         pdf.savefig(figp)
     plt.close(figp)
@@ -178,10 +206,11 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
             src = cand
             break
     # the legend column, attached to the right of the composed page: its
-    # frame spans the panels' band and its entries are spread over it
+    # frame spans the panels' band and its entries are spread over it.  It keys
+    # the body the page carries (the cases and the reference), not page 2's depths.
     leg = "./output/figures/.leg-bary.pdf"
     with PdfPages(leg) as pdf:
-        GridPlt.legend_column(handles, labels, pdf = pdf)
+        GridPlt.legend_column(*case_key(prefix), pdf = pdf)
     tmp = "./output/figures/.page3-bary.pdf"
     # the panel page has the body's geometry, so it is placed page-to-page:
     # no rescaling, and its bottom label keeps the body's baseline

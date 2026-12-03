@@ -18,7 +18,7 @@ Usage:
     python FIG1@cpu_time.py [-model TEXT]
 """
 import argparse
-import os, sys
+import os, re, sys
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -51,6 +51,23 @@ def _tex(s):
     return s.replace("~", r"\textasciitilde{}").replace("^", r"\textasciicircum{}")
 
 
+def _clean_chip(label: str) -> str:
+    """Drop what makes a recorded CPU name contradict itself.
+
+    ``/proc/cpuinfo`` returns the SKU, which carries its own core count
+    (``AMD EPYC 7502 32-Core Processor``), while the recorded count is the
+    *usable* one (``8 cores`` under a Slurm allocation).  Both are true, but
+    printed side by side they read as a contradiction, so the SKU's count,
+    the vendor marks and a clock tail are removed before display; the usable
+    count stays.
+    """
+    s = label
+    for pat in (r"\s*\((?:R|TM|r|tm)\)", r"\s*\bCPU\b", r"\s*@\s*[\d.]+\s*GHz"):
+        s = re.sub(pat, "", s)
+    s = re.sub(r"\s*\b\d+-\s*[Cc]ore(?:\s+Processor)?\b", "", s)
+    return re.sub(r"\s+", " ", s).strip(" ,")
+
+
 def benchmark_label(model = None):
     """``(host, start)`` of the run that measured these timings.
 
@@ -69,6 +86,7 @@ def benchmark_label(model = None):
         print("warning: the two archives were benchmarked on different runs: "
               f"{sorted(hosts)} {sorted(starts)}", flush = True)
     host = model or (sorted(hosts)[0] if hosts else "") or cpu_model()
+    host = _clean_chip(host)
     start = sorted(starts)[0] if starts else ""
     return host, start
 
@@ -146,8 +164,8 @@ def main(model = None):
     if start:
         day = start[:10] if len(start) >= 10 else start
         ax.text(0.99, 0.02,
-                rf"Run on \underline{{\texttt{{{_tex(host)}}}}} on "
-                rf"\underline{{\texttt{{{_tex(day)}}}}}",
+                rf"Run on \underline{{\strut\texttt{{{_tex(host)}}}}} on "
+                rf"\underline{{\strut\texttt{{{_tex(day)}}}}}",
                 transform = ax.transAxes, ha = "right", va = "bottom",
                 fontsize = 13)
 

@@ -182,9 +182,10 @@ def convergence(case: str, series: list, tf: float, right, ref = None,
     """
     n = len(BASIS)
     fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BODY))
-    # this page keeps a bottom label, so it takes the labelled margins
-    left, rightm = GridPlt.GRID_KW_LABEL['left'], GridPlt.GRID_KW_LABEL['right']
-    top, bot = GridPlt.GRID_KW_LABEL['top'], GridPlt.GRID_KW_LABEL['bottom']
+    # the grid carries no bottom label (the vertical labels name the quantities),
+    # so it takes the label-free margins
+    left, rightm = GridPlt.GRID_KW['left'], GridPlt.GRID_KW['right']
+    top, bot = GridPlt.GRID_KW['top'], GridPlt.GRID_KW['bottom']
     if panel_width_in is not None:
         # an explicit column width (inches), the panel filling it: the map or the
         # curve then takes the box the caller asked for instead of an aspect
@@ -247,7 +248,6 @@ def convergence(case: str, series: list, tf: float, right, ref = None,
     fig.canvas.draw()
     x0 = axs[0, 0].get_position().x0
     x1 = axs[0, n - 1].get_position().x1
-    GridPlt._supxlabel(fig, "Time", x = 0.5 * (x0 + x1))
     handles = [Line2D([], [], color = c, ls = ls, lw = 1.3)
                for (_t, _C, c, ls, _label) in series]
     labels = [label for (_t, _C, _c, _ls, label) in series]

@@ -89,8 +89,9 @@ class GridPlt:
     #: reproduces 18.7 pt at 12 pt and gives 24.4 pt at 16 pt, so the visible
     #: gap is the same whatever the page's font size or height.
     BOTTOM_GAP_PT = 1.4
-    # Figure width/heights (in): 16:1 legend bar, 16:9 legend-free bodies,
-    # 16:10 (8:5) kernel page (which carries its own legend).
+    # Figure width/heights (in): the 16:1 legend bar and the 16:9 bodies.
+    # H_LEGEND (16:10) is kept for any caller that still asks for it; the
+    # kernel page used to, until its legend had to fit inside the sheet.
     W        = 7.2
     H_BAR    = W / 16
     H_BODY   = 9  * W / 16
@@ -533,7 +534,14 @@ class GridPlt:
                     pdf: PdfPages | None = None, close_fig: bool = True,
                     legend_kwargs: dict | None = None) -> None:
         """Save a 7.2x0.45 (16:1) legend-only page spanning ``x0..x1`` (figure
-        fraction), so it lines up with the 7.2-in-wide body when included."""
+        fraction), so it lines up with the 7.2-in-wide body when included.
+
+        The span is the body's own frame (``_legend_xy``), so the bar page lines
+        up with page 2's grid.  The doubled ``compare@*`` page spans 0.04 .. 0.96
+        of its 14.4 in sheet, which is the same 41.5 pt inset but 92 % of that
+        page against this one's 84 %; the two cannot coincide while the pages
+        differ in width.
+        """
         fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BAR))
         kw = dict(frameon = True, facecolor = "none")
         kw.update(legend_kwargs or {})
@@ -568,9 +576,19 @@ class GridPlt:
             ax = fig.add_axes([bx, GridPlt.GRID_KW["bottom"], 1.0 - 2 * bx, band])
             ax.axis("off")
             if frame:
+                # Drawn in inches (``dpi_scale_trans``), not axes fractions: the
+                # column is tall and narrow, so a radius given in axes units
+                # would come out elliptical.  ``rounding_size`` is omitted by
+                # default and then falls back to ``pad``, which is 0 -- that is
+                # why this frame used to have square corners.
+                fig.canvas.draw()
+                bb = ax.get_window_extent().transformed(
+                    fig.dpi_scale_trans.inverted())
                 ax.add_patch(FancyBboxPatch(
-                    (0, 0), 1, 1, transform = ax.transAxes,
-                    boxstyle = "round,pad=0", linewidth = 1.0,
+                    (bb.x0, bb.y0), bb.width, bb.height,
+                    transform = fig.dpi_scale_trans,
+                    boxstyle = "round,pad=0,rounding_size=%.5f" % (3.0 / 72.0),
+                    linewidth = 1.0,
                     edgecolor = plt.rcParams["legend.edgecolor"],
                     facecolor = "none", clip_on = False, zorder = 1))
             lg = ax.legend(handles, labels, loc = "center", ncol = 1,
@@ -615,7 +633,11 @@ class GridPlt:
     def semilog_page(pdf, lines: list[LogLine], xlabel: str, ylabel: str,
                      x_ticks = None, legend_kwargs: dict | None = None,
                      decorate = None, close_fig: bool = True) -> None:
-        """One-page semilog (log y) figure on the standard 16:10 canvas.
+        """One-page semilog (log y) figure on the 16:10 canvas.
+
+        The page is 32.4 pt taller than a body so its own legend has a band of
+        its own; the axes keep the body's frame size, so the plot is the same
+        size as ``cpu@``'s and only the legend band is extra.
 
         ``lines`` is a list of ``(x, y, color, ls, lw, marker, ms, label)``
         specs; the x-limits follow the first line's x-range and ``x_ticks``
@@ -624,24 +646,34 @@ class GridPlt:
         saving for caller-specific annotations."""
         fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_LEGEND))
         ax = fig.add_subplot(111)
-        fig.subplots_adjust(left = GridPlt.GRID_KW_LABEL['left'],
-                            right = GridPlt.GRID_KW_LABEL['right'],
-                            top = GridPlt.GRID_KW_LABEL['top'],
-                            bottom = GridPlt.GRID_KW_LABEL['bottom'])
+        # Label-free: the x quantity joins the vertical label, so the bottom
+        # margin is the tick row plus the gap.  The frame keeps the *body's*
+        # size -- (top - bottom) of a 16:9 page -- and the 32.4 pt of the 16:10
+        # canvas becomes the band above it, where this page's own legend sits.
+        body_band = (GridPlt.GRID_KW['top'] - GridPlt.GRID_KW['bottom']) \
+            * GridPlt.H_BODY * 72
+        bottom = GridPlt._bottom_frac(fig)
+        top = bottom + body_band / (GridPlt.H_LEGEND * 72)
+        fig.subplots_adjust(left = GridPlt.GRID_KW['left'],
+                            right = GridPlt.GRID_KW['right'],
+                            top = top, bottom = bottom)
         for x, y, color, ls, lw, marker, ms, label in lines:
             ax.semilogy(x, y, color = color, ls = ls, lw = lw,
                         marker = marker, ms = ms, label = label)
-        ax.set_xlabel(xlabel)
         xs = lines[0][0]
         ax.set_xlim(xs[0], xs[-1])
         if x_ticks is not None:
             ax.set_xticks(x_ticks)
         ax.yaxis.set_major_formatter(
             FuncFormatter(lambda v, _: f"{np.log10(v):.0f}"))
-        ax.set_ylabel(ylabel, rotation = 270, labelpad = 15)
+        ax.set_ylabel(ylabel + " vs " + xlabel, rotation = 270, labelpad = 15)
         ax.yaxis.set_label_position("right")
         if legend_kwargs is not None:
-            plt.legend(mode = "expand", bbox_to_anchor = (0, 1.02, 1, 0.2),
+            # anchored a few points above the frame, in axes fraction, so the
+            # key stays inside the 16:10 page's band instead of overhanging it
+            band_pt = (top - bottom) * GridPlt.H_LEGEND * 72
+            plt.legend(mode = "expand",
+                       bbox_to_anchor = (0, 1 + 3.0 / band_pt, 1, 0.2),
                        loc = "lower left", borderaxespad = 0,
                        **legend_kwargs)
         if decorate is not None:

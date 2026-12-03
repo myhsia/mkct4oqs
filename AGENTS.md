@@ -141,15 +141,18 @@ scripts in `./source`:
   the run that last refreshed the moments: measure it deliberately on the machine the number is
   meant to describe, and re-read it after any moments regeneration elsewhere.  It plots the
   accumulated iteration cost with the basis construction excluded.  One line inside the frame, at
-  its south-east corner, reads `Run on \underline{\texttt{<model>}} on
-  \underline{\texttt{<date>}}`: the machine
+  its south-east corner, reads `Run on \underline{\strut\texttt{<model>}} on
+  \underline{\strut\texttt{<date>}}`: the machine
   and the day the benchmark's run began (the archive keeps the full ISO start; the cases stop at
   different times, so the start is the one they share), both read from the archive, with
   `-model TEXT` overriding the name.  The line is right-aligned inside the axes, where the
   block-sparse curves reach only ~0.2 of the height at `N = 25`; at 13 pt it is 395 pt wide against
   a 435-pt axes, measured.  The rotated y-label carries only `CPU time (lg)` — the verbatim model
   string does not fit a 233-pt axes (measured 360 pt at 13 pt) and trimming it would misname the
-  machine.  The source of `fig:cputime`.
+  machine.  The `\strut` inside each underline is load-bearing: `\underline` puts its
+  rule at the depth of the box it wraps, so a model string with a comma or a descender drew its
+  rule one step below the date's (measured: rows 50 and 51 at 220 dpi before, both on 50-51 after).
+  The source of `fig:cputime`.
 - `FIG5@stability.py` — the high-order cross-engine check: reads the
   `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz` written at the **same**
   `-nmax` (normally one cluster job per case, `-case` and `-outdir`), collects the cases
@@ -213,10 +216,15 @@ scripts in `./source`:
   range), solves the QHM GQME at those orders **in memory** and writes
   `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
   auto-/cross-correlation Re/Im grid beside the square reference-scenario error
-  matrix with its colour bar (best pair starred, selected orders boxed), and page 3 a
+  matrix with its colour bar (only the best pair is marked, with the star; the displayed orders are
+  not boxed on the map), and page 3 a
   **wide** page pairing `target-pade@<prefix>.pdf`'s second page (copied, never
   redrawn, width unchanged) with that same matrix scaled to the page's ink top and
-  bottom.  The page carries no case tag, and all panels overlay the HEOM
+  bottom, plus a **legend column** that keys the body the page carries — `QHM`, `QAH`, `CHM`, `CAH`
+  and the reference (`HEOM`, or `extDEOM` for a quadratic config) — taken from
+  `FIG4@robustness.py`'s `VARIANTS` by import, the same way `FIG7` does, so the column and the body
+  cannot drift; page 2's order key stays on page 1's bar.  The page carries no case tag, and all
+  panels overlay the HEOM
   reference.  The grid's x window and ticks are the correlation/coherence group of
   `xlims_plot` (the dynamics window), while the solve still runs to `xlims_calc`; a cut config
   keeps the full computed width.  The solved curves are not archived: every curve a figure or a comparison draws is
@@ -226,7 +234,8 @@ scripts in `./source`:
   page 1 the 16:1 legend bar, page 2 the 16:9 body, the 4x4 basis-correlation grid of the
   quantum-harmonic case at three moment depths (left, the HEOM matrix dashed underneath) beside the
   error against the moments consumed (right, log axis), page 3 the same wide `target-bary@…` +
-  error-panel pairing as `FIG2` (with the ladder in place of the matrix).
+  error-panel pairing as `FIG2` (with the ladder in place of the matrix), whose legend column keys
+  the body's cases rather than page 2's depths.
   It is the barycentric counterpart of
   `FIG2`, and the same `library/corrmat_page.py::convergence` layout draws both, so the two pages
   cannot drift apart.  Reads `output/bary_scan.json` for the ladder and the selected depths and
@@ -444,7 +453,10 @@ Library in `./source/library`:
   resolver (`paths.resource_dir` picks `./config` or the frozen bundle's copy,
   `paths.install_cache_env` keeps the matplotlib/numba caches writable, `paths.n_cpus` honours
   a Slurm allocation, `paths.cpu_model` names the chip and its usable cores for a benchmark's
-  `timing_host`, `paths.version_string` backs `-version`).  `fsutils` holds the config
+  `timing_host`, `paths.version_string` backs `-version`).  The chip is the `/proc/cpuinfo`
+  *SKU*, which carries its own count (`AMD EPYC 7502 32-Core Processor`) while the recorded
+  number is the allocation (`8 cores`), so `FIG1@cpu_time.py` strips the SKU's count before
+  display and a 32-core node running an 8-core job cannot read as a contradiction.  `fsutils` holds the config
   loader (`load_config`, which merges a config's relative `"*x"`/`"/x"`/`"+x"`/`"-x"` overrides onto
   its `base:`), `ensure_dir` (every writer creates its output directory), the writers and loaders
   (`save_time`/`load_npz` for one `(t, y, identifier)` series, `save_group`/`load_group` for
@@ -724,6 +736,19 @@ Library in `./source/library`:
   `_new_grid` merges it unless a page overrides a key, and every other layout reads it too: the
   combined body, the 1x2 population page, the two-window 2x2, `semilog_page`, `FIG1`'s body and
   `corrmat_page`'s 4x4 and convergence grids.
+- **`bary@` and `pade@` converge pages are label-free too.**  Their 4x4 (or grid)
+  page carries no `Time` and takes `GRID_KW` (top 9.1, bottom 18.7, sides 41.3); the error
+  panel keeps its own axis label (`Moments consumed`, `$m$` with the colour bar), measured 1.4 pt
+  (bary) and 4.3 pt (pade, the bar's label) above the paper edge.  Only `bary@A_base_line` and
+  `pade@A_base_line` are generated; the C/F archives exist but no `bary@C` or `pade@F` page is
+  wanted, and the archives stay because `target-*` and `corrmat-*` are built from them.  The
+  error panel no longer carries a bottom label either: its right-hand vertical label reads
+  `relative error (\%) vs moments consumed`, so the panel page takes `GRID_KW`'s band and its frame lines coincide with the
+  grid's (measured 9.1 and 272.6 pt on page 3 for both).  `FIG2` falls back to the `bary`
+  reference page when a `pade` one is missing: `A-base_line` has no `corrmat_pade` archive
+  because the Padé solve fails there (`LinAlgError: singular matrix` in scipy's pade, for both
+  `block_sp` and `symbolic` moments), so `pade@A` page 3 pairs the **bary** correlation page
+  with the pade error panel — the layout is right, the method of the left half is not pade.
 - **`cpu@` and `stability@` use the label-free layout too.**  Both take `GRID_KW`
   (top 9.1, bottom 18.7, sides 41.3 pt) and carry no bottom label: the x quantity joins the
   right-hand rotated label instead — `CPU time ($\lg$) vs number of moments` and
@@ -764,6 +789,36 @@ Library in `./source/library`:
   geometry (`H_BODY`, axes on `GRID_KW`'s band), so `attach_right(..., match="page")` places it
   page-to-page with no rescaling and its label keeps the body's baseline.  A tight-cropped panel
   cannot do that: its label lives at its own page edge and the ink scaling moves it.
+- **`semilog_page` is label-free on a 16:10 canvas.**  The kernel page's `$n$` label moved into
+  the vertical label (`Bath kernel ($\lg$) vs $n$`), and the bottom margin comes from
+  `_bottom_frac` (points, not a fraction of the page).  The canvas is `H_LEGEND` (16:10,
+  324 pt) so the page's own key has a band, but the **frame keeps the body's size**: the axes
+  span `top - bottom` of a 16:9 page, and the extra 32.4 pt becomes the band above, with the
+  legend anchored 3 pt above the frame in points.  Measured 518.4 x 324 pt, frame
+  T 40.8 / B 18.7 / sides 41.3 -- the same 435.8 x 264 pt box as `cpu@A`'s -- legend ink 5.8 pt
+  below the top edge, lowest ink 1.4 pt.
+- **`bathker.npz` carries `n = 0 .. Pade_m + Pade_n + 1`**, so `moments.py` must be re-run when
+  a config's Padé order changes: A's file stopped at 20 while its config allows 24 (25 points),
+  and the file was rebuilt with `moments.py -prefix A-base_line -nproc 8 -njobs -1
+  -inner_max_num_threads 1` (3 min 11 s wall on this Mac).  The tick step is 3, so the axis runs
+  0, 3, ..., 24.
+- **The vertical legend column's frame is drawn in inches.**  `legend_column` builds its own
+  `FancyBboxPatch` (a legend frame cannot be forced to the panel band), and a boxstyle radius
+  given in axes fractions is elliptical on a tall, narrow column.  The patch is therefore laid
+  out in `fig.dpi_scale_trans` with `rounding_size = 3/72 in`, giving the bar page's 3 pt
+  corners isotropically.  Before that the radius was omitted and fell back to `pad = 0`, which
+  is why the column had square corners while the bar was rounded.
+- **Legend corners are a fraction of the page.**  matplotlib draws `rounding_size = 0.2 x fontsize`,
+  i.e. 3.0 pt on the bar page (7.2 in, 15 pt legend) but only 3.2 pt on the doubled `compare@*`
+  page, so at one printed width the bar's corners looked twice as round.  `FIG7` recomputes the
+  style as `0.2 x 15 x (page_pt / (7.2 x 72)) / fontsize` — 0.375 at 16 pt on the 14.4 in page,
+  i.e. 6.0 pt, the same 0.579 % of the page as the bar's 3.0 pt on 518.4 pt.
+- **The 16:1 legend bar spans `0.04 .. 0.96` of its page**, not the body's axes span: the bar
+  spans the body's own frame (`_legend_xy`), so the bar page lines up with page 2's grid: measured
+  `40.8 .. -40.8 pt` on `cpu@A` and `stability@A`, `44.6 .. -40.8` on `bary@A` and `pade@A`, with
+  page 2 reading the same.  The doubled `compare@*` page spans 0.04 .. 0.96 of its 14.4 in sheet
+  — the same 41.5 pt inset but 92 % of that page against this one's 84 %; the two cannot coincide
+  while the pages differ in width, and alignment to the body frame wins.
 - **The bottom margin is in points, not a fraction.**  `GridPlt._bottom_frac` returns
   `(depth + BOTTOM_GAP_PT) / page height` with `depth = 17.3 + 0.13 (fs - 12)`, measured: the
   tick row is 17.3 pt deep at 12 pt and 17.8 pt at 16 pt, because tick length and pad dominate
@@ -1059,7 +1114,8 @@ each `B`–`J` robustness scenario a single-column `\benchfig`
 (`target-pade@` only); all copies live in `context/figures/`. The Padé-convergence figure (`FIG2@pade_conv.py`)
 reuses the same bar + body layout for the reference scenario, overlaying the Padé orders with HEOM, as
 `pade@A-base_line.pdf` (page 1 the bar, page 2 the correlations beside the square reference-scenario
-error matrix, best pair starred and selected orders boxed).  The basis-correlation figure
+error matrix with only the best pair starred, page 3 the same body beside that matrix with a legend
+column naming the four cases and the reference).  The basis-correlation figure
 (`FIG0@corrmat.py`) uses its own `4x4`-element layout (one page per case; `C_ij(t)` real blue,
 imaginary red) and is not part of the method-comparison float family.  Float placement and labels
 follow the global `repo-rules` skill.

@@ -17,14 +17,14 @@ truth that nothing reads.
 """
 # %%
 import json
+import importlib.util
 import os
 import sys
 
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.patches import Rectangle
-from matplotlib import patheffects
+from matplotlib.lines import Line2D
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "./library"))
 sys.pycache_prefix = os.path.abspath("./output/pycache")
@@ -48,8 +48,35 @@ COLORS = ["C2", "C3", "C0", "C4"]
 HEOM_LABEL = r"\ttfamily HEOM"
 
 
+CASE_ORDER = ("qhm", "qah", "chm", "cah")
+
+
 def order_label(m, n):
     return rf"\ttfamily $[{m}/{n}]$"
+
+
+def case_key(prefix):
+    """Handles and labels of the paired body page's key.
+
+    The third page stands beside a body that draws the four cases and the
+    reference, so its column names those, not the orders of page 2.  The styles
+    come from ``FIG4@robustness.py``'s ``VARIANTS`` by import, not by a copy, so
+    the column and the body it labels cannot drift.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "fig4", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "FIG4@robustness.py"))
+    fig4 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fig4)
+    ref = (r"\ttfamily extDEOM" if load_config(prefix)["quadratic"]
+           else HEOM_LABEL)
+    names = list(CASE_ORDER) + ["heom"]
+    handles = [Line2D([], [], color = fig4.VARIANTS[n][0],
+                      ls = fig4.VARIANTS[n][1], lw = fig4.VARIANTS[n][2],
+                      alpha = fig4.VARIANTS[n][3]) for n in names]
+    labels = [ref if n == "heom" else r"\ttfamily " + n.upper()
+              for n in names]
+    return handles, labels
 
 
 def target_page(prefix, group = "pade"):
@@ -59,11 +86,12 @@ def target_page(prefix, group = "pade"):
     copy carries the label sizes of an earlier build, which no longer match the
     rest of the page.  When the page is absent the caller draws the grid itself.
     """
-    name = "target-" + group + "@" + prefix + ".pdf"
-    path = os.path.join("./output/figures", name)
-    if os.path.exists(path):
-        return path
-    raise FileNotFoundError(name)
+    for grp in (group, "bary"):
+        name = "target-" + grp + "@" + prefix + ".pdf"
+        path = os.path.join("./output/figures", name)
+        if os.path.exists(path):
+            return path
+    raise FileNotFoundError("target-" + group + "@" + prefix + ".pdf")
 
 
 def panel_xmax(rows):
@@ -120,7 +148,7 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
     return xlims, series
 
 
-def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
+def plot(prefix, xlims, series, rows, pdf_path, xy_ticks = None):
     """Three pages: the key bar, the grid beside the error matrix, and a wide
     page pairing the reference scenario with that same error matrix.
 
@@ -143,24 +171,8 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
         pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = xhi)
         # the map fills the column the page gives it (the grid columns' width)
         ax.set_aspect("auto")
-        # Each selected order gets a cell-sized rectangle in its curve colour,
-        # framed by a white halo so it reads on top of the colour map.
-        lw, gap = 1.0, 0.5
-        ww = lw + 2.0 * gap
-        fig = ax.figure
-        fig.canvas.draw()
-        p0 = ax.transData.transform((0.0, 0.0))
-        sxp = ax.transData.transform((1.0, 0.0))[0] - p0[0]
-        syp = ax.transData.transform((0.0, 1.0))[1] - p0[1]
-        hp = 0.5 * ww * fig.dpi / 72.0
-        dx, dy = hp / abs(sxp), hp / abs(syp)
-        for (m, n, _), color in zip(picks, COLORS):
-            rect = Rectangle((m - 0.5 + dx, n - 0.5 + dy),
-                             1.0 - 2 * dx, 1.0 - 2 * dy, fill = False,
-                             edgecolor = color, lw = lw, zorder = 2)
-            rect.set_path_effects(
-                [patheffects.withStroke(linewidth = ww, foreground = "white")])
-            ax.add_patch(rect)
+        # Only the most accurate pair is marked (the star ``matrix_panel`` draws);
+        # the displayed orders are not boxed on the map.
         ax.yaxis.tick_right()
         ax.tick_params(labelsize = 12)
         ax.set_xlabel("$m$")
@@ -168,7 +180,7 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
         ax.yaxis.set_label_position("right")
         GridPlt._pin_ylabel(ax, "right")
         GridPlt._pin_xlabel(ax, "bottom", inline = True)
-        cb = fig.colorbar(pcm, cax = cax, orientation = "horizontal")
+        cb = ax.figure.colorbar(pcm, cax = cax, orientation = "horizontal")
         cb.set_label(r"$\lg$ error (\%)", fontsize = GridPlt.BOTTOM_LABEL_SIZE)
         cb.ax.tick_params(labelsize = 11)
 
@@ -209,10 +221,11 @@ def plot(prefix, xlims, series, picks, rows, pdf_path, xy_ticks = None):
             pdf.savefig(fig)
     plt.close(fig)
     # the legend column, attached to the right of the composed page: its
-    # frame spans the panels' band and its entries are spread over it
+    # frame spans the panels' band and its entries are spread over it.  It keys
+    # the body the page carries (the cases and the reference), not page 2's orders.
     leg = "./output/figures/.leg-pade.pdf"
     with PdfPages(leg) as pdf:
-        GridPlt.legend_column(handles, labels, pdf = pdf)
+        GridPlt.legend_column(*case_key(prefix), pdf = pdf)
     tmp = "./output/figures/.page3-pade.pdf"
     # the panel page has the body's geometry, so it is placed page-to-page:
     # no rescaling, and its bottom label keeps the body's baseline
@@ -244,7 +257,7 @@ def main(prefix = PREFIX, case = CASE, method = "block_sp", picks = None):
         plot_xlims, xy_ticks = cor, GridPlt._xticks(cor)
     else:
         plot_xlims, xy_ticks = [[0.0, xcal[0][1]], 4], None
-    plot(prefix, plot_xlims, series, selected, rows,
+    plot(prefix, plot_xlims, series, rows,
          "./output/figures/pade@" + prefix + ".pdf", xy_ticks)
 
 

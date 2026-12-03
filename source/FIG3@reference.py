@@ -243,7 +243,7 @@ def _bath_kernel_page(pdf, kfile):
                                       ls = ":", lw = 1.5))
     GridPlt.semilog_page(
         pdf, lines, xlabel = r"$n$", ylabel = r"Bath kernel ($\lg$)",
-        x_ticks = np.arange(0, int(kn[-1]) + 1, 3),
+        x_ticks = np.arange(0, int(kn[-1]) + 1, 3),   # 0, 3, ..., 24
         legend_kwargs = {"ncol": 4}, decorate = decorate)
 
 
