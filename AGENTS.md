@@ -125,7 +125,10 @@ scripts in `./source`:
   The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
   y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
   y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
-  full computed window `[0, xlims_calc[0][1]]`, not the cut of the dynamics figures.  The `qhm`
+  correlation/coherence window — `xlims_plot`'s second group, with that group's tick
+  spacing, so the page stops where the dynamics pages stop — not the cut of the dynamics
+  figures; a cut config keeps its full computed width `[0, xlims_calc[0][1]]`, and `-tmax`
+  overrides either.  The `qhm`
   page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
   read from `-ref DIR` (default `.`, the same data directory) in dashed black when it
   exists; the other pages stay method-only.  `-prefix NAME` restricts the run to one
@@ -209,21 +212,30 @@ scripts in `./source`:
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
   range), solves the QHM GQME at those orders **in memory** and writes
   `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
-  auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
-  its colour bar (right; best pair starred, selected orders boxed), all overlaying the HEOM
-  reference.  The solved curves are not archived: every curve a figure or a comparison draws is
+  auto-/cross-correlation Re/Im grid beside the square reference-scenario error
+  matrix with its colour bar (best pair starred, selected orders boxed), and page 3 a
+  **wide** page pairing `target-pade@<prefix>.pdf`'s second page (copied, never
+  redrawn, width unchanged) with that same matrix scaled to the page's ink top and
+  bottom.  The page carries no case tag, and all panels overlay the HEOM
+  reference.  The grid's x window and ticks are the correlation/coherence group of
+  `xlims_plot` (the dynamics window), while the solve still runs to `xlims_calc`; a cut config
+  keeps the full computed width.  The solved curves are not archived: every curve a figure or a comparison draws is
   rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
   be a second source of truth that nothing reads.
 - `FIG6@bary_conv.py` — **the barycentric convergence page**: `output/figures/bary@<prefix>.pdf`,
-  page 1 the 16:1 legend bar and page 2 the 16:9 body, the 4x4 basis-correlation grid of the
+  page 1 the 16:1 legend bar, page 2 the 16:9 body, the 4x4 basis-correlation grid of the
   quantum-harmonic case at three moment depths (left, the HEOM matrix dashed underneath) beside the
-  error against the moments consumed (right, log axis).  It is the barycentric counterpart of
+  error against the moments consumed (right, log axis), page 3 the same wide `target-bary@…` +
+  error-panel pairing as `FIG2` (with the ladder in place of the matrix).
+  It is the barycentric counterpart of
   `FIG2`, and the same `library/corrmat_page.py::convergence` layout draws both, so the two pages
   cannot drift apart.  Reads `output/bary_scan.json` for the ladder and the selected depths and
   `corrmat_bary_orders.npz` for the curves; repeats no solve.  The error axis is clipped to a decade
   above the best measured value with the out-of-band points pinned to the top edge and ringed,
   because the shallow end of the ladder spans many decades and an unclipped axis flattens the region
-  the figure is about.  `-picks N1 N2 ...` overrides the three depths.
+  the figure is about.  `-picks N1 N2 ...` overrides the three depths.  Its x window, and its tick
+  spacing, are the correlation/coherence group of `xlims_plot` — the same as the dynamics and
+  `FIG0` pages, and a cut config keeps the full computed width.
   The **degree** ladder -- where the error has an interior optimum, so `L` is not a knob and the
   method carries one parameter -- is text, not a figure: `output/bary_scan.md` lists it per config
   beside the depth ladder, with the optimum starred.
@@ -396,8 +408,14 @@ Library in `./source/library`:
   column to it instead of to a flat share — the panel's top lands on the grid's top spine, its bar
   (thickness `GridPlt.panel_bar_height`) flush with the grid's bottom spine, the cells square — so
   the column carries no dead space; the grid yields the width.  `FIG2` passes it, `FIG6` keeps the
-  flat slot.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
+  flat slot.  `page` and `convergence` draw **no case tag** when `tag = None`, which is how `FIG2`
+  emits its two panels.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
   render was verified pixel-identical across all four pages after the panel split.
+- `pdfpage.py` — PDF composition for the wide figure pages: `attach_right(base, page, panel, gap,
+  out, front)` copies a page at its own width, scales a tight-cropped panel to that page's **ink**
+  top and bottom (measured by rendering at 300 dpi and thresholding, with a warning-and-page-box
+  fallback when no rasteriser exists), and writes the wider sheet; `append_page` adds a single-page
+  PDF to an existing one.  Needs `pypdf` (plotting-only; no frozen entrypoint imports it).
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
   operator tables `A`/`Brho0` of the reported observables, with `observables(C)` contracting a

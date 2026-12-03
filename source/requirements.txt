@@ -4,6 +4,7 @@ matplotlib
 mpmath
 numba # For tensorial version
 numpy
+pypdf # Wide figure pages: compose a PDF page with a panel
 pyyaml
 scipy
 sympy
