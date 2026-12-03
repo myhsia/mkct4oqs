@@ -469,7 +469,7 @@ Library in `./source/library`:
   `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
   quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
-  still the old-convention plots until the text is migrated.  `A_base_line_tf6` and
+  still the old-convention plots until the text is migrated.  `A-base_line_tf6` and
   `CF-verification` data still carry the doubled convention and their quoted numbers are the
   pre-migration ones until those scenarios are regenerated; `CF-verification`'s config also moved
   to `epsilon = 20` (see its bullet), so its existing archive is no longer what that config
@@ -529,13 +529,13 @@ Library in `./source/library`:
   8 cores, a ~5x gain) and 2 h 31 m for `G-linear_quad` (`K_max = 75`); seven jobs at once ask for
   448 of the 640 free cores and cost nothing.
 - **The moment budget is the pair's, and 25 is the number to hit.**  With the degree chosen by a
-  scan, 21 moments reach 2.139 % on `A_base_line` while 25 reach 1.362 %, and the rule
+  scan, 21 moments reach 2.139 % on `A-base_line` while 25 reach 1.362 %, and the rule
   `L = N - 11` lands on its optimum only at `N = 25` (`L = 10` at `N = 21` gives 8.515 %).  The
   configs therefore state pairs with `m + n + 2 = 25` (`A [10/13]`, `B [7/16]`, `C [9/14]`,
   `D [9/14]`, `E [8/15]`, `F [9/14]`) and no `Nmax_Omega`.
   **The degree rule does not extrapolate (measured 2026-12-01).**  At `N = 36` (current
   convention, `-nmax 36`; the first 25 moments reproduce the production archive exactly)
-  the `A_base_line`/`qhm` ladder is `5.478 % (L = 18)`, `1.0966 % (L = 20)`, `2.664 % (22)`,
+  the `A-base_line`/`qhm` ladder is `5.478 % (L = 18)`, `1.0966 % (L = 20)`, `2.664 % (22)`,
   `6.111 % (24)`, and the inherited rule `L = N - 11 = 25` gives **7.186 %**.  So the budget
   buys little -- `1.3567 %` at `N = 25`/`L = 14` against `1.0966 %` at `N = 36`/`L = 20`, a
   19 % relative gain -- and an extended run needs its own degree scan.
@@ -665,7 +665,7 @@ Library in `./source/library`:
   `FIG5@stability.py` compares `output/data/<prefix>/moments.block_sp.*` with
   `moments.symbolic.*` (same directory) by `||new-ref||/||ref||` per order.
 - **The string basis grows ×1.21 per order, so the moment budget is memory-bound near
-  `N = 53`** (measured 2026-12-01, `A_base_line` linear bath).  `K_max = d*Nmax_Omega`
+  `N = 53`** (measured 2026-12-01, `A-base_line` linear bath).  `K_max = d*Nmax_Omega`
   makes `Ω_n` exact, but that ties the basis to the budget: `BathStringBasis` holds
   9 296 strings at `K_max = 25`, 99 133 at 36, 215 308 at 40, 313 065 at 42 (0.7 / 15 /
   46 / 94 s to build).  Peak RSS is **34.8 GiB** at `K_max = 46`, which ran in **17.5 min**
@@ -703,6 +703,15 @@ Library in `./source/library`:
   while `w_max = 60 w_C` with 32 modes gives **6.4e-7**.  `E_r` and `sqrt(theta_1/theta_0)`
   reach 0.5000 / 2.8284 in both cases, so the low orders cannot certify the discretisation:
   check the *highest* order the moment budget consumes.
+- **Legends are transparent with a frame line, everywhere.**  `library/pltools.py` sets
+  `legend.frameon = True`, `legend.facecolor = "none"` and `legend.edgecolor = "0.5"` in its
+  rcParams block, so every legend — the `_legend_bar` page, an in-body legend, or a driver's own
+  `ax.legend` — has a transparent interior and the same grey frame.  `FIG5@stability.py` used to
+  build its bar with `frameon = False`; it now calls `GridPlt._legend_bar(...)` with
+  `GridPlt._legend_xy([axs[0, 0], axs[0, 1]])` like the other drivers.
+- **`GridPlt._new_grid` takes `share_x`/`share_y`.**  The default (`"col"`/`"row"`) suits a Re/Im
+  quantity grid; a grid of *cases* passes `share_x = share_y = False`, because shared ticks cannot be
+  hidden per panel and set identical limits are enough.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Figure pages carry no artboard** (`library/pltools.py`): the module's `rcParams` block sets
@@ -842,14 +851,14 @@ directory so the production archives stay intact, then the comparison figure):
 ```bash
 python moments.py -prefix A-base_line -method block_sp  -nmax 36 -outdir output/data/A-base_line_hi
 python moments.py -prefix A-base_line -method symbolic -nmax 36 -outdir output/data/A-base_line_hi
-python FIG5@stability.py -block "./output/data/A_base_line_hi/*/moments.block_sp.mat.npz" \
-                         -symbolic "./output/data/A_base_line_hi/*/moments.symbolic.mat.npz"
+python FIG5@stability.py -block "./output/data/A-base_line_hi/*/moments.block_sp.mat.npz" \
+                         -symbolic "./output/data/A-base_line_hi/*/moments.symbolic.mat.npz"
 ```
 
 The globs are needed because this checkout holds the high-order archives one subdirectory per
-case (`A_base_line_hi/qhm/`, ...); a flat `-outdir` run is one file and is passed as a path.
+case (`A-base_line_hi/qhm/`, ...); a flat `-outdir` run is one file and is passed as a path.
 The two `-outdir` lines above name the hyphenated `A-base_line_hi`, which does not exist here:
-the local directory is `A_base_line_hi` (underscore), so a rerun as written creates a second
+the local directory is `A-base_line_hi` (underscore), so a rerun as written creates a second
 one and `FIG5` must then be pointed at whichever directory holds the archives.
 
 Padé-order scan (QHM vs HEOM): the JSON records every pair (infeasible pairs as `null`) and the

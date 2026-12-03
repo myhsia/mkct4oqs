@@ -108,26 +108,21 @@ if not errs:
 ## 4. Figure: page 1 the legend bar, page 2 the 2x2 body
 ensure_dir(os.path.dirname(os.path.abspath(args.out)))
 with PdfPages(args.out) as pdf:
-    fig = plt.figure(figsize = (GridPlt.W, GridPlt.H_BAR))
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.axis("off")
     handles = [Line2D([], [], color = C_RE, ls = "none", marker = "o", ms = 5,
                       label = r"\ttfamily Re (even orders)"),
                Line2D([], [], color = C_IM, ls = "none", marker = "s", ms = 5,
                       label = r"\ttfamily Im (odd orders)")]
-    ax.legend(handles = handles, labels = [h.get_label() for h in handles],
-              loc = "center", ncol = 2, frameon = False,
-              fontsize = plt.rcParams["font.size"])
-    pdf.savefig(fig)
-    plt.close(fig)
+    labels = [h.get_label() for h in handles]
 
     # Same grid as FIG0@corrmat: shared axes, one margin set, tight gaps, so
     # the tick labels live on the left column and the bottom row only.
-    fig, axs = plt.subplots(
-        2, 2, sharex = True, sharey = True,
-        figsize = (GridPlt.W, GridPlt.H_BODY),
-        gridspec_kw = {'left': 0.10, 'right': 0.93, 'top': 0.93,
-                       'bottom': 0.16, 'wspace': 0.10, 'hspace': 0.10})
+    # a grid of cases, not of quantities: no sharing, so each panel can hide its
+    # own interior labels; the limits are set explicitly below
+    fig, axs = GridPlt._new_grid(
+        {'wspace': 0.1, 'hspace': 0.1,
+         'left': 0.10, 'right': 0.93, 'top': 0.93, 'bottom': 0.16},
+        figsize = (GridPlt.W, GridPlt.H_BODY), nrow = 2,
+        share_x = False, share_y = False)
     nmax = max(len(v[0]) for v in errs.values())
     # one common error window, so a panel means the same thing in every case
     tight = [np.log10(v[1][v[1] > 0]).min() for v in errs.values()] or [-18.0]
@@ -173,12 +168,19 @@ with PdfPages(args.out) as pdf:
                     ha = "center", va = "center", color = "gray",
                     fontsize = 13)
         ax.set_ylim(y_lo, y_hi)
-        if col > 0:
-            ax.tick_params(axis = "y", left = False, labelleft = False)
-        if row < 1:
-            ax.tick_params(labelbottom = False, bottom = False)
         ax.set_xlim(1, nmax)
         ax.set_xticks(range(1, nmax + 1, 7))
+    # interior labels off after every set_xticks: re-setting the ticks re-creates
+    # the labels, so hiding them inside the loop above is undone
+    # shared axes hand the same Tick object to every member of a group, so
+    # ``tick_params`` cannot silence one panel; hide the whole axis object
+    for row in range(2):
+        for col in range(2):
+            if col > 0:
+                axs[row, col].set_yticklabels([])
+            if row < 1:
+                axs[row, col].set_xticklabels([])
+    print('DEBUG visible', axs[0,1].yaxis.get_visible(), axs[0,0].yaxis.get_visible(), axs[0,1].get_yticklabels()[0].get_visible() if axs[0,1].get_yticklabels() else None)
     fig.supxlabel("Moment order", y = 0.035, fontsize = 13)
     # One label for the whole right column, pinned LABEL_BASE_PT from its
     # spine exactly as FIG4@robustness does it: a transparent overlay axes
@@ -197,6 +199,9 @@ with PdfPages(args.out) as pdf:
     for ax in axs.ravel():
         ax.set_yticks([1, -6, -11, -16, -21])
     GridPlt._align_corner_badges(fig, badges)
+    # page 1: the shared 16:1 bar, spanning the top row, written before the body
+    x0, x1 = GridPlt._legend_xy([axs[0, 0], axs[0, 1]])
+    GridPlt._legend_bar(handles, labels, x0, x1, pdf)
     pdf.savefig(fig)
     plt.close(fig)
 

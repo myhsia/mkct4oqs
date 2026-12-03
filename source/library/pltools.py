@@ -22,6 +22,12 @@ matplotlib.rcParams.update({
     "lines.dotted_pattern":  [1.0, 2.65],
     "lines.dashdot_pattern": [6.4, 2.6, 1.0, 2.6],
     "axes.formatter.use_mathtext": True,
+    # every legend: transparent interior, a visible frame line.  Set here so
+    # that hand-rolled legends in the drivers inherit the same look as the
+    # ``_legend_bar`` pages instead of each one choosing its own.
+    "legend.frameon": True,
+    "legend.facecolor": "none",
+    "legend.edgecolor": "0.5",
     "savefig.transparent": True,
 })
 PlotLine: TypeAlias = (
@@ -155,8 +161,13 @@ class GridPlt:
         return patch
 
     @staticmethod
-    def _new_grid(gridspec_kw: dict, figsize = None, nrow: int = 2):
-        return plt.subplots(nrow, 2, sharey = 'row', sharex = 'col',
+    def _new_grid(gridspec_kw: dict, figsize = None, nrow: int = 2,
+                  share_x = "col", share_y = "row"):
+        """The family's 2-column grid: rows share y and columns share x by
+        default, which suits a Re/Im quantity grid.  A grid of *cases* wants no
+        sharing (``share_x = share_y = False``) so each panel can hide its own
+        interior labels; the limits are then set explicitly."""
+        return plt.subplots(nrow, 2, sharey = share_y, sharex = share_x,
                             figsize  = figsize,
                             gridspec_kw  = gridspec_kw)
 
