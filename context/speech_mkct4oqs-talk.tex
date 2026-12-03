@@ -31,12 +31,14 @@
   degrees of freedom, out to long times, in the objects we actually meet -- a
   molecule in a solvent, a spin in a host crystal, a site on an electrode.
   What stops us is equally simple to state.
-  At strong coupling, the hierarchy depth or the bond dimension grows.
-  At low temperature, the nuclei can no longer be treated classically.
-  And a real bath is a structured cage, not the harmonic model we put in the
-  equations.
-  Those are the three knobs of the whole talk: coupling, temperature, and
-  anharmonicity.
+  HEOM needs a hierarchy whose depth grows with the coupling and with one over the
+  temperature; tDMRG needs a bond dimension that grows with the entanglement; and a
+  classical trajectory has no nuclear quantum effect at all.
+  On top of that a real bath is a structured cage, not the harmonic model we put in
+  the equations.
+  Those are the three knobs of the whole talk: the coupling lambda, which is the
+  reorganization energy, the inverse temperature beta, and the anharmonicity a
+  prime.
   \newframe
   Let me be precise about what is mine and what is not.
   The method is not mine: scalar MKCT, the universal moments and the tensorial
@@ -49,6 +51,16 @@
   them under different configurations -- coupling, temperature, bath timescale and
   the form of the coupling -- all of it decided by one number, the mismatch m of
   beta omega.
+  \newframe
+  So, stated as a problem: two jobs.
+  The first is to compute the kernel when the bath is classical, or anharmonic --
+  baths the moment recursion was not built for.
+  The second is to say when such a bath is legitimate, so that the choice is not a
+  matter of taste.
+  Neither is free: a quartic residual does not close the hierarchy, and a classical
+  bath has no commutator and, more to the point, no zero-point variance.
+  What answers both is one algebra that covers four baths, and one criterion that
+  tells us how much the classical bath would throw away.
   \newframe
   So, why a memory kernel?
   \newframe
@@ -77,29 +89,20 @@
   cases: quantum or classical, harmonic or anharmonic.
   The only thing that changes between the columns of that little table is the
   thermal variance.
-  \newframe
-  The general model is the many-mode version of the toy.
-  The Hamiltonian has three parts: the system, the bath, and the interaction.
-  The system is a two-level model with a bias epsilon and a tunnelling amplitude
-  Delta.
-  The bath is a collection of harmonic oscillators.
-  The interaction is a polynomial in the collective coordinate, and the coupling
-  operator is either sigma z, which is the linear coupling, or the projector onto
-  the upper state, which is the linear-quadratic coupling.
-  The initial state is a product of a system state and a thermal bath state, and
-  the bath average that we use throughout is the Mori product, which is a trace
-  with the thermal bath density on the right.
+  Everything else on this page is bookkeeping.
+  The Hamiltonian has three parts, as the three boxes show: system, coupling, bath.
+  The coupling is V times U of q, and U can be any polynomial -- here we use the
+  linear one, sigma z, and the linear-quadratic one, the projector on the upper
+  state.
+  The inset is the spectral density: Ohmic, with one cutoff omega C, and the
+  coupling lambda sets its weight.
   \newslide
-  For the bath itself we use the Ohmic spectral density, with the linear
-  frequency factor at low frequency and an exponential cutoff at omega C.
-  The prefactor is not a free choice: it is fixed by the reorganization energy,
-  which is the integral of J over omega divided by omega.
-  So from now on a bath is described by two numbers, lambda and omega C, plus the
-  temperature.
   \newframe
   What do we actually measure?
   Five things: the two populations, the coherence, the auto-correlation of sigma
   x, and the cross-correlation between sigma x and sigma y.
+  The trace that appears in that formula carries the thermal bath density on the
+  right; that is the Mori product, and it is the inner product we use throughout.
   The point of the next line is that we do not need five separate calculations.
   If we choose an orthonormal basis of operators, here the two projectors and the
   two coherences, then the basis correlation matrix contains all five
@@ -134,7 +137,8 @@
   The answer, in one line, is that we get it from the moments, which are
   short-time objects and need no propagation at all.
   \newframe
-  This is the part where MKCT enters.
+  This is the part where MKCT enters, and since Rui-Hao covered it in his talk I
+  will go quickly.
   \newframe
   Define the higher-order kernels by applying the Liouvillian to the fluctuation
   operator as many times as the order.
@@ -151,7 +155,6 @@
   What we have gained is that the bath no longer appears as a state.
   It appears only through the sequence of moments, which is a set of numbers: no
   time evolution, no bath basis, no trajectories.
-  \newframe
   Of course, there is a trap, and it is worth seeing it explicitly.
   If we truncate the hierarchy at order N, we get a linear system whose matrix is
   a companion matrix: minus the moments on the first column, ones on the
@@ -162,6 +165,9 @@
   This is not a numerical accident.
   It is the structure of the companion form itself.
   Simply dropping the next kernel cannot work, no matter how many orders we keep.
+  The cost of all this sits in the order of the moments, not in the size
+  of the bath, and the moments are short-time objects, so the bath can be
+  treated in whatever representation is cheapest to compute them.
   \newframe
   The way out is to change what we approximate.
   Instead of truncating the hierarchy, we approximate the first kernel by a
@@ -178,16 +184,11 @@
   A rational function can reproduce a decay, which a polynomial cannot.
   And the number of moments required is finite: two more than the sum of the
   numerator and denominator orders.
-  \newframe
-  Let me put the whole workflow on one slide.
+  Underneath is the whole chain on one line.
   The moments come first, and they are the only expensive step.
   From the moments we build the Pade approximant of the kernel.
   With the kernel, the master equation gives the correlation matrix.
   And the observables are contractions of that matrix.
-  Two things follow.
-  The cost is set by the number of moments, not by the size of the bath, and
-  because the moments are short-time objects the bath can be treated in whatever
-  representation is cheapest.
   And the moments are the only place where the bath enters at all.
   \newframe
   The tensorial version is what makes the method useful for populations.
@@ -214,7 +215,8 @@
   theta, which is an integral of the spectral density weighted by the frequency.
   So moving a momentum past a product of positions leaves ordering terms behind.
   These theta terms are the quantum commutator, and they are the first place
-  where the quantum and classical branches separate.
+  where the quantum and classical branches separate; each theta is a moment of the
+  spectral density J.
   In the code this is handled once, by keeping every string normally ordered:
   positions before momenta, with the commutators applied whenever a momentum
   moves left, so the ordering terms never have to be tracked by hand.
