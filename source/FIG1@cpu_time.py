@@ -145,7 +145,7 @@ def main(model = None):
     if start:
         day = start[:10] if len(start) >= 10 else start
         ax.text(0.99, 0.02,
-                rf"Run on \texttt{{{_tex(host)}}} on "
+                rf"Run on \underline{{\texttt{{{_tex(host)}}}}} on "
                 rf"\underline{{\texttt{{{_tex(day)}}}}}",
                 transform = ax.transAxes, ha = "right", va = "bottom",
                 fontsize = 13)

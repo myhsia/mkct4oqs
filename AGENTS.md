@@ -138,7 +138,8 @@ scripts in `./source`:
   the run that last refreshed the moments: measure it deliberately on the machine the number is
   meant to describe, and re-read it after any moments regeneration elsewhere.  It plots the
   accumulated iteration cost with the basis construction excluded.  One line inside the frame, at
-  its south-east corner, reads `Run on \texttt{<model>} on \underline{\texttt{<date>}}`: the machine
+  its south-east corner, reads `Run on \underline{\texttt{<model>}} on
+  \underline{\texttt{<date>}}`: the machine
   and the day the benchmark's run began (the archive keeps the full ISO start; the cases stop at
   different times, so the start is the one they share), both read from the archive, with
   `-model TEXT` overriding the name.  The line is right-aligned inside the axes, where the
