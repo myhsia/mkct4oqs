@@ -125,7 +125,10 @@ scripts in `./source`:
   The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
   y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
   y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
-  full computed window `[0, xlims_calc[0][1]]`, not the cut of the dynamics figures.  The `qhm`
+  correlation/coherence window — `xlims_plot`'s second group, with that group's tick
+  spacing, so the page stops where the dynamics pages stop — not the cut of the dynamics
+  figures; a cut config keeps its full computed width `[0, xlims_calc[0][1]]`, and `-tmax`
+  overrides either.  The `qhm`
   page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
   read from `-ref DIR` (default `.`, the same data directory) in dashed black when it
   exists; the other pages stay method-only.  `-prefix NAME` restricts the run to one
@@ -226,7 +229,9 @@ scripts in `./source`:
   `corrmat_bary_orders.npz` for the curves; repeats no solve.  The error axis is clipped to a decade
   above the best measured value with the out-of-band points pinned to the top edge and ringed,
   because the shallow end of the ladder spans many decades and an unclipped axis flattens the region
-  the figure is about.  `-picks N1 N2 ...` overrides the three depths.
+  the figure is about.  `-picks N1 N2 ...` overrides the three depths.  Its x window, and its tick
+  spacing, are the correlation/coherence group of `xlims_plot` — the same as the dynamics and
+  `FIG0` pages, and a cut config keeps the full computed width.
   The **degree** ladder -- where the error has an interior optimum, so `L` is not a knob and the
   method carries one parameter -- is text, not a figure: `output/bary_scan.md` lists it per config
   beside the depth ladder, with the optimum starred.

@@ -31,7 +31,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "./libr
 sys.pycache_prefix = os.path.abspath("./output/pycache")
 
 from corrmat_page import convergence
-from fsutils import ensure_dir, load_config, load_group, parse_xlims
+from fsutils import ensure_dir, load_config, load_group, parse_xlims_plot
 from pltools import GridPlt
 
 PREFIX = "A-base_line"
@@ -97,7 +97,7 @@ def load_depths(prefix, depths):
     return out
 
 
-def plot(prefix, rows, picked, curves, tf, path):
+def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
     """Two pages: the legend bar, then the grid beside the error curve."""
     d = "./output/data/" + prefix + "/"
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0][CASE]
@@ -139,7 +139,8 @@ def plot(prefix, rows, picked, curves, tf, path):
 
     fig, handles, labels = convergence(
         CASE, series, tf, right, ref = (t_ref, c_ref),
-        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True)
+        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True,
+        xticks = xy_ticks)
     ensure_dir("./output/figures")
     with PdfPages(path) as pdf:
         GridPlt._legend_bar(handles, labels,
@@ -167,9 +168,14 @@ def main(prefix = PREFIX, picks = None):
                   if d in errors]
     curves = load_depths(prefix, [p[0] for p in picked])
     params = load_config(prefix)
-    tf = parse_xlims(params["xlims_calc"], reorder = True)[0][1]
+    # Same window as the dynamics and the correlation-matrix pages: the
+    # correlation/coherence group of ``xlims_plot``, with its tick spacing.
+    _, cor = parse_xlims_plot(params)
+    # Same window and ticks as the dynamics pages.
+    tf = cor[0][1] if len(cor) == 2 else cor[-1][1]
+    xy_ticks = GridPlt._xticks(cor) if len(cor) == 2 else None
     plot(prefix, rows, picked, curves, tf,
-         "./output/figures/bary@" + prefix + ".pdf")
+         "./output/figures/bary@" + prefix + ".pdf", xy_ticks)
 
 
 if __name__ == "__main__":
