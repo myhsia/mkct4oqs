@@ -208,9 +208,11 @@ scripts in `./source`:
   from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
   back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
   range), solves the QHM GQME at those orders **in memory** and writes
-  `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
-  auto-/cross-correlation Re/Im grid (left) beside the square reference-scenario error matrix with
-  its colour bar (right; best pair starred, selected orders boxed), all overlaying the HEOM
+  `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the square
+  reference-scenario error matrix with its colour bar (best pair starred, selected orders boxed),
+  page 3 the auto-/cross-correlation Re/Im grid; the two panels keep the size they have on the
+  combined page, each cropped tight with an equal 0.10 in margin so either can be inserted alone,
+  and the page carries no case tag.  All overlay the HEOM
   reference.  The solved curves are not archived: every curve a figure or a comparison draws is
   rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
   be a second source of truth that nothing reads.
@@ -396,7 +398,8 @@ Library in `./source/library`:
   column to it instead of to a flat share — the panel's top lands on the grid's top spine, its bar
   (thickness `GridPlt.panel_bar_height`) flush with the grid's bottom spine, the cells square — so
   the column carries no dead space; the grid yields the width.  `FIG2` passes it, `FIG6` keeps the
-  flat slot.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
+  flat slot.  `page` and `convergence` draw **no case tag** when `tag = None`, which is how `FIG2`
+  emits its two panels.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
   render was verified pixel-identical across all four pages after the panel split.
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the

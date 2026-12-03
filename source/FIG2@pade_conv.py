@@ -106,7 +106,13 @@ def compute(prefix = PREFIX, case = CASE, picks = None, method = "block_sp"):
 
 
 def plot(prefix, xlims, series, picks, rows, pdf_path):
-    """Two pages: the legend bar, then the grid beside the scan's error matrix."""
+    """Three pages: the key bar, the error matrix alone, then the grid alone.
+
+    The panels keep the geometry of the combined page, and each is emitted on
+    its own with a tight crop and an equal ``PAD`` on all four sides, so it can
+    be inserted by itself with symmetric margins.
+    """
+    PAD = 0.10
     d = "./output/data/" + prefix + "/"
     t_ref, c_ref = load_group(d + "corrmat_heom.npz")[0][CASE]
     drawn = [(t, C, color, "-", label)
@@ -114,8 +120,10 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
     xhi = panel_xmax(rows)
     nmax = max(r["n"] for r in rows)
     panel_aspect = (nmax + 0.5 - 1.5) / (xhi - 1.5)
+    held = {}
 
     def right(ax, cax):
+        held["panel"], held["cax"] = ax, cax
         vmin, vmax = GridPlt.log_range(rows)
         pcm = GridPlt.matrix_panel(ax, rows, vmin, vmax, xmax = xhi)
         ax.set_aspect("equal")
@@ -151,13 +159,27 @@ def plot(prefix, xlims, series, picks, rows, pdf_path):
 
     fig, handles, labels = convergence(
         CASE, drawn, xlims[0][1], right, ref = (t_ref, c_ref),
-        ref_label = HEOM_LABEL, tag = CASE.upper(), fade_imag = True,
+        ref_label = HEOM_LABEL, fade_imag = True,
         panel_aspect = panel_aspect)
     ensure_dir("./output/figures")
+    panel, cax = held["panel"], held["cax"]
+    grid_axes = [ax for ax in fig.axes if ax is not panel and ax is not cax]
+    time_lbl = [t for t in fig.texts if t.get_text() == "Time"]
     with PdfPages(pdf_path) as pdf:
         GridPlt._legend_bar(handles, labels,
                             *GridPlt._legend_xy(fig.axes), pdf)
-        pdf.savefig(fig)
+        for ax in grid_axes:
+            ax.set_visible(False)
+        for t in time_lbl:
+            t.set_visible(False)
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = PAD)
+        for ax in grid_axes:
+            ax.set_visible(True)
+        for t in time_lbl:
+            t.set_visible(True)
+        for ax in (panel, cax):
+            ax.set_visible(False)
+        pdf.savefig(fig, bbox_inches = "tight", pad_inches = PAD)
     plt.close(fig)
     print("wrote " + pdf_path)
 
