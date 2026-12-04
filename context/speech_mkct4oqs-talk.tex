@@ -35,11 +35,11 @@
   temperature; tDMRG needs a bond dimension that grows with the entanglement; and a
   classical trajectory has no nuclear quantum effect at all.
   On top of that a real bath is a structured cage, not the harmonic model we put in
-  the equations.
-  Those are the three knobs of the whole talk: the coupling lambda, which is the
-  reorganization energy, the inverse temperature beta, and the anharmonicity a
-  prime.
-  \newframe
+  the equations, and the classical bath has no zero-point variance to lose -- which
+  is why it fails worst when the bath is cold.
+  What the results vary is the inverse temperature beta, the bath timescale and
+  the form of the coupling; the quartic strength is held at a prime equal to 0.4.
+  \newslide
   Let me be precise about what is mine and what is not.
   The method is not mine: scalar MKCT, the universal moments and the tensorial
   version are prior work of the group, and I use them as they stand.
@@ -282,17 +282,23 @@
   \newframe
   How does that enter the moment calculation?
   Through a family label.
-  We attach a label f to each mode, with weight g of omega, the hyperbolic
-  cotangent, and every kernel becomes an integral with that weight raised to the
-  number of family labels.
+  The weight attached to one mode is g of omega, the hyperbolic cotangent, and the
+  label f simply counts how many such weights a factor carries.
+  A bare mode is the one written in the Hamiltonian itself: no extra weight, so f
+  is zero and the integral sees g to the power zero, which is one.
+  The anharmonic case is one notch up: linearising the cubic pulls one variance
+  out of the average, that variance carries a cotangent, so the factor is f equal
+  to one.
+  The reason the labels come in pairs is that the average is a product of two
+  factors, and each of them may be at a different notch.
+  Theta for instance is one position against one momentum, and the two can differ;
+  that is the pair a and b, and every kernel below is a function of the mode order
+  n and of that pair.
   Two of those integrals matter: theta comes from the commutator of a position and
   a momentum mode, so it carries the ordering terms, and the two etas come from the
   two-point average, so they are the thermal variance.
   Together they are the only place where the bath enters the moments, which is why
   one table of them per bath is the whole bath input.
-  The bare modes have f equal to zero; the quantum anharmonic correction uses f
-  equal to one, because the linearized residual carries exactly one thermal
-  weight.
   And that is the structural point: the anharmonic correction changes the bath
   average and nothing else.
   The operator algebra, the basis, the projection and the hierarchy are the same
@@ -336,34 +342,7 @@
   \newframe
   Now the moment calculation.
   \newframe
-  It is worth seeing the moments themselves for the first few orders.
-  For the first three orders the moment has a block form fixed by three scalars,
-  because the adjugate of the upper block sits in the lower right.
-  That structure is not an accident of the parameters: it comes from the
-  conjugation symmetry of the two-level basis, which is why the same three
-  numbers describe every element of the matrix.
-  The series begins as shown: the first moment is common to all four cases, the
-  second and third differ only between the quantum and classical pairs, through
-  one number, the variance.
-  \newslide
-  So the bath enters the moments one variance at a time.
-  That is already the statement I made about the weight families, seen at the
-  level of numbers.
-  \newframe
-  The fourth moment is where the four cases separate, because the first momentum
-  mode appears there.
-  The quartic correction adds a term proportional to a squared, weighted by the
-  family-one kernel in the quantum case and by the bare kernel in the classical
-  case, and it lands on exactly two entries: the two coherence-diagonal
-  elements.
-  The reason is that the anharmonicity acts on the momentum modes, and at third
-  order that correction averages to zero.
-  The consequence is worth stating plainly: the entire quantum-classical and
-  harmonic-anharmonic difference is carried by a handful of entries of the
-  moments, weighted by a variance.
-  Everything else in the hierarchy is common.
-  \newframe
-  So much for what the moments look like; how are they computed?
+  How are the moments computed?
   The original route is symbolic: apply the Liouvillian term by term to the
   generating function of the bath average, and project every resulting
   polynomial.
@@ -417,6 +396,33 @@
   per element and letting the decayed entries dominate.
   The references for the numerical solvers come with the figures that use them,
   at the foot of those slides.
+  \newframe
+  With the engines in hand, here are the moments themselves.
+  For the first three orders the moment has a block form fixed by three scalars,
+  because the adjugate of the upper block sits in the lower right.
+  That structure is not an accident of the parameters: it comes from the
+  conjugation symmetry of the two-level basis, which is why the same three
+  numbers describe every element of the matrix.
+  The series begins as shown: the first moment is common to all four cases, the
+  second and third differ only between the quantum and classical pairs, through
+  one number, the variance.
+  \newslide
+  So the bath enters the moments one variance at a time.
+  That is already the statement I made about the weight families, seen at the
+  level of numbers.
+  \newframe
+  The fourth moment is where the four cases separate, because the first momentum
+  mode appears there.
+  The quartic correction adds a term proportional to a squared, weighted by the
+  family-one kernel in the quantum case and by the bare kernel in the classical
+  case, and it lands on exactly two entries: the two coherence-diagonal
+  elements.
+  The reason is that the anharmonicity acts on the momentum modes, and at third
+  order that correction averages to zero.
+  The consequence is worth stating plainly: the entire quantum-classical and
+  harmonic-anharmonic difference is carried by a handful of entries of the
+  moments, weighted by a variance.
+  Everything else in the hierarchy is common.
   \newframe
   Now the results.
   \newframe
@@ -555,6 +561,8 @@
   That is Yunhao Liu's work, and it reproduces the spectral function of the Hubbard
   model and the electronic friction of the Hubbard-Holstein model, at the accuracy
   of time-dependent DMRG but without evolving in real time.
+  And beyond the DMRG work, TEMPO: time-evolving matrix product operators, which
+  carry the same kernel as an MPO instead of iterating the moments.
   And the practical rule we can already use stays the same: compare beta omega C
   against one before choosing a classical bath.
   \newframe

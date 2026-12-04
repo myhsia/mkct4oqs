@@ -1,4 +1,4 @@
-\documentclass[handout, mode = beamer]{westlakethesis}
+\documentclass[mode = beamer]{westlakethesis}
 
 \westlakeset {
   title  = {Quantum and Classical Spin-Boson Dynamics with\\
@@ -88,7 +88,8 @@
       \item Projection: the kernel is the bottleneck
     \end{itemize}
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{exampleblock}{Part II: MKCT, and the four baths of this work}
     \begin{itemize}
       \item The MKCT hierarchy, its instability, and the Pad\'e closure
@@ -96,7 +97,9 @@
       \item The quartic residual, the thermal variance, one criterion
     \end{itemize}
   \end{exampleblock}
-  \vspread
+}
+\vspread
+\visible<3->{%
   \begin{alertblock}{Part III: moments, results, and what they say}
     \begin{itemize}
       \item Moments from a block-sparse Liouvillian
@@ -104,56 +107,38 @@
       \item The trends and the open questions
     \end{itemize}
   \end{alertblock}
+}
   \vspread
 \end{frame}
 
-\begin{frame}{Why This Is Hard}
+\begin{frame}{An Extension, Not the Method}
   \vspread
-  \begin{block}{What we want}
+  \begin{alertblock}{Where the methods stop}
     \begin{itemize}
-      \item Populations and coherences, out to long times
-      \item A molecule in a solvent, a spin in a host, a site on an electrode
-    \end{itemize}
-  \end{block}
-  \vspread
-  \begin{alertblock}{What people use, and where it stops}
-    \begin{itemize}
-      \item HEOM: the depth grows with coupling and with $1/T$
-      \item TD-DMRG: the bond dimension grows with entanglement
+      \item HEOM: depth grows with coupling and $1/T$
+      \item TD-DMRG: bond dimension grows with entanglement
       \item Classical trajectories: no nuclear quantum effect
     \end{itemize}
   \end{alertblock}
-  \vspread
-  \begin{exampleblock}{The three knobs}
-    Coupling $\lambda$ (reorganization energy) \quad temperature $\beta$
-    (inverse) \quad anharmonicity $a'$ (Morse range)
+\vspread
+\visible<2->{%
+  \begin{exampleblock}{Two new baths}
+    \begin{itemize}
+      \item Classical, with the system still quantum
+      \item Quartic-anharmonic, quantum or classical
+    \end{itemize}
   \end{exampleblock}
-  \vspread
-\end{frame}
-
-\begin{frame}{What This Talk Adds}
-  \vspread
-  \begin{block}{An extension, not the method}
-    \begin{itemize}
-      \item Scalar MKCT, universal moments, tensorial MKCT: the method exists
-      \item What changes here: the bath
-    \end{itemize}
-  \end{block}
-  \vspread
-  \begin{alertblock}{Two new baths}
-    \begin{itemize}
-      \item Classical bath, quantum system --- a solvent at room temperature
-      \item Quartic-anharmonic bath --- a cage that is not harmonic
-    \end{itemize}
-  \end{alertblock}
-  \vspread
-  \begin{exampleblock}{Why it is not free, and what answers it}
+}
+\vspread
+\visible<3->{%
+  \begin{alertblock}{Why it is not free}
     \begin{itemize}
       \item The quartic residual does not close the hierarchy
-      \item A classical bath carries no zero-point variance
-      \item One algebra for four baths, and the criterion $m(\beta\omega)$
+      \item A classical bath has no zero-point variance, worst when cold
+      \item One algebra, and one criterion that decides the bath
     \end{itemize}
-  \end{exampleblock}
+  \end{alertblock}
+}
   \vspread
   \refline{\refMKCT\\\refMoments\\\refGQME}
 \end{frame}
@@ -165,11 +150,12 @@
   \medskip
   \includegraphics[width = \linewidth]{abstract.pdf}
   \vspread
-  {\small one mode: exact \quad$\cdot$\quad a solvent: $N$ modes,
-  $2\cdot2^{N}$, no closed form}
-  \vspread
-  \alert{Two numbers $\lambda$ and $\omega_C$ decide the bath;
-  one variance decides quantum vs classical}
+  \begin{itemize}
+    \item One mode: exact analytical solution (Rabi oscillations);
+          $N$ modes: no closed form
+    \item Reorganization energy $\lambda$ and cutoff $\omega_C$ decide the bath;
+          Variance decides quantum vs classical
+  \end{itemize}
   \vspread
 \end{frame}
 
@@ -177,10 +163,10 @@
   \vspread
   \begin{columns}[c]
     \begin{column}{.54\linewidth}
-      \begin{block}{Five observables}
+      \begin{block}{Observables}
         \begin{itemize}
           \item Populations $\rho_{00}(t)$ and $\rho_{11}(t)$.
-          \item The coherence $\rho_{01}(t)$.
+          \item The coherences $\rho_{01}(t)$ and $\rho_{10}(t)$.
           \item The auto-correlation
           $\expval{\hat\sigma_x(t)\hat\sigma_x(0)}$.
           \item The cross-correlation
@@ -188,8 +174,9 @@
         \end{itemize}
       \end{block}
       \vskip1pt
+\visible<2->{%
       \begin{exampleblock}{One object behind all of them}
-    One orthonormal basis $\{\hat\phi_0,\dots,\hat\phi_3\}$: every operator is a
+    One orthonormal basis $\{\hat\phi_0,\dots,\hat\phi_3\}$: every operator a
     linear combination, every observable a contraction (the trace with
     $\hat\rho_\text{eq}$ on the right: the Mori product)
     \[
@@ -197,6 +184,7 @@
       \hat\phi_j^\dagger\hat\rho_\text{eq}^\text{bath}]
     \]
       \end{exampleblock}
+}
     \end{column}
     \hfill
     \begin{column}{.42\linewidth}
@@ -277,22 +265,26 @@
         {\scriptsize $\mathcal L$: the Liouvillian,
         $\iu[\hat H,\mathord\cdot]$\quad
         $\bm\Omega$: the frequency matrix\quad
+        $\bm{\mathcal K}$: the memory kernel\quad
         $\tau$: memory time}
       \end{block}
       \vspread
+\visible<2->{%
       \begin{alertblock}{Why a kernel is worth having}
         \begin{itemize}
           \item Decays faster than the observables
-          \item Short kernel: any time, at the cost of one convolution
+          \item Given a short kernel:
+          integrate to any time at the cost of one convolution
           \item The only object carrying the bath
           \item The only one to approximate
         \end{itemize}
       \end{alertblock}
+}
     \end{column}
   \end{columns}
   \vspread
-  \alert{Question: how is $\bm{\mathcal K}(t)$ obtained without evolving the
-    composite system?}
+  \onslide<3->{\alert{Question: how is $\bm{\mathcal K}(t)$ obtained without evolving the
+    composite system?}}
   \vspread
 \end{frame}
 
@@ -305,23 +297,44 @@
       \bm{\mathcal K}_n(t) = ((\iu\mathcal L)^n\hat f_i(t),\hat\phi_j),
       \qquad
       \odv*{\bm{\mathcal K}_n(t)}t
-      = \bm{\mathcal K}_{n+1}(t) - \bm{\mathcal K}_1(t)\bm\Omega_n,
+      = \bm{\mathcal K}_{n+1}(t) - \bm{\mathcal K}_1(t)\bm\Omega_n.
     \]
-    initial data: $\bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1$;
-    $\hat f_i$: the fluctuation operator
+    \vskip-6pt
+    \begin{columns}[t, onlytextwidth]
+      \begin{column}{.5\linewidth}
+      \begin{itemize}
+        \item Initial data:
+        $\bm{\mathcal K}_n(0) = \bm\Omega_{n+1} - \bm\Omega_n\bm\Omega_1$
+        \item $\bm\Omega_n$: the moment of order $n$
+      \end{itemize}
+      \end{column}
+      \begin{column}{.5\linewidth}
+      \begin{itemize}
+        \item $\Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i, \hat\phi_j)$
+        \item $\hat f_i$: the fluctuation operator
+      \end{itemize}
+      \end{column}
+    \end{columns}
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{alertblock}{Truncating it does not work}
-    Order $N$: a companion matrix, and half its eigenvalues have a positive real
-    part
+    \begin{itemize}
+      \item At order $N$: a companion matrix, half of whose eigenvalues have
+      positive real part
+      \item So the solution diverges exponentially
+    \end{itemize}
   \end{alertblock}
-  \vspread
+}
+\vspread
+\visible<3->{%
   \begin{exampleblock}{What has been gained}
     \begin{itemize}
       \item The bath never appears as a state: only $\{\bm\Omega_n\}$
       \item The cost sits in the moment order, not in the bath
     \end{itemize}
   \end{exampleblock}
+}
   \vspread
   \refline{\refMKCT}
 \end{frame}
@@ -336,14 +349,17 @@
     $n$, $d$: numerator, denominator polynomials \quad
     $M_1$, $M_2$: their orders
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{exampleblock}{Why this closes it}
     \begin{itemize}
       \item The coefficients are fixed by the same moments
       \item A rational function decays; a polynomial cannot
     \end{itemize}
   \end{exampleblock}
-  \vspread
+}
+\vspread
+\visible<3->{%
   \begin{center}
   \begin{tikzpicture}[
       box/.style = {draw, rounded corners, fill = westlake!30,
@@ -363,6 +379,7 @@
       {the expensive step};
   \end{tikzpicture}
   \end{center}
+}
   \vspread
   \refline{\refPade}
 \end{frame}
@@ -383,7 +400,8 @@
     $\hat A$: measured at $t$\quad $\hat B$: at time $0$\quad
     $\hat\rho_0$: the initial state
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{columns}
     \begin{column}{.48\linewidth}
       \begin{exampleblock}{Populations}
@@ -405,13 +423,16 @@
       \end{alertblock}
     \end{column}
   \end{columns}
-  \vspread
+}
+\vspread
+\visible<2->{%
   \begin{itemize}
     \item Scalar MKCT: initial state inside the correlation\hfill
     \alert{Auto-correlation only}
     \item Tensorial MKCT: initial state a vector, moments matrices\hfill
     \alert{Dynamics \& correlations}
   \end{itemize}
+}
   \vspread
   \refline{\refGQME}
 \end{frame}
@@ -429,6 +450,7 @@
     \]
     with $\hat O$ a system operator.
   \end{block}
+\visible<2->{%
   \begin{exampleblock}{Harmonic bath}
     The oscillator rotates position into momentum:
     \[
@@ -437,7 +459,9 @@
       \iu\mathcal L_\text{bath}\hat P_n = -\hat Q_{n+1}.
     \]
   \end{exampleblock}
-  \vspread
+}
+\vspread
+\visible<3->{%
   \begin{alertblock}{But position and momentum do not commute}
     \[
       \ab[\hat Q_m,\hat P_n] = \iu\theta_{m+n},
@@ -446,9 +470,10 @@
     \]
     ordering terms: the quantum commutator, where the branches split.
     \par
-    {\scriptsize $J$: spectral density \quad
+    {\footnotesize $J$: spectral density\quad
      $\theta_n$: its $n$\textsuperscript{th} moment}
   \end{alertblock}
+}
   \vspread
 \end{frame}
 
@@ -461,22 +486,26 @@
       \item No ordering terms from the bath
     \end{itemize}
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{exampleblock}{The interaction is fixed, not chosen}
-    Detailed balance $\mathcal L\hat\rho_\text{eq} = 0$ fixes it:
+    Detailed balance $\mathcal L\hat\rho_\text{eq} = 0$ fixes the interaction:
     \[
       \iu\mathcal L_\text{int}\hat X
       = \iu\ab[\hat V,\hat X]U(q) - \hat V\ab\{U(q),\hat X\},
     \]
     $\hat X$: a test operator, $\hat V$ on the left.
   \end{exampleblock}
-  \vspread
+}
+\vspread
+\visible<3->{%
   \begin{alertblock}{Consequence}
     \begin{itemize}
       \item Classical moments keep $\theta_n$
       \item They lose the thermal variance, not the bookkeeping
     \end{itemize}
   \end{alertblock}
+}
   \vspread
 \end{frame}
 
@@ -495,22 +524,26 @@
           + \frac14\omega_ja^2\hat q_j^4], \qquad a = \sqrt{\frac76}a'.
     \]
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{alertblock}{The obstruction}
     Coordinate equation unchanged; the momentum gains a residual:
     \[
       \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
       = -\hat Q_{n+1} - a^2\sum_j c_j\omega_j^{n+1}\hat q_j^3,
     \]
-    $\hat q_j^3$ is not a generalized mode.
+    $\hat q_j^3$ is not a generalized mode, so the hierarchy no longer
+    closes.
   \end{alertblock}
+}
   \vspread
 \end{frame}
 
 \begin{frame}{Wick Linearisation and the Central Relation}
   \vspread
   \begin{block}{The cubic moment reduces to a variance}
-    Wick: $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$, and the bath closes:
+    Wick: $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$, and the hierarchy
+    closes:
     \[
       \begin{aligned}
         \text{QAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
@@ -523,9 +556,10 @@
       \quad\text{(thermal-weight mode).}
     \]
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{alertblock}{The whole distinction in one line}
-    Two applications:
+    Two applications of the bath Liouvillian:
     \[
       \frac{\delta\omega_j^2}{\omega_j^2}
       \simeq 3a^2\expval*{\hat q_j^2}
@@ -535,6 +569,7 @@
         \end{dcases*}
     \]
   \end{alertblock}
+}
   \vspread
   \refline{\refWick}
 \end{frame}
@@ -580,13 +615,15 @@
    $\ab[\hat Q_m,\hat P_n] = \iu\theta_{m+n}$; QAH is \emph{part} because its
    residual carries the thermal weight $\hat R_m$ instead.}
   \end{center}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{alertblock}{The claim}
     \begin{itemize}
       \item Four ingredients, one operator algebra
       \item One code path, four baths
     \end{itemize}
   \end{alertblock}
+}
   \vspread
 \end{frame}
 
@@ -594,15 +631,15 @@
   \vspread
   \begin{block}{A family label $f$}
     \begin{align*}
-      \shortintertext{Weight $g(\omega) = \coth(\beta\omega/2)$; bare modes
-                      $f = 0$, the anharmonic correction $f = 1$}
-      \shortintertext{The commutator $\ab[\hat Q_m,\hat P_n] = \iu\theta_{m+n}$
-                      gives the ordering moment}
+      \shortintertext{$g(\omega) = \coth(\beta\omega/2)$ is the weight of one
+                      factor, and $f$ counts what it carries: bare mode, as in
+                      $\hat H$, $f = 0$ with $g^0 = 1$; one variance pulled out
+                      by the Wick step, $f = 1$}
+      \shortintertext{$\theta$: a position against a momentum; two factors,
+                      hence the pair}
       \theta(n;f_a,f_b)
         & = \frac2\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b}.\\
-      \shortintertext{Two coordinates contract into the thermal variance;
-                      classically $\coth(\beta\omega_j/2) \mapsto
-                      2/(\beta\omega_j)$}
+      \shortintertext{$\eta$: two coordinates contracting}
       \eta^{\text{(q)}}(n;f_a,f_b)
         & = \frac1\pi\int\d\omega J(\omega)\omega^n g^{f_a}g^{f_b}
             \coth\frac{\beta\omega}2,\\
@@ -612,9 +649,7 @@
     \end{align*}
   \end{block}
   \vspread
-  \begin{alertblock}{The structural point}
-    Anharmonicity changes the average only; a new bath is a new set of integrals
-  \end{alertblock}
+  \onslide<2->{\alert{Anharmonicity changes the average only}}
   \vspread
 \end{frame}
 
@@ -622,56 +657,61 @@
   \vspread
   \begin{block}{For the Ohmic density}
     \begin{align*}
-      \shortintertext{Ohmic density $J(\omega) = \pi\frac{\lambda}{\omega_C}
-                      \omega\upe^{-\omega/\omega_C}$, with the reorganization
-                      energy $\lambda = \pi^{-1}\int\d\omega \omega^{-1}J(\omega)$}
-      \shortintertext{The ordering moment $\theta_n$ and the classical thermal
-                      variance $\eta_n^{\text{(c)}}$ come out as pure powers}
+      \shortintertext{%
+        Ohmic density $J(\omega) = \pi\frac{\lambda}{\omega_C}
+        \omega \upe^{-\omega/\omega_C}$, with the reorganization energy
+        $\lambda = \pi^{-1}\int\d\omega \omega^{-1}J(\omega)$}
+      \shortintertext{%
+        The ordering moment $\theta_n$ and the classical thermal variance
+        $\eta_n^{\text{(c)}}$ come out as pure powers}
       \theta_n & = 2\lambda(n+1)!\omega_C^{n+1}, \qquad
       \eta_n^{\text{(c)}} = \frac{2\lambda n!\omega_C^n}{\beta},\\
-      \shortintertext{The quantum variance carries $\coth(\beta\omega/2)$, so its
-                      kernel gains a
-                      polygamma}
+      \shortintertext{%
+        The quantum variance carries $\coth(\beta\omega/2)$,
+        so its kernel gains a polygamma $\psi^{(m)}$}
       \eta_n^{\text{(q)}} & = \lambda(n+1)!\omega_C^{n+1}
       + (-1)^n\frac{2\lambda}{\omega_C}\beta^{-(n+2)}
         \psi^{(n+1)}\ab(1 + \frac1{\beta\omega_C}).
     \end{align*}
-    {\scriptsize $\psi^{(m)}$: polygamma \quad units of the computation}
   \end{block}
   \vspread
-  \begin{alertblock}{Why it matters}
+    \visible<2->{%
+\begin{alertblock}{Why it matters}
     Five parameters and a kernel table, never a bath state, and the classical
     kernel needs no polygamma
   \end{alertblock}
+  }
   \vspread
   \refline{\refDLMF}
 \end{frame}
 
 \begin{frame}{The Kernels, and One Criterion}
   \vspread
-  \begin{block}{The mismatch of the thermal variance}
+  \begin{block}{The mismatch between the two variances}
     The ratio of the quantum to the classical variance, minus one:
     \[
       m(\beta\omega) = \frac{\beta\omega}2\coth\ab(\frac{\beta\omega}2) - 1,
     \]
-    $m = 0.08$ at $\beta\omega = 1$ \quad $m = 1.07$ at $\beta\omega = 4$
   \end{block}
+  \vspread
   \begin{columns}[c]
     \begin{column}{.48\linewidth}
       \centering
       \includegraphics[width = \linewidth, page = 7]{compare@A-base_line.pdf}
     \end{column}
     \begin{column}{.48\linewidth}
+\visible<2->{%
       \begin{alertblock}{What it predicts, before any calculation}
         \begin{itemize}
           \item \textbf{Fast} bath: $m$ of order one, the classical
           approximation at its worst
           \item \textbf{Hot} bath, $\beta\omega \ll 1$: $m \to 0$, quantum and
           classical agree
-          \item \textbf{Cold} bath: the quantum variance saturates at $1/2$, the
-          classical one vanishes
+          \item \textbf{Cold} bath: quantum variance saturates at $1/2$,
+          classical vanishes
         \end{itemize}
       \end{alertblock}
+}
       \captionof{figure}{The four families against the mode order.}
     \end{column}
   \end{columns}
@@ -680,9 +720,91 @@
 
 \section{COMPUTING THE MOMENTS}
 
-\begin{frame}{The First Moments, by Hand}
+\begin{frame}{The Symbolic Engine and Its Price}
   \vspread
-  \begin{block}{Each moment is fixed by three scalars}
+  \begin{block}{The symbolic route}
+    $\iu\mathcal L$ on the generating function, then project:
+    \[
+      \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)
+      = \Tr\ab(\hat O\hat\phi_j^\dagger)
+        \Tr\ab(\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}
+        \hat\rho_\text{eq}^\text{bath}).
+    \]
+    $4\times4$ trace $\cdot$ Gaussian average.
+  \end{block}
+\vspread
+\visible<2->{%
+  \begin{alertblock}{The cost is in the term list}
+    \begin{itemize}
+      \item Each order multiplies the terms
+      \item Each term needs an average
+      \item The order limits the method
+    \end{itemize}
+  \end{alertblock}
+}
+  \vspread
+  \refline{\refMoments\\\refGQME}
+\end{frame}
+
+\begin{frame}{A Block-Sparse Representation}
+  \vspread
+  \begin{block}{Represent the Liouvillian once, then iterate}
+    \begin{itemize}
+      \item String: an ordered product of modes
+      \item Basis: every string up to length $K$
+    \end{itemize}
+  \end{block}
+\vspread
+\visible<2->{%
+  \begin{exampleblock}{One application never materialises the system operator}
+    \[
+      \iu\mathcal L:\ \hat O\prod\hat Q\prod\hat P
+      \;\longmapsto\;
+      \sum_k c_k \hat L_k\hat O\hat R_k\prod\hat Q'\prod\hat P',
+      \qquad
+      \hat L_k,\hat R_k \in \{\identity,\hat H_\text{sys},\hat V\},
+    \]
+    the system enters only through $\hat L_k$ and $\hat R_k$.
+  \end{exampleblock}
+}
+\vspread
+\visible<3->{%
+  \begin{alertblock}{Truncation is exact at the chosen order}
+    \begin{itemize}
+      \item Length $+d$ per application, $d = \deg U$
+      \item $K \ge nd$: exact; each order costs one sparse matrix--vector
+      product
+    \end{itemize}
+  \end{alertblock}
+}
+  \vspread
+\end{frame}
+
+\begin{frame}{The Two Evaluations}
+  \vspread
+  \begin{center}
+  \begin{minipage}[t]{.5\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{cpu@A-base_line.pdf}\\
+    \includegraphics[width = \linewidth, page = 2]{cpu@A-base_line.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.5\linewidth}
+    \centering
+    \includegraphics[width = \linewidth, page = 1]{stability@A-base_line.pdf}\\
+    \includegraphics[width = \linewidth, page = 2]{stability@A-base_line.pdf}
+  \end{minipage}
+  \end{center}
+  \vspread
+  \captionof{figure}{Left: iteration cost against $N$ (basis excluded), two to
+    three orders below symbolic at $N = 25$. Right: relative difference
+    $\delta_n$ up to $N = 36$, ten digits to $N \approx 20$. The score:
+    $\|\mathcal C(t) - \mathcal C'(t)\|_F/\|\mathcal C'(t)\|_F$.}
+  \vspread
+\end{frame}
+
+\begin{frame}{The First Moments}
+  \vspread
+  \begin{block}{Each moment is fixed by three scalars, $a_n$, $c_n$, $d_n$}
     \[
       \bm\Omega_n =
       \begin{pmatrix}
@@ -731,8 +853,8 @@
     \]
     quartic: $+24a^2\eta^{\text{(q)}}(2;0,1)$ quantum,
     $+48a^2\eta^{\text{(c)}}_1/\beta$ classical,
-    and only on $\Omega_{4,11}$, $\Omega_{4,22}$
-    ($\bm\Theta$: its $\theta_1$ coefficient matrix).
+    and only on $\Omega_{4,11}$, $\Omega_{4,22}$, with $\bm\Theta$ the
+    coefficient matrix.
   \end{block}
   \vspread
   \begin{exampleblock}{Why only two entries}
@@ -749,81 +871,6 @@
       \item Everything else is common
     \end{itemize}
   \end{alertblock}
-  \vspread
-\end{frame}
-
-\begin{frame}{The Symbolic Recursion and Its Price}
-  \vspread
-  \begin{block}{How the moments were obtained until now}
-    $\iu\mathcal L$ on the generating function, then project:
-    \[
-      \Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)
-      = \Tr\ab(\hat O\hat\phi_j^\dagger)
-        \Tr\ab(\prod_j\hat Q_{m_j}\prod_k\hat P_{n_k}
-        \hat\rho_\text{eq}^\text{bath}).
-    \]
-    $4\times4$ trace $\cdot$ Gaussian average.
-  \end{block}
-  \vspread
-  \begin{alertblock}{The cost is in the term list}
-    \begin{itemize}
-      \item Each order multiplies the terms
-      \item Each term needs an average
-      \item The order limits the method
-    \end{itemize}
-  \end{alertblock}
-  \vspread
-  \refline{\refMoments\\\refGQME}
-\end{frame}
-
-\begin{frame}{A Block-Sparse Representation}
-  \vspread
-  \begin{block}{Represent the Liouvillian once, then iterate}
-    \begin{itemize}
-      \item String: an ordered product of modes
-      \item Basis: every string up to length $K$
-    \end{itemize}
-  \end{block}
-  \vspread
-  \begin{exampleblock}{One application never materialises the system operator}
-    \[
-      \iu\mathcal L:\ \hat O\prod\hat Q\prod\hat P
-      \;\longmapsto\;
-      \sum_k c_k \hat L_k\hat O\hat R_k\prod\hat Q'\prod\hat P',
-      \qquad
-      \hat L_k,\hat R_k \in \{\identity,\hat H_\text{sys},\hat V\},
-    \]
-    the system enters only through $\hat L_k$ and $\hat R_k$.
-  \end{exampleblock}
-  \vspread
-  \begin{alertblock}{Truncation is exact at the chosen order}
-    \begin{itemize}
-      \item Length $+d$ per application, $d = \deg U$
-      \item $K \ge nd$: exact; one sparse matvec per order
-    \end{itemize}
-  \end{alertblock}
-  \vspread
-\end{frame}
-
-\begin{frame}{The Two Evaluations}
-  \vspread
-  \begin{center}
-  \begin{minipage}[t]{.5\linewidth}
-    \centering
-    \includegraphics[width = \linewidth, page = 1]{cpu@A-base_line.pdf}\\
-    \includegraphics[width = \linewidth, page = 2]{cpu@A-base_line.pdf}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{.5\linewidth}
-    \centering
-    \includegraphics[width = \linewidth, page = 1]{stability@A-base_line.pdf}\\
-    \includegraphics[width = \linewidth, page = 2]{stability@A-base_line.pdf}
-  \end{minipage}
-  \end{center}
-  \vspread
-  \captionof{figure}{Left: iteration cost against $N$ (basis excluded), two to
-    three orders below symbolic at $N = 25$. Right: relative difference
-    $\delta_n$ up to $N = 36$, ten digits to $N \approx 20$. The score:
-    $\|\mathcal C(t) - \mathcal C'(t)\|_F/\|\mathcal C'(t)\|_F$.}
   \vspread
 \end{frame}
 
@@ -854,15 +901,16 @@
     \begin{column}{.32\linewidth}
       \begin{block}{$\epsilon = 0$}
         \begin{itemize}
-          \item Maximally mixed equilibrium: all four reach $1/2$
+          \item Removes the bias, not the coupling
+          \item Fully mixed equilibrium: all four reach $1/2$
           \item Only the transient differs
         \end{itemize}
       \end{block}
-      \vspread
+  \vspread
       \begin{exampleblock}{Why this case matters}
         The one scenario where all four cases must agree at long times
       \end{exampleblock}
-      \vspread
+  \vspread
       \captionof{figure}{$\epsilon = 0$: same stationary state, different
         transient.}
     \end{column}
@@ -886,7 +934,7 @@
           \item Hot: all four collapse
         \end{itemize}
       \end{block}
-      \vspread
+  \vspread
       \begin{exampleblock}{Bath timescale}
       \begin{itemize}
         \item Fast, $\omega_C = 8$: the classical bath departs visibly
@@ -936,7 +984,7 @@
         \item Quantum shift stands alone
       \end{itemize}
     \end{minipage}\hfill
-    {\large $\leftrightarrow$}\hfill
+    {\Large\textcolor{westlake}{$\leftrightarrow$}}\hfill
     \begin{minipage}[c]{.42\linewidth}
       Hot: $\beta = 0.2$
       \begin{itemize}
@@ -963,11 +1011,17 @@
   \vspread
   \begin{block}{Coupling form}
     \begin{minipage}[c]{.42\linewidth}
-      linear:\\ the populations cross
+      Linear:
+      \begin{itemize}
+        \item The populations cross
+      \end{itemize}
     \end{minipage}\hfill
     {\Large\textcolor{westlake}{$\leftrightarrow$}}\hfill
     \begin{minipage}[c]{.42\linewidth}
-      quadratic:\\ they never cross
+      Quadratic:
+      \begin{itemize}
+        \item They never cross
+      \end{itemize}
     \end{minipage}
   \end{block}
   \vspread
@@ -1012,19 +1066,27 @@
 \begin{frame}{Outlook}
   \vspread
   \begin{block}{A better closure\hfill\alert{\texttt{In progress}}}
-    Pad\'e $\to$ continued fraction: no scan over the orders, and a decay that
-    is built in rather than fitted.
+    Pad\'e $\to$ continued fraction: no scan over the orders, and a decay built
+    in rather than fitted.
   \end{block}
-  \vspread
+\vspread
+\visible<2->{%
   \begin{exampleblock}{MKCT inside a tensor network}
     \begin{itemize}
-      \item Density matrix renormalization group
-      \item Operators as MPO, states as MPS
+      \item Density matrix renormalization group: operators as MPO, states as
+      MPS
       \item The Liouvillian applied by a DMRG-like sweep
       \item Hubbard spectral function, Hubbard--Holstein friction
     \end{itemize}
-    \alert{Same answer as TD-DMRG, without real-time propagation}
+    \alert{Same answer as TD-DMRG, no real-time propagation}
   \end{exampleblock}
+}
+\vspread
+\visible<3->{%
+  \begin{block}{Next: TEMPO\hfill\alert{\texttt{Planned}}}
+    {\small Time-evolving matrix product operators: the kernel as an MPO}
+  \end{block}
+}
   \vspread
   \begin{alertblock}{Still true, and already usable}
     Compare $\beta\omega_C$ against 1 before choosing a classical bath
@@ -1039,42 +1101,37 @@
 
 \begin{frame}{Backup: Basis Algebra}
   \vspread
-  \begin{columns}[T]
-    \begin{column}{.45\linewidth}
-      \begin{block}{Products}
-        \begin{alignat*}{2}
-          \ab*[\hat\sigma_x, \hat\phi_0] & =   \hat\phi_2 - \hat\phi_1, & \quad
-          \ab*[\hat\sigma_x, \hat\phi_3] & =   \hat\phi_1 - \hat\phi_2,\\
-          \ab*[\hat\sigma_x, \hat\phi_1] & =   \hat\phi_3 - \hat\phi_0, & \quad
-          \ab*[\hat\sigma_x, \hat\phi_2] & =   \hat\phi_0 - \hat\phi_3,\\
-          \ab*[\hat\sigma_z, \hat\phi_1] & =  2\hat\phi_1,              & \quad
-          \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,\\
-          \ab*[\hat\sigma_z, \hat\phi_0] & =  0,                        & \quad
-          \ab*[\hat\sigma_z, \hat\phi_3] & =  0.
-        \end{alignat*}
-      \end{block}
-    \end{column}
-    \begin{column}{.5\linewidth}
-      \begin{exampleblock}{The Liouvillian on the basis}
-        \[
-          \begin{aligned}
-            \iu\mathcal L\hat\phi_0
-            & = +\iu\Delta\ab(\hat\phi_2 - \hat\phi_1),\\
-            \iu\mathcal L\hat\phi_1
-            & = +\iu\Delta\ab(\hat\phi_3 - \hat\phi_0)
-                + \iu\ab(\epsilon\hat\phi_1 + \hat\phi_1\hat Q_0),\\
-            \iu\mathcal L\hat\phi_2
-            & = -\iu\Delta\ab(\hat\phi_3 - \hat\phi_0)
-                - \iu\ab(\epsilon\hat\phi_2 + \hat\phi_2\hat Q_0),\\
-            \iu\mathcal L\hat\phi_3
-            & = -\iu\Delta\ab(\hat\phi_2 - \hat\phi_1).
-          \end{aligned}
-        \]
-      \end{exampleblock}
-    \end{column}
-  \end{columns}
+  \begin{block}{Products}
+    \begin{alignat*}{4}
+      \ab*[\hat\sigma_x, \hat\phi_0] & =   \hat\phi_2 - \hat\phi_1, & \quad
+      \ab*[\hat\sigma_x, \hat\phi_3] & =   \hat\phi_1 - \hat\phi_2, & \quad
+      \ab*[\hat\sigma_x, \hat\phi_1] & =   \hat\phi_3 - \hat\phi_0, & \quad
+      \ab*[\hat\sigma_x, \hat\phi_2] & =   \hat\phi_0 - \hat\phi_3, \\
+      \ab*[\hat\sigma_z, \hat\phi_1] & =  2\hat\phi_1,              & \quad
+      \ab*[\hat\sigma_z, \hat\phi_2] & = -2\hat\phi_2,              & \quad
+      \ab*[\hat\sigma_z, \hat\phi_0] & =  0,                        & \quad
+      \ab*[\hat\sigma_z, \hat\phi_3] & =  0.
+    \end{alignat*}
+  \end{block}
   \vspread
-  {\footnotesize The single $\hat Q_0$ terms average to zero at first order and
+  \begin{exampleblock}{The Liouvillian on the basis}
+    \[
+      \begin{aligned}
+        \iu\mathcal L\hat\phi_0
+        & = +\iu\Delta\ab(\hat\phi_2 - \hat\phi_1),\\
+        \iu\mathcal L\hat\phi_1
+        & = +\iu\Delta\ab(\hat\phi_3 - \hat\phi_0)
+            + \iu\ab(\epsilon\hat\phi_1 + \hat\phi_1\hat Q_0),\\
+        \iu\mathcal L\hat\phi_2
+        & = -\iu\Delta\ab(\hat\phi_3 - \hat\phi_0)
+            - \iu\ab(\epsilon\hat\phi_2 + \hat\phi_2\hat Q_0),\\
+        \iu\mathcal L\hat\phi_3
+        & = -\iu\Delta\ab(\hat\phi_2 - \hat\phi_1).
+      \end{aligned}
+    \]
+  \end{exampleblock}
+  \vspread
+  \alert{The single $\hat Q_0$ terms average to zero at first order and
   produce $\eta_0 = \expval*{\hat Q_0^2}$ at second order, which is where the
   quantum and classical moments first differ.}
   \vspread
@@ -1093,7 +1150,7 @@
     \]
   \end{block}
   \vspread
-  \begin{columns}[T]
+  \begin{columns}[c]
     \begin{column}{.45\linewidth}
       \begin{exampleblock}{Quantum coefficient matrix}
         \[
