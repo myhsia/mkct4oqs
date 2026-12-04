@@ -558,24 +558,24 @@
          & Variance $\expval*{\hat q_j^2}$ \\
     \midrule
     \makebox[10em][l]{Quantum Harmonic}\ttfamily     (QHM)
-  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & all
+  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & All
   & $-\hat Q_{n+1}$
   & $\frac12\coth(\beta\omega_j/2)$ \\
     \makebox[10em][l]{Quantum Anharmonic}\ttfamily   (QAH)
-  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & part
+  & $\iu[\hat H_\text{bath},\mathord\cdot]$ & Part
   & $-\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1}$
   & $\frac12\coth(\beta\omega_j/2)$ \\
     \makebox[10em][l]{Classical Harmonic}\ttfamily   (CHM)
-  & $\{\mathord\cdot,H_\text{bath}\}$ & none
+  & $\{\mathord\cdot,H_\text{bath}\}$ & None
   & $-Q_{n+1}$
   & $(\beta\omega_j)^{-1}$ \\
     \makebox[10em][l]{Classical Anharmonic}\ttfamily (CAH)
-  & $\{\mathord\cdot,H_\text{bath}\}$ & none
+  & $\{\mathord\cdot,H_\text{bath}\}$ & None
   & $-Q_{n+1} - \frac{3a^2}\beta Q_n$
   & $(\beta\omega_j)^{-1}$ \\
     \bottomrule
   \end{tabular}
-  \par\vskip3pt
+  \par\smallskip
   {\footnotesize $\theta$: the ordering terms of
    $\ab[\hat Q_m,\hat P_n] = \iu\theta_{m+n}$; QAH is \emph{part} because its
    residual carries the thermal weight $\hat R_m$ instead.}
@@ -611,9 +611,11 @@
             g^{f_a}g^{f_b}.
     \end{align*}
   \end{block}
+  \vspread
   \begin{alertblock}{The structural point}
     Anharmonicity changes the average only; a new bath is a new set of integrals
   \end{alertblock}
+  \vspread
 \end{frame}
 
 \begin{frame}{Closed Forms for the Ohmic Bath}
@@ -733,25 +735,20 @@
     ($\bm\Theta$: its $\theta_1$ coefficient matrix).
   \end{block}
   \vspread
-  \begin{columns}[T]
-    \begin{column}{.47\linewidth}
-      \begin{exampleblock}{Why only two entries}
-        \begin{itemize}
-          \item Acts on the momentum modes
-          \item First $\hat P$ mode: fourth order, coherence block
-          \item Third order: averages to zero
-        \end{itemize}
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{.5\linewidth}
-      \begin{alertblock}{Consequence for the whole study}
-        \begin{itemize}
-          \item A handful of entries carry the difference
-          \item Everything else is common
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+  \begin{exampleblock}{Why only two entries}
+    \begin{itemize}
+      \item Acts on the momentum modes
+      \item First $\hat P$ mode: fourth order, coherence block
+      \item Third order: averages to zero
+    \end{itemize}
+  \end{exampleblock}
+  \vspread
+  \begin{alertblock}{Consequence for the whole study}
+    \begin{itemize}
+      \item A handful of entries carry the difference
+      \item Everything else is common
+    \end{itemize}
+  \end{alertblock}
   \vspread
 \end{frame}
 
@@ -834,7 +831,6 @@
 
 \begin{frame}{The Reference Scenario}
   \vspread
-  \centering
   \includegraphics[width = \linewidth, page = 3]{pade@A-base_line.pdf}
   \vspread
   \captionof{figure}{Left: populations and correlations of the four cases;
@@ -893,7 +889,7 @@
       \vspread
       \begin{exampleblock}{Bath timescale}
       \begin{itemize}
-        \item Fast, $\omega_C = 8$: the classical bath fails where $m$ is large
+        \item Fast, $\omega_C = 8$: the classical bath departs visibly
         \item Slow, $\omega_C = 2$: QHM is the outlier
       \end{itemize}
     \end{exampleblock}
@@ -920,10 +916,11 @@
       \includegraphics[width = \linewidth, page = 1]{target-bary@G-linear_quad.pdf}\\
       \includegraphics[width = \linewidth, page = 3]{target-bary@G-linear_quad.pdf}
     \end{minipage}
-    \captionof{figure}{$\hat V = \kbproj1$, coupling coefficients $\alpha_i =
-      0.708/-1.19/0.384$, $[5/10]$. Left: the populations never cross. Right:
-      slowest convergence, largest quantum--classical gap.}
   \end{center}
+  \vspread
+  \captionof{figure}{$\hat V = \kbproj1$, coupling coefficients $\alpha_i =
+    0.708/-1.19/0.384$, $[5/10]$. Left: the populations never cross. Right:
+    slowest convergence, largest quantum--classical gap.}
   \vspread
   \refline{\refDEOM}
 \end{frame}
@@ -934,21 +931,33 @@
   \vspread
   \begin{block}{Temperature}
     \begin{minipage}[c]{.42\linewidth}
-      $\beta = 0.8$, cold:\\ quantum shift stands alone
+      Cold: $\beta = 0.8$
+      \begin{itemize}
+        \item Quantum shift stands alone
+      \end{itemize}
     \end{minipage}\hfill
     {\large $\leftrightarrow$}\hfill
     \begin{minipage}[c]{.42\linewidth}
-      $\beta = 0.2$, hot:\\ all four overlap
+      Hot: $\beta = 0.2$
+      \begin{itemize}
+        \item All four nearly overlap
+      \end{itemize}
     \end{minipage}
   \end{block}
   \vspread
   \begin{exampleblock}{Bath timescale}
     \begin{minipage}[c]{.42\linewidth}
-      $\omega_C = 2$, slow:\\ anharmonic $\approx$ classical
+      Fast: $\omega_C = 8$
+      \begin{itemize}
+        \item The classical bath departs visibly
+      \end{itemize}
     \end{minipage}\hfill
     {\Large\textcolor{westlake}{$\leftrightarrow$}}\hfill
     \begin{minipage}[c]{.42\linewidth}
-      $\omega_C = 8$, fast:\\ the classical bath fails
+      Slow: $\omega_C = 2$
+      \begin{itemize}
+        \item Barely; anharmonic $\approx$ classical
+      \end{itemize}
     \end{minipage}
   \end{exampleblock}
   \vspread
@@ -965,7 +974,7 @@
   \begin{alertblock}{Why the populations move and the correlations do not}
     \begin{itemize}
       \item The quartic term rescales $\omega_j^2 \to \omega_j^2(1 + 3a^2
-        \expval*{\hat q_j^2})$, hence the reorganization energy and the bias
+        \expval*{\hat q_j^2})$, hence the bias
       \item The bias enters the populations exponentially, the spectrum
         linearly
     \end{itemize}
@@ -1002,10 +1011,9 @@
 
 \begin{frame}{Outlook}
   \vspread
-  \begin{block}{A better closure}
-    Pad\'e $\to$ continued fraction: no scan over the orders, and a decay that is
-    built in rather than fitted.
-    \hfill \alert{in progress}
+  \begin{block}{A better closure\hfill\alert{\texttt{In progress}}}
+    Pad\'e $\to$ continued fraction: no scan over the orders, and a decay that
+    is built in rather than fitted.
   \end{block}
   \vspread
   \begin{exampleblock}{MKCT inside a tensor network}
@@ -1015,7 +1023,7 @@
       \item The Liouvillian applied by a DMRG-like sweep
       \item Hubbard spectral function, Hubbard--Holstein friction
     \end{itemize}
-    {\small same answer as TD-DMRG, without real-time propagation}
+    \alert{Same answer as TD-DMRG, without real-time propagation}
   \end{exampleblock}
   \vspread
   \begin{alertblock}{Still true, and already usable}
