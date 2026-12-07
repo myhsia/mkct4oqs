@@ -21,6 +21,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+from matplotlib.ticker import FuncFormatter, ScalarFormatter
+
 from pltools import GridPlt
 
 #: The Liouville basis of ``corrmat``: |0><0|, |0><1|, |1><0|, |1><1|.
@@ -85,8 +87,10 @@ def _panels(axs, series, parts, ref, fade_imag, tf, xticks = None):
                             alpha = IM_ALPHA if fade_imag else 1.0)
             # Same y-formatting as GridPlt._style_axes, but without its y=0
             # guide line (the matrix elements already oscillate about zero).
-            ax.ticklabel_format(style = "sci", scilimits = (-2, 2),
-                                axis = "y", useMathText = True)
+            if isinstance(ax.yaxis.get_major_formatter(), ScalarFormatter):
+                ax.ticklabel_format(style = "sci", scilimits = (-2, 2),
+                                    axis = "y", useMathText = True)
+            ax.yaxis.set_major_formatter(FuncFormatter(GridPlt._unit_signed))
             GridPlt._normalize(ax, YLIM)
             ax.set_xlim(0.0, tf)
             ax.set_xticks(xticks)
