@@ -1047,7 +1047,7 @@ latexmk -pdf -synctex=1 mkct4oqs.tex
 (`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
 moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
 the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
-(`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
+(`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.5`, `lambd=0.5`, `wC=4`, `a'=0.8`; the robustness
 scenarios are `B`–`F` (no bias, bath timescale, temperature) plus `G`
 (linear–quadratic).
 

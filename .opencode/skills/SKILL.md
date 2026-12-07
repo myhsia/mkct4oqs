@@ -169,7 +169,7 @@ config: `HEOM` on the linear panels, `extDEOM` on the `G-linear_quad` panel.
 project extends the framework to anharmonic (`QAH`/`CAH`) and classical (`CHM`) baths, computes populations,
 coherences, and auto-/cross-correlations from matrix moments, and benchmarks them against HEOM and the FSSH
 surface-hopping reference. It uses the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`;
-reference parameters (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.6`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
+reference parameters (`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.5`, `lambd=0.5`, `wC=4`, `a'=0.8`; the robustness
 scenarios are `B`–`F` (no bias, bath timescale, temperature) plus `G` (linear–quadratic).
 
 The main frame of this project is adapted from [2](#mkct_2)'s implementation, with the following modifications.
