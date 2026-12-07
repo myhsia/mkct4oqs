@@ -832,6 +832,13 @@ Library in `./source/library`:
 - **`GridPlt._new_grid` takes `share_x`/`share_y`.**  The default (`"col"`/`"row"`) suits a Re/Im
   quantity grid; a grid of *cases* passes `share_x = share_y = False`, because shared ticks cannot be
   hidden per panel and set identical limits are enough.
+- **A `±1` tick pair is signed; everything else is not.**  `GridPlt._unit_signed` formats a
+  value equal to `±1` as `+1` / `-1` and leaves the rest as they are, so a correlation axis
+  reads `+1, 0, -1` while a coherence axis with a `±0.5` range still reads `-0.5, 0, 0.5`.
+  Installed by `_style_axes` (and the copy of that formatting block in `corrmat_page._panels`),
+  which is now idempotent: `ticklabel_format` only accepts a ScalarFormatter, and a shared row
+  hands the same axis to several panels, so it is applied only while the formatter is still
+  scalar.  Population ticks keep their `0.0 / 0.5 / 1.0`.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
 - **Figure pages carry no artboard** (`library/pltools.py`): the module's `rcParams` block sets

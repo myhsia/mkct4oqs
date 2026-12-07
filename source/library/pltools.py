@@ -4,7 +4,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, ScalarFormatter
 from typing import TypeAlias
 matplotlib.rcParams.update({
     "font.size": 15, "text.usetex": True,
@@ -248,9 +248,22 @@ class GridPlt:
 
 
     @staticmethod
+    def _unit_signed(v, _) -> str:
+        """Tick label: the ``1``/``-1`` pair is signed, everything else is not.
+
+        ``0.5`` stays ``0.5`` (so a coherence axis reads ``-0.5, 0, 0.5``) while a
+        ``+-1`` axis reads ``+1`` and ``-1``."""
+        return f"{v:+g}" if abs(abs(v) - 1.0) < 1e-9 else f"{v:g}"
+
+    @staticmethod
     def _style_axes(ax) -> None:
-        ax.ticklabel_format(style = 'sci', scilimits   = (-2, 2),
-                            axis  = 'y',   useMathText = True)
+        # ``ticklabel_format`` only accepts a ScalarFormatter, and a shared row
+        # hands the same axis to several panels: configure it only while it is
+        # still scalar, then install the label rule (idempotent).
+        if isinstance(ax.yaxis.get_major_formatter(), ScalarFormatter):
+            ax.ticklabel_format(style = 'sci', scilimits   = (-2, 2),
+                                axis  = 'y',   useMathText = True)
+        ax.yaxis.set_major_formatter(FuncFormatter(GridPlt._unit_signed))
         ax.axhline(0, color = 'k', ls = '--', lw = 1)
 
     @staticmethod
@@ -822,7 +835,7 @@ class GridPlt:
                 axl = axs[row, 1]
                 axl.set_yticks([-1, 1])
                 axl.yaxis.set_major_formatter(
-                    FuncFormatter(lambda v, _: f"${v:+g}$"))
+                    FuncFormatter(GridPlt._unit_signed))
                 axl.tick_params(left = False, labelleft = False,
                                 right = True, labelright = True)
             GridPlt._align_corner_badges(fig, badges)
