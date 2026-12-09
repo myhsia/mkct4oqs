@@ -25,14 +25,6 @@ Project-specific figure layout:
   height, with three springs from the titles' centre dividing the gap into two equal spaces, the
   `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
   statistics' thermal variance, then the ladder.
-- The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
-  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/` (the twelve text parts,
-  verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
-  (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
-  gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
-  from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
-  `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
-  matches, reports the difference as an encoding change (Python/zlib), which is accepted.
   For a single-window (2-entry `xlims_calc`) config each per-method PDF (`target-pade@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=..., pop_xlims=...)`), page 3 the coherence body
@@ -74,6 +66,14 @@ Project-specific figure layout:
   mirrored in both in the same task; the rule and the build commands are in `AGENTS.md`, under
   *Manuscript* → *Talk*.
 
+- The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
+  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the twelve text parts,
+  verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
+  (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
+  gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
+  from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
+  `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
+  matches, reports the difference as an encoding change (Python/zlib), which is accepted.
 (Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
 
 ## Background

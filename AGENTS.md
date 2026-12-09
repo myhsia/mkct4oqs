@@ -1274,8 +1274,8 @@ marked at `ω_C`, centred in the lower one. The bath panel runs title, Hamiltoni
 (`QHM`/`QAH`/`CHM`/`CAH` in typewriter, against `Harmonic`/`Anharmonic` and `Quantum`/`Classical`)
 with the thermal variance of each statistics, then the ladder.
 
-`context/NCTCC2026Abstract_MingyuXia.docx` is the NCTCC 2026 submission (kept local, like the
-figure): the shortened abstract body, one figure, a centred caption and the keywords.  The
+`context/NCTCC2026Abstract_MingyuXia.docx` is the NCTCC 2026 submission (closed, and kept as
+submitted): the shortened abstract body, one figure, a centred caption and the keywords.  The
 submission is closed and the file is **kept exactly as submitted** — do not edit it, its mechanism
 clause included.  That clause, "contracting the quartic residual with the first moment of the bath
 coordinate collapses it onto the harmonic action … renormalizes each bath frequency in proportion to
@@ -1291,8 +1291,9 @@ bath may invert.  Maths in the `.docx` is OMML (`m:oMath`), never plain text wit
 written as a character, and the caption's text runs split around it.
 
 **The docx is built, not tracked.**  A `.docx` is a zip, and git cannot review a zip, so the document
-is kept as its unpacked tree under `context/NCTCC2026/` (the twelve text parts, verbatim) and rebuilt
-by `tools/pack-docx.py`; `*.docx` stays ignored, as `source/output/**` already is.  The packer pins
+is kept as its unpacked tree under `context/NCTCC2026/docx/` (the twelve text parts, verbatim) and
+rebuilt by `tools/pack-docx.py`; `*.docx` stays ignored, as `source/output/**` already is, and the
+poster lives beside it in `context/NCTCC2026/poster/`.  The packer pins
 what a folder cannot hold: the entry order, `date_time = (2026, 11, 30, 20, 0, 0)` on every entry,
 `external_attr = 0o600 << 16` and `create_system = 3`, which is what the submitted file carries.
 The one binary, `word/media/compare@AF.png`, is **not** in the tree: the packer reads it from
