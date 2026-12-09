@@ -1172,8 +1172,9 @@ the populations").  Maths in the `.docx` is OMML (`m:oMath`), never plain text w
 written as a character, and the caption's text runs split around it.
 
 **The docx is built, not tracked.**  A `.docx` is a zip, and git cannot review a zip, so the document
-is kept as its unpacked tree under `context/NCTCC2026/` (the twelve text parts, verbatim) and rebuilt
-by `tools/pack-docx.py`; `*.docx` stays ignored, as `source/output/**` already is.  The packer pins
+is kept as its unpacked tree under `context/NCTCC2026/docx/` (the twelve text parts, verbatim) and
+rebuilt by `tools/pack-docx.py`; `*.docx` stays ignored, as `source/output/**` already is, and the
+poster lives beside it in `context/NCTCC2026/poster/`.  The packer pins
 what a folder cannot hold: the entry order, `date_time = (2026, 11, 30, 20, 0, 0)` on every entry,
 `external_attr = 0o600 << 16` and `create_system = 3`, which is what the submitted file carries.
 The one binary, `word/media/compare@AF.png`, is **not** in the tree: the packer reads it from
