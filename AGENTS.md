@@ -36,7 +36,14 @@ scripts in `./source`:
   (`moments.<method>.{mat,scl}.npz`, one array per case under its case name) with either
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
   truncated bath-string basis) or `symbolic` (the symbolic hierarchy); all engines write
-  into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
+  into `output/data/<name>/`.  `-anharmonic {residual,hartree}` (or the config key
+  `anharmonic`, default `residual`) selects the anharmonic model for the two `QAH`/`CAH` cases:
+  the exact quartic residual hierarchy of `moment/anharm_mode.py` (only with `block_sp`, which it
+  does not use) or the Gaussian/Hartree closure.  The harmonic cases never take that path, and
+  `hartree` reproduces the pre-2026-12-08 archives bit for bit — measured 0.00e+00 at every order —
+  so the flag is a true switch.  Measured cost of the residual path, one case single-threaded:
+  `nmax` 6/8/10 in 2.2/6.1/11.8 s.
+  `-prefix` takes the configs to run — names, `.yaml` paths or
   glob patterns such as `'config/*.yaml'`, expanded by the driver — and `-config-dir DIR` says
   where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
   run: `-nmax N` replaces the Padé-derived moment order (the `K_max` default follows as `d*N`,
@@ -107,6 +114,31 @@ scripts in `./source`:
   the guarded Hankel, `beta > 0`, and the synthetic three-atom Gauss rule) and `--bary-prefix NAME`
   (the written `corrmat_bary.npz`: existence, `C(0) = I`, both HEOM errors; local, since it needs
   `output/data`).
+- `check_anharm.py` — the anharmonic closure's regressions, and the record of what the manuscript
+  used to call Wick's theorem: `--wick` (the Gaussian identity and its counterexample `<q^6> = 15s^3`
+  against the closure's `3s<q^4> = 9s^3`, evaluated with the engine that produces the averages, plus
+  the fact that the closure *is* exact for a linear partner — which is why `Omega_4` alone cannot
+  expose it), `--lb` (the closed action is the derivation `i[H_eff,.]`: the coordinate action
+  preserves the weight family, the momentum action raises it, the classical branch keeps it, and the
+  Leibniz rule holds on a two-mode product), `--kernels` (the exact quartic single-mode moments:
+  the `a = 0` Gaussian limit, the measured variances `0.507513`/`0.413914` quantum and
+  `0.412869`/`0.325727` classical at `a = 0.432`/`0.8`, the anisotropy `<p^2> > <q^2>` the closure
+  cannot produce, the Fock schedule against a 960-level trace, and the reduction of the pair kernel
+  to `eta` and `i theta/2` at `a = 0`), `--algebra` (the residual hierarchy's single-mode action
+  against an exact Fock-space commutator and an independent sympy Poisson bracket, the Leibniz rule,
+  the matching counts, and the order sensitivity of the matching sum — `<Q Q P P>` and `<Q P Q P>`
+  differ by `theta^2/2`, which an unordered-pair implementation would miss), `--residual` (the
+  residual hierarchy at `a = 0` against the stored harmonic archive; **2.2e-16** over
+  `Omega_1`-`Omega_6` is the regression the whole route rests on), `--convergence` (the collective
+  hierarchy against `discrete_moments`, an exact bath of M quartic modes: `1.7e-6` at `a = 0` and
+  `3.5e-4 / 5.8e-4 / 3.9e-4` at `a` for M=32, shrinking from M=8; 40 s, so local only), `--split`
+  (attributes the Hartree error: the exact Liouvillian in a Gaussian state reproduces the archive to
+  2.2e-16 over `Omega_1`-`Omega_4`, the residual and the state each move `Omega_4`-`Omega_6` by
+  4-23 %, and they cancel to 1.4 % or less) and `--moments NAME` (replays the
+  pre-2026-12-08 action in memory and asserts `Omega_1`-`Omega_4` are untouched while `Omega_5` on
+  move, that the classical case is untouched at every order, that every kernel the hierarchy asks
+  for is inside its infrared bound `fa+fb < n+1`, and that `Omega_1`-`Omega_4` still match the
+  stored archive).
 - `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
   `library/corrmat_page.py`, shared with `FIG6`): reads
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
@@ -358,7 +390,59 @@ reference data are linked into `source/output/data/<prefix>/` by `source/tools/l
 Library in `./source/library`:
 
 - `moment/` — the moment engines, with the modules both share at the top (`bath_mode.py`,
-  `bath_polynomial.py`, `memory.py`) and one sub-package per engine:
+  `bath_polynomial.py`, `memory.py`, `anharm_kernels.py`) and one sub-package per engine:
+  - `anharm_kernels.py` — the **exact single-mode moments of the quartic oscillator** and the pair
+    kernels of the residual hierarchy.  A bath factor is `sum_j c_j omega_j^n f(q_j, p_j)` for a
+    monomial `f`, factors are paired by their mode index, and the pair kernel is
+    `(2/pi) int J(omega) omega^n <f g>_(beta*omega)` with the single-mode thermal average taken in
+    the quartic equilibrium — exact in `a`, no expansion.  Quantum averages come from one
+    eigendecomposition per `a^2` (the Hamiltonian is `omega[(N+1/2) + (a^2/4)q^4]`, so only
+    `beta*omega` varies), with a Fock schedule that enlarges the basis in the infrared and hands the
+    deep infrared to the classical average; classical averages factorise into a closed-form momentum
+    part and one adaptive quadrature.  At `a = 0` the kernel *is* the harmonic `eta` / `i theta/2`,
+    which `check_anharm.py --kernels` certifies.  Not yet on any driver's import graph.
+  - `anharm_mode.py` — the monomial factors of the residual hierarchy and their single-mode
+    algebra.  A factor is `sum_j c_j omega_j^n q_j^a p_j^b`; a term is an **ordered product of
+    factors**, and the bath Liouvillian is the Leibniz sum over them, acting on each factor with
+    `H_j/omega_j = (p^2+q^2)/2 + (a^2/4)q^4` — so one application raises `n` by exactly one and no
+    effective frequency ever appears.  Quantum uses the commutator (normal ordering via
+    `[p,q] = -i`), classical the Poisson bracket with a commutative product.  A thermal average is
+    the sum over **perfect matchings** of the ordered factor tuple, each pair contributing the
+    `anharm_kernels` pair kernel in the order it appears — the order matters, `<Q Q P P>` and
+    `<Q P Q P>` differ by `theta^2/2`.  A factor left unmatched is a `c^1` sum and vanishes in the
+    continuum, which is the
+    only approximation the hierarchy makes.  `check_anharm.py --algebra` certifies the action against
+    an exact Fock commutator and an independent sympy bracket.  `anharm_moments` is a plain
+    on-the-fly iterator over `(factors, system operator)` blocks (no CSR, deliberately: this stage
+    is about the algebra).  At `a = 0` it reproduces the stored harmonic `qhm` archive to **2.2e-16**
+    for `Omega_1`-`Omega_6`, which is the regression the whole route rests on.  The **classical**
+    interaction is refused (`NotImplementedError`): the Poisson branch is
+    `iL_int = i[V,.]U - V{.,U}`, whose second term contracts `U'(q)` with **one existing factor**,
+    `{U,F} = alpha n sum_j c_j^2 omega_j^n dF/dp`.  That factor is removed and a **frozen** one is
+    left (already index-contracted, so it averages alone) -- exactly the `theta_{n_k}` of the
+    harmonic classical generator.  Both branches now reproduce their harmonic archive at `a = 0`
+    (`qhm` 1.4e-15, `chm` 1.9e-16 over `Omega_1`-`Omega_6`), which is what certifies the frozen
+    factor.
+  - `discrete_moments` (same module) is the **exact reference** for the continuum truncation: an
+    explicit bath of M quartic modes with every index kept and the same-mode commutators expanded,
+    so it assumes no pairing at all.  `check_anharm.py --convergence` compares it with the collective
+    hierarchy: at `a = 0` they agree to **1.7e-6** at M=32 (the discretisation of the kernels), and at
+    the reference `a` the relative difference is `3.5e-4 / 5.8e-4 / 3.9e-4` at `Omega_2/3/4` for
+    M=32 against `4.2e-3 / 6.9e-3 / 4.7e-3` at M=8 — it shrinks with M, which is the claim the
+    hierarchy makes.  **`iLB_monomial` takes the squared coefficient `a^2`**; passing `a` makes the
+    quartic term 9x too strong and shows up as a 25 % difference at `Omega_4` that does *not*
+    converge, i.e. as a fake veto of the whole route.  **`kernel_a2` separates the two
+    coefficients** — the Liouvillian's and the reference state's — and `check_anharm.py --split` uses
+    it to attribute the error: the exact quartic Liouvillian in a *Gaussian* state reproduces the
+    Hartree archive to **2.2e-16 over `Omega_1`-`Omega_4`**, so at those orders the closure is
+    numerically the exact dynamics in the wrong state.  Measured against the harmonic point, the
+    residual alone moves `Omega_4/5/6` by `3.9/5.4/22.9 %` and the state alone by `4.9/6.0/20.2 %`,
+    and they cancel to `1.1/0.7/1.4 %` — the closure's low moments look right for the wrong reason,
+    and the cancellation is what `a = 0.8` has no reason to preserve.  Measured: it *does* hold at
+    `a = 0.8` (net effect `2.2 %` at `Omega_4`, `5.4 %` at `Omega_6`), but that is not a vindication —
+    the closure's **error** `|B-D|` is the state correction on its own, `5.0 %` at `Omega_4` and
+    `21.3 %` at `Omega_6` for the reference `a`, and `15.7 %` / `77.3 %` at `a = 0.8`: 4.5x to 15.6x
+    the effect the closure reports.  `--split` asserts that ratio at `a = 0.8`.  Wired into `moments.py` through the `anharmonic` config key / `-anharmonic` flag (default `residual`), for both projections and both statistics.
   - `symbolic/` — the symbolic hierarchy (Liouvillian, bath modes, generating function):
     `poly_moments.py`, `apply_iLv.py`, `sb_general_term.py`, `expval_bath_poly.py`, `writer.py`.
   - `block_sp/` — the block-sparse Liouvillian: the truncated bath-string basis
@@ -366,7 +450,8 @@ Library in `./source/library`:
     labels (`apply_iLv_blocks.py`), the CSR assembly (`block_L.py`), the unified scalar/matrix
     moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
     (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
-    classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
+    classical variance; the quantum anharmonic term uses the weight family
+    `w_j^fam = coth(beta*w_j/2)^fam`, whose index counts the anharmonic vertices.
 - `mkct_rational/` — the rational reconstruction: the **moment algebra**, the **march engine**
   and the **shared barycentric denominator** that survived.  `algebra.py` holds three primitives and
   nothing else -- `kernel_series` (the Taylor vector `c_n = K_1^(n)(0)/n!`, every coefficient divided
@@ -739,8 +824,8 @@ Library in `./source/library`:
 - **`bary@` and `pade@` converge pages are label-free too.**  Their 4x4 (or grid)
   page carries no `Time` and takes `GRID_KW` (top 9.1, bottom 18.7, sides 41.3); the error
   panel keeps its own axis label (`Moments consumed`, `$m$` with the colour bar), measured 1.4 pt
-  (bary) and 4.3 pt (pade, the bar's label) above the paper edge.  Only `bary@A_base_line` and
-  `pade@A_base_line` are generated; the C/F archives exist but no `bary@C` or `pade@F` page is
+  (bary) and 4.3 pt (pade, the bar's label) above the paper edge.  Only `bary@A-base_line` and
+  `pade@A-base_line` are generated; the C/F archives exist but no `bary@C` or `pade@F` page is
   wanted, and the archives stay because `target-*` and `corrmat-*` are built from them.  The
   error panel no longer carries a bottom label either: its right-hand vertical label reads
   `relative error (\%) vs moments consumed`, so the panel page takes `GRID_KW`'s band and its frame lines coincide with the
@@ -880,6 +965,22 @@ Library in `./source/library`:
   projections) the block-sparse engine takes **5 m 36 s** (`-nproc 4 -njobs 1`) and the symbolic
   engine **50 m 17 s** at `-nproc 4 -njobs 2` (it was 82 m 49 s at `-njobs 1`): the symbolic
   engine is the long pole and the inner workers are worth using.
+- **The residual hierarchy is the slow engine above `n ≈ 10`, so its production runs go to the
+  cluster.** It is a plain on-the-fly dict of `(factors, frozen, system operator)` blocks — no CSR,
+  no joblib — and its cost grows faster than quartically: one case, one projection, single-threaded,
+  measured on this Mac at `nmax` 6/8/10/12/14 = **2.2 / 6.1 / 11.8 / 22.4 / 75 s**. A 25-moment
+  run on the Mac was killed after **4 h with no output** and 2.3 M pageouts: it was thrashing, not
+  computing, and it made the machine unusable. On `douwj` the same tree does the 8-moment smoke run
+  of all four cases in **51 s** (`-nproc 4 -njobs 1`, 10 GB), and the harmonic cases come out
+  **bit-identical** to the stored archive, which is how a cluster run is certified. The four-case
+  25-moment production run is `tools/residual-run.sh` (see *Workflows*), submitted with
+  `hpc-job submit -c 4 --mem 200G --time 12:00:00`; the porting of the block engine's sparse
+  assembly to this path is a development-speed fix and is deliberately not done.
+  **`--mem` is not optional.** `douwj` nodes hold 250 GB, but Slurm's default request is 10 GB, and
+  the 25-moment run was OOM-killed at 3 h 09 m with MaxRSS **9.77 GB** against that default — the
+  kill reads as an algorithmic ceiling and is not one. Ask for 200 GB; four residual cases in
+  parallel have not been measured above that, and `hpc-job show` reports MaxRSS only once the step
+  has ended.
 - **Figure boxes** (`library/pltools.py`): `GridPlt.round_box` draws a `FancyBboxPatch` whose
   corners stay circular in display space: it measures the display scale per axis and sets
   `mutation_aspect`, because `boxstyle="round,rounding_size=r"` measures `r` in the patch's own
@@ -910,10 +1011,22 @@ Library in `./source/library`:
   (`-V {U,A}` in the symbolic engine, `{O,V}U - V O U'(q) sum_k mu_k P` in the block-sparse one);
   the sources note that keeping this order is what makes the generator consistent with detailed
   balance.
-- The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
-  linearised with the quantum thermal variance: `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` with
-  `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j/2) q_j`; the classical (`CAH`) branch keeps `-(3a^2/beta) Q_n`
-  (i.e. `1/(beta*w)` variance).
+- The **quantum anharmonic** (`QAH`) bath is a **Gaussian (Hartree) closure** of the quartic
+  residual, not an application of Wick's theorem to `q_j^3`: the cubic operator is linearised as
+  `q_j^3 -> 3<q_j^2> q_j`, which makes the bath effectively quadratic with
+  `kappa_j = 1 + 3a^2<q_j^2>`, and the action is the derivation `i[H_eff, .]`:
+  `Q_n -> +P_{n+1}` (family preserved), `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` with
+  `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j/2) q_j`.  The classical (`CAH`) branch keeps
+  `-(3a^2/beta) Q_n` (i.e. `1/(beta*w)` variance).  The **weight family is the number of
+  anharmonic vertices** and must be carried through the Liouvillian (`fam -> fam+1` on the quantum
+  branch): a family `f` mode carries `w_j^f`, `_g` raises `coth` to `fam`, and the reachable family
+  is about `n/2`, far inside the infrared bound `fa+fb < n+1` that keeps every kernel finite.
+  Dropping the family (the behaviour before 2026-12-08) moved the matrix moments from `Omega_5` on
+  by `6.5e-4`-`7.7e-4` relative and the scalar ones by up to `1.2e-2`; `check_anharm.py` gates it.
+  Because the variance in `R` is the *harmonic* one while the closure's oscillator has frequency
+  `w_j sqrt(kappa_j)`, the state used in the Mori product is not the one `i[H_eff, .]` annihilates;
+  that inconsistency and the dropped residual are the two things the residual hierarchy must
+  replace, and neither is repaired by the family fix.
 - Set `sys.pycache_prefix = os.path.abspath("./output/pycache")` **after** third-party imports and **before**
   the first project import in every run script.
 
@@ -1161,14 +1274,20 @@ marked at `ω_C`, centred in the lower one. The bath panel runs title, Hamiltoni
 (`QHM`/`QAH`/`CHM`/`CAH` in typewriter, against `Harmonic`/`Anharmonic` and `Quantum`/`Classical`)
 with the thermal variance of each statistics, then the ladder.
 
-`context/NCTCC2026摘要_夏明宇.docx` is the NCTCC submission (kept local, like the figure): the
-shortened abstract body, one figure, a centred caption and the keywords.  The figure is
-`output/figures/compare@AF.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
-population + auto-correlation pair (`Re` above `Im`), the reference on the left and the
-high-temperature one on the right — so the caption carries the left/right contrast and the legend
-bar carries the encoding; the body sentence about the anharmonic correction must stay visible
-in those panels (it is "largest where the quantum and classical variances differ most", not "loud in
-the populations").  Maths in the `.docx` is OMML (`m:oMath`), never plain text with a superscript
+`context/NCTCC2026Abstract_MingyuXia.docx` is the NCTCC 2026 submission (kept local, like the
+figure): the shortened abstract body, one figure, a centred caption and the keywords.  The
+submission is closed and the file is **kept exactly as submitted** — do not edit it, its mechanism
+clause included.  That clause, "contracting the quartic residual with the first moment of the bath
+coordinate collapses it onto the harmonic action … renormalizes each bath frequency in proportion to
+the anharmonicity", is an accurate description of the **Gaussian closure**: it was the method when it
+was written and is **not** the method now, because the manuscript retains the residual.  It is
+therefore correct as a record and wrong as reusable text — never lift that clause, or the figure,
+into anything new.  **The figure and its caption come from the closure** and must be regenerated
+before reuse: the figure is `output/figures/compare@AF.pdf` from `source/FIG7@demo.py` — four
+columns, each scenario a population + auto-correlation pair (`Re` above `Im`), the reference on the
+left and the high-temperature one on the right — so the caption carries the left/right contrast and
+the legend bar the encoding, and its "the anharmonic shift vanishes" is a closure statement the exact
+bath may invert.  Maths in the `.docx` is OMML (`m:oMath`), never plain text with a superscript
 written as a character, and the caption's text runs split around it.
 
 **The docx is built, not tracked.**  A `.docx` is a zip, and git cannot review a zip, so the document
@@ -1182,6 +1301,7 @@ docx is rebuilt — that is the stale-document alarm, not a defect.  `python3 to
 writes the docx, `--check` rebuilds in a temporary directory and compares sha256; a mismatch that
 still shows every part byte-identical is a Python/zlib change, which is accepted.  Measured at the
 2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file.
+
 **Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
 `context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
 per beamer stop). The deck is the university class in beamer mode,
@@ -1262,6 +1382,7 @@ The in-repository regressions, run from `./source`:
 python FIG5@stability.py                         # block_sp vs symbolic, drawn per order
 python check_bary.py --bary --jfraction            # the surviving method and the correction
 python check_bary.py --bary-prefix A-base_line    # archive integrity: C(0) = I, HEOM error
+python check_anharm.py --wick --lb --moments A-base_line   # the anharmonic closure
 python reference.py -prefix G-linear_quad        # extended DEOM, quadratic coupling
 ```
 
@@ -1321,15 +1442,20 @@ dependency set:
   resolution through `load_config` + `parse_xlims` with the required keys.
 - `kernel` restores that environment and runs `python check_bary.py --bary --jfraction`: the
   shared barycentric denominator and the class correction (rotation, guarded Hankel, positivity).
+- `anharm` restores that environment and runs `python check_anharm.py --wick --lb --kernels
+  --algebra`: the Gaussian identity the manuscript mistook for Wick's theorem, the closed
+  Liouvillian's action, the exact single-mode moments, and the residual hierarchy's single-mode
+  algebra.  Its `--moments` mode needs `output/data`, so it is local only.
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
 `fsutils.py`/`pltools.py` to `config`; `check_bary.py`, `bary.py`, `library/mkct_rational/**`,
 `library/mkct_pade/**` and `qutils.py` to `kernel` (the `check_bary.py` imports it exercises, so an
 unrelated driver edit does not pay for it; its `--prefix` archive branch, which also uses
-`corrmat`/`fsutils`/`pltools`, is not run in CI); any `environment.yaml`, `requirements.txt`, or `.github/`
-change re-runs everything. `need_env` mirrors the `config`/`kernel` gates rather than `config`
-alone: `kernel` depends on `build_env`, so a kernel-only change must still build the environment
-or the job would be skipped. A new method is added the same way: a
+`corrmat`/`fsutils`/`pltools`, is not run in CI); `check_anharm.py`, `moments.py` and
+`library/moment/**` to `anharm`; any `environment.yaml`, `requirements.txt`, or `.github/`
+change re-runs everything. `need_env` mirrors the `config`/`kernel`/`anharm` gates rather than
+`config` alone: each depends on `build_env`, so a job-specific change must still build the
+environment or the job would be skipped. A new method is added the same way: a
 filter, its `need_env` term, and a job (e.g. `moments`/`mkct`). The composite action caches the
 conda package dir, pip, and the built environment (`$CONDA/envs`, refreshed weekly), following
 setup-miniconda's documented caching pattern.
