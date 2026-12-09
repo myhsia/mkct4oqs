@@ -67,7 +67,7 @@ Project-specific figure layout:
   *Manuscript* → *Talk*.
 
 - The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
-  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/` (the twelve text parts,
+  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the twelve text parts,
   verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
   (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
   gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it

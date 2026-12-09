@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack context/NCTCC2026/ back into the submission docx.
+"""Pack context/NCTCC2026/docx/ back into the submission docx.
 
 The docx is a zip, and its bytes depend on things a folder cannot hold: the
 entry order, the timestamp on every entry, and the per-entry metadata.  Those
@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TREE = ROOT / "context/NCTCC2026"
+TREE = ROOT / "context/NCTCC2026/docx"
 OUT = ROOT / "context/NCTCC2026Abstract_MingyuXia.docx"
 
 # the order the entries must appear in; media last, as Word wrote it
