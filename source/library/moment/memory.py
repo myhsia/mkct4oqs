@@ -10,15 +10,19 @@ into a cache-writing benchmark.  With plain arguments the store is a few
 milliseconds and the cached functions stay picklable by reference.
 
 Weight families (``fam``) generalise the bath modes by an extra weight
-``g_j``: family 0 is the bare weight (``g_j = 1``); family 1 is the quantum
-thermal weight ``g_j = coth(beta*omega_j/2)`` used by the anharmonic
-correction.  The pair kernels are
+``g_j``: family 0 is the bare weight (``g_j = 1``); family ``f`` carries
+``g_j^f`` with ``g_j = coth(beta*omega_j/2)``, the thermal-variance weight of
+the Gaussian (Hartree) closure of the quartic bath, whose index counts the
+anharmonic vertices.  The pair kernels are
 
     theta(n, fa, fb) = (2/pi) ∫ dω J(ω) ω^n g^fa g^fb,
     eta(n, fa, fb)   = (2/pi) ∫ dω J(ω) ω^n g^fa g^fb <q_j^2>,
 
 with ``<q_j^2> = (1/2) coth(beta ω/2)`` (quantum) or ``1/(beta ω)``
-(classical).  ``fa = fb = 0`` reproduces the original kernels.
+(classical).  ``fa = fb = 0`` reproduces the original kernels.  Both converge
+in the infrared only while ``fa + fb < n + 2`` (theta) or ``< n + 1`` (eta);
+the hierarchy respects that bound with a wide margin (the reachable family is
+about ``n/2``), so no moment touches a divergent kernel.
 """
 import functools
 
@@ -58,7 +62,17 @@ def _J(w, lambd, wC, rescale, quadratic):
 
 
 def _g(w, fam, beta):
-    return 1.0 if fam == 0 else 1.0 / mp.tanh(beta * w / 2)
+    """Weight of a mode of family ``fam``: ``coth(beta*w/2)**fam``.
+
+    The family index counts the anharmonic vertices of a term in the Gaussian
+    closure of the quartic bath, so a term with ``f`` vertices carries ``f``
+    factors of the thermal variance weight.  Returning one ``coth`` for every
+    nonzero family (the behaviour before 2026-12-08) was invisible only because
+    the Liouvillian dropped the family before it could reach 2.
+    """
+    if fam == 0:
+        return 1.0
+    return (1.0 / mp.tanh(beta * w / 2)) ** fam
 
 
 def _theta(n, fa = 0, fb = 0, lambd = 0.0, wC = 1.0, beta = 1.0,

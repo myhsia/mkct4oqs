@@ -65,32 +65,29 @@
 
 \begin{abstract}
   Memory kernel coupling theory (MKCT) recasts the generalized quantum master
-  equation into a hierarchy of higher-order moments for non-Markovian
-  dynamics, without propagating the composite system, but its existing
-  formulations assume a harmonic bath. Here the tensorial formulation is
-  extended, for the spin-boson model, to \emph{quantum} and \emph{classical}
-  baths with \emph{harmonic} and \emph{quartic-anharmonic} potentials, the
-  system and its coupling remaining quantum. The four cases share a single
-  structure: contracting the quartic residual with the first moment of the
-  bath coordinate collapses it onto the harmonic action, so that one thermal
-  variance, the zero-point fluctuations of a quantum bath or their absence in
-  a classical one, carries the entire quantum-classical distinction and
-  renormalizes each bath frequency in proportion to the anharmonicity. That
-  relative shift saturates at low temperature quantum mechanically and
-  vanishes classically, and it accounts for the observed trend that the
-  anharmonic correction is pronounced in the populations while the correlation
-  functions are almost insensitive to it. Because the moments remain matrices
-  in a system Liouville basis, one basis correlation matrix delivers both the
-  populations and the auto- and cross-correlation functions. Across parameter
-  regimes the four cases follow one qualitative pattern: the quantum and
-  classical baths converge as the thermal variance approaches its classical
-  value, the classical bath underestimates the equilibrium polarization, most
-  severely for a fast bath, and a quadratic coupling yields the slowest
-  relaxation and the widest separation of the two groups. The cost is set by
-  the moment order rather than by the size of the bath, which brings
-  anharmonic and classical environments within reach of the same hierarchy.
-  \keywords{Memory kernel coupling theory, generalized quantum master
-    equation, anharmonicity}
+  equation into a hierarchy of higher-order moments for non-Markovian dynamics,
+  without propagating the composite system, but its existing formulations
+  assume a harmonic bath.
+  Here the tensorial formulation is extended, for the spin-boson model, to
+  \emph{quantum} and \emph{classical} baths with \emph{harmonic} and
+  \emph{quartic-anharmonic} potentials, the system and its coupling remaining
+  quantum. The four cases share a single structure: one thermal average per
+  oscillator, the zero-point fluctuations of a quantum bath or their absence in
+  a classical one, carries the entire quantum-classical distinction.
+  The anharmonic correction is pronounced in the populations while the
+  correlation functions are almost insensitive to it.
+  Because the moments remain matrices in a system Liouville basis, one basis
+  correlation matrix delivers both the populations and the auto- and
+  cross-correlation functions. Across parameter regimes the four cases follow
+  one qualitative pattern: the quantum and classical baths converge as the
+  thermal variance approaches its classical value, the classical bath
+  underestimates the equilibrium polarization, most severely for a fast bath,
+  and a quadratic coupling yields the slowest relaxation and the widest
+  separation of the two groups.
+  The cost is set by the moment order rather than by the size of the bath,
+  which brings anharmonic and classical environments within reach of the same hierarchy.
+  \keywords{Memory kernel coupling theory, generalized quantum master equation,
+    anharmonicity}
 \end{abstract}
 
 \maketitle
@@ -192,7 +189,7 @@ The bath mode operators,
 satisfy $[\hat q_j,\hat p_k] = \iu\delta_{jk}$, and the interaction is a
 polynomial in the collective mode $\hat q = \sum_j c_j\hat q_j$,
 \begin{equation}\label{eq:poly}
-  U(\hat q) = \alpha_0 + \alpha_1\hat q + \alpha_2\hat q^2 + \cdots .
+  U(\hat q) = \alpha_0 + \alpha_1\hat q + \alpha_2\hat q^2 + \cdots.
 \end{equation}
 
 For the linear coupling $\alpha_0 = 0$, $\alpha_1 = 1$, and
@@ -370,45 +367,72 @@ unchanged, Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, whereas
 the momentum equation acquires a residual,
 \begin{equation}\label{eq:anharm.P}
   \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
-= -\hat Q_{n+1} - a^2 \sum_j c_j\omega_j^{n+1}\hat q_j^3 .
+= -\hat Q_{n+1} - a^2 \sum_j c_j\omega_j^{n+1}\hat q_j^3.
 \end{equation}
 
 The quartic residual is not expressible in the generalized modes of
-Eq.~\eqref{eq:QmPn}. Because the bath is Gaussian, Wick's theorem applies
-\cite{Wick1950}: a thermal average with an odd number of coordinates contracts
-pairwise,
+Eq.~\eqref{eq:QmPn}: it is cubic in a single oscillator, whereas every mode of
+that basis is linear in one coordinate and carries a spectral weight.  What
+Wick's theorem supplies \cite{Wick1950} is the normal-ordered decomposition of
+the *cubic operator itself*, not a reduction to a linear one,
 \begin{equation}\label{eq:wick}
-  \expval*{
-      \contraction[.8ex]{}{\hat q}{{}_j \,\kern-1pt}
-        {\hat q}
-      \contraction[.8ex]{\hat q_j\,\kern1pt}{\hat q}{{}_j\,\kern-2pt}
-        {\hat q}
-      \contraction[.8ex]{\hat q_j\,\hat q_j\,\kern1pt}{\hat q}{{}_j\,}
-        {\hat q}
-      \raise 1.2ex\hbox{$
-      \contraction[.8ex]{}{\hat q}{{}_j\,\hat q_j\,\hat q_j\,\kern-.3pt}
-        {\hat A}$}
-      \bcontraction[.8ex]{}{\hat q}{{}_j \,\hat q_j\,}
-        {\hat q}
-      \bcontraction[1.6ex]{\hat q_j\,}{\hat q}{{}_j\,\hat q_j\,\kern-.3pt}
-        {\hat A}
-    \hat q_j\,
-    \hat q_j\,
-    \hat q_j\,
-    \hat A
-  }
-  = 3 \expval*{\hat q_j^2} \expval*{\hat q_j\hat A},
+  \hat q_j^3 = 3\expval*{\hat q_j^2}_0\,\hat q_j + \mathord:\hat q_j^3\mathord:_0,
 \end{equation}
-where the factor $3$ counts the pairings of the three coordinates. By
-Eq.~\eqref{eq:wick}, the residual is therefore linearized as
-$\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ in the spirit of the Gaussian
-decoupling of Ref.~\cite{bi2025universal}. \emph{The entire difference between the quantum and
-classical anharmonic cases resides in the thermal variance}:
+with $\mathord:\hat q_j^3\mathord:_0 \equiv \hat q_j^3 - 3\expval*{\hat q_j^2}_0\hat q_j$
+the Wick-ordered residual with respect to a Gaussian reference of variance
+$\expval*{\hat q_j^2}_0$.  For an operator $\hat A$ linear in the coordinate the
+last term averages to zero, which is why the fourth moment alone cannot
+distinguish the two readings; for any higher-degree $\hat A$ it does not.
+Discarding it, $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$, is therefore a
+\emph{Gaussian (Hartree) closure} of the quartic bath, not an identity.
+
+We retain the residual instead.  The bath polynomial basis is enlarged from the
+linear modes of Eq.~\eqref{eq:QmPn} to one monomial per oscillator,
+\begin{equation}\label{eq:monomial}
+  \hat F(\alpha,\beta;n) \equiv \sum_j c_j\omega_j^n
+  \hat q_j^{\alpha}\hat p_j^{\beta},
+\end{equation}
+written normally ordered, so that a term is an ordered product of such factors
+and no effective frequency is ever introduced.  Two properties make the
+hierarchy tractable.  First, the bath Liouvillian is a derivation and the
+single-oscillator Hamiltonians commute, so it acts on one factor at a time and,
+because every term of $\hat H_j$ is proportional to $\omega_j$, one application
+raises the spectral weight by exactly one,
+\begin{equation}\label{eq:monomial.action}
+  \iu\mathcal L_\text{bath}\hat F(\alpha,\beta;n)
+  = \sum_{\alpha',\beta'} K^{\alpha'\beta'}_{\alpha\beta}\,
+    \hat F(\alpha',\beta';n+1),
+\end{equation}
+with $K$ the single-oscillator commutator (or Poisson bracket) of
+$\hat q_j^{\alpha}\hat p_j^{\beta}$.  Second, the oscillators are independent, so
+a thermal average factorises over modes and each factor need be matched with at
+most one partner; the matched pair contributes the single-mode average
+\begin{equation}\label{eq:monomial.average}
+  \begin{split}
+  \expval*{\hat F(\alpha,\beta;n)\hat F(\alpha',\beta';n')}
+  = \frac2\pi\int_0^\infty& \d\omega\,J(\omega)\omega^{n+n'}\\
+  &\times\expval*{\hat q^{\alpha}\hat p^{\beta}
+             \hat q^{\alpha'}\hat p^{\beta'}}_\omega ,
+  \end{split}
+\end{equation}
+evaluated in the equilibrium of the quartic oscillator
+$\hat H_j=\frac12\omega_j(\hat p_j^2+\hat q_j^2)+\frac14\omega_j a^2\hat q_j^4$.
+Equation~\eqref{eq:monomial.average} is exact in $a$.  The only approximation is
+the pairing itself: in a dense bath a term in which three factors share one mode
+index carries $\sum_jc_j^3\propto\sqrt{\Delta\omega}$ against the paired
+$\sum_jc_j^2\propto J\Delta\omega$, so it vanishes in the continuum limit that
+Eq.~\eqref{eq:theta} already assumes.
+
+For comparison, and as the cheaper scheme used where the residual is known to be
+small, the closure replaces the single-mode averages by their Gaussian values,
+so that the action on the bare momentum mode reads
+\emph{the entire difference between the quantum and
+classical anharmonic cases then residing in the thermal variance}:
 \begin{equation}\label{eq:anharm.linearized}
   \begin{aligned}
-    \text{QAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
+    \text{QAH:}\quad \iu\mathcal L_\text{bath}^\text{H}\hat P_n
       & = -\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1},\\
-    \text{CAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}P_n
+    \text{CAH:}\quad \iu\mathcal L_\text{bath}^\text{H}P_n
       & = -Q_{n+1} - \frac{3a^2}\beta Q_n,
   \end{aligned}
 \end{equation}
@@ -439,14 +463,13 @@ $-(3a^2/\beta)Q_n$ is purely real and carries the bare family only.
 Equation~\eqref{eq:anharm.linearized}, obtained from
 Eqs.~\eqref{eq:anharmonic.bath} and~\eqref{eq:anharm.P} together with the
 unchanged coordinate action of
-Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, is the central
-relation of this work. Its meaning is transparent on applying the bath
-Liouvillian twice to a coordinate,
+Eq.~\eqref{eq:quantum.Liouvillian.act.coordinate_momentum}, is the closure's
+action, and its meaning is transparent on applying it twice to a coordinate,
 \[
-  (\iu\mathcal L_\text{bath})^2\hat q_j
+  (\iu\mathcal L_\text{bath}^\text{H})^2\hat q_j
 \simeq -\omega_j^2\ab(1 + 3a^2\expval*{\hat q_j^2})\hat q_j,
 \]
-so the anharmonic mode oscillates at the shifted squared frequency
+so the closure's anharmonic mode oscillates at the shifted squared frequency
 $\omega_j^2(1 + 3a^2\expval*{\hat q_j^2})$; the relative shift is the
 dimensionless, temperature-dependent quantity
 \begin{equation}\label{eq:dw2}
@@ -460,9 +483,15 @@ dimensionless, temperature-dependent quantity
 
 As $T \to 0$ the quantum relative shift saturates at $3a^2/2$ through zero-point
 motion, whereas the classical shift vanishes; as $T \to \infty$ both tend to
-$3a^2/(\beta\omega_j)$ and coincide. This is why the QAH--QHM shift dominates
-at low temperature while the CAH--CHM shift collapses, and why both shrink as
-the temperature is raised.
+$3a^2/(\beta\omega_j)$ and coincide.  The closure therefore keeps the mean-field
+stiffening of the quartic well and discards its fluctuations, and the variance in
+Eq.~\eqref{eq:dw2} is the \emph{harmonic} one: the oscillator it describes has
+frequency $\omega_j\sqrt{1+3a^2\expval*{\hat q_j^2}}$, whose equilibrium variance
+is smaller.  On the reference scenario that difference is 18 \% at $a\simeq0.432$
+and 45 \% at $a=0.8$, and it is the larger of the closure's two errors
+(Sec.~\ref{sec:num}).  The residual hierarchy of
+Eqs.~\eqref{eq:monomial}--\eqref{eq:monomial.average} needs neither
+approximation.
 
 \subsection{Thermal bath averages and weight families}
 
@@ -505,9 +534,13 @@ label $f$ with weight $g(\omega) = \coth(\beta\omega/2)$, so that
     \omega^{n-1}g^{f_a}g^{f_b}. \label{eq:eta_fam_cl}
 \end{alignat}
 
-The bare modes correspond to $f = 0$; the quantum anharmonic correction uses
-$f = 1$. The family-0 expressions reduce to
-Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum}, and~\eqref{eq:eta_classical}.
+The bare modes correspond to $f = 0$; the closure of
+Eq.~\eqref{eq:anharm.linearized} uses $f = 1$, and a term carrying $f$ closure
+vertices one further factor of the thermal variance.  The family-0 expressions
+reduce to Eqs.~\eqref{eq:theta}, \eqref{eq:eta_quantum},
+and~\eqref{eq:eta_classical}.  The residual hierarchy does not use this family
+label: its thermal content is the exact single-oscillator average of
+Eq.~\eqref{eq:monomial.average}.
 
 The bath average in Eq.~\eqref{eq:gen_mori_product} is generated by the
 Gaussian generating function of Eq.~\eqref{eq:genfunc}. For the quantum case,
@@ -1142,10 +1175,12 @@ and grows more slowly with the moment order (Appendix~\ref{app:cost}), while
 reproducing the symbolic
 evaluation of Refs.~\cite{bi2025universal,bi2026gqme}.
 The four cases share the same operator algebra and differ only in the bath
-Liouvillian and in the thermal bath average: the quartic residual is linearized
-with the first moment of the bath coordinate, whose quantum zero-point weight
-$\coth(\beta\omega/2)$ and classical weight $(\beta\omega)^{-1}$ encode the
-entire quantum-classical distinction through the relative frequency shift
+Liouvillian and in the thermal bath average: the quartic force is retained rather
+than linearised, and one single-oscillator average in the quartic equilibrium,
+whose quantum form carries the zero-point weight $\coth(\beta\omega/2)$ and whose
+classical form does not, encodes the entire quantum-classical distinction.  The
+Gaussian closure that linearises the cubic residual remains available as the
+cheaper scheme, and its first moment reproduces the relative frequency shift
 $\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$.
 The resulting framework supplies populations, coherences, and correlation
 functions on a common footing for the four baths, including the anharmonic

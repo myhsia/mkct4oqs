@@ -25,6 +25,14 @@ Project-specific figure layout:
   height, with three springs from the titles' centre dividing the gap into two equal spaces, the
   `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
   statistics' thermal variance, then the ladder.
+- The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
+  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/` (the twelve text parts,
+  verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
+  (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
+  gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
+  from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
+  `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
+  matches, reports the difference as an encoding change (Python/zlib), which is accepted.
   For a single-window (2-entry `xlims_calc`) config each per-method PDF (`target-pade@`/`fssh@`) is: page 1 the 16:1
   legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
   no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=..., pop_xlims=...)`), page 3 the coherence body
@@ -66,14 +74,6 @@ Project-specific figure layout:
   mirrored in both in the same task; the rule and the build commands are in `AGENTS.md`, under
   *Manuscript* → *Talk*.
 
-- The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
-  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/` (the twelve text parts,
-  verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
-  (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
-  gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
-  from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
-  `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
-  matches, reports the difference as an encoding change (Python/zlib), which is accepted.
 (Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
 
 ## Background
@@ -262,11 +262,66 @@ Building on the four cases above, the moment library now supports:
   with the independent block-sparse engine (`FIG5@stability.py`) and the classical Liouvillian annihilates
   `rho_eq`.  `B-no_bias` is where the two branches differ most plainly, because its populations
   relax while its coherence does not.
-- **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
-  [`bath_mode.py`](../../source/library/moment/bath_mode.py), [`memory.py`](../../source/library/moment/memory.py),
-  [`expval_bath_poly.py`](../../source/library/moment/symbolic/expval_bath_poly.py)) linearises the quartic residual
-  `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_{n+1}`,
-  `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
+- **Quantum anharmonic bath**: a **Gaussian (Hartree) closure**, *not* Wick's theorem.  The quartic
+  residual `-a^2 sum_j c_j w_j^{n+1} q_j^3` is linearised as `q_j^3 -> 3<q_j^2> q_j`, which makes the
+  bath quadratic with `kappa_j = 1 + 3a^2<q_j^2>`, so the action is the derivation `i[H_eff, .]`:
+  `Q_n -> +P_{n+1}` and `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` with
+  `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j`.  The classical branch keeps
+  `-3 a^2 / beta Q_n`.  The **weight family counts the anharmonic vertices** and must be carried
+  (`fam -> fam+1` on the quantum branch): see [`bath_mode.py`](../../source/library/moment/bath_mode.py),
+  [`memory.py`](../../source/library/moment/memory.py),
+  [`expval_bath_poly.py`](../../source/library/moment/symbolic/expval_bath_poly.py), and
+  `check_anharm.py` for the exact Gaussian identity the manuscript mistook for Wick's theorem
+  (`<q^6> = 15s^3`, the closure keeps `9s^3`).
+- **Exact quartic single modes** (`anharm_kernels.py`): the foundation of the residual hierarchy.
+  A bath factor is `sum_j c_j w_j^n f(q_j,p_j)` for a monomial `f`, factors pair by mode index, and
+  the pair kernel is `(2/pi) int J(w) w^n <f g>_(beta*w)` with the single-mode average taken in the
+  *quartic* equilibrium — exact in `a`.  Quantum: one eigendecomposition per `a^2`, because
+  `H/w = (N+1/2) + (a^2/4)q^4` makes the average a function of `beta*w` alone; a Fock schedule
+  enlarges the basis in the infrared and the deep infrared is classical.  Classical: the momentum
+  part is closed-form, the coordinate part one adaptive quadrature.  **`a = 0` is closed form**
+  (normal-order `f g`, then the Wick sum for `<q^A p^B>`, including `<q p> = i/2` and
+  `<q^2 p^2> = s^2 - 1/2`): a truncated Fock trace cannot hold the thermal population at small
+  `beta*w`, and the classical limit gets the commutator part qualitatively wrong.  Measured
+  `a=0.432`, `beta w=2.4`:
+  `<q^2> = 0.507513` and `<p^2> = 0.645709` — unequal, which no frequency renormalisation can give.
+  At `a = 0` the kernel *is* the harmonic `eta` / `i theta/2` (`check_anharm.py --kernels`).
+  Consumed by `anharm_mode.py` below.
+- **Monomial factors** (`anharm_mode.py`): a factor is `sum_j c_j w_j^n q_j^a p_j^b`, a term is an
+  *ordered product* of factors, and the bath Liouvillian is the Leibniz sum over them with
+  `H_j/w_j = (p^2+q^2)/2 + (a^2/4)q^4` — one application raises `n` by one, so no effective
+  frequency appears.  Quantum = commutator (normal order by `[p,q] = -i`); classical = Poisson
+  bracket with a commutative product.  The thermal average is the sum over perfect matchings of the
+  ordered tuple, each pair contributing the kernel in the order it appears — `<Q Q P P>` and
+  `<Q P Q P>` differ by `theta^2/2`, so the order must be carried.  An unmatched factor is a `c^1`
+  sum and vanishes in the continuum: that is the hierarchy's only approximation.
+  `check_anharm.py --algebra` certifies it against an exact Fock commutator (6.9e-15) and a sympy
+  Poisson bracket (exact); `anharm_moments` iterates it (a plain on-the-fly dict, no CSR) and at
+  `a = 0` reproduces the stored harmonic archive to **2.2e-16** over `Omega_1`-`Omega_6`.  The
+  classical interaction is `i[V,.]U - V{.,U}`: the second term contracts `U'(q)` with one existing
+  factor and leaves a **frozen** one, which is already index-contracted and averages alone (the
+  `theta_{n_k}` of the harmonic generator).  Both branches reproduce their harmonic archive at
+  `a = 0` -- `qhm` 1.4e-15, `chm` 1.9e-16 over `Omega_1`-`Omega_6`.
+  `discrete_moments` is the **exact reference** (explicit mode indices, same-mode commutators
+  expanded, no pairing assumed); `--convergence` compares them at M = 8, 16, 32: at `a = 0` they
+  agree to `1.7e-6` and at `a` the difference is `3.5e-4 / 5.8e-4 / 3.9e-4` for `Omega_2/3/4`,
+  falling from `4.2e-3 / 6.9e-3 / 4.7e-3` at M=8.  Pitfall: `iLB_monomial` takes `a^2`, and passing
+  `a` makes the quartic term 9x too strong — it appears as a 25 % `Omega_4` difference that never
+  converges, i.e. as a false veto of the route.
+  **`kernel_a2`** separates the Liouvillian's coefficient from the reference state's, and `--split`
+  attributes the Hartree error: the exact Liouvillian in a *Gaussian* state reproduces the archive to
+  `2.2e-16` over `Omega_1`-`Omega_4`, so at those orders the closure is the right dynamics in the
+  wrong state.  Against the harmonic point the residual alone moves `Omega_4/5/6` by `3.9/5.4/22.9 %`
+  and the state alone by `4.9/6.0/20.2 %`; they cancel to `1.1/0.7/1.4 %`, which is why the closure
+  looked right — and `a = 0.8` has no reason to preserve that cancellation.  Measured, the
+  cancellation *does* hold at `a = 0.8` (net `2.2 %` at `Omega_4`, `5.4 %` at `Omega_6`), so it is not
+  a lucky coincidence at the reference parameters.  But it is not a vindication: the closure's error
+  `|B-D|` is the state correction alone — `5.0 %` at `Omega_4` and `21.3 %` at `Omega_6` for the
+  reference `a`, `15.7 %` / `77.3 %` at `a = 0.8`, i.e. **4.5x to 15.6x the effect it reports**.
+  Wired into `moments.py` through the `anharmonic` config key / `-anharmonic` flag (default
+  `residual`, both projections and both statistics); `hartree` reproduces the old archives bit for
+  bit (measured 0.00e+00 at every order), so the flag is a true switch.  Cost of the residual path,
+  one case single-threaded: `nmax` 6/8/10 in 2.2/6.1/11.8 s.
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
   `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 
@@ -353,8 +408,10 @@ moments through a different representation and is validated against the symbolic
 - **Bath-string basis** (`bath_basis.py`): a key is `(positions, momenta)`, each entry a
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
   ordered strings reachable by repeated `iLv` up to total order `K_max` (`closure=True`
-  instead iterates to a fixed point, for propagation). Family 1 is the `coth` thermal weight
-  of the quantum anharmonic correction. Each `iLv` application raises the string
+  instead iterates to a fixed point, for propagation). Family `f` is the thermal weight
+  `coth(beta*w/2)^f` of the Gaussian closure, its index counting the anharmonic vertices; the
+  reachable family is about `n/2`, inside the bound `fa+fb < n+1` that keeps every kernel finite.
+  Each `iLv` application raises the string
   length by at most `d = len(poly_coeffs) - 1` (the degree of `U(q)`), so `Ω_n` is exact once
   `K_max >= d*n`; the driver's `K_max = d*Nmax_Omega` makes the cap inactive, and a
   smaller `K_max` first truncates order `K_max//d + 1`. The inner engine (BFS included) is
@@ -364,8 +421,9 @@ moments through a different representation and is validated against the symbolic
   `op -> A @ op @ B`), without materialising the operators. The quantum `iLSB` is
   `i[V,op]U`; the classical branch is the Poisson `{O,V}U - V O U'(q) sum_k mu_k P`.
 - **Bath algebra** (`bath_mode.py`, `bath_polynomial.py`, `expval_bath_poly.py`):
-  family-aware modes and the harmonic/anharmonic bath action (`P_n -> -Q_{n+1}` and, for
-  `anharmon != 0`, `-(3a^2/2) R_{n+1}` quantum / `-3a^2/beta Q_n` classical); normal ordering
+  family-aware modes and the harmonic/anharmonic bath action (`Q_n -> +P_{n+1}`, and for
+  `anharmon != 0`, `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` quantum with the family raised /
+  `-3a^2/beta Q_n` classical with it kept); normal ordering
   through commutators; the fast Wick/hafnian expectation values (`eta`, `theta`; no Q-P cross
   terms for the classical bath).
 - **Liouvillian** (`block_L.py`): the basis plus the triples assemble
