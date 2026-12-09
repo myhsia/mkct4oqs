@@ -34,6 +34,9 @@
 *.vrb
 *.xml
 
+# the unpacked submission tree is source, not TeX aux
+!context/NCTCC2026/**
+
 # Python aux files
 /**/__pycache__
 /**/output/
