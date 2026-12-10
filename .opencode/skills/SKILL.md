@@ -267,6 +267,14 @@ Building on the four cases above, the moment library now supports:
   [`expval_bath_poly.py`](../../source/library/moment/symbolic/expval_bath_poly.py)) linearises the quartic residual
   `-a^2 sum_j c_j w_j^{n+1} q_j^3` with the quantum thermal variance: `-(3a^2/2) R_{n+1}`,
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j / 2) q_j` (family 1). The classical branch keeps `-3 a^2 / beta Q_n`.
+  **The family is the number of anharmonic vertices and is carried through the Liouvillian**: a
+  family `f` mode weighs `w_j^f`, `i[H_eff, .]` preserves it on the coordinate branch and raises it
+  on the quantum anharmonic branch, and `_g` raises `coth` to that power.  Dropping it (before
+  2026-12-08) moved the matrix moments from `Omega_5` on by `6.5e-4`-`7.7e-4`, the scalar ones by up
+  to `1.2e-2`; `check_anharm.py --wick --lb --moments` gates it and the archived `qah` arrays are
+  stale from `Omega_5` until the config is re-run (minutes, no cluster).  The exact residual hierarchy
+  that was to replace this closure is in `REJECTED.md` section 21: its basis grows x2.36 per moment
+  order, so it is a low-order reference, not a regenerator.
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
   `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 
