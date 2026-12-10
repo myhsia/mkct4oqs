@@ -178,15 +178,19 @@ def _run_case(case):
     wrapper = _JOB["expval"]
     timing  = []
     if _JOB["anharmonic"] == "residual" and _anharmon != 0.0:
-        # the exact quartic residual hierarchy: no closure, both projections
-        from moment.anharm_mode import anharm_moments
-        result = anharm_moments(
+        # the exact quartic residual hierarchy: no closure, both projections.
+        # The sparse assembly builds the basis once and iterates a CSR matrix;
+        # the plain dict engine reapplies every transition every order and is
+        # what made a 25-moment run unable to finish.
+        from moment.anharm_mode import anharm_moments_sparse
+        result = anharm_moments_sparse(
             _JOB["settings"][0], _JOB["Hs"], _JOB["V"], _A, _sigma_0,
             _anharmon, _JOB["beta"], quantum = _quantum,
             poly_coeffs = _JOB["poly_coeffs"], lambd = _JOB["r_lambd"],
             wC = _JOB["r_wC"], rescale = _JOB["r_rescale"],
             quadratic = _JOB["r_quadratic"], max_factors = _JOB["settings"][0],
-            timing = timing)
+            timing = timing, njobs = _JOB["settings"][2],
+            innermax = _JOB["settings"][3])
         return result, timing, None
     result  = _JOB["solve"](
         *_JOB["settings"],
