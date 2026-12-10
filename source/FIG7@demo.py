@@ -11,6 +11,12 @@ halves are read identically.  Column widths keep each config's own
 population:correlation window ratio (the reference 32:24, high temperature
 16:12), and each config takes half the page.
 
+``--short`` writes the same page for a two-column typeset as
+``compare-short@<letters>.pdf``: every window loses its last tick range, the
+legend entries are rounded boxes with the label inside instead of a line sample
+with the text beside it, and the sheet is as wide as the shorter content needs
+at the long page's own points-per-time-unit.
+
 Each panel repeats ``FIG4@robustness``'s encoding (``VARIANTS``) and its
 population convention (the two components, the second at half alpha), and the
 HEOM reference is overlaid when the data directory holds ``corrmat_heom.npz``.
@@ -31,7 +37,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.offsetbox import AnnotationBbox, HPacker, TextArea
+from matplotlib.legend_handler import HandlerBase
+from matplotlib.patches import FancyBboxPatch
+from matplotlib.text import Text
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(_HERE, "./library"))
@@ -201,15 +209,116 @@ STACKS = [
 
 
 # %%
-# 4. Main
+# 4. Short page (two-column typeset)
+# The long sheet is a fixed 2W wide, its band at 0.04..0.84 decides the curve
+# scale, and the legend column is a fixed 10 % of the page.  The short sheet
+# keeps that curve scale and lets the width follow the shortened content, so
+# the margins it keeps are the long page's own, measured in points on its
+# 1036.8 pt sheet: a fraction of a narrower page would shrink the 41.5 pt
+# frame inset the family uses.
+_LEFT_PT       = 0.04 * 2 * GridPlt.W * 72   # 41.47: paper edge -> band
+_LEGEND_GAP_PT = 51.4                        # band -> legend frame (measured)
+_PAGE_EDGE_PT  = 14.5                        # legend frame -> paper edge
+_INNER         = 0.10                        # population|correlation wspace
+#: One boxed entry: ``handlelength`` 2.6 em plus a ``borderpad`` each side, and
+#: no text column, so the frame is these two numbers wide whatever the label.
+_BOX_ENTRY_EM  = 2.6 + 2 * plt.rcParams["legend.borderpad"]
+
+
+def _drop_last_tick(win):
+    """``[[lo, hi], n] -> [[lo, hi - (hi - lo)/n], n - 1]``: drop one tick range.
+
+    The step is the long window's own, so the short axis reads ``0 8 16 24``
+    where the long one reads ``0 8 16 24 32`` and ends on the last tick it
+    keeps.  The step is exact for every shipped config (8, 12, 4).
+    """
+    (lo, hi), n = win
+    if n < 2:
+        raise ValueError("a window needs two tick pieces to lose one")
+    return [[lo, hi - (hi - lo) / n], n - 1]
+
+
+def _short_layout(long_windows, windows, pairs, stacked):
+    """Width (in) and x-fractions of the short sheet, at the long page's scale.
+
+    The long page is fixed first (``2W``) and its points-per-time-unit is
+    whatever fills the band, so dropping the last tick range of every window
+    must narrow the sheet *correspondingly* rather than rescale the curves.
+    The band is therefore sized from the shortened spans at the long page's own
+    scale, and the width is that band plus the measured margins -- the boxed
+    legend column is narrower than the line+text one, which is the second half
+    of the reduction.  The height does not move, so the page ratio falls.
+
+    Returns ``(width_in, left_x, right_x, legend_rect)``; ``legend_rect`` is
+    ``(x, width)`` in figure fractions, or ``None`` on a stacked page whose
+    legend is a strip across the band.
+    """
+    band_long = (0.92 if stacked else 0.80) * 2 * GridPlt.W * 72
+    half_long = band_long / (2 + SEAM)
+    span = lambda ws: sum(w[0][1] - w[0][0] for w in ws)
+    u = half_long / (span(long_windows[pairs[0][0]]) * (1 + _INNER / 2))
+    band = (2 + SEAM) * span(windows[pairs[0][0]]) * u * (1 + _INNER / 2)
+    left = _LEFT_PT
+    if stacked:
+        width_pt = left + band + left
+        return width_pt / 72, left / width_pt, (left + band) / width_pt, None
+    legend_pt = _BOX_ENTRY_EM * plt.rcParams["font.size"]
+    width_pt = left + band + _LEGEND_GAP_PT + legend_pt + _PAGE_EDGE_PT
+    rect = ((left + band + _LEGEND_GAP_PT) / width_pt, legend_pt / width_pt)
+    return width_pt / 72, left / width_pt, (left + band) / width_pt, rect
+
+
+class _BoxHandle:
+    """A legend entry drawn as a rounded box with its label inside.
+
+    It carries the drawn curve's colour and dash, which is all the handler
+    needs: the entry *is* the style sample.
+    """
+
+    def __init__(self, color, ls, text):
+        self.color, self.ls, self.text = color, ls, text
+
+
+class _BoxHandler(HandlerBase):
+    """Draw one entry as a rounded box whose edge is the curve's own style.
+
+    The box fills the handle cell the legend already reserves
+    (``handlelength`` x ``handleheight`` in em), so its width is exactly the
+    width of the line sample it replaces -- 41.6 pt at 16 pt, which holds
+    ``\\ttfamily HEOM`` (32.8 pt, measured) with 4.4 pt either side.  The label
+    moves out of the legend's text column into the box, which is why the caller
+    passes ``""`` labels and no ``handletextpad``.  The handle cell is laid out
+    in points and scaled uniformly, so a 3 pt ``rounding_size`` stays circular
+    on any page.
+    """
+
+    def create_artists(self, legend, orig_handle, xdescent, ydescent,
+                       width, height, fontsize, trans):
+        box = FancyBboxPatch(
+            (xdescent, ydescent), width, height,
+            boxstyle = "round,pad=0,rounding_size=3", mutation_aspect = 1.0,
+            transform = trans, facecolor = "none",
+            edgecolor = orig_handle.color, linestyle = orig_handle.ls,
+            linewidth = 1.5)
+        txt = Text(xdescent + width / 2, ydescent + height / 2,
+                   orig_handle.text, transform = trans,
+                   ha = "center", va = "center", fontsize = fontsize)
+        return [box, txt]
+
+
+# %%
+# 5. Main
 def main(pairs = None, method: str = "bary", out: str | None = None,
-         bar: bool = False):
+         bar: bool = False, short: bool = False):
     """One page per run: ``pairs`` is a list of (first, second) configs, one
-    pair per band of the page, stacked top to bottom."""
+    pair per band of the page, stacked top to bottom.  ``short`` writes the
+    two-column sheet: every window loses its last tick range, the legend
+    entries are boxed, and the page is only as wide as that content needs."""
     pairs = list(pairs or [("A-base_line", "F-highT")])
     if out is None:
-        out = "./output/figures/compare@%s.pdf" % "".join(
-            a[0].upper() + b[0].upper() for a, b in pairs)
+        out = "./output/figures/%s@%s.pdf" % (
+            "compare-short" if short else "compare",
+            "".join(a[0].upper() + b[0].upper() for a, b in pairs))
 
     names = list(_fig4.VARIANTS)
     labels = {n: (r"\ttfamily HEOM" if n == "heom" else r"\ttfamily " + n.upper())
@@ -228,6 +337,12 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
             series[cfg], windows[cfg] = (pop, corr), parse_xlims_plot(load_config(cfg))
 
     span = lambda w: w[0][1] - w[0][0]
+    # the long windows are the scale reference; the short page draws the
+    # dropped-last-tick ones
+    long_windows = windows
+    if short:
+        windows = {cfg: tuple(_drop_last_tick(w) for w in ws)
+                   for cfg, ws in windows.items()}
     # first pair fixes the column widths; every config here is 4:3, so the
     # columns line up down the page
     a0, b0 = pairs[0]
@@ -248,16 +363,21 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     page_pt = (height_in + bar_pt / 72 * (1 if stacked else 0)) * 72
     bar_gap_pt = (1 - GridPlt.GRID_KW["top"]) * page_pt
     height_in += (bar_pt + bar_gap_pt) / 72 if stacked else 0
-    # a doubled width, one band per pair plus the seam between bands
-    fig = plt.figure(figsize = (2 * GridPlt.W, height_in))
+    # the long page is a doubled width, one band per pair plus the seam between
+    # bands; the short page's width follows its shortened content at that same
+    # curve scale, and the height is untouched
+    if short:
+        width_in, left_x, right_x, legend_rect = _short_layout(
+            long_windows, windows, pairs, stacked)
+    else:
+        width_in, left_x, right_x, legend_rect = (
+            2 * GridPlt.W, 0.04, 0.96 if stacked else 0.84, None)
+    fig = plt.figure(figsize = (width_in, height_in))
     page_pt = height_in * 72
     # the bottom margin follows the tick font, not a fraction of the page, so
     # the gap to the paper edge is the same as on every other page
     bottom = GridPlt._bottom_frac(fig)
     top = 1 - (bar_pt + bar_gap_pt) / page_pt if stacked else GridPlt.GRID_KW["top"]
-    # with the legend out of the way the panels take the family's own margins
-    left_x = 0.04
-    right_x = 0.96 if stacked else 0.84
     outer = fig.add_gridspec(n, 2, wspace = SEAM, hspace = PAIRSEAM,
                              left = left_x, right = right_x,
                              top = top, bottom = bottom)
@@ -311,11 +431,22 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
 
     # the legend: a 16:1 strip above the bands on a stacked page (transparent,
     # stretched to the drawing width), a fitted column on the right otherwise
-    handles, names_leg = [], []
+    entries, names_leg = [], []
     for h, lab in zip(*ax[(0, "apop")].get_legend_handles_labels()):
         if lab and lab not in names_leg:
-            handles.append(h)
+            entries.append(h)
             names_leg.append(lab)
+    if short:
+        # the box takes the entry's colour and dash from the curve that was
+        # drawn, so the legend cannot drift from the panels; the label moves
+        # into the box, which is why the legend's own labels are empty
+        handles = [_BoxHandle(h.get_color(), h.get_linestyle(), lab)
+                   for h, lab in zip(entries, names_leg)]
+        labels = [""] * len(handles)
+        extra = dict(handler_map = {_BoxHandle: _BoxHandler()},
+                     handleheight = 1.2, handletextpad = 0.0)
+    else:
+        handles, labels, extra = entries, names_leg, {}
     if stacked:
         bar_ax = fig.add_axes([left_x, 1 - (bar_pt + 6) / page_pt,
                                right_x - left_x, bar_pt / page_pt])
@@ -331,10 +462,10 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         _pt = fig.get_size_inches()[0] * 72
         _fs = plt.rcParams["font.size"]
         round_kw = 0.2 * 15.0 * (_pt / (GridPlt.W * 72)) / _fs
-        lg = bar_ax.legend(handles, names_leg, loc = "center", mode = "expand",
+        lg = bar_ax.legend(handles, labels, loc = "center", mode = "expand",
                            ncol = len(handles), bbox_to_anchor = (0, 0, 1, 1),
                            handlelength = 2.6, borderaxespad = 0.0,
-                           framealpha = 1.0)
+                           framealpha = 1.0, **extra)
         # the frame line stays, the interior is left to whatever is behind it:
         # ``framealpha`` alone scales face and edge together, so the face colour
         # is cleared instead of the alpha
@@ -344,17 +475,22 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         # page and the corners match when both are printed at one width
         lg.get_frame().set_boxstyle(
             "round,pad=0,rounding_size=%.4f" % round_kw)
+        if short:
+            fig.canvas.draw()
+            h_pt = lg.get_window_extent(fig.canvas.get_renderer()).height * 72 / fig.dpi
+            print("strip legend %.2f pt tall in a %.1f pt band" % (h_pt, bar_pt))
     else:
         lo = min(a.get_position().y0 for a in ax.values())
         hi = max(a.get_position().y1 for a in ax.values())
-        leg_ax = fig.add_axes([0.8878, lo, 0.10, hi - lo])
+        lx, lw = legend_rect if legend_rect is not None else (0.8878, 0.10)
+        leg_ax = fig.add_axes([lx, lo, lw, hi - lo])
         leg_ax.axis("off")
         target = (hi - lo) * fig.get_size_inches()[1] * 72
         spacing = 2.2
         for _ in range(4):
-            leg_ax.legend(handles, names_leg, loc = "center",
+            leg_ax.legend(handles, labels, loc = "center",
                           ncol = 1, handlelength = 2.6, labelspacing = spacing,
-                          borderaxespad = 0.0)
+                          borderaxespad = 0.0, **extra)
             fig.canvas.draw()
             h = leg_ax.get_legend().get_window_extent(
                 fig.canvas.get_renderer()).height
@@ -373,16 +509,30 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         round_kw = 0.2 * 15.0 * (_pt / (GridPlt.W * 72)) / _fs
         leg_ax.get_legend().get_frame().set_boxstyle(
             "round,pad=0,rounding_size=%.4f" % round_kw)
+        if short:
+            # the boxed column is as wide as the slot reserved for it; report
+            # the residual rather than assume it
+            fig.canvas.draw()
+            w_pt = leg_ax.get_legend().get_window_extent(
+                fig.canvas.get_renderer()).width * 72 / fig.dpi
+            print("boxed legend frame %.2f pt in a %.2f pt slot"
+                  % (w_pt, lw * width_in * 72))
 
     ensure_dir(os.path.dirname(out))
     with PdfPages(out) as pdf:
         if bar:
-            hs, labs = ax[(0, "apop")].get_legend_handles_labels()
+            # the long bar keeps the axes' own handles (a sample per drawn
+            # line, second components included); the short one carries the
+            # boxed entries
+            hs, labs = ((handles, labels) if short else
+                        ax[(0, "apop")].get_legend_handles_labels())
             x0, x1 = GridPlt._legend_xy([ax[(0, "apop")], ax[(0, "bpop")]])
-            GridPlt._legend_bar(hs, labs, x0, x1, pdf)
+            GridPlt._legend_bar(hs, labs, x0, x1, pdf,
+                                legend_kwargs = extra or None)
         pdf.savefig(fig)
     plt.close(fig)
-    print("wrote %s: %d pair(s), widths %s" % (out, n, widths))
+    print("wrote %s: %d pair(s), %.2f x %.2f pt, widths %s"
+          % (out, n, width_in * 72, height_in * 72, widths))
 
 
 # %%
@@ -399,6 +549,10 @@ if __name__ == "__main__":
                    help = "only with -pair or -stack: override the file name")
     p.add_argument("--bar", action = "store_true",
                    help = "emit the 16:1 legend bar as the first page")
+    p.add_argument("--short", action = "store_true",
+                   help = "write the two-column sheet compare-short@*.pdf: every "
+                          "window loses its last tick range, the legend entries "
+                          "are boxed, and the page is only as wide as that content")
     args = p.parse_args()
 
     def by_letters(pairs, want):
@@ -425,4 +579,5 @@ if __name__ == "__main__":
 
     for pairs in runs:
         main(pairs = pairs, method = args.method,
-             out = args.out if len(runs) == 1 else None, bar = args.bar)
+             out = args.out if len(runs) == 1 else None, bar = args.bar,
+             short = args.short)
