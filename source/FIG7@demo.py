@@ -287,20 +287,24 @@ class _BoxHandler(HandlerBase):
     width of the line sample it replaces -- 41.6 pt at 16 pt, which holds
     ``\\ttfamily HEOM`` (32.8 pt, measured) with 4.4 pt either side.  The label
     moves out of the legend's text column into the box, which is why the caller
-    passes ``""`` labels and no ``handletextpad``.  The handle cell is laid out
-    in points and scaled uniformly, so a 3 pt ``rounding_size`` stays circular
-    on any page.
+    passes ``""`` labels and no ``handletextpad``.  The cell's lower-left is
+    ``(-xdescent, -ydescent)`` -- the convention ``HandlerPatch`` draws with --
+    so the box fills the cell exactly; drawing it at ``(xdescent, ydescent)``
+    lifted every chip by ``2 * ydescent`` (5.6 pt at 16 pt and
+    ``handleheight = 1.2``), which put the first entry against the frame's top
+    and the last one adrift from its bottom.  The cell is laid out in points and
+    scaled uniformly, so a 3 pt ``rounding_size`` stays circular on any page.
     """
 
     def create_artists(self, legend, orig_handle, xdescent, ydescent,
                        width, height, fontsize, trans):
         box = FancyBboxPatch(
-            (xdescent, ydescent), width, height,
+            (-xdescent, -ydescent), width, height,
             boxstyle = "round,pad=0,rounding_size=3", mutation_aspect = 1.0,
             transform = trans, facecolor = "none",
             edgecolor = orig_handle.color, linestyle = orig_handle.ls,
             linewidth = 1.5)
-        txt = Text(xdescent + width / 2, ydescent + height / 2,
+        txt = Text(-xdescent + width / 2, -ydescent + height / 2,
                    orig_handle.text, transform = trans,
                    ha = "center", va = "center", fontsize = fontsize)
         return [box, txt]

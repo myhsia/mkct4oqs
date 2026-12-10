@@ -338,7 +338,14 @@ scripts in `./source`:
   16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular corners, edge = the curve's
   colour and dash, face `"none"`, the label centred inside — measured ink 24.58 pt for
   `QHM/QAH/CHM/CAH` and 32.77 pt for `HEOM`, i.e. 8.5 and 4.4 pt of side clearance inside the box —
-  with the legend's own labels empty and `handletextpad = 0`.  The handler is a `HandlerBase` in
+  with the legend's own labels empty and `handletextpad = 0`.  The box fills the legend's handle
+  cell, whose lower-left is `(-xdescent, -ydescent)` — the convention `HandlerPatch` draws with —
+  so the chip is centred in its cell; drawing at `(xdescent, ydescent)` lifts every entry by
+  `2 * ydescent` (5.6 pt at 16 pt and `handleheight = 1.2`), which put `QHM` against the frame's
+  top and left `HEOM` adrift from its bottom (measured 0.80 / 12.96 pt).  Centred, the same
+  measurement reads **6.40 pt above and 7.36 pt below** on the column and on the EFCD strip alike;
+  the 0.96 pt residual is matplotlib's own frame slack, 0.34 mm at the page's natural size.  The
+  handler is a `HandlerBase` in
   this driver, **not** in `pltools`, so the shared copy stays byte-identical and nothing needs
   syncing; the chip takes its colour and dash from the handles the population axes already carry,
   so it cannot drift from the panels, and the outer frame, the fitted `labelspacing` and the stacked
