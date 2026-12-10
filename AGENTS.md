@@ -965,6 +965,17 @@ Library in `./source/library`:
   projections) the block-sparse engine takes **5 m 36 s** (`-nproc 4 -njobs 1`) and the symbolic
   engine **50 m 17 s** at `-nproc 4 -njobs 2` (it was 82 m 49 s at `-njobs 1`): the symbolic
   engine is the long pole and the inner workers are worth using.
+- **The residual hierarchy's basis grows ×2.36 per moment order, so it is confined to low orders.**
+  Measured (`A-base_line`, qah): 655 keys at N = 8, 20 211 at 12, 623 489 at 16 — a factor 2.36 per
+  order, against the harmonic engine's 1.21 (9 296 keys at N = 25). N = 25 would be ~3×10⁹ keys,
+  which no node holds. That is a property of the *formulation* — a term is an ordered product of
+  monomial factors, so every application multiplies the monomial variants and the left/right
+  insertion orders — and it is why two 12 h jobs produced nothing. Three attempted escapes, all
+  measured: a per-factor degree cap (`max_degree = 3`) is worth only 1.2× (511 096 keys at N = 16);
+  canonicalising the factor order buys 43× but is **wrong**, because the order inside a pair carries
+  the same-index commutator (moments shift by 1.2–26× from `Omega_3` on); and the sparse assembly
+  (`anharm_moments_sparse`) is 1.4× serial, 2× on 8 cores. The exact hierarchy is therefore a
+  low-order tool, validated at N <= 8, not a regenerator for the 25-moment archive.
 - **The residual hierarchy is the slow engine above `n ≈ 10`, so its production runs go to the
   cluster.** It is a plain on-the-fly dict of `(factors, frozen, system operator)` blocks — no CSR,
   no joblib — and its cost grows faster than quartically: one case, one projection, single-threaded,

@@ -243,7 +243,7 @@ def apply_L(factors, a2, quantum, poly_terms, frozen = ()):
 def anharm_moments(Nmax, Hs, V, A, sigma_0, anharmon, beta, quantum = True,
                    poly_coeffs = None, lambd = 0.0, wC = 1.0, rescale = 1.0,
                    quadratic = False, max_factors = None, kernel_a2 = None,
-                   timing = None):
+                   timing = None, max_degree = None):
     """``[Omega_1, ..., Omega_Nmax]`` of the residual hierarchy.
 
     Both projections, the same convention as ``block_moments``: a ``(N, d, d)``
@@ -312,6 +312,9 @@ def anharm_moments(Nmax, Hs, V, A, sigma_0, anharmon, beta, quantum = True,
             for new, new_fr, left, right, coeff in apply_L(
                     factors, anharmon ** 2, quantum, poly_terms, frozen):
                 if max_factors is not None and len(new) > max_factors:
+                    continue
+                if max_degree is not None and any(
+                        f.a + f.b > max_degree for f in new):
                     continue
                 val = coeff * np.einsum("ad,jdq,qe->jae", labels[left], block,
                                         labels[right])
@@ -495,6 +498,122 @@ def discrete_moments(Nmax, omega, c, Hs, V, A, anharmon, beta, quantum = True,
             if ev != 0:
                 omega_n += ev * np.einsum("jdq,idq->ji", block, conjA)
         moments.append(omega_n)
+    return moments
+
+#
+
+# ---------------------------------------------------------------------------
+# the same hierarchy, assembled as a sparse matrix
+# ---------------------------------------------------------------------------
+def anharm_moments_sparse(Nmax, Hs, V, A, sigma_0, anharmon, beta,
+                          quantum = True, poly_coeffs = None, lambd = 0.0,
+                          wC = 1.0, rescale = 1.0, quadratic = False,
+                          max_factors = None, kernel_a2 = None, timing = None,
+                          njobs = 1, innermax = 1, max_degree = None):
+    """``anharm_moments`` with the transitions assembled once into a CSR matrix.
+
+    The dict version applies the Liouvillian on the fly every order, which is
+    what makes it a faithful reference and hopeless as a regenerator: at 25
+    moments a single case did not finish in 12 h on a node.  This path reuses
+    the block engine -- ``BathStringBasis`` for the reachable keys (the key shape
+    ``(factors, frozen)`` already matches ``((), ())`` and ``key_order`` already
+    counts factors) and ``BlockLiouvillian`` for the assembly -- so one matvec
+    replaces the whole Python transition loop.  The truncation is unchanged: a
+    term is kept while it has at most ``max_factors`` factors, which is exact
+    for the moments because one application adds at most one.
+
+    ``check_anharm.py --residual`` runs both and compares.
+    """
+    from moment.block_sp.bath_basis import BathStringBasis
+    from moment.block_sp.block_L import BlockLiouvillian
+
+    if kernel_a2 is None:
+        kernel_a2 = anharmon ** 2
+    if poly_coeffs is None:
+        poly_coeffs = [1.0, 0.0]
+    if max_factors is None:
+        max_factors = Nmax
+    Hs = np.asarray(Hs, dtype = np.complex128)
+    V = np.asarray(V, dtype = np.complex128)
+    A = np.asarray(A)
+    scalar = A.ndim == 2
+    dim = 1 if scalar else A.shape[0]
+    Hs = Hs + poly_coeffs[-1] * V
+    poly_terms = _poly_terms(poly_coeffs)
+    labels = {"I": np.eye(Hs.shape[0], dtype = np.complex128), "Hs": Hs, "V": V}
+    conjA = A.conj()
+    t_cpu, t_wall = time.process_time(), time.perf_counter()
+
+    def apply_key(key):
+        factors, frozen = key
+        out = {}
+        # iLB_monomial takes the *squared* quartic coefficient
+        for new, new_fr, left, right, coeff in apply_L(
+                factors, anharmon ** 2, quantum, poly_terms, frozen):
+            if len(new) > max_factors:
+                continue
+            if max_degree is not None and any(
+                    f.a + f.b > max_degree for f in new):
+                continue
+            k = ((new, new_fr), left, right)
+            out[k] = out.get(k, 0.0) + coeff
+        return {k: v for k, v in out.items() if v != 0}
+
+    cache = {}
+    basis = BathStringBasis(max_factors, Nmax, apply_fn = apply_key,
+                            cache = cache, pbar = None, njobs = njobs,
+                            innermax = innermax)
+    missing = [k for k in basis.keys if k not in cache]
+    for k in missing:
+        cache[k] = apply_key(k)
+
+    triples = []
+    for key in basis.keys:
+        b = basis.index_of(key)
+        for (akey, left, right), coeff in cache[key].items():
+            a = basis.index_of(akey, default = -1)
+            if a == -1:
+                continue
+            triples.append((a, b, left, right, complex(coeff)))
+    L = BlockLiouvillian(basis, triples, labels)
+    L_csr = L.to_sparse()
+    L.triples = []
+
+    nb, m = len(basis), Hs.shape[0] ** 2
+    i_empty = basis.index_of(((), ()))
+    ev = np.zeros(nb, dtype = np.complex128)
+    for i, key in enumerate(basis.keys):
+        ev[i] = average(key[0], kernel_a2, beta, quantum = quantum,
+                        lambd = lambd, wC = wC, rescale = rescale,
+                        quadratic = quadratic, frozen = key[1])
+
+    if scalar:
+        target = (A @ np.asarray(sigma_0)).reshape(-1, order = "C")
+        denominator = np.trace(A @ A @ np.asarray(sigma_0))
+        x = np.zeros(nb * m, dtype = np.complex128)
+        x[i_empty * m:(i_empty + 1) * m] = A.astype(np.complex128).reshape(
+            -1, order = "F")
+        moments = []
+        for _order in range(1, Nmax + 1):
+            x = L_csr @ x
+            moments.append(complex(np.dot(ev, x.reshape(nb, m) @ target)
+                                   / denominator))
+            if timing is not None:
+                timing.append((_order, time.process_time() - t_cpu,
+                               time.perf_counter() - t_wall))
+        return moments
+
+    X = np.zeros((nb * m, dim), dtype = np.complex128)
+    X[i_empty * m:(i_empty + 1) * m] = A.transpose(0, 2, 1).reshape(m, dim)
+    moments = []
+    for _order in range(1, Nmax + 1):
+        X = L_csr @ X
+        blocks = np.stack([L.vec_to_blocks(X[:, j]) for j in range(dim)], axis = 1)
+        Y = np.einsum("b,bjdq->jdq", ev, blocks)
+        moments.append(np.einsum("jdq,idq->ji", Y, conjA))
+        if timing is not None:
+            timing.append((_order, time.process_time() - t_cpu,
+                           time.perf_counter() - t_wall))
     return moments
 
 # %%
