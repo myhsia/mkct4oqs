@@ -321,7 +321,15 @@ Building on the four cases above, the moment library now supports:
   Wired into `moments.py` through the `anharmonic` config key / `-anharmonic` flag (default
   `residual`, both projections and both statistics); `hartree` reproduces the old archives bit for
   bit (measured 0.00e+00 at every order), so the flag is a true switch.  Cost of the residual path,
-  one case single-threaded: `nmax` 6/8/10 in 2.2/6.1/11.8 s.
+  one case single-threaded: `nmax` 6/8/10 in 2.2/6.1/11.8 s — **and that is where it stops**.  Its
+  basis grows **x2.36 per moment order** (655 keys at N = 8, 20 211 at 12, 623 489 at 16) against
+  the harmonic engine's 1.21, so N = 25 would be ~3x10^9 keys and no node holds it; two 12 h cluster
+  jobs produced nothing before this was understood.  The escapes, all measured and all failing: a
+  per-factor degree cap is worth 1.2x; canonicalising the factor order buys 43x but changes the
+  moments by 1.2-26x from `Omega_3` on, because the order inside a pair carries the same-index
+  commutator; the sparse assembly (`anharm_moments_sparse`, both projections, 1e-16 against the
+  reference) is 1.4x serial and 2x on eight cores.  **The exact hierarchy is therefore a low-order
+  tool validated at N <= 8, not a regenerator for a 25-moment archive.**
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
   `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 
