@@ -319,7 +319,7 @@ Building on the four cases above, the moment library now supports:
   `|B-D|` is the state correction alone — `5.0 %` at `Omega_4` and `21.3 %` at `Omega_6` for the
   reference `a`, `15.7 %` / `77.3 %` at `a = 0.8`, i.e. **4.5x to 15.6x the effect it reports**.
   Wired into `moments.py` through the `anharmonic` config key / `-anharmonic` flag (default
-  `residual`, both projections and both statistics); `hartree` reproduces the old archives bit for
+  `hartree`, both projections and both statistics); `hartree` reproduces the old archives bit for
   bit (measured 0.00e+00 at every order), so the flag is a true switch.  Cost of the residual path,
   one case single-threaded: `nmax` 6/8/10 in 2.2/6.1/11.8 s — **and that is where it stops**.  Its
   basis grows **x2.36 per moment order** (655 keys at N = 8, 20 211 at 12, 623 489 at 16) against
