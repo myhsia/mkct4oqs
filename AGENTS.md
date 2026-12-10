@@ -37,7 +37,7 @@ scripts in `./source`:
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
   truncated bath-string basis) or `symbolic` (the symbolic hierarchy); all engines write
   into `output/data/<name>/`.  `-anharmonic {residual,hartree}` (or the config key
-  `anharmonic`, default `residual`) selects the anharmonic model for the two `QAH`/`CAH` cases:
+  `anharmonic`, default `hartree`) selects the anharmonic model for the two `QAH`/`CAH` cases:
   the exact quartic residual hierarchy of `moment/anharm_mode.py` (only with `block_sp`, which it
   does not use) or the Gaussian/Hartree closure.  The harmonic cases never take that path, and
   `hartree` reproduces the pre-2026-12-08 archives bit for bit — measured 0.00e+00 at every order —
@@ -442,7 +442,7 @@ Library in `./source/library`:
     `a = 0.8` (net effect `2.2 %` at `Omega_4`, `5.4 %` at `Omega_6`), but that is not a vindication —
     the closure's **error** `|B-D|` is the state correction on its own, `5.0 %` at `Omega_4` and
     `21.3 %` at `Omega_6` for the reference `a`, and `15.7 %` / `77.3 %` at `a = 0.8`: 4.5x to 15.6x
-    the effect the closure reports.  `--split` asserts that ratio at `a = 0.8`.  Wired into `moments.py` through the `anharmonic` config key / `-anharmonic` flag (default `residual`), for both projections and both statistics.
+    the effect the closure reports.  `--split` asserts that ratio at `a = 0.8`.  Wired into `moments.py` through the `anharmonic` config key / `-anharmonic` flag (default `hartree`), for both projections and both statistics.
   - `symbolic/` — the symbolic hierarchy (Liouvillian, bath modes, generating function):
     `poly_moments.py`, `apply_iLv.py`, `sb_general_term.py`, `expval_bath_poly.py`, `writer.py`.
   - `block_sp/` — the block-sparse Liouvillian: the truncated bath-string basis

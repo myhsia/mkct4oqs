@@ -99,9 +99,11 @@ parser.add_argument("-prewarm", action = "store_true",
                            "computed on demand")
 parser.add_argument("-anharmonic", type = str, default = None,
                     choices = ("residual", "hartree"),
-                    help = "anharmonic model: the exact quartic residual "
-                           "hierarchy (default, config key 'anharmonic') or the "
-                           "Gaussian/Hartree closure")
+                    help = "anharmonic model: the Gaussian/Hartree "
+                           "closure (default, config key 'anharmonic') or the "
+                           "exact quartic residual hierarchy, which is a "
+                           "low-order reference: its basis grows x2.36 per "
+                           "moment order and cannot reach 25")
 parser.add_argument("-clear-cache", action = "store_true",
                     help = "wipe the bath-kernel cache of this config first "
                            "(default: reuse it, so a rerun costs no integrals)")
@@ -234,7 +236,7 @@ def main(source: str, method: str = METHOD, name: str = None):
     epsilon     = params["epsilon"]
     beta        = params["beta"]
     anharmonic  = (getattr(args, "anharmonic", None)
-                   or params.get("anharmonic", "residual"))
+                   or params.get("anharmonic", "hartree"))
     if anharmonic not in ("residual", "hartree"):
         raise SystemExit(f"error: unknown anharmonic model {anharmonic!r}; "
                          "expected 'residual' or 'hartree'")

@@ -386,7 +386,7 @@ distinguish the two readings; for any higher-degree $\hat A$ it does not.
 Discarding it, $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$, is therefore a
 \emph{Gaussian (Hartree) closure} of the quartic bath, not an identity.
 
-We retain the residual instead.  The bath polynomial basis is enlarged from the
+We use the residual as an exact reference.  The bath polynomial basis is enlarged from the
 linear modes of Eq.~\eqref{eq:QmPn} to one monomial per oscillator,
 \begin{equation}\label{eq:monomial}
   \hat F(\alpha,\beta;n) \equiv \sum_j c_j\omega_j^n
@@ -423,9 +423,9 @@ index carries $\sum_jc_j^3\propto\sqrt{\Delta\omega}$ against the paired
 $\sum_jc_j^2\propto J\Delta\omega$, so it vanishes in the continuum limit that
 Eq.~\eqref{eq:theta} already assumes.
 
-For comparison, and as the cheaper scheme used where the residual is known to be
-small, the closure replaces the single-mode averages by their Gaussian values,
-so that the action on the bare momentum mode reads
+The scheme used for the moments reported below is the closure: it replaces the
+single-mode averages by their Gaussian values, so that the action on the bare
+momentum mode reads
 \emph{the entire difference between the quantum and
 classical anharmonic cases then residing in the thermal variance}:
 \begin{equation}\label{eq:anharm.linearized}
@@ -436,6 +436,9 @@ classical anharmonic cases then residing in the thermal variance}:
       & = -Q_{n+1} - \frac{3a^2}\beta Q_n,
   \end{aligned}
 \end{equation}
+Its error is quantified in Sec.~\ref{sec:num} against
+Eqs.~\eqref{eq:monomial}--\eqref{eq:monomial.average}, which are exact but whose
+basis grows too fast to reach the moment order used here.
 
 From the harmonic modes of Eq.~\eqref{eq:bath_modes},
 the thermal variance entering $\hat R_m$ is $\expval*{\hat q_j^2}
@@ -1175,13 +1178,15 @@ and grows more slowly with the moment order (Appendix~\ref{app:cost}), while
 reproducing the symbolic
 evaluation of Refs.~\cite{bi2025universal,bi2026gqme}.
 The four cases share the same operator algebra and differ only in the bath
-Liouvillian and in the thermal bath average: the quartic force is retained rather
-than linearised, and one single-oscillator average in the quartic equilibrium,
-whose quantum form carries the zero-point weight $\coth(\beta\omega/2)$ and whose
-classical form does not, encodes the entire quantum-classical distinction.  The
-Gaussian closure that linearises the cubic residual remains available as the
-cheaper scheme, and its first moment reproduces the relative frequency shift
-$\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$.
+Liouvillian and in the thermal bath average: the quartic residual is linearised
+with the first moment of the bath coordinate, whose quantum zero-point weight
+$\coth(\beta\omega/2)$ and classical weight $(\beta\omega)^{-1}$ encode the
+entire quantum-classical distinction through the relative frequency shift
+$\delta(\omega_j^2)/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$.  Retaining the
+residual instead is exact, and it was used to measure that shift's error: at the
+reference parameters it is several times the anharmonic effect the closure
+reports, because the discarded residual and the Gaussian variance move the
+moments in opposite directions.
 The resulting framework supplies populations, coherences, and correlation
 functions on a common footing for the four baths, including the anharmonic
 environments of molecular settings, at a cost set by the moment order rather
