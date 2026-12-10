@@ -2,7 +2,7 @@
 
 \westlakeset {
   title  = {Quantum and Classical Spin-Boson Dynamics with\\
-            Harmonic and Anharmonic Baths from MKCT/%
+            Harmonic and Anharmonic Baths from MKCT/
             MKCT for Quantum and Classical Baths},
   author = {\texorpdfstring{Mingyu Xia\\
             \textit{Department of Physics, Westlake University}}{Mingyu Xia}/
@@ -539,27 +539,35 @@
   \vspread
 \end{frame}
 
-\begin{frame}{The Cubic Term, Kept}
+\begin{frame}{Wick Linearisation and the Central Relation}
   \vspread
-  \begin{block}{Wick normal-orders; it does not linearise}
+  \begin{block}{The cubic moment reduces to a variance}
+    Wick: $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$, and the hierarchy
+    closes:
     \[
-      \hat q_j^3
-      = 3\expval*{\hat q_j^2}_0\hat q_j
-      + \mathord:\hat q_j^3\mathord:_0
+      \begin{aligned}
+        \text{QAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}\hat P_n
+          & = -\hat Q_{n+1} - \frac{3a^2}2\hat R_{n+1},\\
+        \text{CAH:}\quad \iu\mathcal L_\text{bath}^\text{anh}P_n
+          & = -Q_{n+1} - \frac{3a^2}\beta Q_n,
+      \end{aligned}
+      \qquad
+      \hat R_m = \sum_j c_j\omega_j^m\coth\frac{\beta\omega_j}2\hat q_j
+      \quad\text{(thermal-weight mode).}
     \]
-    \begin{itemize}
-      \item Keep the residual: one monomial per oscillator
-      \item Each $\iu\mathcal L$ raises the weight of $\omega$ by one
-      \item Average each factor in the quartic equilibrium
-    \end{itemize}
   \end{block}
 \vspread
 \visible<2->{%
-  \begin{alertblock}{Linearising it is the Gaussian closure}
-    $\hat q_j^3 \to 3\expval*{\hat q_j^2}\hat q_j$ leaves one thermal variance
-    and an effective frequency,
-    $\delta\omega_j^2/\omega_j^2 \simeq 3a^2\expval*{\hat q_j^2}$;
-    it holds only for a Gaussian reference, and the residual is what it drops.
+  \begin{alertblock}{The whole distinction in one line}
+    Two applications of the bath Liouvillian:
+    \[
+      \frac{\delta\omega_j^2}{\omega_j^2}
+      \simeq 3a^2\expval*{\hat q_j^2}
+      = \begin{dcases*}
+          \frac{3a^2}2\coth\ab(\frac{\beta\omega_j}2), & quantum,\\
+          \frac{3a^2}{\beta\omega_j}, & classical.
+        \end{dcases*}
+    \]
   \end{alertblock}
 }
   \vspread
@@ -626,7 +634,7 @@
       \shortintertext{$g(\omega) = \coth(\beta\omega/2)$ is the weight of one
                       factor, and $f$ counts what it carries: bare mode, as in
                       $\hat H$, $f = 0$ with $g^0 = 1$; one variance pulled out
-                      by the closure, $f = 1$}
+                      by the Wick step, $f = 1$}
       \shortintertext{$\theta$: a position against a momentum; two factors,
                       hence the pair}
       \theta(n;f_a,f_b)

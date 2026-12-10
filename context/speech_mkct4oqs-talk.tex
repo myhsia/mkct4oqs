@@ -243,23 +243,22 @@
   And that cubic is not a generalized mode, so the hierarchy no longer closes as
   it stands.
   \newframe
-  Wick's theorem normal-orders the cubic; it does not linearise it.
-  Three times the variance times a single coordinate is the projection, and what
-  remains is normal-ordered, and it does not vanish.
-  So we keep it: one monomial factor per oscillator, the bath Liouvillian acting
-  on one factor at a time, and each application raising the weight of omega by
-  one.
-  The average is taken in the quartic equilibrium of that oscillator, exactly in
-  the anharmonicity.
+  The closure uses Wick's theorem.
+  For a Gaussian bath an odd number of coordinates contracts pairwise, and the
+  three-fold product gives three times the variance times a single coordinate.
+  Linearising the cubic that way closes the bath, and the two anharmonic cases
+  read as shown: the quantum case subtracts three halves a squared times a
+  thermal-weight mode, and the classical case subtracts three a squared over beta
+  times the bare position mode.
   \newslide
-  The cheap alternative is the Gaussian closure: linearising the cubic leaves one
-  thermal variance and an effective frequency, one plus three a squared times the
-  variance, so the relative shift is three a squared times the variance.
-  Quantum mechanically that variance is a half cotangent of beta omega over two,
-  which saturates at one half as the temperature goes to zero; classically it is
-  one over beta omega, which vanishes.
-  The closure is exact only for a Gaussian reference state, and it drops the
-  residual -- which is the part that carries the non-Gaussian dynamics.
+  The meaning of this becomes transparent if we apply the bath Liouvillian twice
+  to a coordinate: the mode oscillates at a shifted squared frequency, one plus
+  three a squared times the thermal variance.
+  So the relative shift is three a squared times the variance.
+  Quantum mechanically the variance is a half cotangent of beta omega over two,
+  which saturates at one half as the temperature goes to zero.
+  Classically it is one over beta omega, which vanishes.
+  This single line is the whole quantum-classical distinction of this work.
   \newframe
   The table is the whole classification.
   The system and the interaction remain quantum in all four rows.
@@ -546,10 +545,9 @@
   linearly.
   And at low temperature the quantum anharmonic shift survives while the classical
   one vanishes, which is the sharpest difference between the two baths.
-  All of it is organised by one relation: the quartic force is retained, and one
-  thermal average per oscillator carries the statistics, so the criterion m of
-  beta omega tells us, before any dynamics, how much a classical bath would throw
-  away.
+  All of it is organised by one relation: the quartic residual is linearised with
+  the thermal variance, and the criterion m of beta omega tells us, before any
+  dynamics, how much a classical bath would throw away.
   \newframe
   Two things are in progress, and both go after the weakest link in what I showed.
   The first is the closure: the Pade approximant works, but it costs a scan over

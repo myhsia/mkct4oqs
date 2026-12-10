@@ -220,10 +220,10 @@ jobs:
       - name: Set up the mkct environment
         uses: ./.github/actions/mkct-env
 
-      - name: Wick identity, closed Liouvillian, single-mode kernels, algebra
-        # --moments needs output/data and is therefore local only; the four
+      - name: Wick identity and the closed Liouvillian
+        # --moments needs output/data and is therefore local only; the two
         # archive-free modes are the ones a runner can prove.
         working-directory: source
         run: |
           conda activate mkct
-          python check_anharm.py --wick --lb --kernels --algebra
+          python check_anharm.py --wick --lb

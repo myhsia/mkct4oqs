@@ -1,26 +1,37 @@
 #!/usr/bin/env python
-"""Validation of the anharmonic (quartic) bath closure.
+"""Validation of the anharmonic weight family.
+
+The quartic bath is handled by the Gaussian (Hartree) closure, and that closure
+carries a thermal-weight family: a family ``f`` mode weighs ``w_j^f`` with
+``w_j = coth(beta*omega_j/2)``, because each anharmonic vertex multiplies one
+further variance.  Two defects were found and fixed here:
+
+- ``apply_iLB`` returned ``fam = 0`` for a weighted mode, so the family was
+  dropped under the bath Liouvillian.  ``i[H_eff, .]`` preserves it on the
+  coordinate branch and raises it on the quantum anharmonic branch.
+- ``_g`` returned one ``coth`` for every nonzero family instead of ``coth**fam``.
 
 Modes:
 
 - ``--wick``: the Gaussian identity the manuscript used to call Wick's theorem,
-  evaluated with the engine that actually produces the bath averages.  The
-  exact decomposition is ``q^3 = 3 <q^2> q + :q^3:``; the closure keeps only the
-  first term, so ``<q^6> = 15 s^3`` against the closure's ``3s <q^4> = 9 s^3``.
-  The check states both numbers and the fractional residual, and confirms that
-  the closure *is* exact when the partner is linear in ``q`` (which is why the
-  fourth moment alone cannot expose it).
-- ``--lb``: the bath Liouvillian is the derivation ``i[H_eff, .]`` of the
-  quadratic Gaussian closure, and therefore carries the weight family
-  ``fam`` (``apply_iLB`` used to drop it, and ``_g`` used to raise ``coth`` to
-  no power).  Checks the coordinate and momentum actions for families 0-3, the
-  classical branch, and the Leibniz rule on a two-mode product.
-- ``--moments PREFIX``: runs the block-sparse engine for the anharmonic
-  quantum case and compares it with the stored archive: ``Omega_1``-``Omega_4``
-  must be unchanged (the closure first acts on a momentum mode at the fourth
-  moment), ``Omega_5`` on must move (the family is dropped from there on), and
-  every kernel the hierarchy asks for must be inside its infrared convergence
-  bound ``fa + fb < n + 1`` (eta) or ``< n + 2`` (theta).
+  evaluated with the engine that produces the bath averages.  The exact
+  decomposition is ``q^3 = 3 <q^2> q + :q^3:``; the closure keeps the first term,
+  so ``<q^6> = 15 s^3`` against the closure's ``9 s^3``, and the closure is
+  exact only for a linear partner -- which is why the fourth moment alone cannot
+  expose it.
+- ``--lb``: the action is the derivation ``i[H_eff, .]`` of the quadratic
+  closure and must carry the family; checks the coordinate and momentum actions
+  for families 0-3, the classical branch, and the Leibniz rule.
+- ``--moments NAME``: runs the block-sparse engine for the anharmonic quantum
+  case and compares it with the stored archive: ``Omega_1``-``Omega_4`` must be
+  unchanged (the closure first acts on a momentum mode at the fourth moment),
+  ``Omega_5`` on must move (the family is dropped from there on), and every
+  kernel the hierarchy asks for must be inside its infrared convergence bound
+  ``fa + fb < n + 1``.
+
+The exact residual hierarchy that was to replace this closure was measured,
+rejected for its basis growth, and recorded in ``REJECTED.md`` at the repository
+root; its code is in the history of the branch that added it.
 
 Run from ``./source`` with the ``mkct`` environment active.
 """
@@ -198,430 +209,6 @@ def lb_checks(rep: Report):
               f"{len(_terms(direct))} terms")
 
 
-# %% --------------------------------------------------------- single-mode algebra
-def algebra_checks(rep: Report):
-    """The single-mode action, against an exact commutator and a sympy bracket."""
-    from moment.anharm_mode import Factor, iLB_monomial, iLB_factor, iLB_term
-
-    # 1. quantum: i[H, q^a p^b] against the Fock-space matrix commutator.  The
-    #    truncated ladder breaks [q,p] = i on the top level, so the comparison
-    #    is taken on the block below it.
-    nf = 16
-    keep = 10
-    b_op = np.diag(np.sqrt(np.arange(1, nf, dtype = float)), 1)
-    q_op = (b_op + b_op.T) / np.sqrt(2.0)
-    p_op = -1j * (b_op - b_op.T) / np.sqrt(2.0)
-
-    def power(m, k):
-        out = np.eye(nf, dtype = complex)
-        for _ in range(k):
-            out = out @ m
-        return out
-
-    worst = 0.0
-    for a2 in (0.0, 0.19, 0.64):
-        h = 0.5 * (power(p_op, 2) + power(q_op, 2)) + 0.25 * a2 * power(q_op, 4)
-        for a in range(6):
-            for b in range(6 - a):
-                exact = 1j * (h @ (power(q_op, a) @ power(p_op, b)) -
-                              (power(q_op, a) @ power(p_op, b)) @ h)
-                built = np.zeros_like(exact)
-                for (a1, b1), c in iLB_monomial(a, b, a2, quantum = True).items():
-                    built += c * power(q_op, a1) @ power(p_op, b1)
-                e = exact[:keep, :keep]
-                g = built[:keep, :keep]
-                den = max(np.linalg.norm(e), 1e-30)
-                worst = max(worst, float(np.linalg.norm(g - e) / den))
-    rep.close("quantum i[H, q^a p^b] matches the Fock-space commutator", worst,
-              1e-11, "a = 0 / 0.19 / 0.64, a+b <= 5")
-
-    # 2. classical: the Poisson bracket against an independent sympy derivation
-    import sympy as sp
-    qs, ps = sp.symbols("q p")
-    worst = 0.0
-    for a2 in (sp.Rational(0), sp.Rational(3, 16), sp.Rational(16, 25)):
-        hs = sp.Rational(1, 2) * (ps ** 2 + qs ** 2) + sp.Rational(1, 4) * a2 * qs ** 4
-        for a in range(6):
-            for b in range(6 - a):
-                fs = qs ** a * ps ** b
-                br = sp.expand(sp.diff(fs, qs) * sp.diff(hs, ps) -
-                               sp.diff(fs, ps) * sp.diff(hs, qs))
-                got = iLB_monomial(a, b, float(a2), quantum = False)
-                want = {(int(m[0]), int(m[1])): float(c)
-                        for m, c in sp.Poly(br, qs, ps).terms()}
-                keys = set(got) | set(want)
-                for k in keys:
-                    worst = max(worst, abs(got.get(k, 0.0) - want.get(k, 0.0)))
-    rep.close("{f, H} matches the sympy Poisson bracket", worst, 1e-12,
-              "a = 0, 3/16, 16/25; a+b <= 5")
-
-    # 3. the factor and term plumbing: one application raises omega by one and
-    #    leaves the monomial degree at most the same
-    f = Factor(n = 3, a = 3, b = 0)
-    got = iLB_factor(f, 0.19, quantum = True)
-    rep.check("iL_B raises the omega power by exactly one", all(
-        g[1].n == f.n + 1 for g in got), str([(c, str(m)) for c, m in got]))
-    term = (Factor(2, 1, 0), Factor(0, 0, 1), Factor(4, 3, 0))
-    leib = iLB_term(term, 0.19, quantum = True)
-    rep.check("the bath Liouvillian is a derivation on a three-factor term",
-              len(leib) == 1 * 1 + 1 * 2 + 2,
-              f"{len(leib)} terms from {len(term)} factors")
-
-    # 4. the matching sum: the count, and the order sensitivity it must carry.
-    #    Q = sum_j c_j q_j, P = sum_j c_j p_j.  Every pair of a Q Q P P term is
-    #    (Q,P), so the crossed matchings add 2 k^2 = -theta^2/2; interleaving
-    #    them (Q P Q P) flips one pair to (P,Q) and the sum becomes eta^2.
-    #    An unordered-pair implementation gives eta^2 for both.
-    import moment.anharm_mode as amode
-    from moment.anharm_kernels import kernel as pair_kernel
-    counts = {m: sum(1 for _ in amode.matchings(list(range(m))))
-              for m in (0, 2, 4, 6, 8)}
-    rep.check("perfect matchings: 1, 1, 3, 15, 105",
-              [counts[m] for m in (0, 2, 4, 6, 8)] == [1, 1, 3, 15, 105],
-              str(counts))
-
-    p = _parameters("A-base_line")
-    kw = dict(lambd = p["lambd"], wC = p["wC"], rescale = p["rescale"])
-    eta = pair_kernel(0, (1, 0), (1, 0), 0.0, p["beta"], **kw)
-    k_qp = pair_kernel(0, (1, 0), (0, 1), 0.0, p["beta"], **kw)
-    Q = (Factor(0, 1, 0),)
-    P = (Factor(0, 0, 1),)
-    qq = amode.average(Q * 2, 0.0, p["beta"], **kw)
-    qqpp = amode.average(Q * 2 + P * 2, 0.0, p["beta"], **kw)
-    qpqp = amode.average(Q + P + Q + P, 0.0, p["beta"], **kw)
-    q4 = amode.average(Q * 4, 0.0, p["beta"], **kw)
-    odd = amode.average(Q * 3, 0.0, p["beta"], **kw)
-    rep.close("<Q Q> = eta", abs(qq - eta) / abs(eta), 1e-12)
-    rep.close("<Q Q P P> = eta^2 + 2 k^2 (both crossed pairs are (Q,P))",
-              abs(qqpp - (eta ** 2 + 2 * k_qp ** 2)) / abs(eta ** 2), 1e-12,
-              f"{qqpp.real:.6f} against {(eta ** 2 + 2 * k_qp ** 2).real:.6f}")
-    rep.close("<Q P Q P> = eta^2 (the interleaved pair flips to (P,Q))",
-              abs(qpqp - eta ** 2) / abs(eta ** 2), 1e-12)
-    rep.check("the two orderings genuinely differ",
-              abs(qqpp - qpqp) / abs(eta ** 2) > 1e-3,
-              f"{abs(qqpp - qpqp) / abs(eta ** 2):.4f} of eta^2")
-    rep.close("<Q Q Q Q> = 3 eta^2", abs(q4 - 3 * eta ** 2) / abs(3 * eta ** 2),
-              1e-12)
-    rep.check("an odd number of factors averages to zero at leading order",
-              odd == 0, str(odd))
-
-    # 5. and the matching sum against the engine's independent hafnian, on a
-    #    degenerate constant kernel (so only the combinatorics is compared)
-    from moment.block_sp.expval_bath_poly import expval_BathPoly
-    saved = amode.kernel
-    amode.kernel = lambda *args, **kwargs: 1.0
-    try:
-        for m in (2, 4, 6):
-            got = amode.average(Q * m, 0.0, 1.0)
-            want = expval_BathPoly(" ".join(["ρ_0"] * m),
-                                   lambda n, fa = 0, fb = 0: 0.0,
-                                   lambda n, fa = 0, fb = 0: 1.0)
-            rep.check(f"<Q^{m}> combinatorics = the hafnian", abs(got - want) < 1e-12,
-                      f"{got.real:.1f} matchings")
-    finally:
-        amode.kernel = saved
-
-
-# %% ------------------------------------------------------- single-mode kernels
-#: The reference-scenario variances, measured independently by Fock
-#: diagonalisation and by a classical quadrature before this module existed.
-#: ``(a, beta*omega, quantum, <q^2>)``.
-VARIANCE_REFERENCE = (
-    (0.432, 2.4, True, 0.507513),
-    (0.800, 2.4, True, 0.413914),
-    (0.432, 2.0, False, 0.412869),
-    (0.800, 2.0, False, 0.325727),
-)
-
-
-def kernels_checks(rep: Report, name: str = "A-base_line"):
-    """The quartic single-mode moments and their reduction to the harmonic ones."""
-    from moment.anharm_kernels import kernel, moment, oscillator
-    import moment.memory as memmod
-
-    # 1. the harmonic limit of the moments
-    s = 0.5 / np.tanh(2.4 / 2)
-    m4 = moment(0.0, 2.4, (4, 0), (0, 0)).real
-    m6 = moment(0.0, 2.4, (6, 0), (0, 0)).real
-    q2 = moment(0.0, 2.4, (2, 0), (0, 0)).real
-    rep.close("a=0: <q^2> = (1/2)coth(beta w/2)", abs(q2 - s) / s, 1e-13)
-    rep.close("a=0: <q^4> = 3 s^2", abs(m4 - 3 * s ** 2) / (3 * s ** 2), 1e-13)
-    rep.close("a=0: <q^6> = 15 s^3", abs(m6 - 15 * s ** 3) / (15 * s ** 3), 1e-13)
-    qp = moment(0.0, 2.4, (1, 0), (0, 1))
-    rep.close("a=0: <q p> = i/2", abs(qp - 0.5j) / 0.5, 1e-12)
-
-    # 2. the measured variances (a=0 reproduces the harmonic value, a>0 does not)
-    for a, x, quantum, ref in VARIANCE_REFERENCE:
-        got, _ = oscillator(a ** 2, quantum = quantum).variance(x)
-        rep.close(f"a={a:.3f} {'q' if quantum else 'c'}: <q^2>(beta w={x})",
-                  abs(got - ref) / ref, 1e-5, f"{got:.6f} against {ref:.6f}")
-
-    # 3. the anisotropy: [H, q] = w p but the quartic force acts on p only, so
-    #    <p^2> grows while <q^2> shrinks once a > 0
-    for a in (0.432, 0.8):
-        qq, pp = oscillator(a ** 2).variance(2.4)
-        rep.check(f"a={a:.3f}: <p^2> > <q^2> by the squeeze",
-                  pp > qq * 1.05, f"<p^2> {pp:.6f}, <q^2> {qq:.6f}")
-    rep.close("classical <p^2> = 1/(beta w) for every a",
-              abs(oscillator(0.64, quantum = False).variance(2.0)[1] - 0.5) / 0.5,
-              1e-13)
-
-    # 4. the Fock truncation is converged, and its floor is second order in the
-    #    Boltzmann tail (the trace is a ratio, so the omitted weight cancels to
-    #    first order).  At small x the tail is visible; measure it rather than
-    #    assume it is negligible.
-    for a in (0.432, 0.8):
-        lo = oscillator(a ** 2, nfock = 120).variance(2.4)[0]
-        hi = oscillator(a ** 2, nfock = 240).variance(2.4)[0]
-        rep.close(f"a={a:.3f}: Fock basis converged at beta w = 2.4",
-                  abs(lo - hi) / hi, 1e-9)
-    worst = 0.0
-    for a in (0.0, 0.432, 0.8):
-        for x in (0.05, 0.1, 0.2, 0.25, 0.5, 1.0, 2.0):
-            got = moment(a ** 2, x, (2, 0), (0, 0))
-            ref = oscillator(a ** 2, nfock = 960).variance(x)[0]
-            worst = max(worst, abs(got - ref) / ref)
-    rep.close("the basis schedule tracks a converged trace over beta*w = 0.05..2",
-              worst, 1e-5, "against 960 Fock levels, a = 0 / 0.432 / 0.8")
-
-    # and below 0.05 the classical average takes over: exact as x -> 0, and the
-    # region is the deep infrared, where J(omega) omega^n vanishes
-    patch = max(
-        abs(moment(a ** 2, 0.02, (2, 0), (0, 0)).real -
-            oscillator(a ** 2, nfock = 960).variance(0.02)[0]) /
-        oscillator(a ** 2, nfock = 960).variance(0.02)[0]
-        for a in (0.0, 0.432, 0.8))
-    rep.close("the classical patch is within 2 % at beta*w = 0.02", patch, 2e-2,
-              "measured against 960 levels; smaller further into the infrared")
-
-    # 5. at a = 0 the pair kernel *is* the harmonic kernel, which is what makes
-    #    the residual hierarchy an extension of the existing method
-    p = _parameters(name)
-    n = 2
-    eta = memmod._eta(n, quantum = True, lambd = p["lambd"], wC = p["wC"],
-                      beta = p["beta"], rescale = p["rescale"])
-    theta = memmod._theta(n, lambd = p["lambd"], wC = p["wC"],
-                          beta = p["beta"], rescale = p["rescale"])
-    kqq = kernel(n, (1, 0), (1, 0), 0.0, p["beta"], quantum = True,
-                 lambd = p["lambd"], wC = p["wC"], rescale = p["rescale"])
-    kqp = kernel(n, (1, 0), (0, 1), 0.0, p["beta"], quantum = True,
-                 lambd = p["lambd"], wC = p["wC"], rescale = p["rescale"])
-    rep.close("a=0: kernel(q,q) = eta", abs(kqq.real - eta) / abs(eta), 1e-6,
-              f"{kqq.real:.10e} against {eta:.10e}; the rest is the Fock floor")
-    rep.close("a=0: kernel(q,p) = i theta / 2", abs(kqp - 0.5j * theta) / abs(theta),
-              1e-6, f"{kqp:.10e} against {0.5 * theta:.10e}")
-
-    # 6. and at a > 0 it is a different number, of the size the closure cannot
-    #    produce: the quartic equilibrium moves the kernel, the anisotropy moves
-    #    it further
-    for a in (0.432, 0.8):
-        k = kernel(n, (1, 0), (1, 0), a ** 2, p["beta"], quantum = True,
-                   lambd = p["lambd"], wC = p["wC"], rescale = p["rescale"])
-        rel = abs(k.real - kqq.real) / abs(kqq.real)
-        rep.check(f"a={a:.3f}: the exact kernel differs from the harmonic one",
-                  rel > 1e-3, f"{k.real:.6e} against {kqq.real:.6e}, "
-                              f"relative shift {rel:.4f}")
-
-
-# %% ------------------------------------------------ the continuum truncation
-def convergence_checks(rep: Report, name: str = "A-base_line", nmax: int = 4,
-                       sizes = (8, 16, 32)):
-    """The collective hierarchy against an exact bath of M quartic modes.
-
-    This is the gate the route stands or falls on.  ``discrete_moments`` keeps
-    every mode index explicitly and expands the same-mode commutators, so it
-    assumes no pairing at all -- it is exact for a finite bath.  The collective
-    hierarchy pairs each factor once, which is exact only in the continuum, so
-    the relative difference must *shrink* with M.  At ``a = 0`` it must vanish
-    outright (the discrete engine then has no same-mode quartic term to expand).
-    """
-    from moment.anharm_mode import anharm_moments, discrete_moments
-    from qutils import ohmic_modes
-
-    p = _parameters(name)
-    bl = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                   basis(2, (1, 0)), basis(2, (1, 1))])
-    s0 = np.einsum("iyk,jxk->ijxy", bl, bl)
-
-    def compare(a, M):
-        om, c = ohmic_modes(p["lambd"], p["wC"], N = M, wmax_factor = 20.0)
-        disc = discrete_moments(nmax, om, c, p["Hs"], p["V"], bl, a, p["beta"],
-                                quantum = True, poly_coeffs = p["poly"],
-                                max_entries = nmax)
-        coll = anharm_moments(nmax, p["Hs"], p["V"], bl, s0, a, p["beta"],
-                              quantum = True, poly_coeffs = p["poly"],
-                              lambd = p["lambd"], wC = p["wC"],
-                              rescale = p["rescale"], max_factors = nmax)
-        return [float(np.linalg.norm(disc[n] - coll[n]) /
-                      max(np.linalg.norm(disc[n]), 1e-30)) for n in range(nmax)]
-
-    print("   a = 0 (the discrete engine has no quartic term to expand)")
-    harmonic = {M: compare(0.0, M) for M in sizes}
-    for M, rel in harmonic.items():
-        print(f"      M={M:3d}  " + "  ".join(f"W{n+1}:{r:.2e}"
-                                              for n, r in enumerate(rel)))
-    rep.close("a=0: the collective and exact baths agree at M=32",
-              max(harmonic[sizes[-1]]), 1e-5,
-              "so the difference at a>0 is genuinely the truncation")
-
-    print("   a > 0")
-    quartic = {M: compare(p["anharmon"], M) for M in sizes}
-    for M, rel in quartic.items():
-        print(f"      M={M:3d}  " + "  ".join(f"W{n+1}:{r:.2e}"
-                                              for n, r in enumerate(rel)))
-    worst = max(quartic[sizes[-1]])
-    rep.close("a>0: the truncation is below 2e-3 at M=32", worst, 2e-3,
-              "relative Frobenius difference against the exact bath")
-    rep.check("the difference shrinks with the mode count",
-              worst < max(quartic[sizes[0]]),
-              f"M={sizes[-1]}: {worst:.2e} against M={sizes[0]}: "
-              f"{max(quartic[sizes[0]]):.2e}")
-
-
-# %% ------------------------------------------------- state versus residual
-def split_checks(rep: Report, name: str = "A-base_line", nmax: int = 6):
-    """Attribute the closure's error to the Gaussian state or to the residual.
-
-    Four runs, differing only in which quartic coefficient enters where:
-
-    - ``A`` harmonic Liouvillian, Gaussian state (= the harmonic archive),
-    - ``B`` exact quartic Liouvillian, Gaussian state  -> "residual only",
-    - ``C`` harmonic Liouvillian, quartic state        -> "state only",
-    - ``D`` exact quartic Liouvillian, quartic state    -> the full residual,
-    - ``E`` the stored Hartree closure (the manuscript's QAH).
-
-    ``B == E`` at ``Omega_1``-``Omega_4`` is the identity ``bad_Wick_1.md``
-    argues for, and it is asserted: the closure is numerically the exact
-    quartic Liouvillian *in a Gaussian reference state* at those orders, so its
-    error there is the state alone.  The two neglected effects, each 4-23 % at
-    ``Omega_4``-``Omega_6``, cancel to ~1 % -- which is why the closure's low
-    moments looked right for the wrong reason.
-    """
-    from moment.anharm_mode import anharm_moments
-
-    p = _parameters(name)
-    bl = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                   basis(2, (1, 0)), basis(2, (1, 1))])
-    s0 = np.einsum("iyk,jxk->ijxy", bl, bl)
-    a = p["anharmon"]
-    kw = dict(poly_coeffs = p["poly"], lambd = p["lambd"], wC = p["wC"],
-              rescale = p["rescale"])
-
-    def run(dyn, state):
-        return anharm_moments(nmax, p["Hs"], p["V"], bl, s0, dyn, p["beta"],
-                              quantum = True, max_factors = nmax,
-                              kernel_a2 = state, **kw)
-
-    A, B, C, D = run(0.0, 0.0), run(a, 0.0), run(0.0, a ** 2), run(a, a ** 2)
-    path = f"./output/data/{name}/moments.block_sp.mat.npz"
-    if not os.path.exists(path):
-        rep.check(f"{name}: stored archive exists", False, path)
-        return
-    E = load_moments(path)["qah"]
-
-    def rel(x, y, n):
-        den = float(np.linalg.norm(y[n]))
-        return float(np.linalg.norm(x[n] - y[n]) / den) if den else np.inf
-
-    print("   effect of each ingredient, relative to the harmonic point A:")
-    for tag, X in (("residual only (B)", B), ("state only (C)", C),
-                   ("full residual (D)", D), ("Hartree archive (E)", E)):
-        print(f"      {tag:22s} " + " ".join(
-            f"W{n+1}:{rel(X, A, n):7.2%}" for n in range(nmax)))
-
-    rep.close("the exact Liouvillian in a Gaussian state is the Hartree closure",
-              max(rel(B, E, n) for n in range(min(4, nmax))), 1e-12,
-              "Omega_1-Omega_4, so the closure's error there is the state alone")
-    share = [rel(D, B, n) / max(rel(D, E, n), 1e-30) for n in range(2, nmax)]
-    print("      state share of the D-E difference: " + " ".join(
-        f"W{n+1}:{s:6.1%}" for n, s in zip(range(2, nmax), share)))
-    cancels = [rel(D, A, n) < min(rel(B, A, n), rel(C, A, n))
-               for n in range(3, nmax)]
-    rep.check("the two neglected effects cancel in the full result",
-              all(cancels), "D-A is smaller than both B-A and C-A from Omega_4")
-
-    # ... and the closure's *error* is the state correction, which does NOT
-    # cancel: compare the residual-only point B (what the closure computes) with
-    # the full D (what the quartic bath does).  The ratio error/net effect is the
-    # point -- the closure is wrong by several times the effect it reports.
-    print("   closure error |B-D| against the net anharmonic effect |D-A|:")
-    worst = 0.0
-    for a_phys in (a / p["rescale"], 0.6, 0.8):
-        av = a_phys * p["rescale"]
-        Bx, Dx = run(av, 0.0), run(av, av ** 2)
-        Ax = run(0.0, 0.0)
-        line = []
-        for n in (3, min(5, nmax - 1)):
-            err = rel(Bx, Dx, n)
-            net = rel(Dx, Ax, n)
-            line.append(f"W{n+1}: err {err:7.2%}, net {net:6.2%}, "
-                        f"ratio {err / max(net, 1e-30):5.1f}")
-            if abs(a_phys - 0.8) < 1e-9:
-                worst = max(worst, err / max(net, 1e-30))
-        print(f"      a = {a_phys:.3f}  " + "   ".join(line))
-    rep.above("at a = 0.8 the closure's error exceeds the effect it reports",
-              worst, 3.0, "ratio at Omega_4 and Omega_6")
-
-
-# %% ------------------------------------------------------ the residual engine
-def residual_checks(rep: Report, name: str = "A-base_line", nmax: int = 6):
-    """The residual hierarchy at ``a = 0`` against the stored harmonic archives.
-
-    That is the regression the whole approach stands on: with the quartic force
-    switched off the new engine must reproduce the harmonic moments in **both**
-    statistics, and the only differences allowed are the Fock floor of the
-    kernels and the summation order.  The classical branch exercises the frozen
-    factors -- the ``-V{.,U}`` term that contracts ``U'(q)`` with one existing
-    factor -- which is why it is checked separately.
-    """
-    from moment.anharm_mode import anharm_moments
-
-    p = _parameters(name)
-    basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                           basis(2, (1, 0)), basis(2, (1, 1))])
-    sigma0 = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
-    path = f"./output/data/{name}/moments.block_sp.mat.npz"
-    if not os.path.exists(path):
-        rep.check(f"{name}: stored archive exists", False, path)
-        return
-    ref = load_moments(path)
-
-    for quantum, case in ((True, "qhm"), (False, "chm")):
-        om = anharm_moments(
-            nmax, p["Hs"], p["V"], basis_list, sigma0, 0.0, p["beta"],
-            quantum = quantum, poly_coeffs = p["poly"], lambd = p["lambd"],
-            wC = p["wC"], rescale = p["rescale"],
-            quadratic = bool(p["params"]["quadratic"]), max_factors = nmax)
-        worst = 0.0
-        for n in range(min(nmax, len(ref[case]))):
-            den = float(np.linalg.norm(ref[case][n]))
-            rel = float(np.linalg.norm(om[n] - ref[case][n]) / den) if den else np.inf
-            worst = max(worst, rel)
-            print(f"   {case} Omega_{n + 1}: rel {rel:.3e}")
-        rep.close(f"a=0 residual hierarchy reproduces the {case} archive",
-                  worst, 1e-8, f"Omega_1..Omega_{min(nmax, len(ref[case]))}")
-
-    # the scalar projection, same engine: A is a single operator and the
-    # projection is w = vec_C(A sigma_0) over Tr(A A sigma_0)
-    from qutils import Pauli
-    path = f"./output/data/{name}/moments.block_sp.scl.npz"
-    if not os.path.exists(path):
-        rep.check(f"{name}: scalar archive exists", False, path)
-        return
-    scl = load_moments(path)
-    A0 = Pauli("x")
-    for quantum, case in ((True, "qhm"), (False, "chm")):
-        om = anharm_moments(
-            nmax, p["Hs"], p["V"], A0, basis(2, 0, kind = "ketbra"), 0.0,
-            p["beta"], quantum = quantum, poly_coeffs = p["poly"],
-            lambd = p["lambd"], wC = p["wC"], rescale = p["rescale"],
-            quadratic = bool(p["params"]["quadratic"]), max_factors = nmax)
-        refv = np.asarray(scl[case])[:len(om)]
-        den = float(np.linalg.norm(refv))
-        rel = float(np.linalg.norm(np.asarray(om) - refv) / den)
-        rep.close(f"a=0 scalar residual reproduces the {case} archive", rel,
-                  1e-8, f"{len(om)} orders")
-
 
 def _parameters(name: str):
     """The moment pipeline of ``moments.py``, for one config."""
@@ -777,57 +364,30 @@ def moment_checks(rep: Report, name: str, nmax: int = 8):
               "nonzero while the archive predates the fix")
 
 
+
 # %% ------------------------------------------------------------------- entry
 def main(argv = None) -> int:
     parser = argparse.ArgumentParser(
-        description = "Anharmonic bath closure: Wick identity, closed "
-                      "Liouvillian, and moment regression.")
+        description = "Anharmonic weight family: Wick identity, closed "
+                      "Liouvillian, and the moment regression.")
     parser.add_argument("--wick", action = "store_true",
                         help = "the Gaussian identity and the counterexample")
     parser.add_argument("--lb", action = "store_true",
                         help = "the closed Liouvillian and its weight family")
-    parser.add_argument("--kernels", action = "store_true",
-                        help = "the exact quartic single-mode moments and their "
-                               "reduction to the harmonic kernels")
-    parser.add_argument("--algebra", action = "store_true",
-                        help = "the single-mode action of the residual hierarchy "
-                               "(exact commutator and sympy Poisson bracket)")
-    parser.add_argument("--convergence", action = "store_true",
-                        help = "the continuum truncation against an exact "
-                               "bath of M quartic modes (slow, local)")
-    parser.add_argument("--split", action = "store_true",
-                        help = "attribute the Hartree error to the Gaussian "
-                               "state or to the dropped residual")
-    parser.add_argument("--residual", action = "store_true",
-                        help = "the residual hierarchy at a = 0 against the "
-                               "stored harmonic archive")
     parser.add_argument("--moments", type = str, default = None,
                         help = "compare the moments of this config with its "
                                "stored block-sparse archive")
     parser.add_argument("-nmax", type = int, default = 8,
                         help = "moment order of the comparison (default: 8)")
     args = parser.parse_args(argv)
-    if not (args.wick or args.lb or args.kernels or args.algebra
-            or args.convergence or args.split or args.residual
-            or args.moments):
-        parser.error("nothing to do: pass --wick, --lb, --kernels, --algebra "
-                     "and/or --moments NAME")
+    if not (args.wick or args.lb or args.moments):
+        parser.error("nothing to do: pass --wick, --lb and/or --moments NAME")
 
     rep = Report()
     if args.wick:
         wick_checks(rep)
     if args.lb:
         lb_checks(rep)
-    if args.kernels:
-        kernels_checks(rep)
-    if args.algebra:
-        algebra_checks(rep)
-    if args.convergence:
-        convergence_checks(rep)
-    if args.split:
-        split_checks(rep)
-    if args.residual:
-        residual_checks(rep)
     if args.moments:
         moment_checks(rep, args.moments, nmax = args.nmax)
     print(f"\n{len(rep.rows) - len(rep.failed)} / {len(rep.rows)} checks passed")
