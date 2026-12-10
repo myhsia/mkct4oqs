@@ -799,3 +799,55 @@ mistake it for a way through.
 **How to regenerate.** `shift_info.py` (scalar, from the saved `L_scalar.npz` + `func.npz`)
 and `shift_matrix.py` (the 4x4 functional, rebuilt from the block-sparse Liouvillian); both
 iterate `(L - a)` directly, so no binomial transform is involved.
+
+## 21. The exact quartic residual hierarchy: correct, and x2.36 too wide per order
+
+**What was tried.** Replacing the Gaussian (Hartree) closure of the quartic bath by an *exact*
+hierarchy that keeps the cubic residual. A bath factor becomes one normally ordered monomial per
+oscillator, `F = sum_j c_j w_j^n q_j^a p_j^b`; a term is an ordered product of such factors; the bath
+Liouvillian is the Leibniz sum over them and raises the spectral weight by exactly one, because every
+term of `H_j` is proportional to `w_j`; and the thermal average is the single-oscillator average in
+the quartic equilibrium, exact in `a`, matched factor-to-factor in the continuum (`c^2` survives,
+`c^3` vanishes as the bath densifies). Quantum (commutator) and classical (Poisson bracket with a
+frozen factor for the `-V{.,U}` contraction). The code was `library/moment/anharm_kernels.py` and
+`library/moment/anharm_mode.py`, with `check_anharm.py --kernels/--algebra/--residual/
+--convergence/--split` as its harness; it is in the history of the branch that added it, commits
+`9d53649`…`92e1531`.
+
+**The measurements it produced, which are worth keeping.** It is *correct*: at `a = 0` it reproduces
+the stored `qhm`/`chm` archives to `1.4e-15` / `1.9e-16` in both projections; against an exact bath
+of 32 quartic modes the continuum truncation is `3.5e-4 / 5.8e-4 / 3.9e-4` at `Omega_2/3/4` and
+shrinks with the mode count; the single-mode action matches an exact Fock commutator to `6.9e-15` and
+a sympy Poisson bracket exactly. It also *quantified the closure*: the exact quartic Liouvillian in a
+Gaussian reference state reproduces the Hartree archive to `2.2e-16` over `Omega_1`-`Omega_4`, so the
+closure is the right dynamics in the wrong state; that state error is `5.0 %` at `Omega_4` and
+`21.3 %` at `Omega_6` for the reference `a`, and `15.7 %` / `77.3 %` at `a = 0.8` — **4.5x to 15.6x
+the anharmonic effect the closure reports**, because the discarded residual and the Gaussian variance
+move the moments in opposite directions.
+
+**Why it was rejected: the basis, not the engine.** A term is an *ordered* product of factors, so
+each application multiplies the monomial variants and the left/right insertion orders. Measured key
+counts (`A-base_line`, qah): **655 at N = 8, 20 211 at N = 12, 623 489 at N = 16** — a factor **2.36
+per moment order**, against the harmonic block engine's 1.21 (9 296 keys at N = 25). N = 25 is
+~`3e9` keys, which no node holds; two 12 h cluster jobs (4 cores, 200 GB) produced no archive, the
+first killed by a 10 GB default memory request that read as an algorithmic ceiling, the second by its
+own 12 h wall at 14.7 GB.
+
+**The escapes, all measured and all rejected.** A per-factor degree cap is worth **1.2x** (511 096
+keys at N = 16 with `a+b <= 3` against 623 489 uncapped) — the quartic interaction does not push
+degrees high, so the cap is not where the multiplicity lives. Canonicalising the factor order buys
+**43x** (14 342 keys at N = 16, growth 1.58 per order, i.e. ~9e5 keys at N = 25) and is **wrong**:
+it shifts the moments by `1.2, 1.1, 4.2, 2.0, 26, 8.8` (relative, from `Omega_3` on), because the
+order inside a pair is the same-index commutator, `<q p> = i/2` against `<p q> = -i/2`. The
+hypothesis that a signed canonical form could stand in fails: at N = 10, the 3 639 ordered keys
+collapse to 614 multisets, but only **339 of 614** appear with their full set of `m!` orderings, so
+the reachable set is not symmetric under permutation and the antisymmetric parts do not cancel in a
+sum over orderings. Assembling the transitions once into a CSR matrix (`anharm_moments_sparse`,
+reusing `BathStringBasis` and `BlockLiouvillian` unchanged, both projections agreeing with the dict
+reference to `1e-16`) is only **1.4x serial, 2x on eight cores**: it was never the loop.
+
+**How to regenerate.** Restore the two modules and the harness from the branch history and run
+`python check_anharm.py --residual --split --convergence` from `./source`; the key-count table comes
+from `BathStringBasis(N, N, apply_fn=...)` with the residual `apply_L`. At **N <= 8 the whole harness
+runs in about two seconds**, so a low-order validation tool is cheap — the rejected thing is its use
+as a 25-moment regenerator, not its correctness.

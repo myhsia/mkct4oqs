@@ -94,16 +94,7 @@ parser.add_argument("-nmax", type = int, default = None,
 parser.add_argument("-prewarm", action = "store_true",
                     help = "fill the bath-kernel cache for this config and exit "
                            "(call it before a wide job: every worker would "
-                           "otherwise recompute the same integral); it warms the "
-                           "leading weight families fa+fb <= 2, higher ones are "
-                           "computed on demand")
-parser.add_argument("-anharmonic", type = str, default = None,
-                    choices = ("residual", "hartree"),
-                    help = "anharmonic model: the Gaussian/Hartree "
-                           "closure (default, config key 'anharmonic') or the "
-                           "exact quartic residual hierarchy, which is a "
-                           "low-order reference: its basis grows x2.36 per "
-                           "moment order and cannot reach 25")
+                           "otherwise recompute the same integral)")
 parser.add_argument("-clear-cache", action = "store_true",
                     help = "wipe the bath-kernel cache of this config first "
                            "(default: reuse it, so a rerun costs no integrals)")
@@ -179,21 +170,6 @@ def _run_case(case):
     eta     = _JOB["eta"]
     wrapper = _JOB["expval"]
     timing  = []
-    if _JOB["anharmonic"] == "residual" and _anharmon != 0.0:
-        # the exact quartic residual hierarchy: no closure, both projections.
-        # The sparse assembly builds the basis once and iterates a CSR matrix;
-        # the plain dict engine reapplies every transition every order and is
-        # what made a 25-moment run unable to finish.
-        from moment.anharm_mode import anharm_moments_sparse
-        result = anharm_moments_sparse(
-            _JOB["settings"][0], _JOB["Hs"], _JOB["V"], _A, _sigma_0,
-            _anharmon, _JOB["beta"], quantum = _quantum,
-            poly_coeffs = _JOB["poly_coeffs"], lambd = _JOB["r_lambd"],
-            wC = _JOB["r_wC"], rescale = _JOB["r_rescale"],
-            quadratic = _JOB["r_quadratic"], max_factors = _JOB["settings"][0],
-            timing = timing, njobs = _JOB["settings"][2],
-            innermax = _JOB["settings"][3])
-        return result, timing, None
     result  = _JOB["solve"](
         *_JOB["settings"],
         _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
@@ -235,14 +211,6 @@ def main(source: str, method: str = METHOD, name: str = None):
     Delta       = params["Delta"]
     epsilon     = params["epsilon"]
     beta        = params["beta"]
-    anharmonic  = (getattr(args, "anharmonic", None)
-                   or params.get("anharmonic", "hartree"))
-    if anharmonic not in ("residual", "hartree"):
-        raise SystemExit(f"error: unknown anharmonic model {anharmonic!r}; "
-                         "expected 'residual' or 'hartree'")
-    if anharmonic == "residual" and method == "symbolic":
-        raise SystemExit("error: the residual hierarchy has no symbolic "
-                         "engine; use -method block_sp")
     anharmon    = float(params["anharmon"] * mp.sqrt(7/6))
     ## 4.2 Rescale the parameters to avoid numerical issues
     beta /= rescale
@@ -278,19 +246,17 @@ def main(source: str, method: str = METHOD, name: str = None):
 
 
     if args.prewarm:
-        # one serial pass over the leading kernels the run can ask for: theta
-        # and eta for orders up to 2*Nmax and the weight families reachable at
-        # low order (fam is now the number of anharmonic vertices, so the
-        # highest orders ask for families up to about n/2; those are left to be
-        # computed on demand rather than flooding the cache with O(N^2) files)
+        # one serial pass over every kernel the run can ask for: theta and eta
+        # for orders up to 2*Nmax and the four family/parity combinations that
+        # the anharmonic and classical branches use
         for _n in range(2 * Nmax_Omega + 3):
-            for _fa in range(3):
-                for _fb in range(3 - _fa):
+            for _fa in (0, 1):
+                for _fb in (0, 1):
                     theta(_n, _fa, _fb)
                     for _q in (True, False):
                         eta(_n, quantum = _q, fa = _fa, fb = _fb)
-        print("prewarm done: %d orders, families fa+fb <= 2, cache in "
-              "./output/cache/%s" % (Nmax_Omega, name))
+        print("prewarm done: %d orders, cache in ./output/cache/%s"
+              % (Nmax_Omega, name))
         return
 
     # 5. Calculation Cases
@@ -318,9 +284,6 @@ def main(source: str, method: str = METHOD, name: str = None):
             parser.error("unknown -case value(s): " + ", ".join(sorted(unknown)))
         # a tag names both of its projections: the scalar and the tensorial run
         cases = [c for c in cases if _case_tag(c[0], c[1]) in wanted]
-    _JOB.update(anharmonic = anharmonic, r_lambd = lambd, r_wC = wC,
-                r_rescale = rescale,
-                r_quadratic = bool(params["quadratic"]))
     _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
                 theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
                 beta = beta)
