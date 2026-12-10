@@ -107,6 +107,17 @@ scripts in `./source`:
   the guarded Hankel, `beta > 0`, and the synthetic three-atom Gauss rule) and `--bary-prefix NAME`
   (the written `corrmat_bary.npz`: existence, `C(0) = I`, both HEOM errors; local, since it needs
   `output/data`).
+- `check_anharm.py` — the anharmonic weight family's regressions: `--wick` (the Gaussian identity the
+  manuscript used to call Wick's theorem, evaluated with the engine that produces the averages: the
+  exact decomposition is `q^3 = 3<q^2>q + :q^3:`, the closure keeps `9s^3` of `<q^6> = 15s^3`, and
+  it is exact only for a linear partner — which is why the fourth moment alone cannot expose it),
+  `--lb` (the action is the derivation `i[H_eff,.]` of the quadratic closure and must carry the
+  weight family: the coordinate branch preserves it, the quantum anharmonic branch raises it, the
+  classical branch keeps it, and the Leibniz rule holds on a two-mode product) and `--moments NAME`
+  (replays the pre-2026-12-08 action in memory and asserts `Omega_1`-`Omega_4` are untouched while
+  `Omega_5` on move, that the classical case is untouched at every order, that every kernel the
+  hierarchy asks for is inside its infrared bound `fa+fb < n+1`, and that `Omega_1`-`Omega_4` still
+  match the stored archive).
 - `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
   `library/corrmat_page.py`, shared with `FIG6`): reads
   `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
@@ -913,7 +924,14 @@ Library in `./source/library`:
 - The **quantum anharmonic** (`QAH`) bath uses a weight-family extension so that the quartic residual is
   linearised with the quantum thermal variance: `P_n -> -Q_{n+1} - (3a^2/2) R_{n+1}` with
   `R_{n+1} = sum_j c_j w_j^{n+1} coth(beta w_j/2) q_j`; the classical (`CAH`) branch keeps `-(3a^2/beta) Q_n`
-  (i.e. `1/(beta*w)` variance).
+  (i.e. `1/(beta*w)` variance).  **The family is the number of anharmonic vertices and must be carried
+  through the Liouvillian**: a family `f` mode weighs `w_j^f`, `i[H_eff, .]` preserves it on the
+  coordinate branch and raises it on the quantum anharmonic branch, and `_g` raises `coth` to that
+  power.  Dropping it (before 2026-12-08) moved the matrix moments from `Omega_5` on by
+  `6.5e-4`-`7.7e-4` and the scalar ones by up to `1.2e-2`; `check_anharm.py` gates it.  **The reported
+  `qah` arrays predate that fix**, so they are stale from `Omega_5` on until the config is re-run —
+  minutes of the closure engine, no cluster.  The exact residual hierarchy that would have replaced
+  the closure was measured and rejected for its basis growth: `REJECTED.md` section 21.
 - Set `sys.pycache_prefix = os.path.abspath("./output/pycache")` **after** third-party imports and **before**
   the first project import in every run script.
 
@@ -1262,6 +1280,7 @@ The in-repository regressions, run from `./source`:
 ```bash
 python FIG5@stability.py                         # block_sp vs symbolic, drawn per order
 python check_bary.py --bary --jfraction            # the surviving method and the correction
+python check_anharm.py --wick --lb --moments A-base_line   # the anharmonic weight family
 python check_bary.py --bary-prefix A-base_line    # archive integrity: C(0) = I, HEOM error
 python reference.py -prefix G-linear_quad        # extended DEOM, quadratic coupling
 ```
@@ -1322,10 +1341,14 @@ dependency set:
   resolution through `load_config` + `parse_xlims` with the required keys.
 - `kernel` restores that environment and runs `python check_bary.py --bary --jfraction`: the
   shared barycentric denominator and the class correction (rotation, guarded Hankel, positivity).
+- `anharm` restores that environment and runs `python check_anharm.py --wick --lb`: the Gaussian
+  identity the manuscript mistook for Wick's theorem and the closed Liouvillian's weight family.  Its
+  `--moments` mode needs `output/data`, so it is local only.
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
 `fsutils.py`/`pltools.py` to `config`; `check_bary.py`, `bary.py`, `library/mkct_rational/**`,
-`library/mkct_pade/**` and `qutils.py` to `kernel` (the `check_bary.py` imports it exercises, so an
+`library/mkct_pade/**` and `qutils.py` to `kernel`; `check_anharm.py` and
+`library/moment/**` to `anharm` (the `check_bary.py` imports it exercises, so an
 unrelated driver edit does not pay for it; its `--prefix` archive branch, which also uses
 `corrmat`/`fsutils`/`pltools`, is not run in CI); any `environment.yaml`, `requirements.txt`, or `.github/`
 change re-runs everything. `need_env` mirrors the `config`/`kernel` gates rather than `config`

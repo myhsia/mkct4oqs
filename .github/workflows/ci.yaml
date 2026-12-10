@@ -33,6 +33,7 @@ jobs:
       source: ${{ steps.filter.outputs.source }}
       config: ${{ steps.filter.outputs.config }}
       kernel: ${{ steps.filter.outputs.kernel }}
+      anharm: ${{ steps.filter.outputs.anharm }}
       need_env: ${{ steps.need.outputs.need_env }}
     steps:
       - name: Checkout repository
@@ -72,6 +73,16 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
+            # The anharmonic closure: the bath algebra and its kernels, and the
+            # driver that feeds them.  Only the archive-free modes run here.
+            anharm:
+              - "source/check_anharm.py"
+              - "source/moments.py"
+              - "source/library/moment/**"
+              - "source/environment.yaml"
+              - "source/requirements.txt"
+              - ".github/workflows/ci.yaml"
+              - ".github/actions/mkct-env/**"
 
       - name: Combine
         id: need
@@ -80,7 +91,8 @@ jobs:
           # mirrors their gates: a kernel-only change must still build it,
           # or `kernel` would be skipped through its `build_env` dependency.
           if [ "${{ steps.filter.outputs.config }}" = "true" ] \
-            || [ "${{ steps.filter.outputs.kernel }}" = "true" ]; then
+            || [ "${{ steps.filter.outputs.kernel }}" = "true" ] \
+            || [ "${{ steps.filter.outputs.anharm }}" = "true" ]; then
             echo "need_env=true" >> "$GITHUB_OUTPUT"
           else
             echo "need_env=false" >> "$GITHUB_OUTPUT"
@@ -191,3 +203,27 @@ jobs:
         run: |
           conda activate mkct
           python check_bary.py --bary --jfraction
+
+  anharm:
+    name: Anharmonic closure
+    needs: [changes, build_env]
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || needs.changes.outputs.anharm == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the mkct environment
+        uses: ./.github/actions/mkct-env
+
+      - name: Wick identity and the closed Liouvillian
+        # --moments needs output/data and is therefore local only; the two
+        # archive-free modes are the ones a runner can prove.
+        working-directory: source
+        run: |
+          conda activate mkct
+          python check_anharm.py --wick --lb
