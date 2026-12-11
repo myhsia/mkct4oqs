@@ -348,12 +348,16 @@ scripts in `./source`:
   details keep the chip a sample of the curve rather than a look-alike.  Its edge takes the
   **curve's linewidth** and is **round-capped**: a patch keeps `Patch`'s butt caps, which drew the
   dotted entries as short square dashes (PDF `linecap="0,0,0"`) where the panels draw long round
-  ones (`1,1,1`).  Its dash is **re-phased**: `BoxStyle.Round` is one closed path that starts and
-  ends at the same point, the loop is `2(w+h) - 1.5072 dr` (the corners are quadratic Beziers,
-  `1.6232 dr` each, not quarter circles) = 111.48 pt against a 5.475 pt dotted period, so phase 0
-  left a 0.48 pt gap at the seam that the round caps then fused into a blob; `_seam_phase` picks
-  the phase that puts both ends of the loop inside a gap, clear of the caps (measured phases
-  2.498 / 4.477, 0.998 pt from the nearest dash edge against the 0.75 pt cap).  And the label is
+  ones (`1,1,1`).  Its dash is **scaled so whole periods tile the closed path**: `BoxStyle.Round` is one
+  path that starts and ends at the same point, the loop is `2(w+h) - 1.5072 dr` (the corners are
+  quadratic Beziers, `1.6232 dr` each, not quarter circles) = 111.48 pt against a 5.475 pt dotted
+  period, and a pattern cannot wrap a path, so the seam cuts one gap into two pieces that sum to
+  `off + (L mod P)` whatever the phase is — measured 5.955 pt against 3.975 pt elsewhere (4.18
+  against 2.2 pt of visible gap), which no phase can equalise.  `_loop_pattern` instead scales the
+  whole sequence by `L / (kP)` with `k = round(L/P)` (20 here, scale 1.018: `1.527 / 4.047` against
+  the curve's `1.500 / 3.975`, the on:off ratio untouched), so the seam falls on a period boundary
+  and the raster measures 20 dots and 20 gaps, all 2.12-2.40 pt (median 2.28), the seam included.
+  And the label is
   set on its **baseline**, `0.6325 em` below the cell centre (the measured CMTT cap height,
   10.12 pt at 16 pt), because `va="center"` centres the text box, whose descent carries no ink and
   lifted the capitals 1.16 pt; the caps now sit 3.14 pt from either edge (measured cap top 3.145,

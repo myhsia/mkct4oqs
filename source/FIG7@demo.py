@@ -287,42 +287,39 @@ class _BoxHandle:
         self.color, self.ls, self.lw, self.text = color, ls, lw, text
 
 
-def _seam_phase(ls, width, height, lw):
-    """Dash phase (in linewidth-scaled units, returned unscaled) for a closed box.
+def _loop_pattern(ls, width, height, lw):
+    """Dash sequence that tiles this closed box with whole periods.
 
-    ``BoxStyle.Round`` builds *one* path that starts and ends at the same point,
-    so the dash pattern restarts at that seam: with phase 0 a dash begins
-    exactly there and the loop's remainder, ``L mod P``, leaves a short gap that
-    the round caps then close into a blob -- the TikZ ``--cycle`` phase problem.
-    ``L = 2(w + h) - 1.5072 dr`` because the corners are quadratic Beziers of
-    length ``1.6232 dr`` each, not quarter circles.
+    ``BoxStyle.Round`` is *one* path that starts and ends at the same point, and
+    a dash pattern cannot wrap a path, so at that seam one gap is cut in two:
+    the pieces sum to ``off + (L mod P)`` whatever the dash phase is, because
+    the remainder is geometry and not phase.  With phase 0 on the default
+    pattern that was 5.955 pt across the seam against 3.975 pt elsewhere
+    (measured on the raster, 4.18 against 2.2 pt of visible gap).
+    ``L = 2(w + h) - 1.5072 dr`` for this box (the corners are quadratic
+    Beziers, ``1.6232 dr`` each, not quarter circles).  Scaling the whole
+    sequence by ``L / (k P)`` with ``k = round(L / P)`` makes the loop exactly
+    ``k`` periods long, so the seam falls on a period boundary, nothing is
+    split, and every gap round the loop is the same size; for this chip that is
+    ``k = 20`` and a scale of 1.018, i.e. 1.527 / 4.047 pt against the curve's
+    1.500 / 3.975, the on:off ratio untouched.
 
-    The phase returned puts both ends of the loop inside a gap and clear of the
-    caps by ``lw/2``: of the two ways the remainder can lie (same lap, or
-    wrapped past it) it takes the wider window and its midpoint.  A solid edge
-    needs no phase and returns ``None``.
+    Returns ``(0.0, scaled sequence)``, or ``None`` for a solid edge, and keeps
+    the pattern as drawn when the correction would exceed 15 % (a period longer
+    than the loop would otherwise be rescaled out of recognition).
     """
     key = {"--": "lines.dashed_pattern", "-.": "lines.dashdot_pattern",
            ":": "lines.dotted_pattern"}.get(ls if isinstance(ls, str) else "")
     if key is None:
         return None
     seq = plt.rcParams[key]                     # the pattern the curves use
-    on, gap = seq[0] * lw, seq[1] * lw          # ``lines.scale_dashes`` is on
-    period = on + gap
     loop = 2 * (width + height) - 1.5072 * _CORNER_PT
-    lo, hi = on + lw / 2, period - lw / 2       # phases clear of the caps
-    rest = loop % period
-    windows = []
-    if rest <= hi - lo:                         # seam and ``rest`` on one lap
-        windows.append((lo, hi - rest))
-    if period - rest <= hi - lo:                # seam and ``rest`` a lap apart
-        windows.append((lo + period - rest, hi))
-    if windows:
-        a, b = max(windows, key = lambda w: w[1] - w[0])
-        phase = (a + b) / 2
-    else:                                       # no phase fits: centre the end
-        phase = ((lo + hi) / 2 - rest) % period
-    return (phase / lw, list(seq))
+    period = sum(seq) * lw                      # ``lines.scale_dashes`` is on
+    k = max(1, round(loop / period))
+    scale = loop / (k * period)
+    if abs(scale - 1) > 0.15:
+        return None
+    return (0.0, [x * scale for x in seq])
 
 
 class _BoxHandler(HandlerBase):
@@ -344,10 +341,12 @@ class _BoxHandler(HandlerBase):
     Three details keep the chip a faithful sample of its curve.  The edge takes
     the curve's linewidth and is round-capped: a patch keeps ``Patch``'s butt
     caps otherwise, which draws a dotted edge as short square dashes where the
-    curve draws long round ones.  The dash pattern is re-phased
-    (``_seam_phase``) so the closed path's seam lands inside a gap.  And the
-    label is placed on its baseline, ``_CAP_EM`` below the cell's centre, so the
-    capitals sit centred instead of riding high on an empty descent.
+    curve draws long round ones.  The dash sequence is scaled by at most a
+    couple of percent so whole periods tile the closed path
+    (``_loop_pattern``), because a pattern cannot wrap the seam and one gap
+    would otherwise be ``off + (L mod P)`` long.  And the label is placed on its
+    baseline, ``_CAP_EM`` below the cell's centre, so the capitals sit centred
+    instead of riding high on an empty descent.
     """
 
     def create_artists(self, legend, orig_handle, xdescent, ydescent,
@@ -358,9 +357,9 @@ class _BoxHandler(HandlerBase):
             mutation_aspect = 1.0, transform = trans, facecolor = "none",
             edgecolor = orig_handle.color, linewidth = orig_handle.lw)
         box.set_capstyle("round")
-        phase = _seam_phase(orig_handle.ls, width, height, orig_handle.lw)
-        if phase is not None:
-            box.set_linestyle(phase)
+        tiled = _loop_pattern(orig_handle.ls, width, height, orig_handle.lw)
+        if tiled is not None:
+            box.set_linestyle(tiled)
         txt = Text(-xdescent + width / 2,
                    -ydescent + height / 2 - _CAP_EM * fontsize / 2,
                    orig_handle.text, transform = trans,
