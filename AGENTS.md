@@ -1367,6 +1367,14 @@ The Oxford comma the other documents use comes from `finalnamedelim`, conditiona
 `listtotal > 2`. A bibliography for a preview list keeps the full author list: `maxbibnames` is not
 set.
 
+**The acknowledgement row** closes the right column: the christmas QR, the laboratory name and the
+university badge, side by side with their vertical centres on one baseline.  `\vcalign` raises each
+measured box by `(\dp − \ht)/2` onto that baseline, and `\resizebox{\linewidth}{!}` scales the row
+to the column, with fixed `\hspace` gaps (`\hfill` has zero natural width inside the box
+`\resizebox` measures, so those gaps would collapse).  The QR and badge take `3\baselineskip`, the
+text block's own height.  `\newsavebox`/`\newcommand`/`\FancyQrLoad` sit in the preamble: a `#1`
+inside a beamer frame body is read as a parameter of `\iterate`, which fails at `\end{frame}`.
+
 **Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
 `context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
 per beamer stop). The deck is the university class in beamer mode,

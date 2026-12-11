@@ -7,7 +7,12 @@
             scale       = 1.75]{beamerposter}
 \linespread{1.3}
 \usepackage{newtxmath, mathtools, fixdif, derivative, physics3, subcaption,
-            microtype, LuaCJK, multicol}
+            microtype, LuaCJK, fancyqr}
+\newsavebox\ackbox
+\newcommand\vcalign[1]{%
+  \sbox\ackbox{#1}%
+  \raisebox{\dimexpr(\dp\ackbox-\ht\ackbox)/2\relax}{\usebox\ackbox}}
+\FancyQrLoad{christmas}
 \usepackage{caption}
 \captionsetup{justification = justified}
 \usephxmodu{operator, ab.braket}
@@ -171,6 +176,21 @@
     \begin{exampleblock}{References}
       \printbibliography[heading = none]
     \end{exampleblock}
+
+    \vfill
+    \noindent
+    \resizebox{\linewidth}{!}{%
+      \vcalign{\fancyqr[height = 2.5\baselineskip]%
+        {https://dougroup.westlake.edu.cn}}%
+      \hspace{1ex}
+      \vcalign{{\sffamily
+        \begin{tabular}{@{}l@{}}
+          Laboratory of Theoretical and\\Computational Chemistry\\
+          \url{https://dougroup.westlake.edu.cn}
+        \end{tabular}}}%
+      \hspace{1ex}
+      \vcalign{\includegraphics[height = 2.5\baselineskip]%
+        {westlake-badge-cn.pdf}}}
 
   \end{column}
 \end{columns}
