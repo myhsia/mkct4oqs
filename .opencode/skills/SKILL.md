@@ -15,56 +15,40 @@ style, tooling/upkeep, local/CI parity) live in the global `repo-rules` skill.
 
 Project-specific figure layout:
 - Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
-  The one exception is `context/figures/abstract.tex`, the hand-drawn TikZ teaser for the conference
-  abstract: no script generates it, it stays local rather than tracked, it is built with
-  `latexmk -pdf abstract.tex` from `./context/figures`, and it follows the modular TikZ convention of
-  the global `repo-rules` skill (a module per part, both panels fitted, the shorter one also to the taller
-  body's far edge, so they share a height and a top edge, placement by anchor, and each bath oscillator drawn as the article's
-  quartic potential with its first-order levels, both derived from `\anharmon`; `\nmax` follows from the well's depth `\Etop`). Its middle column is
+  The two exceptions are `context/figures/abstract.tex` and `context/figures/workflow.tex`, the
+  hand-drawn TikZ figures: no script generates them, their sources are tracked (the PDFs stay
+  ignored), they are built with `latexmk -pdf <name>.tex` from `./context/figures`, and they follow
+  the modular TikZ convention of the global `repo-rules` skill (a module per part, both panels
+  fitted, the shorter one also to the taller body's far edge, so they share a height and a top edge,
+  placement by anchor, and each bath oscillator drawn as the article's quartic potential with its
+  first-order levels, both derived from `\anharmon`; `\nmax` follows from the well's depth `\Etop`).
+  The pair is **orthogonal**: `abstract.tex` owns the model (`H_sys`, `H_bath`, `V U(q)`, `J(ω)`,
+  the four cases with their variances, the parameters) and `workflow.tex` owns the computation, so
+  the workflow states no formula, draws no spectral density, lists no four cases and carries no
+  operator grid — the poster and the deck state those.  `abstract.tex`'s middle column is
   the interaction (the two Hamiltonians and the `\hat H_\text{int}` box on one line at one measured
   height, with three springs from the titles' centre dividing the gap into two equal spaces, the
   `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
-  statistics' thermal variance, then the ladder.
-  For a single-window (2-entry `xlims_calc`) config each per-method PDF (`target-pade@`/`fssh@`) is: page 1 the 16:1
-  legend bar, page 2 the combined body (population left + autocorrelation/cross-correlation 2×2 grid right,
-  no legend; 16:9; `GridPlt.reim4gridplt(..., pop_lines=..., pop_xlims=...)`), page 3 the coherence body
-  (16:9, no legend).  The optional `xlims_plot` block gives the population and the
-  correlation/coherence families their own windows, and the combined page then sizes its three columns
-  as `[pop span, corr span, corr span]` so one time scale runs across it; without the block both
-  families share `xlims_calc` and the columns stay equal.  `A-base_line` sets it — population
-  `[0, 32]`, correlation and coherence `[0, 24]`, `xlims_calc` still `[0, 36]` — and every config
-  that inherits `A-base_line` carries `xlims_plot: null` to keep its own window (and to keep
-  `G-linear_quad`'s cut from being rejected).
-  A cut (two-window) config is shorter: page 1 the bar, page 2 the population page (a 1×2 cut, no
-  Re/Im row), pages 3–4 the correlation and coherence bodies, both the standard single-window 4-grid
-  over the config's full span with its own tick spacing (`FIG4@robustness.py::std_xlims` derives
-  it from the cut's windows; the population keeps the cut `xlims_calc`).
-  The basis correlation matrix of each method is drawn separately by the shared
-  `FIG0@corrmat.py` (`corrmat-<method>@<prefix>.pdf`, one page per case: the 4x4 elements
-  `C_ij(t)` with real blue and imaginary red, full calculated window `[0, tf]`, common
-  y-range -1/0/1 a hair beyond, no legend bar); every method present in the data directory
-  is drawn (`mkct` here; `fssh`/`mash` in `sh4oqs`, `dmrg` in `dmrg4oqs`, each repo from its
-  own data) and `-ref DIR` points at the shared HEOM/extDEOM reference overlaid on the
-  `qhm` page in dashed black.
-  The reference scenario (`A-base_line`) is also consolidated by `FIG3@reference.py` into a single
-  `compare@A-base_line.pdf`: page 1 the quantum-bath legend, page 2 the classical-bath legend, page 3 the
-  quantum-family body (HEOM + the MKCT/FSSH archives present for QHM/QAH; the reference data
-  hold MKCT and FSSH), page 4 the classical-family body (the same for CHM/CAH), pages 5–6 the two
-  coherence bodies, page 7 the bath kernels (colour =
-  case, linestyle = method: MKCT solid, FSSH dashed, HEOM black solid, one legend per family).
-  So the manuscript includes
-  the bar once per figure via `\legendbar{X}` (page 1) and `\benchfig{X}` reads
-  page 2; the reference scenario interleaves `\comparepage{n}{X}` as legend (1), quantum body (3),
-  classical body (4), legend (2), and the appendix kernel figure reads page 7 of `compare@A-base_line.pdf`
-  (the quadratic `K` as a single-column float: `\legendbar` plus the cut population page and
-  the standard 4-grid correlation page, i.e. PDF pages 2–3; its page-4 coherence body is not
-  included).
-  LaTeX float-placement and cross-reference rules (labels, `\zref`, `[htbp]`) are in the workspace
-  `repo-rules` skill.
-- The group-meeting deck (`context/mkct4oqs-talk.tex`) and its transcript
-  (`context/speech_mkct4oqs-talk.tex`) quote this manuscript. A change the manuscript records is
-  mirrored in both in the same task; the rule and the build commands are in `AGENTS.md`, under
-  *Manuscript* → *Talk*.
+  statistics' thermal variance, then the ladder.  `workflow.tex` is the pipeline: a neutral
+  full-height `The model` panel names the objects (`H_sys`, `H_int`, `J(ω)`, `etc.`) and carries the
+  parameters (`ε, Δ, λ, ω_C, β`, with `a′` left out) in its footer band, then four unnumbered stages
+  follow: `Moments`, `Dynamics`, `Observables` as title + one capitalised line (`Bath summed out`,
+  `One convolution`, `Contractions of 𝒞`) + footer band (`{Ω_n}`, `C_ij(t)`,
+  `ρ_ii(t), C_AB(t), etc.`), and `Padé kernel` as a title band plus an object band with no body,
+  so it is shorter than the rest.  The solid arrows are horizontal at
+  `\flowh = \pad + \titleh/2` (the title bands' centre, or unequal heights would slant them), and
+  the dashed `Ω₁` return is horizontal at `\bandmid = \pad + \titleh + \titlegap + \stageht +
+  \vgap + \bandh/2` (the footer bands' centre), measured from the panel's top edge because the
+  shadow sits in the bounding box's south; `stage out` takes `minimum height = \bandh` so that
+  offset is exact.
+  `The model` is a stage in shape, not in content (same width, same title band, same measured body
+  height, same footer band), so the five panels are congruent; every body is
+  `\parbox[c][\stageht][c]{\stagewd}{\centering …}`, centred on both axes, and the five bodies
+  are measured together with the tallest setting `\stageht`.  The sheet is sans
+  (`\renewcommand*\familydefault{\sfdefault}`) while the maths stays serif, so it reads as a
+  diagram beside `abstract.tex`'s libertine body.  `\pad`/`\gap`/`\stagewd`/
+  `\modelwd` and their inner widths are length registers rather than `pt` macros, since a number
+  before such a macro concatenates in `\dimexpr` (`3\gap` read as `322pt`).
 
 - The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
   a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the twelve text parts,
