@@ -223,6 +223,13 @@ _INNER         = 0.10                        # population|correlation wspace
 #: One boxed entry: ``handlelength`` 2.6 em plus a ``borderpad`` each side, and
 #: no text column, so the frame is these two numbers wide whatever the label.
 _BOX_ENTRY_EM  = 2.6 + 2 * plt.rcParams["legend.borderpad"]
+#: The chip's corner radius, in points, and its circular in the handler's
+#: uniformly scaled cell.
+_CORNER_PT     = 3.0
+#: CMTT12's cap height in em: the measured ink of ``CHM``/``HEOM`` is 10.12 pt
+#: at 16 pt.  The labels are capitals, so centring the cap band is what centres
+#: the glyphs; the text box's descent carries no ink and would lift them.
+_CAP_EM        = 10.12 / 16
 
 
 def _drop_last_tick(win):
@@ -271,12 +278,51 @@ def _short_layout(long_windows, windows, pairs, stacked):
 class _BoxHandle:
     """A legend entry drawn as a rounded box with its label inside.
 
-    It carries the drawn curve's colour and dash, which is all the handler
-    needs: the entry *is* the style sample.
+    It carries the drawn curve's colour, dash and linewidth, which is all the
+    handler needs: the entry *is* the style sample.  The width matters for the
+    dash phase, because ``lines.scale_dashes`` scales a pattern by it.
     """
 
-    def __init__(self, color, ls, text):
-        self.color, self.ls, self.text = color, ls, text
+    def __init__(self, color, ls, lw, text):
+        self.color, self.ls, self.lw, self.text = color, ls, lw, text
+
+
+def _seam_phase(ls, width, height, lw):
+    """Dash phase (in linewidth-scaled units, returned unscaled) for a closed box.
+
+    ``BoxStyle.Round`` builds *one* path that starts and ends at the same point,
+    so the dash pattern restarts at that seam: with phase 0 a dash begins
+    exactly there and the loop's remainder, ``L mod P``, leaves a short gap that
+    the round caps then close into a blob -- the TikZ ``--cycle`` phase problem.
+    ``L = 2(w + h) - 1.5072 dr`` because the corners are quadratic Beziers of
+    length ``1.6232 dr`` each, not quarter circles.
+
+    The phase returned puts both ends of the loop inside a gap and clear of the
+    caps by ``lw/2``: of the two ways the remainder can lie (same lap, or
+    wrapped past it) it takes the wider window and its midpoint.  A solid edge
+    needs no phase and returns ``None``.
+    """
+    key = {"--": "lines.dashed_pattern", "-.": "lines.dashdot_pattern",
+           ":": "lines.dotted_pattern"}.get(ls if isinstance(ls, str) else "")
+    if key is None:
+        return None
+    seq = plt.rcParams[key]                     # the pattern the curves use
+    on, gap = seq[0] * lw, seq[1] * lw          # ``lines.scale_dashes`` is on
+    period = on + gap
+    loop = 2 * (width + height) - 1.5072 * _CORNER_PT
+    lo, hi = on + lw / 2, period - lw / 2       # phases clear of the caps
+    rest = loop % period
+    windows = []
+    if rest <= hi - lo:                         # seam and ``rest`` on one lap
+        windows.append((lo, hi - rest))
+    if period - rest <= hi - lo:                # seam and ``rest`` a lap apart
+        windows.append((lo + period - rest, hi))
+    if windows:
+        a, b = max(windows, key = lambda w: w[1] - w[0])
+        phase = (a + b) / 2
+    else:                                       # no phase fits: centre the end
+        phase = ((lo + hi) / 2 - rest) % period
+    return (phase / lw, list(seq))
 
 
 class _BoxHandler(HandlerBase):
@@ -294,19 +340,31 @@ class _BoxHandler(HandlerBase):
     ``handleheight = 1.2``), which put the first entry against the frame's top
     and the last one adrift from its bottom.  The cell is laid out in points and
     scaled uniformly, so a 3 pt ``rounding_size`` stays circular on any page.
+
+    Three details keep the chip a faithful sample of its curve.  The edge takes
+    the curve's linewidth and is round-capped: a patch keeps ``Patch``'s butt
+    caps otherwise, which draws a dotted edge as short square dashes where the
+    curve draws long round ones.  The dash pattern is re-phased
+    (``_seam_phase``) so the closed path's seam lands inside a gap.  And the
+    label is placed on its baseline, ``_CAP_EM`` below the cell's centre, so the
+    capitals sit centred instead of riding high on an empty descent.
     """
 
     def create_artists(self, legend, orig_handle, xdescent, ydescent,
                        width, height, fontsize, trans):
         box = FancyBboxPatch(
             (-xdescent, -ydescent), width, height,
-            boxstyle = "round,pad=0,rounding_size=3", mutation_aspect = 1.0,
-            transform = trans, facecolor = "none",
-            edgecolor = orig_handle.color, linestyle = orig_handle.ls,
-            linewidth = 1.5)
-        txt = Text(-xdescent + width / 2, -ydescent + height / 2,
+            boxstyle = "round,pad=0,rounding_size=%g" % _CORNER_PT,
+            mutation_aspect = 1.0, transform = trans, facecolor = "none",
+            edgecolor = orig_handle.color, linewidth = orig_handle.lw)
+        box.set_capstyle("round")
+        phase = _seam_phase(orig_handle.ls, width, height, orig_handle.lw)
+        if phase is not None:
+            box.set_linestyle(phase)
+        txt = Text(-xdescent + width / 2,
+                   -ydescent + height / 2 - _CAP_EM * fontsize / 2,
                    orig_handle.text, transform = trans,
-                   ha = "center", va = "center", fontsize = fontsize)
+                   ha = "center", va = "baseline", fontsize = fontsize)
         return [box, txt]
 
 
@@ -444,7 +502,8 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         # the box takes the entry's colour and dash from the curve that was
         # drawn, so the legend cannot drift from the panels; the label moves
         # into the box, which is why the legend's own labels are empty
-        handles = [_BoxHandle(h.get_color(), h.get_linestyle(), lab)
+        handles = [_BoxHandle(h.get_color(), h.get_linestyle(),
+                              h.get_linewidth(), lab)
                    for h, lab in zip(entries, names_leg)]
         labels = [""] * len(handles)
         extra = dict(handler_map = {_BoxHandle: _BoxHandler()},

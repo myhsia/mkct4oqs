@@ -344,7 +344,22 @@ scripts in `./source`:
   `2 * ydescent` (5.6 pt at 16 pt and `handleheight = 1.2`), which put `QHM` against the frame's
   top and left `HEOM` adrift from its bottom (measured 0.80 / 12.96 pt).  Centred, the same
   measurement reads **6.40 pt above and 7.36 pt below** on the column and on the EFCD strip alike;
-  the 0.96 pt residual is matplotlib's own frame slack, 0.34 mm at the page's natural size.  The
+  the 0.96 pt residual is matplotlib's own frame slack, 0.34 mm at the page's natural size.  Three
+  details keep the chip a sample of the curve rather than a look-alike.  Its edge takes the
+  **curve's linewidth** and is **round-capped**: a patch keeps `Patch`'s butt caps, which drew the
+  dotted entries as short square dashes (PDF `linecap="0,0,0"`) where the panels draw long round
+  ones (`1,1,1`).  Its dash is **re-phased**: `BoxStyle.Round` is one closed path that starts and
+  ends at the same point, the loop is `2(w+h) - 1.5072 dr` (the corners are quadratic Beziers,
+  `1.6232 dr` each, not quarter circles) = 111.48 pt against a 5.475 pt dotted period, so phase 0
+  left a 0.48 pt gap at the seam that the round caps then fused into a blob; `_seam_phase` picks
+  the phase that puts both ends of the loop inside a gap, clear of the caps (measured phases
+  2.498 / 4.477, 0.998 pt from the nearest dash edge against the 0.75 pt cap).  And the label is
+  set on its **baseline**, `0.6325 em` below the cell centre (the measured CMTT cap height,
+  10.12 pt at 16 pt), because `va="center"` centres the text box, whose descent carries no ink and
+  lifted the capitals 1.16 pt; the caps now sit 3.14 pt from either edge (measured cap top 3.145,
+  baseline 3.135), and the ink reads 3.33 / 2.95 only because CMTT's capitals dip 0.19 pt below
+  their baseline, while `QHM`/`QAH` keep that cap line with the Q's tail 0.92 pt off the bottom.
+  The
   handler is a `HandlerBase` in
   this driver, **not** in `pltools`, so the shared copy stays byte-identical and nothing needs
   syncing; the chip takes its colour and dash from the handles the population axes already carry,
