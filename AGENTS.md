@@ -1260,8 +1260,8 @@ those already. What it carries is a neutral full-height panel, `The model`, whos
 (`H_sys`, `H_int`, `J(ω)`, `etc.`; `H_int` rather than a bare `V`, which reads as a potential) and
 whose footer band carries the parameters (`ε, Δ, λ, ω_C, β`; the anharmonic coefficient `a′` is
 deliberately left out), followed by four stages, unnumbered because the arrows already carry the order. `Moments`,
-`Dynamics` and `Observables` are title + one capitalised body line + footer band (`Bath summed
-out`, `One convolution`, `Contractions of 𝒞`; `{Ω_n}`, `C_ij(t)`, `ρ_ii(t), C_AB(t), etc.`), while
+`Dynamics` and `Observables` are title + one capitalised body line + footer band (`Bath summed`,
+`One convolution`, `Read off 𝒞`; `{Ω_n}`, `C_ij(t)`, `ρ_ii, C_AB, etc.`), while
 **`Padé kernel`** is a title band and an object band with no body — one body line shorter than the
 rest, which is what opens the corridor under it (a single band carrying both lines was tried and
 read as crowded). A dashed return arrow then runs **straight** under the short kernel, from the
@@ -1286,29 +1286,24 @@ The sheet is set in the sans family (`\renewcommand*\familydefault{\sfdefault}`)
 diagram, while `abstract.tex` keeps its libertine body; the maths stays serif in both, which is the
 intended mixture and not a defect to "fix".
 
-`The model` is a stage in shape, not in content: the same width (`\modelwd` is set to `\stagewd`),
-the same title band, the same measured body height and the same one-line footer band, so all five
-panels are congruent without a `fit` hack; the five bodies are measured together and the tallest
-sets `\stageht` — one line each, so the four full stages are one title band, one body line and one
-footer band, and the model matches them while the kernel is one band shorter. Every body is `\parbox[c][\stageht][c]{\stagewd}{\centering …}`, centred on both axes. The
-gaps are `\titlegap = 2ex` and `\vgap = 1.6ex`; a wider gap was only there to separate a two-line
-model body that no longer exists.
+`The model` is a stage in shape, not in content: the same title band, the same measured body height
+and the same one-line footer band, so the five panels share one top edge without a `fit` hack; the
+four bodies are measured together and the tallest sets `\stageht`. The panels are **not** of one
+width. Three levels are declared once — `\widewd` 2.8 cm, `\medwd` 2.6 cm, `\narwd` 2.3 cm — and
+each block takes the narrowest level that holds its longest string: the model, `Moments` and
+`Observables` take the medium, `Dynamics` the wide (`One convolution` is 68.07 pt) and `Padé
+kernel` the narrow (its title is 54.49 pt in a 55.44 pt box). Every body is
+`\parbox[c][\stageht][c]{<level>}{\centering …}` and the titles and bands take the same level less
+`2\pad`, which is why a level is a measured need and not a preference: a `text width` node
+overflows without a warning. The gaps are `\titlegap = 2ex`, `\vgap = 1.6ex` and `\gap = 16pt`.
 
-`\pad`, `\gap`, `\stagewd`, `\modelwd` and their inner widths are length registers, never `pt`
-macros: a number written before such a macro concatenates inside `\dimexpr` (`3\gap` became
-`322pt`), which silently made an earlier version's input strip 27 cm wide. Measured: MediaBox
-`597.005 × 78.746 pt`; the four footer bands are 15 pt boxes on one line by construction, their
-ink tops spanning `0.66 pt` (`C_ij(t)` reaches highest), every body's ink is centred on its panel's
-axis to under `0.5 pt`, the model's body line is `74.34 pt` wide inside an `81.04 pt` inner width,
-and the kernel's title is `54.48 pt` wide in the same box — all measured, because a node with a
-fixed `text width` overflows without a warning.
-
-The four bodies are `\parbox[t][\stageht][t]{\stagewd}{…}` with `\stageht` measured once in the
-preamble as the tallest of them, and the measuring needs no `\d`, so it stays there. `\pad`,
-`\gap`, `\stagewd` and `\stageinner` are length registers, never `pt` macros: a number written
+`\pad`, `\gap` and the three levels are length registers, never `pt` macros: a number written
 before such a macro concatenates inside `\dimexpr` (`3\gap` became `322pt`), which silently made an
-earlier version's input strip 27 cm wide. Measured: MediaBox `529.884 × 131.462 pt`; the footer
-bands' text tops agree to `0.03 pt`.
+earlier version's input strip 27 cm wide. Measured: MediaBox `493.192 × 78.746 pt`, and every
+string against its own box — model body `56.75/73.98`, `Bath summed` `57.51/73.98`, `One
+convolution` `68.07/79.67`, `Read off 𝒞` `43.04/73.98`, `Padé kernel` `54.49/55.44`, `{Ω_n}`
+`44.57/63.98`, `K₁(t)` `46.80/55.44`, `C_ij(t)` `47.37/69.67`, `ρ_ii` `48.96/63.98`, `ε, Δ, λ,
+ω_C, β` `52.12/63.98`. The tightest spare is the kernel's title at `0.95 pt`.
 
 `context/NCTCC2026摘要_夏明宇.docx` is the NCTCC submission (kept local, like the figure): the
 shortened abstract body, one figure, a centred caption and the keywords.  The figure is
@@ -1352,9 +1347,10 @@ method block), `compare@AF.pdf` and `compare@CD.pdf` (Results). The first two ar
 tracked only as `.tex`: `context/figures/*.pdf` is gitignored, exactly like every other build product
 here, so a fresh clone must run `latexmk -pdf abstract.tex workflow.tex` in `./context/figures`
 before the poster will compile. `workflow.tex` is a `standalone` sheet whose own body is 10 pt; at
-`width = \linewidth` on the 90 cm sheet that renders at 20.2 pt against the poster's 43.4 pt, 0.46 of
+`width = \linewidth` on the 90 cm sheet that renders at 23.3 pt against the poster's 43.4 pt, 0.54 of
 the body text — legible at arm's length, and the reason the figure is given the full column width
-rather than a fraction of it.
+rather than a fraction of it.  (23.3 pt is the 20.2 pt measured when the sheet was 20.05 cm wide,
+rescaled by `20.05/17.4` after the three width levels narrowed it to 17.4 cm.)
 
 **The bibliography is the poster's own, and `bibsource` is deliberately absent.**
 `\westlakeset{bibsource = …}` makes `wu-depend.code.tex` load `gbt7714` and impose

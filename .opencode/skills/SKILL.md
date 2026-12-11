@@ -41,14 +41,16 @@ Project-specific figure layout:
   \vgap + \bandh/2` (the footer bands' centre), measured from the panel's top edge because the
   shadow sits in the bounding box's south; `stage out` takes `minimum height = \bandh` so that
   offset is exact.
-  `The model` is a stage in shape, not in content (same width, same title band, same measured body
-  height, same footer band), so the five panels are congruent; every body is
-  `\parbox[c][\stageht][c]{\stagewd}{\centering …}`, centred on both axes, and the five bodies
-  are measured together with the tallest setting `\stageht`.  The sheet is sans
+  `The model` is a stage in shape, not in content (same title band, same measured body height,
+  same footer band), so the five panels share one top edge.  The panels take one of three declared
+  widths -- `\widewd` 2.8 cm, `\medwd` 2.6 cm, `\narwd` 2.3 cm -- the narrowest that holds each
+  block's longest string (model, `Moments`, `Observables` medium; `Dynamics` wide; `Padé kernel`
+  narrow); every body is `\parbox[c][\stageht][c]{<level>}{\centering …}` and the five bodies are
+  measured together with the tallest setting `\stageht`.  The sheet is sans
   (`\renewcommand*\familydefault{\sfdefault}`) while the maths stays serif, so it reads as a
-  diagram beside `abstract.tex`'s libertine body.  `\pad`/`\gap`/`\stagewd`/
-  `\modelwd` and their inner widths are length registers rather than `pt` macros, since a number
-  before such a macro concatenates in `\dimexpr` (`3\gap` read as `322pt`).
+  diagram beside `abstract.tex`'s libertine body.  `\pad`/`\gap` and
+  the three levels are length registers rather than `pt` macros, since a number before such a macro
+  concatenates in `\dimexpr` (`3\gap` read as `322pt`).
 
 - The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
   a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the twelve text parts,
