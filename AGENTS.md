@@ -1346,7 +1346,10 @@ which is why an earlier `latexmk -pdf` attempt left only a `.fls` behind. `latex
 method block), `compare@AF.pdf` and `compare@CD.pdf` (Results). The first two are hand-drawn and
 tracked only as `.tex`: `context/figures/*.pdf` is gitignored, exactly like every other build product
 here, so a fresh clone must run `latexmk -pdf abstract.tex workflow.tex` in `./context/figures`
-before the poster will compile. `workflow.tex` is a `standalone` sheet whose own body is 10 pt; at
+before the poster will compile.  The left logo is `poster/media/ccs.pdf`, the conference's own
+badge; `/**/media/` ignores it, so it is **not** tracked -- it is the CCS's material, not ours, and
+no workflow builds LaTeX anyway.  A checkout that lacks the file still typesets the sheet, with a
+draft box where the badge belongs and one `File 'ccs.pdf' not found` warning. `workflow.tex` is a `standalone` sheet whose own body is 10 pt; at
 `width = \linewidth` on the 90 cm sheet that renders at 23.3 pt against the poster's 43.4 pt, 0.54 of
 the body text — legible at arm's length, and the reason the figure is given the full column width
 rather than a fraction of it.  (23.3 pt is the 20.2 pt measured when the sheet was 20.05 cm wide,
