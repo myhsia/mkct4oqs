@@ -35,22 +35,20 @@
 \definecolor{ink}{RGB}{60,60,60}
 
 \newlength{\pad}
-\newlength{\stagewd}
-\newlength{\stageinner}
+\newlength{\widewd}
+\newlength{\medwd}
+\newlength{\narwd}
 \newlength{\stageht}
 \newlength{\scratch}
 \setlength{\pad}{5pt}
-\setlength{\stagewd}{3cm}
-\setlength{\stageinner}{\dimexpr\stagewd-2\pad\relax}
-\newlength{\modelwd}
-\newlength{\modelinner}
-\setlength{\modelwd}{\stagewd}
-\setlength{\modelinner}{\dimexpr\modelwd-2\pad\relax}
+\setlength{\widewd}{2.8cm}
+\setlength{\medwd}{2.6cm}
+\setlength{\narwd}{2.3cm}
 \newlength{\gap}
 \newlength{\flowh}
 \newlength{\bandh}
 \newlength{\bandmid}
-\setlength{\gap}{20pt}
+\setlength{\gap}{16pt}
 \setlength{\bandh}{15pt}
 \def\vgap{1.6ex}
 \def\titlegap{2ex}
@@ -58,39 +56,35 @@
 \setlength{\flowh}{\dimexpr\pad+\titleh/2\relax}
 
 % ==============================================================================
-% The four stage bodies, measured to one height
+% The four bodies, measured to one height; each is one line, and the wording is
+% as short as it can be without losing the verb (see the widths below)
 % ==============================================================================
-\newcommand{\bodyi}{%
-  \centering Bath summed out%
+\newcommand{\bodym}{%
+  \centering
+  $\hat H_\text{sys}$, $\hat H_\text{int}$, $J(\omega)$%
 }
-\newcommand{\bodyii}{%
-  \centering Pad\'e fit%
+\newcommand{\bodyi}{%
+  \centering Bath summed%
 }
 \newcommand{\bodyiii}{%
   \centering One convolution%
 }
 \newcommand{\bodyiv}{%
-  \centering Contractions of $\bm{\mathcal C}$%
+  \centering Read off $\bm{\mathcal C}$%
 }
 
-\newcommand{\bodym}{%
-  \centering
-  $\hat H_\text{sys}$, $\hat H_\text{int}$, $J(\omega)$, etc.%
-}
-
-% the five bodies are measured once; the tallest one sets every panel's height
+% the four bodies are measured once; the tallest one sets every panel's height
 \setlength{\stageht}{0pt}
-\settototalheight{\scratch}{\parbox[t]{\stagewd}{\bodyi}}
+\settototalheight{\scratch}{\parbox[t]{\medwd}{\small\bodym}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\stagewd}{\bodyii}}
+\settototalheight{\scratch}{\parbox[t]{\medwd}{\bodyi}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\stagewd}{\bodyiii}}
+\settototalheight{\scratch}{\parbox[t]{\widewd}{\bodyiii}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\stagewd}{\bodyiv}}
-\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\modelwd}{\small\bodym}}
+\settototalheight{\scratch}{\parbox[t]{\medwd}{\bodyiv}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
 \setlength{\bandmid}{\dimexpr\pad+\titleh+\titlegap+\stageht+\vgap+\bandh/2\relax}
+
 
 \tikzset{
   > = stealth', every path/.style = {line join = round, line cap = round},
@@ -112,8 +106,7 @@
     align           = center,
     inner xsep      = \pad,
     inner ysep      = 0pt,
-    minimum height  = \titleh,
-    text width      = \stageinner
+    minimum height  = \titleh
   },
   stage body/.style = {
     inner sep = 0pt,
@@ -128,8 +121,7 @@
     align            = center,
     inner xsep       = \pad,
     inner ysep       = 1.5pt,
-    minimum height   = \bandh,
-    text width       = \stageinner
+    minimum height   = \bandh
   },
   flow/.style = {
     ->,
@@ -145,15 +137,19 @@
 }
 
 % ==============================================================================
-% Module: one stage, titled, with its output object in a footer band
+% Module: one stage, titled, with its output object in a footer band.
+% #5 is the block's width: the panels are not all the same size, they take one
+% of the three levels and the level is a measured need, not a preference.
 % ==============================================================================
-\newcommand{\stage}[6]{%
+\newcommand{\stage}[7]{%
   \begin{tikzpicture}
-    \node[stage title, draw = #2, fill = #3] (title)
+    \node[stage title, draw = #2, fill = #3,
+          text width = {\dimexpr#5-2\pad\relax}] (title)
      {\textcolor{#4}{#1}};
     \node[stage body, below = \titlegap of title] (body)
-     {\parbox[c][\stageht][c]{\stagewd}{#5}};
-    \node[stage out, draw = #2, fill = #3, below = \vgap of body] (out) {#6};
+     {\parbox[c][\stageht][c]{#5}{#6}};
+    \node[stage out, draw = #2, fill = #3,
+          text width = {\dimexpr#5-2\pad\relax}, below = \vgap of body] (out) {#7};
     \begin{scope}[on background layer]
       \node[panel, draw = #2, top color = #3, fit = (title) (body) (out)] {};
     \end{scope}
@@ -164,11 +160,13 @@
 % Module: a stage without a body, so the block is one body line shorter and
 % leaves a corridor under it for the straight Omega_1 return
 % ==============================================================================
-\newcommand{\stagefb}[5]{%
+\newcommand{\stagefb}[6]{%
   \begin{tikzpicture}
-    \node[stage title, draw = #2, fill = #3] (title)
+    \node[stage title, draw = #2, fill = #3,
+          text width = {\dimexpr#5-2\pad\relax}] (title)
      {\textcolor{#4}{#1}};
-    \node[stage out, draw = #2, fill = #3, below = \vgap of title] (out) {#5};
+    \node[stage out, draw = #2, fill = #3,
+          text width = {\dimexpr#5-2\pad\relax}, below = \vgap of title] (out) {#6};
     \begin{scope}[on background layer]
       \node[panel, draw = #2, top color = #3, fit = (title) (out)] {};
     \end{scope}
@@ -178,14 +176,15 @@
 % ==============================================================================
 % Module: the model, the same three parts as a stage and so the same height
 % ==============================================================================
-\newcommand{\modelbox}{%
+\newcommand{\modelbox}[1]{%
   \begin{tikzpicture}
-    \node[stage title, draw = ink!35, fill = black!4, text width = \modelinner]
-     (title) {\textcolor{ink!70}{The model}};
+    \node[stage title, draw = ink!35, fill = black!4,
+          text width = {\dimexpr#1-2\pad\relax}] (title)
+     {\textcolor{ink!70}{The model}};
     \node[stage body, font = \small, text = ink!80, below = \titlegap of title]
-     (body) {\parbox[c][\stageht][c]{\modelwd}{\bodym}};
-    \node[stage out, draw = ink!35, fill = black!4, text width = \modelinner,
-          below = \vgap of body] (out)
+     (body) {\parbox[c][\stageht][c]{#1}{\bodym}};
+    \node[stage out, draw = ink!35, fill = black!4,
+          text width = {\dimexpr#1-2\pad\relax}, below = \vgap of body] (out)
      {$\epsilon$, $\Delta$, $\lambda$, $\omega_C$, $\beta$};
     \begin{scope}[on background layer]
       \node[panel, draw = ink!35, top color = black!4, fit = (title) (body) (out)] {};
@@ -198,25 +197,29 @@
 \begin{tikzpicture}
 
 % ==============================================================================
-% the four stages in a row
+% the four stages in a row, one of the three widths each
 % ==============================================================================
-\node[tight, anchor = north west] (s1) at (0,0) {\stage{Moments}{bath}{bathlight}{bathdark}{\bodyi}
-  {$\{\bm\Omega_n\}_{n\le N}$, $4\times4$}};
-\node[tight, anchor = north west] (s2) at
-  ([xshift = \gap]s1.north east) {\stagefb{Pad\'e kernel}{couple}{couplelight}{coupledark}
+\node[tight, anchor = north west] (s1) at (0,0)
+  {\stage{Moments}{bath}{bathlight}{bathdark}{\medwd}{\bodyi}
+  {$\{\bm\Omega_n\}$, $4\times4$}};
+\node[tight, anchor = north west]
+  (s2) at ([xshift = \gap]s1.north east)
+  {\stagefb{Pad\'e kernel}{couple}{couplelight}{coupledark}{\narwd}
   {$\bm{\mathcal K}_1(t)$, $4\times4$}};
-\node[tight, anchor = north west] (s3) at
-  ([xshift = \gap]s2.north east) {\stage{Dynamics}{dyn}{dynlight}{dyndark}{\bodyiii}
+\node[tight, anchor = north west]
+  (s3) at ([xshift = \gap]s2.north east)
+  {\stage{Dynamics}{dyn}{dynlight}{dyndark}{\widewd}{\bodyiii}
   {$\bm{\mathcal C}_{ij}(t)$, $4\times4$}};
-\node[tight, anchor = north west] (s4) at
-  ([xshift = \gap]s3.north east) {\stage{Observables}{sys}{syslight}{sysdark}{\bodyiv}
-  {$\rho_{ii}(t)$, $C_{AB}(t)$, etc.}};
+\node[tight, anchor = north west]
+  (s4) at ([xshift = \gap]s3.north east)
+  {\stage{Observables}{sys}{syslight}{sysdark}{\medwd}{\bodyiv}
+  {$\rho_{ii}$, $C_{AB}$, etc.}};
 
 % ==============================================================================
 % the model feeds stage I, and the arrows carry the objects on
 % ==============================================================================
 \node[tight, anchor = north east] (model) at
-  ([xshift = -\gap]s1.north west) {\modelbox};
+  ([xshift = -\gap]s1.north west) {\modelbox{\medwd}};
 % one horizontal flow line, at the title bands the five panels share
 \coordinate (flowy) at ([yshift = -\flowh]s1.north);
 \draw[flow] (model.east |- flowy) -- (s1.west |- flowy);
