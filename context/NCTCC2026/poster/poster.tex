@@ -23,7 +23,7 @@
   \ifnumgreater{\value{listtotal}}{2}{\addcomma}{}%
   \addspace\bibstring{and}\addspace}
 \DeclareFieldFormat{labelnumberwidth}{[#1]\hspace{1ex}}
-\setlength{\biblabelsep}{1ex}
+\setlength \biblabelsep {1ex}
 
 \protected\def \affPhys {Department of Physics, School of Science and Research
   Center for Industries of the Future, Westlake University, Hangzhou,
@@ -66,7 +66,8 @@
         \item Memory kernel coupling theory (MKCT)
               \cite{liu2025mkct,bi2026gqme} turns it into a hierarchy of bath
               moments. No bath is propagated.
-        \item Earlier formulations assume a harmonic bath.
+        \item The bath may be quantum or classical, harmonic or
+              quartic-anharmonic.
       \end{itemize}
     \end{block}
 
@@ -87,28 +88,31 @@
         \includegraphics[width = \linewidth]{../../figures/workflow.pdf}
       \end{center}
       \begin{itemize}
-        \item Expand the observable in the four Liouville-basis operators
+        \item Liouville-basis operators
               $\hat\phi_i = \kbproj0$, $\ketbra|0><1|$,
-              $\ketbra|1><0|$, $\kbproj1$,
-              with $A_i$ its coefficients in that basis.
+              $\ketbra|1><0|$, $\kbproj1$
+              span the 4D operator space; linear combinations give the
+              observables.
         \item Equation of motion,
               \[
                 \odv{\hat\rho(t)}t
               = -\iu\ab[\hat L_\text{s},\hat\rho(t)]
-                - \int_0^t \mathcal K (t-s)\hat\rho(s) \d s,
+                - \int_0^t \mathcal K (t - s)\hat\rho(s) \d s,
               \]
               with a memory kernel built from the moments
-              $\Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$ and
-              closed with a Pad\'e approximant of the moment series. The
-              moment order is the only knob; short-time moments stay exact,
-              and HEOM \cite{tanimura1989heom} is reproduced closely.
+              \[
+                \Omega_{n,ij} = \ab\big((\iu\mathcal L)^n
+                  \hat\phi_i, \hat\phi_j),
+              \]
+              closed with a Pad\'e approximant. The moment order is the only
+              knob, and HEOM is reproduced across the whole propagation.
         \item One basis correlation matrix then carries the dynamics,
               \[
                 \mathcal C_{ij}(t)
                 = \Tr \ab[(\upe^{\iu\mathcal L t}
                   \hat\phi_i)\hat\phi_j^\dagger
                   \hat\rho_\text{eq}^\text{bath}],
-                \qquad
+                \quad
                 \expval*{\hat A(t)} = \sum_{ij} A_i \mathcal C_{ij}(t)
                 \sigma^{*}_{0,j},
               \]
@@ -125,6 +129,11 @@
   \begin{column}{.485\linewidth}
 
     \begin{block}{Results \& Discussions}
+      \begin{itemize}
+        \item Cold: anharmonicity shifts the population, far more than in the
+              reference scenario.
+        \item Hot: the variances coincide. All four cases collapse.
+      \end{itemize}
       \begin{center}
         \includegraphics[width = \linewidth]{../../figures/compare-short@AF.pdf}
         \captionof{figure}{(\texttt{a}) Populations and
@@ -134,9 +143,6 @@
          (\texttt{d\textsubscript{2}}) the same at high temperature.}
       \end{center}
       \begin{itemize}
-        \item Cold: anharmonicity shifts the population, far more than in the
-              reference scenario.
-        \item Hot: the variances coincide. All four cases collapse.
         \item A fast bath separates the classical cases, a slow one does not.
       \end{itemize}
       \begin{center}
@@ -150,8 +156,8 @@
     \vfill
     \begin{alertblock}{Conclusions \& Outlooks}
       \begin{itemize}
-        \item Quantum or classical, harmonic or not: one algebra, four baths.
-              The extension is the bath, not the method.
+        \item One algebra, four baths. Nothing in the hierarchy changes with
+              the bath's statistics or with the anharmonicity.
         \item Temperature decides: the quantum shift stands where the two
               variances differ, and nothing survives where they meet.
         \item A classical bath loses the zero-point variance and relaxes to

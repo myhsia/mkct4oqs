@@ -35,15 +35,11 @@
 \definecolor{ink}{RGB}{60,60,60}
 
 \newlength{\pad}
-\newlength{\widewd}
-\newlength{\medwd}
-\newlength{\narwd}
+\newlength{\blockwd}
 \newlength{\stageht}
 \newlength{\scratch}
 \setlength{\pad}{5pt}
-\setlength{\widewd}{2.8cm}
-\setlength{\medwd}{2.6cm}
-\setlength{\narwd}{2.3cm}
+\setlength{\blockwd}{2.5cm}
 \newlength{\gap}
 \newlength{\flowh}
 \newlength{\bandh}
@@ -75,13 +71,13 @@
 
 % the four bodies are measured once; the tallest one sets every panel's height
 \setlength{\stageht}{0pt}
-\settototalheight{\scratch}{\parbox[t]{\medwd}{\small\bodym}}
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\small\bodym}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\medwd}{\bodyi}}
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyi}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\widewd}{\bodyiii}}
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyiii}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\medwd}{\bodyiv}}
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyiv}}
 \ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
 \setlength{\bandmid}{\dimexpr\pad+\titleh+\titlegap+\stageht+\vgap+\bandh/2\relax}
 
@@ -200,26 +196,26 @@
 % the four stages in a row, one of the three widths each
 % ==============================================================================
 \node[tight, anchor = north west] (s1) at (0,0)
-  {\stage{Moments}{bath}{bathlight}{bathdark}{\medwd}{\bodyi}
+  {\stage{Moments}{bath}{bathlight}{bathdark}{\blockwd}{\bodyi}
   {$\{\bm\Omega_n\}$, $4\times4$}};
 \node[tight, anchor = north west]
   (s2) at ([xshift = \gap]s1.north east)
-  {\stagefb{Pad\'e kernel}{couple}{couplelight}{coupledark}{\narwd}
+  {\stagefb{Pad\'e kernel}{couple}{couplelight}{coupledark}{\blockwd}
   {$\bm{\mathcal K}_1(t)$, $4\times4$}};
 \node[tight, anchor = north west]
   (s3) at ([xshift = \gap]s2.north east)
-  {\stage{Dynamics}{dyn}{dynlight}{dyndark}{\widewd}{\bodyiii}
+  {\stage{Dynamics}{dyn}{dynlight}{dyndark}{\blockwd}{\bodyiii}
   {$\bm{\mathcal C}_{ij}(t)$, $4\times4$}};
 \node[tight, anchor = north west]
   (s4) at ([xshift = \gap]s3.north east)
-  {\stage{Observables}{sys}{syslight}{sysdark}{\medwd}{\bodyiv}
+  {\stage{Observables}{sys}{syslight}{sysdark}{\blockwd}{\bodyiv}
   {$\rho_{ii}$, $C_{AB}$, etc.}};
 
 % ==============================================================================
 % the model feeds stage I, and the arrows carry the objects on
 % ==============================================================================
 \node[tight, anchor = north east] (model) at
-  ([xshift = -\gap]s1.north west) {\modelbox{\medwd}};
+  ([xshift = -\gap]s1.north west) {\modelbox{\blockwd}};
 % one horizontal flow line, at the title bands the five panels share
 \coordinate (flowy) at ([yshift = -\flowh]s1.north);
 \draw[flow] (model.east |- flowy) -- (s1.west |- flowy);
