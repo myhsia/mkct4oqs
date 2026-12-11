@@ -333,12 +333,19 @@ scripts in `./source`:
   `[[lo, hi], n] -> [[lo, hi - (hi-lo)/n], n-1]`, the step unchanged, so A/D read `0 8 16 24` +
   `0 8 16`, C/E `0 12 24 36` + `0 12 24` and F `0 4 8 12` + `0 4 8`, and the axis ends on the last
   tick it keeps (measured from the page text on all four).  Every pair becomes 3:2, where the long
-  page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The legend
-  entry is one rounded box of the line sample's own width*: `handlelength` 2.6 em = 41.60 pt wide,
-  16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular corners, edge = the curve's
-  colour and dash, face `"none"`, the label centred inside — measured ink 24.58 pt for
+  page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The
+  right-hand column's entry is one rounded box of the line sample's own width*: `handlelength`
+  2.6 em = 41.60 pt wide, 16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular
+  corners, edge = the curve's colour and dash, face a **20 % tint of that colour** — put into the
+  face colour, never a patch-level `alpha`, which would fade the edge too, as the `Re`/`Im` tags
+  do; measured over white `rgb(246,211,212)` QHM, `(210,227,240)` QAH, `(233,224,241)` CHM,
+  `(212,236,212)` CAH, `(204,204,204)` HEOM, each the 0.2 blend within 1/255 — the label centred
+  inside, measured ink 24.58 pt for
   `QHM/QAH/CHM/CAH` and 32.77 pt for `HEOM`, i.e. 8.5 and 4.4 pt of side clearance inside the box —
-  with the legend's own labels empty and `handletextpad = 0`.  The box fills the legend's handle
+  with the legend's own labels empty and `handletextpad = 0`.  **Only the column is boxed**: the
+  stacked page's strip keeps the family's line + text, which has the horizontal room for it (five
+  entries across 681 pt, the strip 27.76 pt tall in its 34.0 pt band), and `--bar` follows whichever
+  page it belongs to.  The box fills the legend's handle
   cell, whose lower-left is `(-xdescent, -ydescent)` — the convention `HandlerPatch` draws with —
   so the chip is centred in its cell; drawing at `(xdescent, ydescent)` lifts every entry by
   `2 * ydescent` (5.6 pt at 16 pt and `handleheight = 1.2`), which put `QHM` against the frame's
@@ -378,9 +385,9 @@ scripts in `./source`:
   `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
   `\columnwidth` it would still be 5.2 pt — this group targets a float spanning the two columns, not
   a single-column float.  The driver prints the fit: the boxed frame lands in its reserved slot
-  `54.40 pt` in `54.40 pt` (residual `0.00`), and the strip fills 30.16 pt of its 34.0 pt band.
-  `--bar` on a short run puts the boxed entries on the 16:1 page too; without `--short` that page
-  keeps the axes' own handles, unchanged.
+  `54.40 pt` in `54.40 pt` (residual `0.00`), and the stacked strip measures 27.76 pt in its
+  34.0 pt band with the line + text entries.  `--bar` follows the page it belongs to: the boxed
+  entries on a short pair page, the axes' own line samples otherwise.
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
 qutip's `HEOMSolver`; polynomial (quadratic) coupling against the extended DEOM
 (`source/library/extended_deom.py`), i.e. the extended dissipaton equation of motion of

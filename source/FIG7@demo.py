@@ -13,9 +13,10 @@ population:correlation window ratio (the reference 32:24, high temperature
 
 ``--short`` writes the same page for a two-column typeset as
 ``compare-short@<letters>.pdf``: every window loses its last tick range, the
-legend entries are rounded boxes with the label inside instead of a line sample
-with the text beside it, and the sheet is as wide as the shorter content needs
-at the long page's own points-per-time-unit.
+right-hand legend column becomes rounded boxes with the label inside instead of
+a line sample with the text beside it, and the sheet is as wide as the shorter
+content needs at the long page's own points-per-time-unit.  A stacked page keeps
+the horizontal line + text strip, which has the room for it.
 
 Each panel repeats ``FIG4@robustness``'s encoding (``VARIANTS``) and its
 population convention (the two components, the second at half alpha), and the
@@ -37,6 +38,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.colors import to_rgba
 from matplotlib.legend_handler import HandlerBase
 from matplotlib.patches import FancyBboxPatch
 from matplotlib.text import Text
@@ -347,6 +349,11 @@ class _BoxHandler(HandlerBase):
     would otherwise be ``off + (L mod P)`` long.  And the label is placed on its
     baseline, ``_CAP_EM`` below the cell's centre, so the capitals sit centred
     instead of riding high on an empty descent.
+
+    The face is a 20 % tint of the curve's colour, so the chip reads as a filled
+    swatch while the black label stays legible.  The opacity goes into the face
+    colour rather than a patch-level ``alpha``, which would fade the edge as
+    well -- the same rule the ``Re``/``Im`` tags follow.
     """
 
     def create_artists(self, legend, orig_handle, xdescent, ydescent,
@@ -354,7 +361,8 @@ class _BoxHandler(HandlerBase):
         box = FancyBboxPatch(
             (-xdescent, -ydescent), width, height,
             boxstyle = "round,pad=0,rounding_size=%g" % _CORNER_PT,
-            mutation_aspect = 1.0, transform = trans, facecolor = "none",
+            mutation_aspect = 1.0, transform = trans,
+            facecolor = to_rgba(orig_handle.color, 0.2),
             edgecolor = orig_handle.color, linewidth = orig_handle.lw)
         box.set_capstyle("round")
         tiled = _loop_pattern(orig_handle.ls, width, height, orig_handle.lw)
@@ -373,8 +381,9 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
          bar: bool = False, short: bool = False):
     """One page per run: ``pairs`` is a list of (first, second) configs, one
     pair per band of the page, stacked top to bottom.  ``short`` writes the
-    two-column sheet: every window loses its last tick range, the legend
-    entries are boxed, and the page is only as wide as that content needs."""
+    two-column sheet: every window loses its last tick range, the right-hand
+    legend column is boxed, and the page is only as wide as that content
+    needs."""
     pairs = list(pairs or [("A-base_line", "F-highT")])
     if out is None:
         out = "./output/figures/%s@%s.pdf" % (
@@ -491,13 +500,17 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
 
 
     # the legend: a 16:1 strip above the bands on a stacked page (transparent,
-    # stretched to the drawing width), a fitted column on the right otherwise
+    # stretched to the drawing width), a fitted column on the right otherwise.
+    # Only the column is boxed: the strip has the horizontal room for the
+    # family's line + text, and the boxes are there for a legend that must fit
+    # a narrow slot.
     entries, names_leg = [], []
     for h, lab in zip(*ax[(0, "apop")].get_legend_handles_labels()):
         if lab and lab not in names_leg:
             entries.append(h)
             names_leg.append(lab)
-    if short:
+    boxed = short and not stacked
+    if boxed:
         # the box takes the entry's colour and dash from the curve that was
         # drawn, so the legend cannot drift from the panels; the label moves
         # into the box, which is why the legend's own labels are empty
@@ -571,9 +584,9 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         round_kw = 0.2 * 15.0 * (_pt / (GridPlt.W * 72)) / _fs
         leg_ax.get_legend().get_frame().set_boxstyle(
             "round,pad=0,rounding_size=%.4f" % round_kw)
-        if short:
-            # the boxed column is as wide as the slot reserved for it; report
-            # the residual rather than assume it
+        if boxed:
+            # the column is as wide as the slot reserved for it; report the
+            # residual rather than assume it
             fig.canvas.draw()
             w_pt = leg_ax.get_legend().get_window_extent(
                 fig.canvas.get_renderer()).width * 72 / fig.dpi
@@ -583,10 +596,9 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     ensure_dir(os.path.dirname(out))
     with PdfPages(out) as pdf:
         if bar:
-            # the long bar keeps the axes' own handles (a sample per drawn
-            # line, second components included); the short one carries the
-            # boxed entries
-            hs, labs = ((handles, labels) if short else
+            # the bar follows the page it belongs to: boxed entries where the
+            # column is boxed, the axes' own line samples otherwise
+            hs, labs = ((handles, labels) if boxed else
                         ax[(0, "apop")].get_legend_handles_labels())
             x0, x1 = GridPlt._legend_xy([ax[(0, "apop")], ax[(0, "bpop")]])
             GridPlt._legend_bar(hs, labs, x0, x1, pdf,
