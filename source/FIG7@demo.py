@@ -350,7 +350,7 @@ class _BoxHandler(HandlerBase):
     baseline, ``_CAP_EM`` below the cell's centre, so the capitals sit centred
     instead of riding high on an empty descent.
 
-    The face is a 20 % tint of the curve's colour, so the chip reads as a filled
+    The face is a 10 % tint of the curve's colour, so the chip reads as a filled
     swatch while the black label stays legible.  The opacity goes into the face
     colour rather than a patch-level ``alpha``, which would fade the edge as
     well -- the same rule the ``Re``/``Im`` tags follow.
@@ -362,7 +362,7 @@ class _BoxHandler(HandlerBase):
             (-xdescent, -ydescent), width, height,
             boxstyle = "round,pad=0,rounding_size=%g" % _CORNER_PT,
             mutation_aspect = 1.0, transform = trans,
-            facecolor = to_rgba(orig_handle.color, 0.2),
+            facecolor = to_rgba(orig_handle.color, 0.1),
             edgecolor = orig_handle.color, linewidth = orig_handle.lw)
         box.set_capstyle("round")
         tiled = _loop_pattern(orig_handle.ls, width, height, orig_handle.lw)

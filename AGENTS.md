@@ -336,10 +336,10 @@ scripts in `./source`:
   page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The
   right-hand column's entry is one rounded box of the line sample's own width*: `handlelength`
   2.6 em = 41.60 pt wide, 16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular
-  corners, edge = the curve's colour and dash, face a **20 % tint of that colour** — put into the
+  corners, edge = the curve's colour and dash, face a **10 % tint of that colour** — put into the
   face colour, never a patch-level `alpha`, which would fade the edge too, as the `Re`/`Im` tags
-  do; measured over white `rgb(246,211,212)` QHM, `(210,227,240)` QAH, `(233,224,241)` CHM,
-  `(212,236,212)` CAH, `(204,204,204)` HEOM, each the 0.2 blend within 1/255 — the label centred
+  do; measured over white `rgb(250,233,234)` QHM, `(233,241,247)` QAH, `(244,240,248)` CHM,
+  `(234,245,234)` CAH, `(230,230,230)` HEOM, each the 0.1 blend within 1/255 — the label centred
   inside, measured ink 24.58 pt for
   `QHM/QAH/CHM/CAH` and 32.77 pt for `HEOM`, i.e. 8.5 and 4.4 pt of side clearance inside the box —
   with the legend's own labels empty and `handletextpad = 0`.  **Only the column is boxed**: the
