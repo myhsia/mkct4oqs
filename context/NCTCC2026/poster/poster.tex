@@ -87,10 +87,11 @@
         \includegraphics[width = \linewidth]{../../figures/workflow.pdf}
       \end{center}
       \begin{itemize}
-        \item Expand the observable in the four Liouville-basis operators
-              $\hat\phi_i = \kbproj0$, $\ketbra|0><1|$,
-              $\ketbra|1><0|$, $\kbproj1$,
-              with $A_i$ its coefficients in that basis.
+        \item Liouville-basis operators
+              $\hat\phi_i \nobreak=\nobreak \kbproj0$, $\ketbra|0><1|$,
+              $\ketbra|1><0|$, $\kbproj1$
+              span the 4D operator space; linear combinations give the
+              observables.
         \item Equation of motion,
               \[
                 \odv{\hat\rho(t)}t
@@ -98,17 +99,19 @@
                 - \int_0^t \mathcal K (t-s)\hat\rho(s) \d s,
               \]
               with a memory kernel built from the moments
-              $\Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$ and
-              closed with a Pad\'e approximant of the moment series. The
-              moment order is the only knob; short-time moments stay exact,
-              and HEOM \cite{tanimura1989heom} is reproduced closely.
+              \[
+                \Omega_{n,ij} = \ab\big((\iu\mathcal L)^n
+                  \hat\phi_i, \hat\phi_j),
+              \]
+              closed with a Pad\'e approximant. The moment order is the only
+              knob, and HEOM is reproduced across the whole propagation.
         \item One basis correlation matrix then carries the dynamics,
               \[
                 \mathcal C_{ij}(t)
                 = \Tr \ab[(\upe^{\iu\mathcal L t}
                   \hat\phi_i)\hat\phi_j^\dagger
                   \hat\rho_\text{eq}^\text{bath}],
-                \qquad
+                \quad
                 \expval*{\hat A(t)} = \sum_{ij} A_i \mathcal C_{ij}(t)
                 \sigma^{*}_{0,j},
               \]
@@ -125,6 +128,11 @@
   \begin{column}{.485\linewidth}
 
     \begin{block}{Results \& Discussions}
+      \begin{itemize}
+        \item Cold: anharmonicity shifts the population, far more than in the
+              reference scenario.
+        \item Hot: the variances coincide. All four cases collapse.
+      \end{itemize}
       \begin{center}
         \includegraphics[width = \linewidth]{../../figures/compare-short@AF.pdf}
         \captionof{figure}{(\texttt{a}) Populations and
@@ -134,9 +142,6 @@
          (\texttt{d\textsubscript{2}}) the same at high temperature.}
       \end{center}
       \begin{itemize}
-        \item Cold: anharmonicity shifts the population, far more than in the
-              reference scenario.
-        \item Hot: the variances coincide. All four cases collapse.
         \item A fast bath separates the classical cases, a slow one does not.
       \end{itemize}
       \begin{center}
