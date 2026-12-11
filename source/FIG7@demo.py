@@ -215,12 +215,16 @@ STACKS = [
 # The long sheet is a fixed 2W wide, its band at 0.04..0.84 decides the curve
 # scale, and the legend column is a fixed 10 % of the page.  The short sheet
 # keeps that curve scale and lets the width follow the shortened content, so
-# the margins it keeps are the long page's own, measured in points on its
-# 1036.8 pt sheet: a fraction of a narrower page would shrink the 41.5 pt
-# frame inset the family uses.
-_LEFT_PT       = 0.04 * 2 * GridPlt.W * 72   # 41.47: paper edge -> band
+# the margins it starts from are the long page's own, measured in points on its
+# 1036.8 pt sheet: a fraction of a narrower page would shrink the 41.5 pt frame
+# inset the family uses.  It then trims them: half of the long page's edge gap
+# off the right and the same width off the left, so the legend sits 7.25 pt from
+# the paper edge and the sheet is 14.5 pt narrower than the content alone would
+# make it.
+_EDGE_GAP_PT   = 14.5                        # legend frame -> paper edge, long page
+_PAGE_EDGE_PT  = _EDGE_GAP_PT / 2            # 7.25 on the short page
+_LEFT_PT       = 0.04 * 2 * GridPlt.W * 72 - _EDGE_GAP_PT / 2   # 41.47 -> 34.22
 _LEGEND_GAP_PT = 51.4                        # band -> legend frame (measured)
-_PAGE_EDGE_PT  = 14.5                        # legend frame -> paper edge
 _INNER         = 0.10                        # population|correlation wspace
 #: The scenario seam of the short page, **1.5 x the inner gap**.  The inner gap
 #: is ``_INNER * span*u/2`` and the seam is ``wspace * span*u*(1 + _INNER/2)``,
