@@ -1334,9 +1334,9 @@ still shows every part byte-identical is a Python/zlib change, which is accepted
 2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file.
 **Poster.** The conference poster is the single file `context/NCTCC2026/poster/poster.tex`, the
 university class in poster mode (`\documentclass[mode = poster]{westlakethesis}`) with
-`beamerposter` on a 90 × 120 cm sheet (the 3:4 ratio the conference asks for) and `scale = 1.5`,
-which puts the body cap height at 0.99 cm — measured on the built sheet, and the number to change if
-the type ever looks wrong. It builds from its own directory with
+`beamerposter` on a 90 × 120 cm sheet (the 3:4 ratio the conference asks for) and `scale = 1.75`,
+which puts the body at 43.4 pt with a cap height of 0.99 cm — measured on the built sheet, and the
+pair to change if the type ever looks wrong. It builds from its own directory with
 
 ```bash
 latexmk -lualatex poster.tex
@@ -1345,6 +1345,16 @@ latexmk -lualatex poster.tex
 `pdflatex` cannot run it: `LuaCJK` is loaded (the author names are Chinese) and refuses that engine,
 which is why an earlier `latexmk -pdf` attempt left only a `.fls` behind. `latexmk` also drives
 `biber`, since the bibliography is `biblatex`.
+
+**It reads four figures, and two of them have to be built first.** `\includegraphics` takes
+`../../figures/abstract.pdf` (the System Overview), `workflow.pdf` (the pipeline, at the top of the
+method block), `compare@AF.pdf` and `compare@CD.pdf` (Results). The first two are hand-drawn and
+tracked only as `.tex`: `context/figures/*.pdf` is gitignored, exactly like every other build product
+here, so a fresh clone must run `latexmk -pdf abstract.tex workflow.tex` in `./context/figures`
+before the poster will compile. `workflow.tex` is a `standalone` sheet whose own body is 10 pt; at
+`width = \linewidth` on the 90 cm sheet that renders at 20.2 pt against the poster's 43.4 pt, 0.46 of
+the body text — legible at arm's length, and the reason the figure is given the full column width
+rather than a fraction of it.
 
 **The bibliography is the poster's own, and `bibsource` is deliberately absent.**
 `\westlakeset{bibsource = …}` makes `wu-depend.code.tex` load `gbt7714` and impose
