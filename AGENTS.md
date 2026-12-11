@@ -309,8 +309,8 @@ scripts in `./source`:
   (measured `y = 275.94 pt` for all four) and `(b_2) (d_2)` on another (`147.63 pt`).  The page is **nested grids** — an outer `2 x 2`
   (`wspace = SEAM = 0.10`) holding one `subgridspec(2, 2, wspace = hspace = 0.1)` per scenario —
   so the pair keeps the family's geometry while the scenario seam gets its own value: measured
-  `9.9 / 20.7 / 9.9 pt`, the seam twice the inner gap.  The same numeric `0.10` gives both because
-  the outer gap is a fraction of a *half* page and the inner one of a panel.  Margins are the
+  `18.81 / 39.50 / 18.81 pt`, the seam 2.10 x the inner gap.  The same numeric `0.10` gives both
+  because the outer gap is a fraction of a *half* page and the inner one of a panel.  Margins are the
   family's (`left = 0.08`, `right = 0.92`, `top = 0.96`, `bottom = 0.12`) and the labelled ink stays
   20.4 pt inside them; the narrow inner gaps are only possible because no panel carries numbers on
   an inner edge.  The page is drawn **twice the family's width**,
@@ -333,12 +333,19 @@ scripts in `./source`:
   `[[lo, hi], n] -> [[lo, hi - (hi-lo)/n], n-1]`, the step unchanged, so A/D read `0 8 16 24` +
   `0 8 16`, C/E `0 12 24 36` + `0 12 24` and F `0 4 8 12` + `0 4 8`, and the axis ends on the last
   tick it keeps (measured from the page text on all four).  Every pair becomes 3:2, where the long
-  page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The legend
-  entry is one rounded box of the line sample's own width*: `handlelength` 2.6 em = 41.60 pt wide,
-  16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular corners, edge = the curve's
-  colour and dash, face `"none"`, the label centred inside — measured ink 24.58 pt for
+  page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The
+  right-hand column's entry is one rounded box of the line sample's own width*: `handlelength`
+  2.6 em = 41.60 pt wide, 16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular
+  corners, edge = the curve's colour and dash, face a **10 % tint of that colour** — put into the
+  face colour, never a patch-level `alpha`, which would fade the edge too, as the `Re`/`Im` tags
+  do; measured over white `rgb(250,233,234)` QHM, `(233,241,247)` QAH, `(244,240,248)` CHM,
+  `(234,245,234)` CAH, `(230,230,230)` HEOM, each the 0.1 blend within 1/255 — the label centred
+  inside, measured ink 24.58 pt for
   `QHM/QAH/CHM/CAH` and 32.77 pt for `HEOM`, i.e. 8.5 and 4.4 pt of side clearance inside the box —
-  with the legend's own labels empty and `handletextpad = 0`.  The box fills the legend's handle
+  with the legend's own labels empty and `handletextpad = 0`.  **Only the column is boxed**: the
+  stacked page's strip keeps the family's line + text, which has the horizontal room for it (five
+  entries across 681 pt, the strip 27.76 pt tall in its 34.0 pt band), and `--bar` follows whichever
+  page it belongs to.  The box fills the legend's handle
   cell, whose lower-left is `(-xdescent, -ydescent)` — the convention `HandlerPatch` draws with —
   so the chip is centred in its cell; drawing at `(xdescent, ydescent)` lifts every entry by
   `2 * ydescent` (5.6 pt at 16 pt and `handleheight = 1.2`), which put `QHM` against the frame's
@@ -371,16 +378,25 @@ scripts in `./source`:
   strip's `mode="expand"` are reused unchanged.  (iii) *The width is content-driven*.  The long page
   fixes `2W` first and lets the points-per-time-unit fall out of it (6.717 for a pair, 5.150 for
   EFCD); the short page keeps that unit and takes the band the shortened spans need, plus the long
-  page's margins **in points** (41.47 left, 51.4 to the legend frame, 14.5 to the paper edge) and
-  the measured boxed column, 3.4 em = 54.40 pt against the line+text column's 100.0 pt.  Measured
-  MediaBoxes: `754.23 x 291.60 pt` (ratio 2.59, was 3.56) for all three pairs and
-  `764.27 x 694.13 pt` (1.10, was 1.49) for EFCD; the height never moves, so the ratio falls.  At
-  `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
+  page's margins **in points**, each the long page's value less half its 14.5 pt edge gap: 34.22
+  left, 44.15 to the legend frame, 7.25 to the paper edge (the long page keeps 41.47 / 51.4 /
+  14.5), and
+  the measured boxed column, 3.4 em = 54.40 pt against the line+text column's 100.0 pt.  The seam
+  between the two halves is **1.5 x the inner gap** (`_SEAM_SHORT = 1.5 * _INNER / (2 + _INNER)` =
+  0.0714, because the seam is a fraction of a half and the inner gap of a panel; the long page's
+  0.10 puts it at 2.10 x), i.e. 13.44 / 20.16 pt on a pair page and 15.45 / 23.18 pt on EFCD — the
+  inner gap does not move, the panels are pinned by their spans.  Measured MediaBoxes:
+  `724.42 x 291.60 pt` (ratio 2.484, was 3.56 before the short group existed) for all three pairs
+  and `740.50 x 694.13 pt` (1.067, was 1.49) for EFCD; the height never moves, so the ratio falls,
+  and the trim leaves the ink 9.36 pt from the left edge and 7.20 pt from the right (12.48 pt on
+  EFCD, whose right column carries tick labels), with the pair page's right-hand labels still
+  22.56 pt clear of the legend frame.
+  At `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
   `\columnwidth` it would still be 5.2 pt — this group targets a float spanning the two columns, not
   a single-column float.  The driver prints the fit: the boxed frame lands in its reserved slot
-  `54.40 pt` in `54.40 pt` (residual `0.00`), and the strip fills 30.16 pt of its 34.0 pt band.
-  `--bar` on a short run puts the boxed entries on the 16:1 page too; without `--short` that page
-  keeps the axes' own handles, unchanged.
+  `54.40 pt` in `54.40 pt` (residual `0.00`), and the stacked strip measures 27.76 pt in its
+  34.0 pt band with the line + text entries.  `--bar` follows the page it belongs to: the boxed
+  entries on a short pair page, the axes' own line samples otherwise.
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
 qutip's `HEOMSolver`; polynomial (quadratic) coupling against the extended DEOM
 (`source/library/extended_deom.py`), i.e. the extended dissipaton equation of motion of
