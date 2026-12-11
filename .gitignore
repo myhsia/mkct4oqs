@@ -40,3 +40,8 @@
 /**/output/
 /**/dist/
 /**/media/
+# the poster's conference badge is an input, not a build product; the rest of
+# that media/ is template demo material and stays out
+!context/NCTCC2026/poster/media/
+context/NCTCC2026/poster/media/*
+!context/NCTCC2026/poster/media/ccs.pdf
