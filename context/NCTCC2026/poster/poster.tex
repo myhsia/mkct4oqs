@@ -1,0 +1,174 @@
+\documentclass[mode = poster]{westlakethesis}
+
+\usepackage[size        = custom,
+            width       = 90,
+            height      = 120,
+            orientation = portrait,
+            scale       = 1.75]{beamerposter}
+\linespread{1.3}
+\usepackage{newtxmath, mathtools, fixdif, derivative, physics3, subcaption,
+            microtype, LuaCJK, multicol}
+\usepackage{caption}
+\captionsetup{justification = justified}
+\usephxmodu{operator, ab.braket}
+\LuaCJKdisable
+\AtBeginDocument{\setbeamerfont{title}{size = \large, series = \bfseries}}
+\usepackage[style      = chem-angew,
+            giveninits = true,
+            sorting    = none]{biblatex}
+\addbibresource{../../reference.bib}
+\AtEveryBibitem{\clearfield{title}\clearfield{subtitle}}
+\renewcommand* \bibfont {\small}
+\DeclareDelimFormat{finalnamedelim}{%
+  \ifnumgreater{\value{listtotal}}{2}{\addcomma}{}%
+  \addspace\bibstring{and}\addspace}
+\DeclareFieldFormat{labelnumberwidth}{[#1]\hspace{1ex}}
+\setlength{\biblabelsep}{1ex}
+
+\protected\def \affPhys {Department of Physics, School of Science and Research
+  Center for Industries of the Future, Westlake University, Hangzhou,
+  P.R. China}
+\protected\def \affChem {Department of Chemistry, School of Science and Research
+  Center for Industries of the Future, Westlake University, Hangzhou,
+  P.R. China}
+\protected\def \affWIAS {Westlake Institute for Advanced Study, Hangzhou,
+  P.R. China}
+
+\westlakeset{
+  title       = Quantum and Classical Spin-Boson Dynamics with\\
+                Harmonic and Anharmonic Baths from MKCT/%
+                MKCT for Quantum and Classical Baths,
+  author      ={\textbf{Mingyu Xia ({\fangsong 夏明宇})}\affil \affPhys,
+                        Wenjie Dou ({\fangsong 窦文杰})%
+                        \affil \affPhys \affil \affChem \affil \affWIAS
+                        \corresponding{douwenjie@westlake.edu.cn}}/%
+                Mingyu Xia and Wenjie Dou,
+  subject     = The 16\textsuperscript{th} NCTCC (Shenzhen),
+  leftlogo    = ccs.pdf
+}
+
+\begin{document}
+
+\begin{frame}[t]
+
+\maketitle
+
+\begin{columns}[T]
+
+  % -------------------------------------------------------------- left column
+  \begin{column}{.485\linewidth}
+
+    \begin{block}{Introduction}
+      \begin{itemize}
+        \item The generalized quantum master equation (GQME) is exact. Its
+              memory kernel, though, is a bath object: propagating the bath is
+              the cost.
+        \item Memory kernel coupling theory (MKCT)
+              \cite{liu2025mkct,bi2026gqme} turns it into a hierarchy of bath
+              moments. No bath is propagated.
+        \item Earlier formulations assume a harmonic bath.
+      \end{itemize}
+    \end{block}
+
+    \vfill
+    \begin{block}{System Overview}
+      \centering
+      \includegraphics[width = \linewidth]{../../figures/abstract.pdf}
+      \captionof{figure}{One hierarchy, four baths. Spin-boson model: a
+       two-level system with bias $\epsilon$ and tunnelling $\Delta$, coupled
+       through $\hat H_\text{int}$ to a bath of oscillators. The Ohmic spectral
+       density $J(\omega)$ sets the coupling strength, its peak at $\omega_C$
+       the bath timescale.}
+    \end{block}
+
+    \vfill
+    \begin{exampleblock}{The MKCT Method}
+      \begin{center}
+        \includegraphics[width = \linewidth]{../../figures/workflow.pdf}
+      \end{center}
+      \begin{itemize}
+        \item Expand the observable in the four Liouville-basis operators
+              $\hat\phi_i = \kbproj0$, $\ketbra|0><1|$,
+              $\ketbra|1><0|$, $\kbproj1$,
+              with $A_i$ its coefficients in that basis.
+        \item Equation of motion,
+              \[
+                \odv{\hat\rho(t)}t
+              = -\iu\ab[\hat L_\text{s},\hat\rho(t)]
+                - \int_0^t \mathcal K (t-s)\hat\rho(s) \d s,
+              \]
+              with a memory kernel built from the moments
+              $\Omega_{n,ij} = ((\iu\mathcal L)^n\hat\phi_i,\hat\phi_j)$ and
+              closed with a Pad\'e approximant of the moment series. The
+              moment order is the only knob; short-time moments stay exact,
+              and HEOM \cite{tanimura1989heom} is reproduced closely.
+        \item One basis correlation matrix then carries the dynamics,
+              \[
+                \mathcal C_{ij}(t)
+                = \Tr \ab[(\upe^{\iu\mathcal L t}
+                  \hat\phi_i)\hat\phi_j^\dagger
+                  \hat\rho_\text{eq}^\text{bath}],
+                \qquad
+                \expval*{\hat A(t)} = \sum_{ij} A_i \mathcal C_{ij}(t)
+                \sigma^{*}_{0,j},
+              \]
+              the initial state entering as $\sigma_{0,j}$.
+              It carries populations, coherences and both correlations.
+        \item The bath enters only through its thermal variance.
+      \end{itemize}
+    \end{exampleblock}
+  \end{column}
+
+  \hfill
+
+  % ------------------------------------------------------------- right column
+  \begin{column}{.485\linewidth}
+
+    \begin{block}{Results \& Discussions}
+      \begin{center}
+        \includegraphics[width = \linewidth]{../../figures/compare@AF.pdf}
+        \captionof{figure}{(\texttt{a}) Populations and
+          (\texttt{b\textsubscript{1}}), (\texttt{b\textsubscript{2}}) the real
+         and imaginary parts of the auto-correlation of the reference
+         scenario; (\texttt{c}), (\texttt{d\textsubscript{1}}),
+         (\texttt{d\textsubscript{2}}) the same at high temperature.}
+      \end{center}
+      \begin{itemize}
+        \item Cold: anharmonicity shifts the population, far more than in the
+              reference scenario.
+        \item Hot: the variances coincide. All four cases collapse.
+        \item A fast bath separates the classical cases, a slow one does not.
+      \end{itemize}
+      \begin{center}
+        \includegraphics[width = \linewidth]{../../figures/compare@CD.pdf}
+        \captionof{figure}{(\texttt{a}) Populations and (\texttt{b\textsubscript{1}}), (\texttt{b\textsubscript{2}}) the real
+         and imaginary parts of the auto-correlation of the fast bath;
+         (\texttt{c}), (\texttt{d\textsubscript{1}}), (\texttt{d\textsubscript{2}}) the same for the slow bath.}
+      \end{center}
+    \end{block}
+
+    \vfill
+    \begin{alertblock}{Conclusions \& Outlooks}
+      \begin{itemize}
+        \item Quantum or classical, harmonic or not: one algebra, four baths.
+              The extension is the bath, not the method.
+        \item Temperature decides: the quantum shift stands where the two
+              variances differ, and nothing survives where they meet.
+        \item A classical bath loses the zero-point variance and relaxes to
+              the middle. Compare $\beta\omega_C$ with $1$ first.
+        \item Outlook: a continued fraction in place of the Pad\'e approximant,
+              and MKCT inside an MPO calculation \cite{liu_2025_dmrgmkct}.
+      \end{itemize}
+    \end{alertblock}
+
+    \vfill
+    \begin{exampleblock}{References}
+      \printbibliography[heading = none]
+    \end{exampleblock}
+
+  \end{column}
+\end{columns}
+
+\end{frame}
+
+\end{document}

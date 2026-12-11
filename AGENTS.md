@@ -1327,6 +1327,46 @@ docx is rebuilt — that is the stale-document alarm, not a defect.  `python3 to
 writes the docx, `--check` rebuilds in a temporary directory and compares sha256; a mismatch that
 still shows every part byte-identical is a Python/zlib change, which is accepted.  Measured at the
 2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file.
+**Poster.** The conference poster is the single file `context/NCTCC2026/poster/poster.tex`, the
+university class in poster mode (`\documentclass[mode = poster]{westlakethesis}`) with
+`beamerposter` on a 90 × 120 cm sheet (the 3:4 ratio the conference asks for) and `scale = 1.75`,
+which puts the body at 43.4 pt with a cap height of 0.99 cm — measured on the built sheet, and the
+pair to change if the type ever looks wrong. It builds from its own directory with
+
+```bash
+latexmk -lualatex poster.tex
+```
+
+`pdflatex` cannot run it: `LuaCJK` is loaded (the author names are Chinese) and refuses that engine,
+which is why an earlier `latexmk -pdf` attempt left only a `.fls` behind. `latexmk` also drives
+`biber`, since the bibliography is `biblatex`.
+
+**It reads four figures, and two of them have to be built first.** `\includegraphics` takes
+`../../figures/abstract.pdf` (the System Overview), `workflow.pdf` (the pipeline, at the top of the
+method block), `compare@AF.pdf` and `compare@CD.pdf` (Results). The first two are hand-drawn and
+tracked only as `.tex`: `context/figures/*.pdf` is gitignored, exactly like every other build product
+here, so a fresh clone must run `latexmk -pdf abstract.tex workflow.tex` in `./context/figures`
+before the poster will compile. `workflow.tex` is a `standalone` sheet whose own body is 10 pt; at
+`width = \linewidth` on the 90 cm sheet that renders at 23.3 pt against the poster's 43.4 pt, 0.54 of
+the body text — legible at arm's length, and the reason the figure is given the full column width
+rather than a fraction of it.  (23.3 pt is the 20.2 pt measured when the sheet was 20.05 cm wide,
+rescaled by `20.05/17.4` after the three width levels narrowed it to 17.4 cm.)
+
+**The bibliography is the poster's own, and `bibsource` is deliberately absent.**
+`\westlakeset{bibsource = …}` makes `wu-depend.code.tex` load `gbt7714` and impose
+`\bibliographystyle{gbt7714-2025-numeric}`, and that style abbreviates every given name that is not
+pinyin — `format.latin.name` keeps a full name only when `is.name.pinyin` succeeds, and the 90 keys
+of the `.sty` (v3.1.2) contain no switch for it. Measured: `checkpinyin = false` abbreviates
+everything, and bracing the entry as `{Tanimura, {Yoshitaka}}` changes nothing, because the bst calls
+`format.name$` with `{ff}`. So the poster loads `biblatex` itself, with
+`style = chem-angew, giveninits = true, sorting = none`, clears `title`/`subtitle` per item, takes
+its entry size from `\renewcommand*{\bibfont}` — a size set before `\printbibliography` is discarded
+when the list opens its group — and prints bracketed labels through
+`\DeclareFieldFormat{labelnumberwidth}{[#1]\hspace{0.6em}}` (`\biblabelsep` has no effect there).
+The Oxford comma the other documents use comes from `finalnamedelim`, conditional on
+`listtotal > 2`. A bibliography for a preview list keeps the full author list: `maxbibnames` is not
+set.
+
 **Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
 `context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
 per beamer stop). The deck is the university class in beamer mode,

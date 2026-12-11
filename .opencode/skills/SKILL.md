@@ -60,6 +60,13 @@ Project-specific figure layout:
   from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
   `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
   matches, reports the difference as an encoding change (Python/zlib), which is accepted.
+
+- The conference poster (`context/NCTCC2026/poster/poster.tex`) presents the same work at the level of
+  its blocks, so a claim it makes must be one the manuscript supports — and a number that is a
+  technical step rather than a result stays out of it.  It builds with `latexmk -lualatex` (`LuaCJK`
+  refuses `pdflatex`) and carries its **own** bibliography: `bibsource` is deliberately not set,
+  because the class's `gbt7714` abbreviates every non-pinyin given name with no key to stop it.  The
+  page size, the font scale and the biblatex settings are in `AGENTS.md`, under *Poster*.
 (Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
 
 ## Background
