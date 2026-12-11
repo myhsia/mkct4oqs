@@ -309,8 +309,8 @@ scripts in `./source`:
   (measured `y = 275.94 pt` for all four) and `(b_2) (d_2)` on another (`147.63 pt`).  The page is **nested grids** — an outer `2 x 2`
   (`wspace = SEAM = 0.10`) holding one `subgridspec(2, 2, wspace = hspace = 0.1)` per scenario —
   so the pair keeps the family's geometry while the scenario seam gets its own value: measured
-  `9.9 / 20.7 / 9.9 pt`, the seam twice the inner gap.  The same numeric `0.10` gives both because
-  the outer gap is a fraction of a *half* page and the inner one of a panel.  Margins are the
+  `18.81 / 39.50 / 18.81 pt`, the seam 2.10 x the inner gap.  The same numeric `0.10` gives both
+  because the outer gap is a fraction of a *half* page and the inner one of a panel.  Margins are the
   family's (`left = 0.08`, `right = 0.92`, `top = 0.96`, `bottom = 0.12`) and the labelled ink stays
   20.4 pt inside them; the narrow inner gaps are only possible because no panel carries numbers on
   an inner edge.  The page is drawn **twice the family's width**,
@@ -379,10 +379,14 @@ scripts in `./source`:
   fixes `2W` first and lets the points-per-time-unit fall out of it (6.717 for a pair, 5.150 for
   EFCD); the short page keeps that unit and takes the band the shortened spans need, plus the long
   page's margins **in points** (41.47 left, 51.4 to the legend frame, 14.5 to the paper edge) and
-  the measured boxed column, 3.4 em = 54.40 pt against the line+text column's 100.0 pt.  Measured
-  MediaBoxes: `754.23 x 291.60 pt` (ratio 2.59, was 3.56) for all three pairs and
-  `764.27 x 694.13 pt` (1.10, was 1.49) for EFCD; the height never moves, so the ratio falls.  At
-  `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
+  the measured boxed column, 3.4 em = 54.40 pt against the line+text column's 100.0 pt.  The seam
+  between the two halves is **1.5 x the inner gap** (`_SEAM_SHORT = 1.5 * _INNER / (2 + _INNER)` =
+  0.0714, because the seam is a fraction of a half and the inner gap of a panel; the long page's
+  0.10 puts it at 2.10 x), i.e. 13.44 / 20.16 pt on a pair page and 15.45 / 23.18 pt on EFCD — the
+  inner gap does not move, the panels are pinned by their spans.  Measured MediaBoxes:
+  `746.17 x 291.60 pt` (ratio 2.559, was 3.56 before the short group existed) for all three pairs
+  and `755.00 x 694.13 pt` (1.088, was 1.49) for EFCD; the height never moves, so the ratio falls.
+  At `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
   `\columnwidth` it would still be 5.2 pt — this group targets a float spanning the two columns, not
   a single-column float.  The driver prints the fit: the boxed frame lands in its reserved slot
   `54.40 pt` in `54.40 pt` (residual `0.00`), and the stacked strip measures 27.76 pt in its

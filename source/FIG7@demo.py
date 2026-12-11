@@ -222,6 +222,11 @@ _LEFT_PT       = 0.04 * 2 * GridPlt.W * 72   # 41.47: paper edge -> band
 _LEGEND_GAP_PT = 51.4                        # band -> legend frame (measured)
 _PAGE_EDGE_PT  = 14.5                        # legend frame -> paper edge
 _INNER         = 0.10                        # population|correlation wspace
+#: The scenario seam of the short page, **1.5 x the inner gap**.  The inner gap
+#: is ``_INNER * span*u/2`` and the seam is ``wspace * span*u*(1 + _INNER/2)``,
+#: so the ratio is ``wspace * (2 + _INNER) / _INNER``; the long page's ``SEAM``
+#: puts it at 2.1 x, and this is the value that reads 1.5 x.
+_SEAM_SHORT    = 1.5 * _INNER / (2 + _INNER)
 #: One boxed entry: ``handlelength`` 2.6 em plus a ``borderpad`` each side, and
 #: no text column, so the frame is these two numbers wide whatever the label.
 _BOX_ENTRY_EM  = 2.6 + 2 * plt.rcParams["legend.borderpad"]
@@ -266,7 +271,7 @@ def _short_layout(long_windows, windows, pairs, stacked):
     half_long = band_long / (2 + SEAM)
     span = lambda ws: sum(w[0][1] - w[0][0] for w in ws)
     u = half_long / (span(long_windows[pairs[0][0]]) * (1 + _INNER / 2))
-    band = (2 + SEAM) * span(windows[pairs[0][0]]) * u * (1 + _INNER / 2)
+    band = (2 + _SEAM_SHORT) * span(windows[pairs[0][0]]) * u * (1 + _INNER / 2)
     left = _LEFT_PT
     if stacked:
         width_pt = left + band + left
@@ -448,7 +453,9 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     # the gap to the paper edge is the same as on every other page
     bottom = GridPlt._bottom_frac(fig)
     top = 1 - (bar_pt + bar_gap_pt) / page_pt if stacked else GridPlt.GRID_KW["top"]
-    outer = fig.add_gridspec(n, 2, wspace = SEAM, hspace = PAIRSEAM,
+    # the short page's seam is 1.5 x its inner gap; the long page keeps 2.1 x
+    seam = _SEAM_SHORT if short else SEAM
+    outer = fig.add_gridspec(n, 2, wspace = seam, hspace = PAIRSEAM,
                              left = left_x, right = right_x,
                              top = top, bottom = bottom)
     ax = {}
