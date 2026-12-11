@@ -262,7 +262,8 @@ scripts in `./source`:
 - `FIG7@demo.py` — **the paired demo pages** for the conference abstract, one per entry of its
   `PAIRS` list (`A/F`, `C/D`, `E/F`) and one per entry of its `STACKS` list (`EFCD`: the two
   temperature limits above the two bath timescales), written as
-  `output/figures/compare@<letters>.pdf` and named after the config letters unless `-out` overrides
+  `output/figures/compare@<letters>.pdf` (or `compare-short@<letters>.pdf` under `--short`, below)
+  and named after the config letters unless `-out` overrides
   it for a single `-pair`/`-stack`; `-stack EFCD` rebuilds the stacked page alone.  A stacked page
   puts one pair per band (band seam `PAIRSEAM = 0.095`, chosen so the gap between two stacked pairs is 2x the gap
   between the Re and Im panels of one pair (measured 26.5 against 13.25 pt)), gives the letters in order (`a b1 b2 c d1 d2`
@@ -325,6 +326,61 @@ scripts in `./source`:
   nearest number, the correlation labels 8.1 pt, the two middle columns none.  The case styles and
   the loader are imported from `FIG4@robustness.py`, so the two figures cannot drift; `--bar`
   prepends the 16:1 legend bar.  It reads the archives only and solves nothing.
+  **`--short` is the two-column sheet.**  It writes a second group,
+  `output/figures/compare-short@{AF,CD,EF,EFCD}.pdf`, and leaves `compare@*` alone: the four long
+  pages regenerate pixel-identical (`magick compare -metric AE` = 0 on all four at 150 dpi).  Three
+  things change.  (i) *Every window loses its last tick range*:
+  `[[lo, hi], n] -> [[lo, hi - (hi-lo)/n], n-1]`, the step unchanged, so A/D read `0 8 16 24` +
+  `0 8 16`, C/E `0 12 24 36` + `0 12 24` and F `0 4 8 12` + `0 4 8`, and the axis ends on the last
+  tick it keeps (measured from the page text on all four).  Every pair becomes 3:2, where the long
+  page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The legend
+  entry is one rounded box of the line sample's own width*: `handlelength` 2.6 em = 41.60 pt wide,
+  16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular corners, edge = the curve's
+  colour and dash, face `"none"`, the label centred inside — measured ink 24.58 pt for
+  `QHM/QAH/CHM/CAH` and 32.77 pt for `HEOM`, i.e. 8.5 and 4.4 pt of side clearance inside the box —
+  with the legend's own labels empty and `handletextpad = 0`.  The box fills the legend's handle
+  cell, whose lower-left is `(-xdescent, -ydescent)` — the convention `HandlerPatch` draws with —
+  so the chip is centred in its cell; drawing at `(xdescent, ydescent)` lifts every entry by
+  `2 * ydescent` (5.6 pt at 16 pt and `handleheight = 1.2`), which put `QHM` against the frame's
+  top and left `HEOM` adrift from its bottom (measured 0.80 / 12.96 pt).  Centred, the same
+  measurement reads **6.40 pt above and 7.36 pt below** on the column and on the EFCD strip alike;
+  the 0.96 pt residual is matplotlib's own frame slack, 0.34 mm at the page's natural size.  Three
+  details keep the chip a sample of the curve rather than a look-alike.  Its edge takes the
+  **curve's linewidth** and is **round-capped**: a patch keeps `Patch`'s butt caps, which drew the
+  dotted entries as short square dashes (PDF `linecap="0,0,0"`) where the panels draw long round
+  ones (`1,1,1`).  Its dash is **scaled so whole periods tile the closed path**: `BoxStyle.Round` is one
+  path that starts and ends at the same point, the loop is `2(w+h) - 1.5072 dr` (the corners are
+  quadratic Beziers, `1.6232 dr` each, not quarter circles) = 111.48 pt against a 5.475 pt dotted
+  period, and a pattern cannot wrap a path, so the seam cuts one gap into two pieces that sum to
+  `off + (L mod P)` whatever the phase is — measured 5.955 pt against 3.975 pt elsewhere (4.18
+  against 2.2 pt of visible gap), which no phase can equalise.  `_loop_pattern` instead scales the
+  whole sequence by `L / (kP)` with `k = round(L/P)` (20 here, scale 1.018: `1.527 / 4.047` against
+  the curve's `1.500 / 3.975`, the on:off ratio untouched), so the seam falls on a period boundary
+  and the raster measures 20 dots and 20 gaps, all 2.12-2.40 pt (median 2.28), the seam included.
+  And the label is
+  set on its **baseline**, `0.6325 em` below the cell centre (the measured CMTT cap height,
+  10.12 pt at 16 pt), because `va="center"` centres the text box, whose descent carries no ink and
+  lifted the capitals 1.16 pt; the caps now sit 3.14 pt from either edge (measured cap top 3.145,
+  baseline 3.135), and the ink reads 3.33 / 2.95 only because CMTT's capitals dip 0.19 pt below
+  their baseline, while `QHM`/`QAH` keep that cap line with the Q's tail 0.92 pt off the bottom.
+  The
+  handler is a `HandlerBase` in
+  this driver, **not** in `pltools`, so the shared copy stays byte-identical and nothing needs
+  syncing; the chip takes its colour and dash from the handles the population axes already carry,
+  so it cannot drift from the panels, and the outer frame, the fitted `labelspacing` and the stacked
+  strip's `mode="expand"` are reused unchanged.  (iii) *The width is content-driven*.  The long page
+  fixes `2W` first and lets the points-per-time-unit fall out of it (6.717 for a pair, 5.150 for
+  EFCD); the short page keeps that unit and takes the band the shortened spans need, plus the long
+  page's margins **in points** (41.47 left, 51.4 to the legend frame, 14.5 to the paper edge) and
+  the measured boxed column, 3.4 em = 54.40 pt against the line+text column's 100.0 pt.  Measured
+  MediaBoxes: `754.23 x 291.60 pt` (ratio 2.59, was 3.56) for all three pairs and
+  `764.27 x 694.13 pt` (1.10, was 1.49) for EFCD; the height never moves, so the ratio falls.  At
+  `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
+  `\columnwidth` it would still be 5.2 pt — this group targets a float spanning the two columns, not
+  a single-column float.  The driver prints the fit: the boxed frame lands in its reserved slot
+  `54.40 pt` in `54.40 pt` (residual `0.00`), and the strip fills 30.16 pt of its 34.0 pt band.
+  `--bar` on a short run puts the boxed entries on the 16:1 page too; without `--short` that page
+  keeps the axes' own handles, unchanged.
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
 qutip's `HEOMSolver`; polynomial (quadratic) coupling against the extended DEOM
 (`source/library/extended_deom.py`), i.e. the extended dissipaton equation of motion of
