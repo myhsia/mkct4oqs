@@ -20,6 +20,8 @@
 *.dvi
 *.fdb_latexmk
 *.fls
+# fancyqr's replay file, written beside the source when the QR is drawn
+*.fqr
 *.log
 *.minted
 *.nav
