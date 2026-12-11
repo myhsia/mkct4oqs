@@ -378,17 +378,19 @@ scripts in `./source`:
   strip's `mode="expand"` are reused unchanged.  (iii) *The width is content-driven*.  The long page
   fixes `2W` first and lets the points-per-time-unit fall out of it (6.717 for a pair, 5.150 for
   EFCD); the short page keeps that unit and takes the band the shortened spans need, plus the long
-  page's margins **in points**, trimmed by half the long page's edge gap on each side: 34.22 left,
-  51.4 to the legend frame, 7.25 to the paper edge (the long page keeps 41.47 / 51.4 / 14.5), and
+  page's margins **in points**, each the long page's value less half its 14.5 pt edge gap: 34.22
+  left, 44.15 to the legend frame, 7.25 to the paper edge (the long page keeps 41.47 / 51.4 /
+  14.5), and
   the measured boxed column, 3.4 em = 54.40 pt against the line+text column's 100.0 pt.  The seam
   between the two halves is **1.5 x the inner gap** (`_SEAM_SHORT = 1.5 * _INNER / (2 + _INNER)` =
   0.0714, because the seam is a fraction of a half and the inner gap of a panel; the long page's
   0.10 puts it at 2.10 x), i.e. 13.44 / 20.16 pt on a pair page and 15.45 / 23.18 pt on EFCD — the
   inner gap does not move, the panels are pinned by their spans.  Measured MediaBoxes:
-  `731.67 x 291.60 pt` (ratio 2.509, was 3.56 before the short group existed) for all three pairs
+  `724.42 x 291.60 pt` (ratio 2.484, was 3.56 before the short group existed) for all three pairs
   and `740.50 x 694.13 pt` (1.067, was 1.49) for EFCD; the height never moves, so the ratio falls,
-  and the trim leaves the ink 9.36 pt from the left edge and 6.96 pt from the right (12.48 pt on
-  EFCD, whose right column carries tick labels).
+  and the trim leaves the ink 9.36 pt from the left edge and 7.20 pt from the right (12.48 pt on
+  EFCD, whose right column carries tick labels), with the pair page's right-hand labels still
+  22.56 pt clear of the legend frame.
   At `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
   `\columnwidth` it would still be 5.2 pt — this group targets a float spanning the two columns, not
   a single-column float.  The driver prints the fit: the boxed frame lands in its reserved slot

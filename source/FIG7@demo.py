@@ -224,7 +224,7 @@ STACKS = [
 _EDGE_GAP_PT   = 14.5                        # legend frame -> paper edge, long page
 _PAGE_EDGE_PT  = _EDGE_GAP_PT / 2            # 7.25 on the short page
 _LEFT_PT       = 0.04 * 2 * GridPlt.W * 72 - _EDGE_GAP_PT / 2   # 41.47 -> 34.22
-_LEGEND_GAP_PT = 51.4                        # band -> legend frame (measured)
+_LEGEND_GAP_PT = 51.4 - _EDGE_GAP_PT / 2     # band -> legend frame, 44.15
 _INNER         = 0.10                        # population|correlation wspace
 #: The scenario seam of the short page, **1.5 x the inner gap**.  The inner gap
 #: is ``_INNER * span*u/2`` and the seam is ``wspace * span*u*(1 + _INNER/2)``,
