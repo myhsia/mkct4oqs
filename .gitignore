@@ -14,7 +14,8 @@
 # LaTeX aux files
 *.aux
 *.bbl
-*.bbl-SAVE-ERROR
+# latexmk keeps the previous run's bibliography state aside when biber fails
+*-SAVE-ERROR
 *.blg
 *.bcf
 *.dvi
