@@ -8,11 +8,11 @@
 \linespread{1.3}
 \usepackage{newtxmath, mathtools, fixdif, derivative, physics3, subcaption,
             microtype, LuaCJK, fancyqr}
+\usepackage[versionfa = 7, hook]{fontawesomescaled}
 \newsavebox\ackbox
 \newcommand\vcalign[1]{%
   \sbox\ackbox{#1}%
   \raisebox{\dimexpr(\dp\ackbox-\ht\ackbox)/2\relax}{\usebox\ackbox}}
-\FancyQrLoad{christmas}
 \usepackage{caption}
 \captionsetup{justification = justified}
 \usephxmodu{operator, ab.braket}
@@ -76,7 +76,7 @@
     \end{block}
 
     \vfill
-    \begin{block}{System Overview}
+    \begin{block}{System Hamiltonian}
       \centering
       \includegraphics[width = \linewidth]{../../figures/abstract.pdf}
       \captionof{figure}{One hierarchy, four baths. Spin-boson model: a
@@ -132,7 +132,7 @@
   % ------------------------------------------------------------- right column
   \begin{column}{.485\linewidth}
 
-    \begin{block}{Results \& Discussions}
+    \begin{block}{Results and Discussions}
       \begin{itemize}
         \item Cold: anharmonicity shifts the population, far more than in the
               reference scenario.
@@ -175,17 +175,41 @@
     \end{exampleblock}
 
     \vfill
-    \resizebox{.9\linewidth}{!}{\linespread{1.2}%
-      \vcalign{\fancyqr[height = 2.5\baselineskip]%
-        {https://dougroup.westlake.edu.cn}}%
+    \FancyQrLoad{snow}
+    \newlength\wuqrh
+    \newlength\wuqrl
+    \setlength\wuqrh{2.0\baselineskip}
+    \setlength\wuqrl{\dimexpr\wuqrh*5/29\relax}
+    \resizebox{\linewidth}{!}{%
+      \vcalign{\linespread{1.0}\renewcommand*\arraystretch{1.0}\begin{tabular}{@{}c@{}}
+          \fancyqr[height            = \wuqrh,
+                   finder      color = structure,  alignment = inherit,
+                   finder core color = westlakeaccent, style = snow,
+                   content     color = black,            add = christmas,
+                   image padding     = 1,
+                   image             = \faIcon{github}]%
+          {https://raw.githubusercontent.com/}\\[-\dimexpr\wuqrh*3/10\relax]
+          \sffamily\scriptsize Poster Online
+        \end{tabular}}%
       \hspace{1ex}
-      \vcalign{{\sffamily
-        \begin{tabular}{@{}l@{}}
+      \vcalign{\linespread{1.0}\renewcommand*\arraystretch{1.0}\begin{tabular}{@{}c@{}}
+          \fancyqr[height            = \wuqrh,
+                   finder      color = structure,  alignment = inherit,
+                   finder core color = westlakeaccent, style = snow,
+                   content     color = black,            add = christmas,
+                   image padding     = 1,
+                   image             = {%
+                     \includegraphics[height = \wuqrl]{westlake-logo.pdf}}]%
+          {https://dougroup.westlake.edu.cn}\\[-\dimexpr\wuqrh*3/10\relax]
+          \sffamily\scriptsize Homepage
+        \end{tabular}}%
+      \hspace{1ex}
+      \vcalign{\linespread{1.2}\sffamily
+        \begin{tabular}{@{}>\bfseries l@{}}
           Laboratory of Theoretical and\\Computational Chemistry\\
-          \url{https://dougroup.westlake.edu.cn}
-        \end{tabular}}}%
-      \hspace{1ex}
-      \vcalign{}}
+          \mdseries \url{https://dougroup.westlake.edu.cn}
+        \end{tabular}}%
+      }
 
   \end{column}
 \end{columns}
