@@ -334,22 +334,27 @@ scripts in `./source`:
   `0 8 16`, C/E `0 12 24 36` + `0 12 24` and F `0 4 8 12` + `0 4 8`, and the axis ends on the last
   tick it keeps (measured from the page text on all four).  Every pair becomes 3:2, where the long
   page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The
-  right-hand column's entry is one rounded box of the line sample's own width*: `handlelength`
-  2.6 em = 41.60 pt wide, 16.40 pt tall (both measured on the PDF's stroke path), 3 pt circular
-  corners, edge = the curve's colour and dash, face a **10 % tint of that colour** — put into the
+  right-hand column's entry is one rounded box stood on its side*: the line sample's 2.6 em becomes
+  the chip's **height**, 41.60 pt, and its 16.40 pt cell height its **width** (both measured on the
+  PDF's stroke path), so the column is 1.025 em + 2 borderpad = **29.20 pt** wide where the
+  line+text column took 54.40; 3 pt circular corners, edge = the curve's colour and dash, face a
+  **10 % tint of that colour** — put into the
   face colour, never a patch-level `alpha`, which would fade the edge too, as the `Re`/`Im` tags
   do; measured over white `rgb(250,233,234)` QHM, `(233,241,247)` QAH, `(244,240,248)` CHM,
-  `(234,245,234)` CAH, `(230,230,230)` HEOM, each the 0.1 blend within 1/255 — the label centred
-  inside, measured ink 24.58 pt for
-  `QHM/QAH/CHM/CAH` and 32.77 pt for `HEOM`, i.e. 8.5 and 4.4 pt of side clearance inside the box —
-  with the legend's own labels empty and `handletextpad = 0`.  **Only the column is boxed**: the
-  stacked page's strip keeps the family's line + text, which has the horizontal room for it (five
-  entries across 681 pt, the strip 27.76 pt tall in its 34.0 pt band), and `--bar` follows whichever
-  page it belongs to.  The box fills the legend's handle
+  `(234,245,234)` CAH, `(230,230,230)` HEOM, each the 0.1 blend within 1/255.  The label runs
+  **clockwise** (`rotation = 270`, the family's right-hand `ylabel` convention) with
+  `rotation_mode = "anchor"` and its baseline `_CAP_EM/2` left of the cell centre, so the cap band
+  is centred across the 16.40 pt width and the label's length across the 41.60 pt height: measured
+  `HEOM` 32.77 pt long with 4.4 pt at each end, `QHM/QAH/CHM/CAH` 24.58 pt, cap ink 2.95-3.33 pt
+  from either side (the 0.19 pt CMTT overshoot, as before).  The legend's own labels stay empty with
+  `handletextpad = 0`.  **Only the column is boxed**: the stacked page's strip keeps the family's
+  line + text, which has the horizontal room for it (five entries across 681 pt, the strip 27.76 pt
+  tall in its 34.0 pt band), and `--bar` carries line samples, since a chip on its side cannot sit
+  in the 34 pt strip.  The box fills the legend's handle
   cell, whose lower-left is `(-xdescent, -ydescent)` — the convention `HandlerPatch` draws with —
   so the chip is centred in its cell; drawing at `(xdescent, ydescent)` lifts every entry by
-  `2 * ydescent` (5.6 pt at 16 pt and `handleheight = 1.2`), which put `QHM` against the frame's
-  top and left `HEOM` adrift from its bottom (measured 0.80 / 12.96 pt).  Centred, the same
+  `2 * ydescent` (5.6 pt at 16 pt), which put `QHM` against the frame's top
+  and left `HEOM` adrift from its bottom (measured 0.80 / 12.96 pt).  Centred, the same
   measurement reads **6.40 pt above and 7.36 pt below** on the column and on the EFCD strip alike;
   the 0.96 pt residual is matplotlib's own frame slack, 0.34 mm at the page's natural size.  Three
   details keep the chip a sample of the curve rather than a look-alike.  Its edge takes the
@@ -381,12 +386,12 @@ scripts in `./source`:
   page's margins **in points**, each the long page's value less half its 14.5 pt edge gap: 34.22
   left, 44.15 to the legend frame, 7.25 to the paper edge (the long page keeps 41.47 / 51.4 /
   14.5), and
-  the measured boxed column, 3.4 em = 54.40 pt against the line+text column's 100.0 pt.  The seam
+  the measured boxed column, 1.825 em = 29.20 pt against the line+text column's 100.0 pt.  The seam
   between the two halves is **1.5 x the inner gap** (`_SEAM_SHORT = 1.5 * _INNER / (2 + _INNER)` =
   0.0714, because the seam is a fraction of a half and the inner gap of a panel; the long page's
   0.10 puts it at 2.10 x), i.e. 13.44 / 20.16 pt on a pair page and 15.45 / 23.18 pt on EFCD — the
   inner gap does not move, the panels are pinned by their spans.  Measured MediaBoxes:
-  `724.42 x 291.60 pt` (ratio 2.484, was 3.56 before the short group existed) for all three pairs
+  `699.22 x 291.60 pt` (ratio 2.398, was 3.56 before the short group existed) for all three pairs
   and `740.50 x 694.13 pt` (1.067, was 1.49) for EFCD; the height never moves, so the ratio falls,
   and the trim leaves the ink 9.36 pt from the left edge and 7.20 pt from the right (12.48 pt on
   EFCD, whose right column carries tick labels), with the pair page's right-hand labels still
@@ -394,9 +399,9 @@ scripts in `./source`:
   At `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
   `\columnwidth` it would still be 5.2 pt — this group targets a float spanning the two columns, not
   a single-column float.  The driver prints the fit: the boxed frame lands in its reserved slot
-  `54.40 pt` in `54.40 pt` (residual `0.00`), and the stacked strip measures 27.76 pt in its
-  34.0 pt band with the line + text entries.  `--bar` follows the page it belongs to: the boxed
-  entries on a short pair page, the axes' own line samples otherwise.
+  `29.20 pt` in `29.20 pt` (residual `0.00`), the column's `borderpad` leaves 6.40 pt at each end
+  and the fitted spacing 10.56 pt between the five chips (measured 10.56 on all four), and the
+  stacked strip measures 27.76 pt in its 34.0 pt band with the line + text entries.
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
 qutip's `HEOMSolver`; polynomial (quadratic) coupling against the extended DEOM
 (`source/library/extended_deom.py`), i.e. the extended dissipaton equation of motion of
