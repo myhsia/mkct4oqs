@@ -1370,21 +1370,21 @@ The Oxford comma the other documents use comes from `finalnamedelim`, conditiona
 `listtotal > 2`. A bibliography for a preview list keeps the full author list: `maxbibnames` is not
 set.
 
-**The acknowledgement row** closes the right column: two QR codes and the laboratory name, side by
-side with their vertical centres on one baseline.  `\vcalign` raises each measured box by
-`(\dp − \ht)/2` onto that baseline, and `\resizebox{\linewidth}{!}` scales the row to the column,
-with fixed `\hspace` gaps (`\hfill` has zero natural width inside the box `\resizebox` measures, so
-those gaps would collapse).  Each code is a `tabular{@{}c@{}}` holding the code and its
-`\sffamily\scriptsize` label underneath — `Poster Online` and `Homepage` — so a label cannot drift
-away from the code it names; the row is width-fitted, so a label wider than its code would widen the
-cell and shrink every glyph in the row, which is why the labels are `\scriptsize`.
-**`\baselineskip` is 0 pt inside a tabular cell**, so the two heights are set before the tables, in
-`\wuqrh` (`2.0\baselineskip`) and `\wuqrl` (5/29 of it, the university logo inside the second
-code): written inside the cell they evaluate to 0 pt and `\fancyqr` stops with
-`Invalid operation fp_to_decimal(inf)`.  Measured on the 90 × 120 sheet: each code 5.49 cm square,
-and the row's lowest ink at 3179 pt against the footline at 3353.  `\newsavebox`/`\newcommand`/
-`\FancyQrLoad` sit in the preamble: a `#1` inside a beamer frame body is read as a parameter of
-`\iterate`, which fails at `\end{frame}`.
+**The acknowledgement row** closes the right column: the poster's online copy and the group's
+homepage as two QR codes, with the laboratory's name beside them, all inside one `tikzpicture` that
+`\resizebox{\linewidth}{!}` scales to the column.  Each code and its label form one node, the label
+`\footnotesize\ttfamily` underneath (`Poster Online`, `Group Homepage`), so a label cannot drift
+from the code it names; the row is width-fitted, so a label wider than its code would widen the cell
+and shrink every glyph in the row, which is why the labels are set small.  Every horizontal gap is
+stated in QR heights — `2.75\baselineskip` between the codes, `1.375\baselineskip` before the
+name — never in ems, so the gaps scale with the codes, and the name block is a `\parbox` of
+`\textwidth - 6\baselineskip`.  The heights are set at frame level before the picture, in `\wuqrh`
+(`2.75\baselineskip`) and `\wuqrl` (7/29 of it, the university logo inside the second code); the
+build log's requested height for the logo, 45.30 pt, is 7/29 of `\wuqrh`, so each code is 6.60 cm
+square on the 90 × 120 sheet.  `\newsavebox`/`\newcommand`/`\FancyQrLoad` sit in the preamble: a
+`#1` inside a beamer frame body is read as a parameter of `\iterate`, which fails at `\end{frame}`;
+`\vcalign`, the centre-on-baseline helper the row used while it was three boxes, remains defined but
+the row no longer calls it.
 
 **Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
 `context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
