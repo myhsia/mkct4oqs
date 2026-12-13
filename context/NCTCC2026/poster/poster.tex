@@ -178,37 +178,42 @@
     \FancyQrLoad{snow}
     \newlength\wuqrh
     \newlength\wuqrl
-    \setlength\wuqrh{2.0\baselineskip}
-    \setlength\wuqrl{\dimexpr\wuqrh*5/29\relax}
+    \setlength\wuqrh{2.75\baselineskip}
+    \setlength\wuqrl{\dimexpr\wuqrh*7/29\relax}
     \resizebox{\linewidth}{!}{%
-      \vcalign{\linespread{1.0}\renewcommand*\arraystretch{1.0}\begin{tabular}{@{}c@{}}
+      \linespread{1.0}%
+      \begin{tikzpicture}
+        \node [inner sep = 0pt, align = center] (online) {%
           \fancyqr[height            = \wuqrh,
                    finder      color = structure,  alignment = inherit,
                    finder core color = westlakeaccent, style = snow,
                    content     color = black,            add = christmas,
                    image padding     = 1,
                    image             = \faIcon{github}]%
-          {https://raw.githubusercontent.com/}\\[-\dimexpr\wuqrh*3/10\relax]
-          \sffamily\scriptsize Poster Online
-        \end{tabular}}%
-      \hspace{1ex}
-      \vcalign{\linespread{1.0}\renewcommand*\arraystretch{1.0}\begin{tabular}{@{}c@{}}
+          {https://raw.githubusercontent.com/}\\[-1ex]%
+          \footnotesize \ttfamily Poster Online};
+        \node [inner sep = 0pt, align = center, below,
+               xshift = 2.75\baselineskip]
+          (homepage) at ([xshift = 2.5em]online.north) {%
           \fancyqr[height            = \wuqrh,
                    finder      color = structure,  alignment = inherit,
                    finder core color = westlakeaccent, style = snow,
                    content     color = black,            add = christmas,
                    image padding     = 1,
-                   image             = {%
-                     \includegraphics[height = \wuqrl]{westlake-logo.pdf}}]%
-          {https://dougroup.westlake.edu.cn}\\[-\dimexpr\wuqrh*3/10\relax]
-          \sffamily\scriptsize Homepage
-        \end{tabular}}%
-      \hspace{1ex}
-      \vcalign{\linespread{1.2}\sffamily
-        \begin{tabular}{@{}>\bfseries l@{}}
-          Laboratory of Theoretical and\\Computational Chemistry\\
-          \mdseries \url{https://dougroup.westlake.edu.cn}
-        \end{tabular}}%
+                   image             = {\includegraphics[height = \wuqrl]%
+                    {westlake-logo.pdf}}]%
+          {https://dougroup.westlake.edu.cn}\\[-1ex]%
+          \footnotesize \ttfamily Group Homepage};
+        \node [align = left, right = 1.375\baselineskip,
+               font = \bfseries] at ([xshift = 2.5em]homepage) {%
+          \parbox{\textwidth - 6\baselineskip}{%
+            Laboratory of Theoretical and\\[.25ex]%
+            Computational Chemistry\\[.5ex]%
+            \fangsong 西湖大学\ \texttt\textbar\ 理论与计算化学实验室\\[.75ex]%
+            \mdseries \textcolor{structure}{\faIcon{earth-asia}}\space
+            \url{https://dougroup.westlake.edu.cn}%
+          }};
+      \end{tikzpicture}
       }
 
   \end{column}
