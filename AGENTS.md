@@ -1332,6 +1332,15 @@ docx is rebuilt — that is the stale-document alarm, not a defect.  `python3 to
 writes the docx, `--check` rebuilds in a temporary directory and compares sha256; a mismatch that
 still shows every part byte-identical is a Python/zlib change, which is accepted.  Measured at the
 2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file.
+
+**Programme selection.** `context/NCTCC2026/timetable.md` is one table — date, time, symposium
+(`S<n>`), room, speaker, title, tier (★★★ / ★★ / ★) — of the congress reports worth attending, drawn
+from `NCTCC2026会议日程.pdf` (programme updated 2026-12-13, 20 pages).  The plenary, poster, closing
+and unarranged blocks carry `S = —`.  It is a selection and not a copy of the programme: what was
+dropped stays unlisted, the tier is a relevance judgement against this repository's method line and
+the *Outlook* frame of `context/mkct4oqs-talk.tex`, and nothing of the manuscript depends on it, so
+it carries no build step.
+
 **Poster.** The conference poster is the single file `context/NCTCC2026/poster/poster.tex`, the
 university class in poster mode (`\documentclass[mode = poster]{westlakethesis}`) with
 `beamerposter` on a 90 × 120 cm sheet (the 3:4 ratio the conference asks for) and `scale = 1.75`,
