@@ -231,9 +231,18 @@ _INNER         = 0.10                        # population|correlation wspace
 #: so the ratio is ``wspace * (2 + _INNER) / _INNER``; the long page's ``SEAM``
 #: puts it at 2.1 x, and this is the value that reads 1.5 x.
 _SEAM_SHORT    = 1.5 * _INNER / (2 + _INNER)
-#: One boxed entry: ``handlelength`` 2.6 em plus a ``borderpad`` each side, and
+#: The boxed entry's sides, in points: the chip is the line sample's 2.6 em
+#: stood on its side, so its width and height swap places.
+_CHIP_LONG_PT  = 41.60
+_CHIP_SHORT_PT = 16.40
+#: One boxed entry: the chip's short side plus a ``borderpad`` either side, and
 #: no text column, so the frame is these two numbers wide whatever the label.
-_BOX_ENTRY_EM  = 2.6 + 2 * plt.rcParams["legend.borderpad"]
+_BOX_ENTRY_EM  = (_CHIP_SHORT_PT / plt.rcParams["font.size"]
+                  + 2 * plt.rcParams["legend.borderpad"])
+#: ``Legend._init_legend_box`` makes a cell ``fs*hh - 0.35*fs*(hh - 0.7)``
+#: tall, i.e. ``fs*(0.65*hh + 0.245)``; this is the ``handleheight`` whose cell
+#: is the chip's long side.
+_HANDLE_HEIGHT = (_CHIP_LONG_PT / plt.rcParams["font.size"] - 0.245) / 0.65
 #: The chip's corner radius, in points, and its circular in the handler's
 #: uniformly scaled cell.
 _CORNER_PT     = 3.0
@@ -363,6 +372,13 @@ class _BoxHandler(HandlerBase):
     swatch while the black label stays legible.  The opacity goes into the face
     colour rather than a patch-level ``alpha``, which would fade the edge as
     well -- the same rule the ``Re``/``Im`` tags follow.
+
+    The chip stands on its side in the right-hand column: the cell is
+    ``_CHIP_SHORT_PT`` wide and ``_CHIP_LONG_PT`` tall, and the label runs
+    **clockwise** (``rotation = 270``, the family's right-hand ``ylabel``
+    convention).  With ``rotation_mode = "anchor"`` the glyphs' up axis is +x,
+    so the baseline sits ``_CAP_EM/2`` left of the cell's centre to centre the
+    cap band across the chip's short side.
     """
 
     def create_artists(self, legend, orig_handle, xdescent, ydescent,
@@ -377,9 +393,10 @@ class _BoxHandler(HandlerBase):
         tiled = _loop_pattern(orig_handle.ls, width, height, orig_handle.lw)
         if tiled is not None:
             box.set_linestyle(tiled)
-        txt = Text(-xdescent + width / 2,
-                   -ydescent + height / 2 - _CAP_EM * fontsize / 2,
+        txt = Text(-xdescent + width / 2 - _CAP_EM * fontsize / 2,
+                   -ydescent + height / 2,
                    orig_handle.text, transform = trans,
+                   rotation = 270, rotation_mode = "anchor",
                    ha = "center", va = "baseline", fontsize = fontsize)
         return [box, txt]
 
@@ -530,7 +547,7 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
                    for h, lab in zip(entries, names_leg)]
         labels = [""] * len(handles)
         extra = dict(handler_map = {_BoxHandle: _BoxHandler()},
-                     handleheight = 1.2, handletextpad = 0.0)
+                     handletextpad = 0.0)
     else:
         handles, labels, extra = entries, names_leg, {}
     if stacked:
@@ -572,11 +589,16 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
         leg_ax = fig.add_axes([lx, lo, lw, hi - lo])
         leg_ax.axis("off")
         target = (hi - lo) * fig.get_size_inches()[1] * 72
+        # the cell is the chip stood on its side when boxed, the family's line
+        # sample (2.6 em, matplotlib's 0.7 em height) otherwise
+        cell = (dict(handlelength = _CHIP_SHORT_PT / plt.rcParams["font.size"],
+                     handleheight = _HANDLE_HEIGHT)
+                if boxed else dict(handlelength = 2.6))
         spacing = 2.2
         for _ in range(4):
             leg_ax.legend(handles, labels, loc = "center",
-                          ncol = 1, handlelength = 2.6, labelspacing = spacing,
-                          borderaxespad = 0.0, **extra)
+                          ncol = 1, labelspacing = spacing,
+                          borderaxespad = 0.0, **cell, **extra)
             fig.canvas.draw()
             h = leg_ax.get_legend().get_window_extent(
                 fig.canvas.get_renderer()).height
@@ -607,13 +629,11 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     ensure_dir(os.path.dirname(out))
     with PdfPages(out) as pdf:
         if bar:
-            # the bar follows the page it belongs to: boxed entries where the
-            # column is boxed, the axes' own line samples otherwise
-            hs, labs = ((handles, labels) if boxed else
-                        ax[(0, "apop")].get_legend_handles_labels())
+            # the bar is a 16:1 strip, so it carries line samples: a chip stands
+            # on its side and could not sit in it
+            hs, labs = ax[(0, "apop")].get_legend_handles_labels()
             x0, x1 = GridPlt._legend_xy([ax[(0, "apop")], ax[(0, "bpop")]])
-            GridPlt._legend_bar(hs, labs, x0, x1, pdf,
-                                legend_kwargs = extra or None)
+            GridPlt._legend_bar(hs, labs, x0, x1, pdf)
         pdf.savefig(fig)
     plt.close(fig)
     print("wrote %s: %d pair(s), %.2f x %.2f pt, widths %s"
