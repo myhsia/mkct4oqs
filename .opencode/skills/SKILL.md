@@ -36,17 +36,19 @@ Project-specific figure layout:
   `One convolution`, `Contractions of 𝒞`) + footer band (`{Ω_n}`, `C_ij(t)`,
   `ρ_ii(t), C_AB(t), etc.`), and `Padé kernel` as a title band plus an object band with no body,
   so it is shorter than the rest.  The solid arrows are horizontal at
-  `\flowh = \pad + \titleh/2` (the title bands' centre, or unequal heights would slant them), and
-  the dashed `Ω₁` return is horizontal at `\bandmid = \pad + \titleh + \titlegap + \stageht +
-  \vgap + \bandh/2` (the footer bands' centre), measured from the panel's top edge because the
-  shadow sits in the bounding box's south; `stage out` takes `minimum height = \bandh` so that
-  offset is exact.
+  `\flowh = \panelwd/2 + \pad + \titleh/2` (the title bands' centre, or unequal heights would
+  slant them), and the dashed `Ω₁` return is horizontal at `\bandmid = \panelwd/2 + \pad +
+  \titleh + \titlegap + \stageht + \vgap + \bandh/2` (the footer bands' centre), measured from
+  the panel's **top** edge because the shadow sits in the box's south.  `\panelwd/2` is the panel's
+  stroke half-width, which the module's bounding box includes; `stage out` takes
+  `minimum height = \bandh` so the formula is exact.  The gaps and the measured heights are set
+  after `\begin{document}` in the sans family: a `2ex` read in the preamble is libertine's, not
+  biolinum's, and the 0.73 pt between them was half of this error.
   `The model` is a stage in shape, not in content (same title band, same measured body height,
-  same footer band), so the five panels share one top edge.  The panels take one of three declared
-  widths -- `\widewd` 2.8 cm, `\medwd` 2.6 cm, `\narwd` 2.3 cm -- the narrowest that holds each
-  block's longest string (model, `Moments`, `Observables` medium; `Dynamics` wide; `Padé kernel`
-  narrow); every body is `\parbox[c][\stageht][c]{<level>}{\centering …}` and the five bodies are
-  measured together with the tallest setting `\stageht`.  The sheet is sans
+  same footer band), so the five panels share one top edge.  All five blocks are one width,
+  `\blockwd` 2.5 cm (the tightest string is the title `Observables`, 56.10 pt in 60.87 pt); every
+  body is `\parbox[c][\stageht][c]{\blockwd}{\centering …}` and the five bodies are measured
+  together with the tallest setting `\stageht`.  The sheet is sans
   (`\renewcommand*\familydefault{\sfdefault}`) while the maths stays serif, so it reads as a
   diagram beside `abstract.tex`'s libertine body.  `\pad`/`\gap` and
   the three levels are length registers rather than `pt` macros, since a number before such a macro

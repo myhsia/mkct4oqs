@@ -42,14 +42,16 @@
 \setlength{\blockwd}{2.5cm}
 \newlength{\gap}
 \newlength{\flowh}
+\newlength{\panelwd}
 \newlength{\bandh}
 \newlength{\bandmid}
 \setlength{\gap}{16pt}
 \setlength{\bandh}{15pt}
-\def\vgap{1.6ex}
-\def\titlegap{2ex}
+\setlength{\panelwd}{1.6pt}
+\newlength{\vgap}
+\newlength{\titlegap}
 \def\titleh{2em}
-\setlength{\flowh}{\dimexpr\pad+\titleh/2\relax}
+\setlength{\flowh}{\dimexpr\panelwd/2+\pad+\titleh/2\relax}
 
 % ==============================================================================
 % The four bodies, measured to one height; each is one line, and the wording is
@@ -69,17 +71,6 @@
   \centering Read off $\bm{\mathcal C}$%
 }
 
-% the four bodies are measured once; the tallest one sets every panel's height
-\setlength{\stageht}{0pt}
-\settototalheight{\scratch}{\parbox[t]{\blockwd}{\small\bodym}}
-\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyi}}
-\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyiii}}
-\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyiv}}
-\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
-\setlength{\bandmid}{\dimexpr\pad+\titleh+\titlegap+\stageht+\vgap+\bandh/2\relax}
 
 
 \tikzset{
@@ -88,7 +79,7 @@
   panel/.style = {
     drop shadow     = {opacity = .13, shadow xshift = 2pt, shadow yshift = -3pt},
     rounded corners = 10pt,
-    line width      = 1.6pt,
+    line width      = \panelwd,
     inner xsep      = \pad,
     inner ysep      = \pad,
     shade,
@@ -147,7 +138,7 @@
     \node[stage out, draw = #2, fill = #3,
           text width = {\dimexpr#5-2\pad\relax}, below = \vgap of body] (out) {#7};
     \begin{scope}[on background layer]
-      \node[panel, draw = #2, top color = #3, fit = (title) (body) (out)] {};
+      \node[panel, draw = #2, top color = #3, fit = (title) (body) (out)] (pan) {};
     \end{scope}
   \end{tikzpicture}%
 }
@@ -189,6 +180,26 @@
 }
 
 \begin{document}
+
+% The gaps and the measured heights belong to the picture, not to the preamble:
+% an `ex` read in the preamble is libertine's, while the picture is set in the
+% sans family, and the two x-heights differ.  Computing `\bandmid` with the
+% preamble's `ex` put the Omega_1 line 0.73 pt above the footer bands' centre.
+\sffamily
+\setlength{\vgap}{1.6ex}
+\setlength{\titlegap}{2ex}
+
+% the four bodies are measured once; the tallest one sets every panel's height
+\setlength{\stageht}{0pt}
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\small\bodym}}
+\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyi}}
+\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyiii}}
+\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
+\settototalheight{\scratch}{\parbox[t]{\blockwd}{\bodyiv}}
+\ifdim\scratch>\stageht \setlength{\stageht}{\scratch} \fi
+\setlength{\bandmid}{\dimexpr\panelwd/2+\pad+\titleh+\titlegap+\stageht+\vgap+\bandh/2\relax}
 
 \begin{tikzpicture}
 
