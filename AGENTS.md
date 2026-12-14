@@ -385,14 +385,16 @@ scripts in `./source`:
   EFCD); the short page keeps that unit and takes the band the shortened spans need, plus the long
   page's margins **in points**, each the long page's value less half its 14.5 pt edge gap: 34.22
   left, 44.15 to the legend frame, 7.25 to the paper edge (the long page keeps 41.47 / 51.4 /
-  14.5), and
-  the measured boxed column, 1.825 em = 29.20 pt against the line+text column's 100.0 pt.  The seam
-  between the two halves is **1.5 x the inner gap** (`_SEAM_SHORT = 1.5 * _INNER / (2 + _INNER)` =
-  0.0714, because the seam is a fraction of a half and the inner gap of a panel; the long page's
-  0.10 puts it at 2.10 x), i.e. 13.44 / 20.16 pt on a pair page and 15.45 / 23.18 pt on EFCD — the
-  inner gap does not move, the panels are pinned by their spans.  Measured MediaBoxes:
-  `699.22 x 291.60 pt` (ratio 2.398, was 3.56 before the short group existed) for all three pairs
-  and `740.50 x 694.13 pt` (1.067, was 1.49) for EFCD; the height never moves, so the ratio falls,
+  14.5), and the measured boxed column, 1.825 em = 29.20 pt against the line+text column's
+  100.0 pt.  The
+  **gaps are distances taken from the long page's own**: the population|correlation and the
+  scenario seam a **third** (18.81 -> 6.27 and 39.50 -> 13.17 pt) and the Re|Im row gap **half**
+  (12.53 -> 6.27), which is why the two horizontal-into-vertical gaps agree; because a fraction of
+  a shrinking average is not a shrinking distance, each is converted back to the wspace that draws
+  it (`w = 2g/(band - g)`, and for the rows `2h/(4 + h)` = 0.0488), and the short page's own scales
+  give 7.21 / 15.14 / 7.04 pt on EFCD.  Measured MediaBoxes:
+  `677.90 x 291.60 pt` (ratio 2.325, was 3.56 before the short group existed) for all three pairs
+  and `715.99 x 694.13 pt` (1.032, was 1.49) for EFCD; the height never moves, so the ratio falls,
   and the trim leaves the ink 9.36 pt from the left edge and 7.20 pt from the right (12.48 pt on
   EFCD, whose right column carries tick labels), with the pair page's right-hand labels still
   22.56 pt clear of the legend frame.
