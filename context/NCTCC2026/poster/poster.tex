@@ -179,7 +179,7 @@
     \FancyQrLoad{snow}
     \newlength\wuqrh
     \newlength\wuqrl
-    \setlength\wuqrh{2.75\baselineskip}
+    \setlength\wuqrh{3\baselineskip}
     \setlength\wuqrl{\dimexpr\wuqrh*7/29\relax}
     \resizebox{\linewidth}{!}{%
       \linespread{1.0}%
@@ -194,7 +194,7 @@
           {https://raw.githubusercontent.com/}\\[-1ex]%
           \footnotesize \ttfamily Poster Online};
         \node [inner sep = 0pt, align = center, below,
-               xshift = 2.75\baselineskip]
+               xshift = 3\baselineskip]
           (homepage) at ([xshift = 2.5em]online.north) {%
           \fancyqr[height            = \wuqrh,
                    finder      color = structure,  alignment = inherit,
@@ -205,17 +205,17 @@
                     {westlake-logo.pdf}}]%
           {https://dougroup.westlake.edu.cn}\\[-1ex]%
           \footnotesize \ttfamily Group Homepage};
-        \node [align = left, right = 1.375\baselineskip,
+        \node [align = left, right = 1.5\baselineskip,
                font = \bfseries] at ([xshift = 2.5em]homepage) {%
           \parbox{\textwidth - 6\baselineskip}{%
-            Laboratory of Theoretical and\\[.25ex]%
-            Computational Chemistry\\[.5ex]%
-            \fangsong 西湖大学\ \texttt\textbar\ 理论与计算化学实验室\\[.75ex]%
+            Laboratory of Theoretical and\\[.5ex]%
+            Computational Chemistry\\[.75ex]%
+            \fangsong 西湖大学\ \texttt\textbar\ 理论与计算化学实验室\\[1.25ex]%
             \mdseries \textcolor{structure}{\faIcon{earth-asia}}\space
             \url{https://dougroup.westlake.edu.cn}%
           }};
-      \end{tikzpicture}
-      }
+      \end{tikzpicture}%
+    }
 
   \end{column}
 \end{columns}
