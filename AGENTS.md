@@ -1285,16 +1285,26 @@ while all five blocks stood at one height.
 
 Two alignments carry the row, both derived, never typed:
 
-- the **flow arrows** are one horizontal line at `\flowh = \pad + \titleh/2`, the centre of the
-  title bands the five panels share (taking `east`/`west` slants every arrow once one panel ends
-  higher);
-- the **return arrow** is one horizontal line at `\bandmid = \pad + \titleh + \titlegap +
-  \stageht + \vgap + \bandh/2`, the centre of the footer bands, so it leaves `Moments` at the
-  level of what it produces and enters `Dynamics` at the level of what it will produce. The offset
-  is measured from the panel's **top** edge (`s1.north`), because the drop shadow puts a 3 pt copy
-  of the panel's bottom into the module's bounding box and an anchor from the south lands low. For
-  the same reason `stage out` takes `minimum height = \bandh` (15 pt): the band's height is then a
-  declared number rather than whatever its text needs, which is what makes `\bandmid` exact.
+- the **flow arrows** are one horizontal line at `\flowh = \panelwd/2 + \pad + \titleh/2`, the
+  centre of the title bands the five panels share (taking `east`/`west` slants every arrow once one
+  panel ends higher);
+- the **return arrow** is one horizontal line at `\bandmid = \panelwd/2 + \pad + \titleh +
+  \titlegap + \stageht + \vgap + \bandh/2`, the centre of the footer bands, so it leaves
+  `Moments` at the level of what it produces and enters `Dynamics` at the level of what it will
+  produce.
+
+Both carry `\panelwd/2` because the module's bounding box includes the panel's stroke, which is
+drawn centred on its path: an anchor taken from outside (`s1.north`) sits half a stroke above the
+panel's edge, and leaving it out put the return 0.72 pt high. The offset is taken from the **top**
+edge, not the south, because the drop shadow puts a 3 pt copy of the panel's bottom into the box.
+`stage out` takes `minimum height = \bandh` (15 pt), so the band's height is a declared number
+rather than whatever its text needs, which is what makes the formula exact.
+
+The gaps and the measured heights are set **after `\begin{document}`**, in the sans family the
+picture uses: `\vgap` and `\titlegap` are lengths, not macros, because a `2ex` read in the preamble
+is libertine's x-height while the same `2ex` inside the picture is biolinum's — the 0.73 pt between
+them was the other half of this error. Measured on the built sheet: the return lies on the band box
+centre to `0.00 pt` and the flow arrows on the title box centre to `0.00 pt`.
 
 The sheet is set in the sans family (`\renewcommand*\familydefault{\sfdefault}`) so it reads as a
 diagram, while `abstract.tex` keeps its libertine body; the maths stays serif in both, which is the
@@ -1302,22 +1312,21 @@ intended mixture and not a defect to "fix".
 
 `The model` is a stage in shape, not in content: the same title band, the same measured body height
 and the same one-line footer band, so the five panels share one top edge without a `fit` hack; the
-four bodies are measured together and the tallest sets `\stageht`. The panels are **not** of one
-width. Three levels are declared once — `\widewd` 2.8 cm, `\medwd` 2.6 cm, `\narwd` 2.3 cm — and
-each block takes the narrowest level that holds its longest string: the model, `Moments` and
-`Observables` take the medium, `Dynamics` the wide (`One convolution` is 68.07 pt) and `Padé
-kernel` the narrow (its title is 54.49 pt in a 55.44 pt box). Every body is
-`\parbox[c][\stageht][c]{<level>}{\centering …}` and the titles and bands take the same level less
-`2\pad`, which is why a level is a measured need and not a preference: a `text width` node
-overflows without a warning. The gaps are `\titlegap = 2ex`, `\vgap = 1.6ex` and `\gap = 16pt`.
+four bodies are measured together and the tallest sets `\stageht`. All five blocks are one width,
+`\blockwd` 2.5 cm, and every body is `\parbox[c][\stageht][c]{\blockwd}{\centering …}`; the
+titles and bands take `\blockwd - 2\pad`, which is why the width is a measured need and not a
+preference: a `text width` node overflows without a warning. The tightest is the title
+`Observables`, `56.10 pt` in `60.87 pt`. The gaps are `\titlegap`, `\vgap` (lengths, set in the
+body — see below) and `\gap = 16pt`.
 
-`\pad`, `\gap` and the three levels are length registers, never `pt` macros: a number written
-before such a macro concatenates inside `\dimexpr` (`3\gap` became `322pt`), which silently made an
-earlier version's input strip 27 cm wide. Measured: MediaBox `493.192 × 78.746 pt`, and every
-string against its own box — model body `56.75/73.98`, `Bath summed` `57.51/73.98`, `One
-convolution` `68.07/79.67`, `Read off 𝒞` `43.04/73.98`, `Padé kernel` `54.49/55.44`, `{Ω_n}`
-`44.57/63.98`, `K₁(t)` `46.80/55.44`, `C_ij(t)` `47.37/69.67`, `ρ_ii` `48.96/63.98`, `ε, Δ, λ,
-ω_C, β` `52.12/63.98`. The tightest spare is the kernel's title at `0.95 pt`.
+`\pad`, `\gap`, `\blockwd` and `\panelwd` are length registers, never `pt` macros: a number
+written before such a macro concatenates inside `\dimexpr` (`3\gap` became `322pt`), which silently
+made an earlier version's input strip 27 cm wide. Measured: MediaBox `481.852 × 79.02 pt`, and every
+string against its own box — titles `Observables` `56.10/60.87`, `Padé kernel` `54.49/60.87`,
+`The model` `48.99/60.87`; bodies `Read off 𝒞` `43.04/70.87`, `Bath summed` `57.51/70.87`, `One
+convolution` `68.07/70.87`; bands `ε, Δ, λ, ω_C, β` `52.12/60.87`, `ρ_ii` `48.96/60.87`, `C_ij(t)`
+`47.37/60.87`, `K₁(t)` `46.80/60.87`, `{Ω_n}` `44.57/60.87`. The tightest spare is the body `One
+convolution` at `2.80 pt`.
 
 `context/NCTCC2026摘要_夏明宇.docx` is the NCTCC submission (kept local, like the figure): the
 shortened abstract body, one figure, a centred caption and the keywords.  The figure is
