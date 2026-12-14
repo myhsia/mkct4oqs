@@ -1253,7 +1253,12 @@ interaction: the two Hamiltonians and the `\hat H_\text{int}` box share one meas
 (`\blockh`, from the two formula macros and one `\pad`), and the block style also sets `text height`/`text depth` from `\syseq`, so the three `H` letters share one baseline (measured bottoms `59.39 pt` for all three) while the boxes stay equal at `y 38.93..92.51 pt` and stand on one line, and three coupling springs hang from
 that line — the first at the centre of the two titles, `\blockspace` further out each time — so the
 interaction term sits centred in the upper space and the `J(ω)` inset, an Ohmic curve whose peak is
-marked at `ω_C`, centred in the lower one. The bath panel runs title, Hamiltonian, the four cases
+marked at `ω_C`, centred in the lower one. The whole interaction column fades from the system's
+colour to the bath's: the springs and the density are drawn twice, the bath pass under a system pass
+that `path fading = east`, and the `\hat H_\text{int}` chip is shaded `left color = sys!10, right
+color = bath!10`. The level module carries the populations as balls on the rails --- four in the
+bath's colour on `|0>`, two in the system's on `|1>`, the gap closed to `1.2cm` to hold them. The
+bath panel runs title, Hamiltonian, the four cases
 (`QHM`, `QAH`, `CHM`, `CAH` in typewriter and in matplotlib's `tab:` colours --- red, blue,
 purple, green by their HTML values, filled at 10 % --- against `Harmonic`/`Anharmonic` and
 `Quantum`/`Classical`)

@@ -12,15 +12,15 @@
   backgrounds,
   calc,
   decorations.pathmorphing,
+  fadings,
   fit,
   positioning,
   shadows
 }
 
-\definecolor{sys}{RGB}{230,105,112}
-\definecolor{bath}{RGB}{90,145,235}
-\definecolor{couple}{RGB}{125,80,205}
-\definecolor{well}{RGB}{65,145,225}
+\definecolor{sys}{HTML}{F18B1C}
+\definecolor{bath}{HTML}{00498F}
+\colorlet{couple}{bath}
 % matplotlib's Tableau palette (tab:*), by their HTML values
 \definecolor{tabred}   {HTML}{d62728}
 \definecolor{tabblue}  {HTML}{1f77b4}
@@ -125,8 +125,7 @@
       amplitude      = 2.2pt,
       segment length = 9pt
     },
-    line width = 2pt,
-    couple
+    line width = 2pt
   },
   case/.style = {
     rounded corners = 3pt,
@@ -148,9 +147,9 @@
      (0,0) ellipse (.5 and .1);
     % the well (sampled: the levels end on it)
     \path[shade,
-          top color    = cyan!15,
-          bottom color = well!85,
-          draw         = bath!60!black,
+          top color    = white,
+          bottom color = bath!40,
+          draw         = bath,
           line width   = 1.2pt]
      plot[domain = -\qtop:\qtop, smooth]
      ({\x*\hscale}, {\wellbase + \vscale*(.5*\x*\x + .25*\aq*\aq*\x*\x*\x*\x)})
@@ -159,11 +158,11 @@
     \foreach \nn in {0,...,\nmax} {
       \edef\En{\fpeval{(\nn + .5) + (3/16)*\aq*\aq*(2*\nn*\nn + 2*\nn + 1)}}
       \edef\qn{\fpeval{sqrt((-1 + sqrt(1 + 4*\aq*\aq*\En))/(\aq*\aq))}}
-      \draw[bath!60!black, opacity = .25, line width = .6pt]
+      \draw[bath, opacity = .25, line width = .6pt]
        (-\qn*\hscale, \wellbase + \vscale*\En) --
        (\qn*\hscale, \wellbase + \vscale*\En);
     }
-    \shade[ball color = blue!75!violet] (0,.3) circle (.2);
+    \shade[ball color = bath] (0,.3) circle (.2);
     \node[font = \large, anchor = center, text depth = 0pt] at
       (0,\bathLabel) {#1};
   \end{tikzpicture}%
@@ -195,26 +194,26 @@
           minimum width = 5em, below = of qhm] (chm) {CHM};
     \node[case, draw = tabgreen,  fill = tabgreen, dotted,
           minimum width = 5em, below = of qah] (cah) {CAH};
-    \node[font = \sffamily\small, text = black!55, left = 1.5ex of qhm] (qm)
+    \node[font = \sffamily\small, text = darkgray, left = 1.5ex of qhm] (qm)
      {Quantum};
-    \node[font = \sffamily\small, text = black!55, left = 1.5ex of chm] (cl)
+    \node[font = \sffamily\small, text = darkgray, left = 1.5ex of chm] (cl)
      {Classical};
-    \node[font = \footnotesize, right = 1em of qah] (vq)
+    \node[font = \small, right = 1em of qah] (vq)
      {$\expval{q^2} = \frac12\coth(\beta\omega/2)$};
-    \node[font = \footnotesize, right = 1em of cah] (vc)
+    \node[font = \small, right = 1em of cah] (vc)
      {$\expval{q^2} = 1/(\beta\omega)$};
     % headers on one baseline
     \coordinate (headline) at ([yshift = 1.5ex]qhm.north);
     \node[font      = \sffamily\small,
-          text      = black!55,
+          text      = darkgray,
           inner sep = 0pt,
           anchor    = south] (harm) at (headline -| qhm) {Harmonic};
     \node[font      = \sffamily\small,
-          text      = black!55,
+          text      = darkgray,
           inner sep = 0pt,
           anchor    = south] (anh) at (headline -| qah) {Anharmonic};
     \node[font      = \sffamily\small,
-          text      = black!55,
+          text      = darkgray,
           inner sep = 0pt,
           anchor    = south west] (vh) at (headline -| vq.west) {Variance};
   \end{tikzpicture}%
@@ -225,14 +224,16 @@
 % ==============================================================================
 \newcommand{\spectral}{%
   \begin{tikzpicture}
-    \draw[<->, black!45, line width = .8pt] (0, 1.75)
-     node [left  = .5ex, black, font = \small] {$J$} -- (0,0) -- (2,0)
-     node [below = .5ex, black, font = \small] {$\omega$};
     \draw[black!35, dashed, line width = .8pt] (.25, 1.6) --++ (0,-1.6)
      node [below = .5ex, black, font = \small] at (.25,0) {$\omega_C$};
     % the density, in units of its peak
-    \draw[couple, line width = 1.2pt]
+    \draw[bath, line width = 1.2pt] plot[domain = 0:7.2, smooth]
+     ({\x*.25}, {1.6*\x*exp(1-\x)});
+    \draw[sys, line width = 1.2pt, path fading = east]
      plot[domain = 0:7.2, smooth] ({\x*.25}, {1.6*\x*exp(1-\x)});
+    \draw[<->, line width = 1.2pt] (0, 1.75)
+     node [left  = .5ex, black, font = \small] {$J$} -- (0,0) -- (2,0)
+     node [below = .5ex, black, font = \small] {$\omega$};
   \end{tikzpicture}%
 }
 
@@ -244,9 +245,15 @@
     \coordinate (dn-left) at (0,0);
     \draw[level] (dn-left) --++ (2,0)
      node [font = \large, right = .5ex] (dn) {$\ket|0>$};
-    \coordinate (up-left) at ([yshift = 1.8cm] dn-left);
+    \coordinate (up-left) at ([yshift = 1.6cm] dn-left);
     \draw[level] (up-left) --++ (2,0)
      node [font = \large, right = .5ex] (up) {$\ket|1>$};
+    \foreach \i in {1,...,4} {
+      \shade[ball color = bath!60] ({(\i - .5) * .5}, .2)  circle (.2);
+    }
+    \foreach \i in {1,2} {
+      \shade[ball color = sys!60]  ({(\i - .5) * .5}, 1.8) circle (.2);
+    }
     \draw[<->, dashed, sys!60!black, line width = 1.2pt]
      ([xshift = -1em] dn-left) to[bend left = 37]
      node [font = \Large, text = sys!60!black, left = .5ex] {$\Delta$}
@@ -271,7 +278,7 @@
     \node[panel title, fill = sys!20!white, draw = sys, above = of ham] (title)
      {\textcolor{sys!60!black}{System}};
     \node[tight, below = 2em of ham] (levels) {\energylevels};
-    \node[font = \sffamily \large, text = black!55, below = 2em of levels]
+    \node[font = \sffamily \large, below = 2em of levels]
      (obs) {Dynamics\enspace \textperiodcentered\enspace Correlations};
   \end{tikzpicture}};
 
@@ -319,12 +326,17 @@
 \setlength{\blockspace}{\dimexpr .5\blockh + \vgap + \titleh/2\relax}
 \coordinate (gapmid) at ($(sys.east)!0.5!(bath.west)$);
 \coordinate (blockline) at (sysbody.base -| gapmid);
+% each connector fades from the system's colour to the bath's: the bath pass
+% underneath, the system pass on top fading out eastwards
 \foreach \k in {1,-1,-3} {
   \coordinate (spring) at ([yshift = \k\blockspace]blockline);
-  \draw[coupling] (spring -| sys.east) -- (spring -| bath.west);
+  \draw[coupling, bath] (spring -| sys.east) -- (spring -| bath.west);
+  \draw[coupling, sys, path fading = east]
+   (spring -| sys.east) -- (spring -| bath.west);
 }
 
-\node[block, draw = couple, fill = violet!10] (int) at (blockline) {\intq};
+\node[block, draw = couple, shading = axis,
+      left color = sys!10, right color = bath!10] (int) at (blockline) {\intq};
 
 \node[tight, anchor = center] (spec) at ([yshift = -2\blockspace]blockline)
  {\spectral}
