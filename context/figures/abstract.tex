@@ -41,13 +41,13 @@
 \def\anharmon{.8}
 \edef\aq{\fpeval{\anharmon*sqrt(7/6)}}
 \edef\cquartic{\fpeval{3*\aq*\aq/16}}  % the quartic coefficient of E_n
-\def\Etop{8}                           % the well's depth at the rim, in omega
+\def\Etop{6}                           % the well's depth at the rim, in omega
 % the last level that fits under the rim
 \edef\nmax{\fpeval{floor((-(1 + 2*\cquartic)
   + sqrt((1 + 2*\cquartic)^2 + 8*\cquartic*(\Etop - .5 - \cquartic)))/(4*\cquartic))}}
 \def\wellbase{.06}   % the well's bottom in the module frame
-\def\rimx{.67}       % the rim's half-width
-\def\rimy{1.35}      % the rim's height
+\def\rimx{.6}        % the rim's half-width
+\def\rimy{1.2}       % the rim's height
 \edef\qtop{\fpeval{sqrt((-1 + sqrt(1 + 4*\aq*\aq*\Etop))/(\aq*\aq))}}
 \edef\vscale{\fpeval{(\rimy - \wellbase)/\Etop}}
 \edef\hscale{\fpeval{\rimx/\qtop}}
@@ -225,14 +225,14 @@
 % ==============================================================================
 \newcommand{\spectral}{%
   \begin{tikzpicture}
-    \draw[<->, black!45, line width = .8pt] (0, 1.15)
+    \draw[<->, black!45, line width = .8pt] (0, 1.75)
      node [left  = .5ex, black, font = \small] {$J$} -- (0,0) -- (2,0)
      node [below = .5ex, black, font = \small] {$\omega$};
-    \draw[black!35, dashed, line width = .8pt] (.25, 1) --++ (0,-1)
+    \draw[black!35, dashed, line width = .8pt] (.25, 1.6) --++ (0,-1.6)
      node [below = .5ex, black, font = \small] at (.25,0) {$\omega_C$};
     % the density, in units of its peak
     \draw[couple, line width = 1.2pt]
-     plot[domain = 0:7.2, smooth] ({\x*.25}, {\x*exp(1-\x)});
+     plot[domain = 0:7.2, smooth] ({\x*.25}, {1.6*\x*exp(1-\x)});
   \end{tikzpicture}%
 }
 
@@ -270,9 +270,9 @@
     \node[block, draw = sys] (ham) {\syseq};
     \node[panel title, fill = sys!20!white, draw = sys, above = of ham] (title)
      {\textcolor{sys!60!black}{System}};
-    \node[tight, below = 2.5em of ham] (levels) {\energylevels};
-    \node[font = \sffamily, text = black!55, below = 2.5em of levels]
-     (obs) {Dynamics\quad \textperiodcentered\quad Correlations};
+    \node[tight, below = 2em of ham] (levels) {\energylevels};
+    \node[font = \sffamily \large, text = black!55, below = 2em of levels]
+     (obs) {Dynamics\enspace \textperiodcentered\enspace Correlations};
   \end{tikzpicture}};
 
 % ==============================================================================
@@ -285,13 +285,13 @@
     \node[panel title, fill = bath!20!white, draw = bath, above = of ham] (title)
      {\textcolor{bath!60!black}{Bath}};
     \node[tight, below = of ham] (cases) {\fourcases};
-    \node[tight, below = 3ex of cases] (modes) {%
+    \node[tight, below = 2ex of cases] (modes) {%
       \begin{tikzpicture}[node distance = 1em]
-        \node[tight]                 (m1)  {\oscillator{$j = 1$}};
-        \node[tight, right = of m1]  (m2)  {\oscillator{$j = 2$}};
-        \node[tight, right = of m2]  (m3)  {\oscillator{$j = 3$}};
-        \node[tight, right = of m3]  (gap) {\bathgap};
-        \node[tight, right = of gap] (m4)  {\oscillator{$j = N$}};
+        \node[tight]                     (m1)  {\oscillator{$j = 1$}};
+        \node[tight, right = 1em of m1]  (m2)  {\oscillator{$j = 2$}};
+        \node[tight, right = 1em of m2]  (m3)  {\oscillator{$j = 3$}};
+        \node[tight, right = 1em of m3]  (gap) {\bathgap};
+        \node[tight, right = 1em of gap] (m4)  {\oscillator{$j = N$}};
       \end{tikzpicture}};
   \end{tikzpicture}};
 
