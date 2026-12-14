@@ -1254,7 +1254,9 @@ interaction: the two Hamiltonians and the `\hat H_\text{int}` box share one meas
 that line — the first at the centre of the two titles, `\blockspace` further out each time — so the
 interaction term sits centred in the upper space and the `J(ω)` inset, an Ohmic curve whose peak is
 marked at `ω_C`, centred in the lower one. The bath panel runs title, Hamiltonian, the four cases
-(`QHM`/`QAH`/`CHM`/`CAH` in typewriter, against `Harmonic`/`Anharmonic` and `Quantum`/`Classical`)
+(`QHM`, `QAH`, `CHM`, `CAH` in typewriter and in matplotlib's `tab:` colours --- red, blue,
+purple, green by their HTML values, filled at 10 % --- against `Harmonic`/`Anharmonic` and
+`Quantum`/`Classical`)
 with the thermal variance of each statistics, then the ladder.
 
 `workflow.tex` draws the pipeline and nothing else, and the pair is orthogonal by rule: neither
