@@ -128,7 +128,7 @@
     ->,
     dashed,
     line width = .8pt,
-    draw       = ink!45
+    draw       = ink!60
   }
 }
 
@@ -226,9 +226,9 @@
 % the first moment is also the frequency matrix, so Dynamics has two inputs;
 % the short kernel leaves a corridor under it for a straight return
 \coordinate (bypass) at ([yshift = -\bandmid]s1.north);
-\draw[reuse] (s1.east |- bypass) -- (s3.west |- bypass)
-  node [pos = .5, anchor = north, yshift = -2pt, inner sep = 1pt,
-        font = \small, text = ink!55]
+\draw [reuse] (s1.east |- bypass) -- (s3.west |- bypass)
+ node [pos = .5, anchor = north, yshift = -2pt, inner sep = 1pt,
+        font = \small, text = ink!80]
    {$\bm\Omega_1$ (frequency)};
 
 \end{tikzpicture}
