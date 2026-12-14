@@ -6,7 +6,8 @@
 
 \usepackage{calc, mathtools, physics3, anyfontsize, newtxmath}
 \usepackage[mono = false]{libertine}
-\usephxmodu{ab, ab.braket}
+\renewcommand* \familydefault {\sfdefault}
+\usephxmodu{ab, ab.braket, operator}
 \usetikzlibrary{
   arrows,
   backgrounds,
@@ -31,6 +32,8 @@
 \newlength{\blockh}
 \newlength{\scratch}
 \newlength{\blockspace}
+\newlength{\springdrop}
+\newlength{\probe}
 \setlength{\pad}{6pt}
 \def\vgap{2ex}
 \def\titleh{2em}
@@ -54,12 +57,12 @@
 
 % the mode frame: the well's extent, with the label below it
 \def\bathMid{\fpeval{(\wellbase + \rimy)/2}}
-\def\bathLabel{-.5}
+\def\bathLabel{-2ex}
 
 % the two Hamiltonians, measured so the three blocks share one height
 \def\syseq{$\displaystyle
   \hat H_\text{sys} = \frac\epsilon2\hat\sigma_z + \Delta\hat\sigma_x$}
-\def\intq{$\displaystyle \hat H_\text{int}$}
+\def\intq{$\displaystyle \hat H_\text{int} = \hat \sigma_z U(\hat q)$}
 \def\batheq{$\displaystyle
   \hat H_\text{bath}
   = \sum_j \ab[\frac12\omega_j(\hat p_j^2 + \hat q_j^2)
@@ -68,6 +71,7 @@
 \settototalheight{\scratch}{\Large\syseq}
 \ifdim\scratch>\blockh \blockh=\scratch \fi
 \advance\blockh by 2\pad
+\setlength{\blockspace}{\dimexpr .5\blockh + \vgap + \titleh/2\relax}
 \newlength{\eqh}
 \newlength{\eqd}
 \newlength{\eqt}
@@ -82,7 +86,7 @@
   > = stealth', every path/.style = {line join = round, line cap = round},
   tight/.style = {inner sep = 0pt, outer sep = 0pt},
   panel/.style = {
-    drop shadow     = {opacity = .2, shadow xshift = 2pt, shadow yshift = -3pt},
+    drop shadow     = {opacity = .2, shadow xshift = 2pt, shadow yshift = -2pt},
     rounded corners = 12pt,
     line width      = 2pt,
     inner xsep      = \pad,
@@ -94,7 +98,7 @@
     drop shadow     = {opacity = .2, shadow xshift = 1pt, shadow yshift = -2pt},
     rounded corners = 8pt,
     line width      = 1pt,
-    font            = \sffamily\bfseries\Large,
+    font            = \bfseries\Large,
     align           = center,
     inner sep       = \pad,
     inner ysep      = 0pt,
@@ -114,7 +118,6 @@
     minimum height  = \blockh
   },
   level/.style = {
-    sys!60!black,
     line width = 2.4pt,
     line cap   = round
   },
@@ -133,7 +136,8 @@
     fill opacity    = 0.1,
     text opacity    = 1.0,
     font            = \ttfamily\small,
-    inner sep       = .5\pad
+    inner sep       = 0pt,
+    minimum height  = 1.5em
   }
 }
 
@@ -162,7 +166,6 @@
        (-\qn*\hscale, \wellbase + \vscale*\En) --
        (\qn*\hscale, \wellbase + \vscale*\En);
     }
-    \shade[ball color = bath] (0,.3) circle (.2);
     \node[font = \large, anchor = center, text depth = 0pt] at
       (0,\bathLabel) {#1};
   \end{tikzpicture}%
@@ -204,17 +207,11 @@
      {$\expval{q^2} = 1/(\beta\omega)$};
     % headers on one baseline
     \coordinate (headline) at ([yshift = 1.5ex]qhm.north);
-    \node[font      = \sffamily\small,
-          text      = darkgray,
-          inner sep = 0pt,
+    \node[inner sep = 0pt,
           anchor    = south] (harm) at (headline -| qhm) {Harmonic};
-    \node[font      = \sffamily\small,
-          text      = darkgray,
-          inner sep = 0pt,
+    \node[inner sep = 0pt,
           anchor    = south] (anh) at (headline -| qah) {Anharmonic};
-    \node[font      = \sffamily\small,
-          text      = darkgray,
-          inner sep = 0pt,
+    \node[inner sep = 0pt,
           anchor    = south west] (vh) at (headline -| vq.west) {Variance};
   \end{tikzpicture}%
 }
@@ -224,16 +221,16 @@
 % ==============================================================================
 \newcommand{\spectral}{%
   \begin{tikzpicture}
-    \draw[black!35, dashed, line width = .8pt] (.25, 1.6) --++ (0,-1.6)
-     node [below = .5ex, black, font = \small] at (.25,0) {$\omega_C$};
-    % the density, in units of its peak
-    \draw[bath, line width = 1.2pt] plot[domain = 0:7.2, smooth]
-     ({\x*.25}, {1.6*\x*exp(1-\x)});
-    \draw[sys, line width = 1.2pt, path fading = east]
-     plot[domain = 0:7.2, smooth] ({\x*.25}, {1.6*\x*exp(1-\x)});
-    \draw[<->, line width = 1.2pt] (0, 1.75)
-     node [left  = .5ex, black, font = \small] {$J$} -- (0,0) -- (2,0)
-     node [below = .5ex, black, font = \small] {$\omega$};
+    \draw [ black!35, dashed, line width = .8pt ] (.4, 1.6) --++ (0, -1.6)
+     node [ below = .5ex, black ] {$\omega_C$};
+    \draw [ bath, line width = 1.8pt, domain = 0:7.2, smooth, variable = \x
+          ] plot ({\x * .4}, {1.6 * \x * exp(1 - \x)});
+    \draw [ sys, line width = 1.8pt, domain = 0:7.2, smooth, variable = \x,
+            path fading = east ]
+     plot [ domain = 0:7.2, smooth ] ({\x * .4}, {1.6 * \x * exp(1 - \x)});
+    \draw [ <->, line width = 1.2pt ] (0, 2.0)
+     node [ left  = .5ex, black ] {$J$} -- (0, 0) -- (3.2, 0)
+     node [ below = .5ex, black ] {$\omega$};
   \end{tikzpicture}%
 }
 
@@ -243,16 +240,18 @@
 \newcommand{\energylevels}{%
   \begin{tikzpicture}
     \coordinate (dn-left) at (0,0);
-    \draw[level] (dn-left) --++ (2,0)
-     node [font = \large, right = .5ex] (dn) {$\ket|0>$};
-    \coordinate (up-left) at ([yshift = 1.6cm] dn-left);
-    \draw[level] (up-left) --++ (2,0)
-     node [font = \large, right = .5ex] (up) {$\ket|1>$};
+    \draw [level, bath] (dn-left) --++ (2,0)
+     node [bath!60!black, font = \large, right = .5ex] (dn) {$\ket|0>$};
+    \coordinate (up-left) at ([yshift = 2cm] dn-left);
+    \draw [level, sys] (up-left) --++ (2,0)
+     node [sys!60!black,  font = \large, right = .5ex] (up) {$\ket|1>$};
     \foreach \i in {1,...,4} {
-      \shade[ball color = bath!60] ({(\i - .5) * .5}, .2)  circle (.2);
+      \shade[ball color = bath!60]
+       ([xshift = {(\i - .5) * .5cm}, yshift = .2cm] dn-left) circle (.2);
     }
     \foreach \i in {1,2} {
-      \shade[ball color = sys!60]  ({(\i - .5) * .5}, 1.8) circle (.2);
+      \shade[ball color = sys!60]
+       ([xshift = {(\i - .5) * .5cm}, yshift = .2cm] up-left) circle (.2);
     }
     \draw[<->, dashed, sys!60!black, line width = 1.2pt]
      ([xshift = -1em] dn-left) to[bend left = 37]
@@ -278,29 +277,36 @@
     \node[panel title, fill = sys!20!white, draw = sys, above = of ham] (title)
      {\textcolor{sys!60!black}{System}};
     \node[tight, below = 2em of ham] (levels) {\energylevels};
-    \node[font = \sffamily \large, below = 2em of levels]
-     (obs) {Dynamics\enspace \textperiodcentered\enspace Correlations};
   \end{tikzpicture}};
 
 % ==============================================================================
 % Module: the bath panel
 % ==============================================================================
 \node[tight, anchor = north west] (bathbody) at
-  ([xshift = 30mm] sysbody.north east) {%
+  ([xshift = 4.5cm]sysbody.north east) {%
   \begin{tikzpicture}[baseline = (ham.center), node distance = \vgap]
     \node[block, draw = bath] (ham) {\batheq};
     \node[panel title, fill = bath!20!white, draw = bath, above = of ham] (title)
      {\textcolor{bath!60!black}{Bath}};
     \node[tight, below = of ham] (cases) {\fourcases};
     \node[tight, below = 2ex of cases] (modes) {%
-      \begin{tikzpicture}[node distance = 1em]
-        \node[tight]                     (m1)  {\oscillator{$j = 1$}};
-        \node[tight, right = 1em of m1]  (m2)  {\oscillator{$j = 2$}};
-        \node[tight, right = 1em of m2]  (m3)  {\oscillator{$j = 3$}};
-        \node[tight, right = 1em of m3]  (gap) {\bathgap};
-        \node[tight, right = 1em of gap] (m4)  {\oscillator{$j = N$}};
+      \begin{tikzpicture}[node distance = 2.5ex]
+        \node[tight]                 (m1)  {\oscillator{$j = 1$}};
+        \node[tight, right = of m1]  (m2)  {\oscillator{$j = 2$}};
+        \node[tight, right = of m2]  (m3)  {\oscillator{$j = 3$}};
+        \node[tight, right = of m3]  (gap) {\bathgap};
+        \node[tight, right = of gap] (m4)  {\oscillator{$j = N$}};
       \end{tikzpicture}};
   \end{tikzpicture}};
+
+% ==============================================================================
+% the caption, on the bottom spring
+% ==============================================================================
+\coordinate (blockliney) at (sysbody.base -| 0,0);
+\coordinate (lowspring)  at ([yshift = -3\blockspace] blockliney);
+
+\node[font = \large, anchor = center] (obs) at (lowspring -| sysbody.center)
+ {Dynamics\enspace \textperiodcentered\enspace Correlations};
 
 % ==============================================================================
 % the panel boxes: equal height, shared top
@@ -313,7 +319,7 @@
   \node[panel,
         draw      = sys,
         top color = sys!20!white,
-        fit       = (sysbody) (systop) (panelbase)] (sys) {};
+        fit       = (sysbody) (systop) (panelbase) (obs)] (sys) {};
   \node[panel,
         draw      = bath,
         top color = bath!20!white,
@@ -323,7 +329,6 @@
 % ==============================================================================
 % Module: the coupling, on the block line of the two Hamiltonians
 % ==============================================================================
-\setlength{\blockspace}{\dimexpr .5\blockh + \vgap + \titleh/2\relax}
 \coordinate (gapmid) at ($(sys.east)!0.5!(bath.west)$);
 \coordinate (blockline) at (sysbody.base -| gapmid);
 % each connector fades from the system's colour to the bath's: the bath pass
@@ -340,8 +345,9 @@
 
 \node[tight, anchor = center] (spec) at ([yshift = -2\blockspace]blockline)
  {\spectral}
- node [inner ysep = 0pt, below left, align = right, font = \small] at
-  (spec.north east) {Exponential\\Ohmic};
+ node [inner ysep = 0pt, below left, align = right] at
+  (spec.north east)
+  {Ohmic Density\\$J(\omega) \sim \omega \upe^{-\frac\omega{\omega_C}}$};
 
 \end{tikzpicture}
 
