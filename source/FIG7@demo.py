@@ -226,11 +226,7 @@ _PAGE_EDGE_PT  = _EDGE_GAP_PT / 2            # 7.25 on the short page
 _LEFT_PT       = 0.04 * 2 * GridPlt.W * 72 - _EDGE_GAP_PT / 2   # 41.47 -> 34.22
 _LEGEND_GAP_PT = 51.4 - _EDGE_GAP_PT / 2     # band -> legend frame, 44.15
 _INNER         = 0.10                        # population|correlation wspace
-#: The scenario seam of the short page, **1.5 x the inner gap**.  The inner gap
-#: is ``_INNER * span*u/2`` and the seam is ``wspace * span*u*(1 + _INNER/2)``,
-#: so the ratio is ``wspace * (2 + _INNER) / _INNER``; the long page's ``SEAM``
-#: puts it at 2.1 x, and this is the value that reads 1.5 x.
-_SEAM_SHORT    = 1.5 * _INNER / (2 + _INNER)
+_HSPACE        = 0.10                        # Re|Im row wspace
 #: The boxed entry's sides, in points: the chip is the line sample's 2.6 em
 #: stood on its side, so its width and height swap places.
 _CHIP_LONG_PT  = 41.60
@@ -266,7 +262,7 @@ def _drop_last_tick(win):
 
 
 def _short_layout(long_windows, windows, pairs, stacked):
-    """Width (in) and x-fractions of the short sheet, at the long page's scale.
+    """Width (in), x-fractions and gaps of the short sheet.
 
     The long page is fixed first (``2W``) and its points-per-time-unit is
     whatever fills the band, so dropping the last tick range of every window
@@ -276,23 +272,42 @@ def _short_layout(long_windows, windows, pairs, stacked):
     legend column is narrower than the line+text one, which is the second half
     of the reduction.  The height does not move, so the page ratio falls.
 
-    Returns ``(width_in, left_x, right_x, legend_rect)``; ``legend_rect`` is
-    ``(x, width)`` in figure fractions, or ``None`` on a stacked page whose
+    The **gaps** are set from this page's own long gaps in points: the
+    population|correlation and the scenario gaps take a third of them
+    (18.81 -> 6.27 and 39.50 -> 13.17 pt on a pair page), and the Re|Im row gap
+    half (12.53 -> 6.27), which is the same fraction because the band height is
+    the same in both sheets.  Each is then converted back to the wspace the
+    gridspec wants (``gap = wspace * average axis width``).
+
+    Returns ``(width_in, left_x, right_x, legend_rect, gaps)``; ``legend_rect``
+    is ``(x, width)`` in figure fractions, or ``None`` on a stacked page whose
     legend is a strip across the band.
     """
     band_long = (0.92 if stacked else 0.80) * 2 * GridPlt.W * 72
     half_long = band_long / (2 + SEAM)
     span = lambda ws: sum(w[0][1] - w[0][0] for w in ws)
-    u = half_long / (span(long_windows[pairs[0][0]]) * (1 + _INNER / 2))
-    band = (2 + _SEAM_SHORT) * span(windows[pairs[0][0]]) * u * (1 + _INNER / 2)
+    long_span = span(long_windows[pairs[0][0]])
+    u = half_long / (long_span * (1 + _INNER / 2))
+    inner = _INNER * long_span * u / 2 / 3      # a third of the long gap
+    seam = SEAM * half_long / 3
+    short_span = span(windows[pairs[0][0]])
+    half = short_span * u + inner
+    band = 2 * half + seam
+    gaps = dict(inner = 2 * inner / (short_span * u),
+                seam  = seam / half,
+                # half the long row gap, as the wspace that draws it: the rows
+                # grow when the gap shrinks, so the fraction is ``2h/(4+h)``
+                # rather than ``h/2``
+                hspace = 2 * _HSPACE / (4 + _HSPACE))
     left = _LEFT_PT
     if stacked:
         width_pt = left + band + left
-        return width_pt / 72, left / width_pt, (left + band) / width_pt, None
+        return (width_pt / 72, left / width_pt, (left + band) / width_pt,
+                None, gaps)
     legend_pt = _BOX_ENTRY_EM * plt.rcParams["font.size"]
     width_pt = left + band + _LEGEND_GAP_PT + legend_pt + _PAGE_EDGE_PT
     rect = ((left + band + _LEGEND_GAP_PT) / width_pt, legend_pt / width_pt)
-    return width_pt / 72, left / width_pt, (left + band) / width_pt, rect
+    return width_pt / 72, left / width_pt, (left + band) / width_pt, rect, gaps
 
 
 class _BoxHandle:
@@ -463,28 +478,31 @@ def main(pairs = None, method: str = "bary", out: str | None = None,
     # bands; the short page's width follows its shortened content at that same
     # curve scale, and the height is untouched
     if short:
-        width_in, left_x, right_x, legend_rect = _short_layout(
+        width_in, left_x, right_x, legend_rect, gaps = _short_layout(
             long_windows, windows, pairs, stacked)
     else:
         width_in, left_x, right_x, legend_rect = (
             2 * GridPlt.W, 0.04, 0.96 if stacked else 0.84, None)
+        gaps = dict(inner = _INNER, seam = SEAM, hspace = _HSPACE)
     fig = plt.figure(figsize = (width_in, height_in))
     page_pt = height_in * 72
     # the bottom margin follows the tick font, not a fraction of the page, so
     # the gap to the paper edge is the same as on every other page
     bottom = GridPlt._bottom_frac(fig)
     top = 1 - (bar_pt + bar_gap_pt) / page_pt if stacked else GridPlt.GRID_KW["top"]
-    # the short page's seam is 1.5 x its inner gap; the long page keeps 2.1 x
-    seam = _SEAM_SHORT if short else SEAM
-    outer = fig.add_gridspec(n, 2, wspace = seam, hspace = PAIRSEAM,
+    # the short page's gaps are a third (seam, pop|corr) and a half (Re|Im) of
+    # the long page's; the long page keeps its own
+    outer = fig.add_gridspec(n, 2, wspace = gaps["seam"], hspace = PAIRSEAM,
                              left = left_x, right = right_x,
                              top = top, bottom = bottom)
     ax = {}
     for k, (a, b) in enumerate(pairs):
         left = outer[k, 0].subgridspec(2, 2, width_ratios = wide,
-                                       wspace = 0.1, hspace = 0.1)
+                                       wspace = gaps["inner"],
+                                       hspace = gaps["hspace"])
         right = outer[k, 1].subgridspec(2, 2, width_ratios = wide,
-                                        wspace = 0.1, hspace = 0.1)
+                                        wspace = gaps["inner"],
+                                        hspace = gaps["hspace"])
         ax[(k, "apop")] = fig.add_subplot(left[:, 0])
         ax[(k, "are")] = fig.add_subplot(left[0, 1])
         ax[(k, "aim")] = fig.add_subplot(left[1, 1])
