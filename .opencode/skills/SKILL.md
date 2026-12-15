@@ -270,6 +270,36 @@ Building on the four cases above, the moment library now supports:
   stale from `Omega_5` until the config is re-run (minutes, no cluster).  The exact residual hierarchy
   that was to replace this closure is in `REJECTED.md` section 21: its basis grows x2.36 per moment
   order, so it is a low-order reference, not a regenerator.
+
+### 3b. The exact quartic bath (`-method y`)
+
+The closure above is an approximation; [`library/moment/yterm`](../../source/library/moment/yterm)
+is the exact treatment, used with `moments.py -method y` (quantum cases only).  The physics is in
+`REJECTED.md` section 22 and `AGENTS.md` under *The exact quartic bath*; the three facts a reader of
+this skill needs:
+
+- **The basis is one sum, not a string.**  `Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b`; the quartic
+  vertex is a sum of fourth powers, so it has no linear-mode representation, and in the `Y` basis
+  every term carries exactly one coupling constant and the algebra closes.  `m = n` at order `n`.
+- **The average is a mode index pattern, not Wick.**  The bath equilibrium factorizes, so a string's
+  average is a sum over mode assignments; in the continuum only the assignments with two couplings
+  per mode survive, i.e. perfect matchings of the `p = 1` factors, each pair an *ordered*
+  single-mode moment integrated against `J`.  Hence a term with an odd number of couplings is
+  identically zero: `sum_k c_k f(w_k)` is not unknown, it is absent (measured: it diverges as the
+  bath densifies, `check_y --count`), and `c_k > 0` with `c_k = sqrt(2J dw/pi)` evaluates the
+  divergence rather than the moment.
+- **What it agrees with.**  At `a = 0` it reproduces the stored `qhm` moments to `2.6e-14`
+  (scalar) / `7.4e-14` (matrix), orders 2-10; the single-oscillator moment sequence matches a
+  windowed energy-basis reference to `7.5e-13` at `a` up to 0.4; the `J` kernels match the analytic
+  `eta`/`theta` to `8e-16`.  The archived `qah`/`cah` arrays are the **closure's**, not this
+  engine's, until they are regenerated and written to a `moments.y.*` archive.
+- **Where it stops, for now.**  Its bath strings keep their operator order, so the count grows x2.15
+  (`a = 0`) to x2.5 (`a > 0`) per moment order — 34 390 strings at order 12 against the block-sparse
+  engine's x1.21 — and it reaches `N ~ 15` at the reference `a` before its `max_terms` cap.  A
+  normal-ordered canonical form is the missing piece for the 25-moment production archive; the
+  moments it does produce are exact, not approximate.
+
+
 - **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
   `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
 

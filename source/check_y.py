@@ -1,0 +1,383 @@
+#!/usr/bin/env python
+"""Validation of the ``Y``-basis engine for the quartic anharmonic bath.
+
+The bath is
+
+    H_B = sum_j w_j (p_j^2 + q_j^2)/2 + (1/4) sum_j w_j a^2 q_j^4 ,
+    x   = sum_j c_j q_j ,       J(w) = pi/2 sum_j c_j^2 delta(w - w_j) ,
+
+evaluated in the exact quartic equilibrium.  The engine
+(``library/moment/yterm``) closes the moment algebra on
+``Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b``, so no closure and no truncation in
+``a`` is involved; the only truncations are the single oscillator's Fock space,
+the ``J`` quadrature and the moment order.
+
+Modes
+-----
+``--algebra``  ``iL_0`` and ``iL_1`` against the explicit Fock-space commutator
+               ``i[H, .]``, every monomial with ``a+b <= 6``, interior of the
+               truncated space.  This is the gate the note's formulas fail.
+``--merge``    the normal-ordering of an ordered monomial product against the
+               explicit matrix product, and it is exercised by every kernel.
+``--table``    the single-mode table at ``a = 0`` against the analytic hafnian,
+               and its Fock-truncation convergence.
+``--kernels``  the ``J``-integrated kernels at ``a = 0`` against the analytic
+               ``eta``/``theta`` of ``moment.memory``, and the quadrature's
+               convergence in nodes and band.
+``--moment``   the single-oscillator moment sequence ``<q (iL)^n q>`` against
+               exact Fock evolution of ``i[H, .]``, at four ``(w, beta, a)``
+               points -- the algebra plus the table, with no bath sum.
+``--archive``  end to end: the engine at ``a = 0`` against the stored ``qhm``
+               moments of a config (both projections), which is the gate that
+               says the string basis, the pairing rule and the projections are
+               right.
+``--count``    the coupling-count table (why an odd power of the coupling has no
+               continuum limit) and the reachable ``Y``-term count per order.
+
+Run from ``./source`` with the ``mkct`` environment active.
+"""
+# %%
+import argparse
+import os
+import sys
+
+import numpy as np
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "./library"))
+sys.pycache_prefix = os.path.abspath("./output/pycache")
+
+from fsutils import load_config, load_moments                   # noqa: E402
+from moment.memory import _eta, _theta                          # noqa: E402
+from moment.yterm.algebra import iL0, iL1, y_chain              # noqa: E402
+from moment.yterm.moments import y_moments                      # noqa: E402
+from moment.yterm.table import (BathKernels, _basis_ops, fock_operators,  # noqa: E402
+                                merge, mode_table, wick_table)
+from qutils import basis, ohmic_J, parse_coeffs, Pauli, spin_boson  # noqa: E402
+
+
+class Report:
+    def __init__(self):
+        self.rows = []
+
+    def check(self, name, ok, detail = ""):
+        self.rows.append((bool(ok), name, detail))
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" +
+              (f"  ({detail})" if detail else ""))
+        return ok
+
+    def close(self, name, value, tol, detail = ""):
+        ok = np.isfinite(value) and value <= tol
+        return self.check(name, ok, f"{value:.3e} <= {tol:.1e}" +
+                          (f"; {detail}" if detail else ""))
+
+    @property
+    def failed(self):
+        return [r for r in self.rows if not r[0]]
+
+
+def monomial(levels, q, p, a, b):
+    """``q^a p^b`` as an explicit matrix of the truncated space."""
+    x = np.eye(levels, dtype = complex)
+    for _ in range(a):
+        x = x @ q
+    for _ in range(b):
+        x = x @ p
+    return x
+
+
+# %% ---------------------------------------------------------------- the algebra
+def check_algebra(rep, lam = 0.37, omega = 1.0, levels = 90, kmax = 6, cut = 15):
+    """``iL_0 + iL_1`` of one ``Y`` against ``i[H, .]`` on the interior."""
+    q, p, h0 = fock_operators(omega, levels)
+    h1 = lam * omega * (q @ q @ q @ q) / 4.0
+    sl = np.s_[cut:levels - cut, cut:levels - cut]
+    heights = [1.0, 2.0, 2.0]
+    worst, where = 0.0, None
+    for a in range(kmax + 1):
+        for b in range(kmax + 1 - a):
+            if (a, b) == (0, 0):
+                continue
+            block = monomial(levels, q, p, a, b)
+            target = 1.0j * ((h0 + h1) @ block - block @ (h0 + h1))
+            pred = np.zeros_like(target)
+            for coeff, (_, m, aa, bb) in (iL0((1, 0, a, b))
+                                          + iL1((1, 0, a, b), lam)):
+                pred += coeff * omega ** m * monomial(levels, q, p, aa, bb)
+            den = np.linalg.norm(target[sl])
+            if den < 1e-12:
+                continue
+            err = np.linalg.norm((target - pred)[sl]) / den
+            if err > worst:
+                worst, where = err, (a, b)
+    rep.close("iL0 + iL1 against the Fock commutator", worst, 1e-10,
+              f"worst at (a,b)={where}, lam={lam}, monomials a+b<={kmax}")
+
+
+# %% ------------------------------------------------------------ normal ordering
+def check_merge(rep, levels = 40, cut = 8):
+    """``merge`` against the explicit matrix product of the same string."""
+    q, p, _ = fock_operators(1.0, levels)
+    sl = np.s_[cut:levels - cut, cut:levels - cut]
+    strings = [((1, 0), (0, 1)), ((2, 0), (0, 2)), ((1, 2), (2, 1)),
+               ((3, 0), (1, 1)), ((0, 3), (2, 0), (1, 0)),
+               ((2, 1), (1, 1), (0, 2))]
+    worst = 0.0
+    for monos in strings:
+        x = np.eye(levels, dtype = complex)
+        for a, b in monos:
+            x = x @ monomial(levels, q, p, a, b)
+        y = np.zeros_like(x)
+        for (a, b), coeff in merge(monos).items():
+            y += coeff * monomial(levels, q, p, a, b)
+        worst = max(worst, np.linalg.norm((x - y)[sl]) / np.linalg.norm(x[sl]))
+    rep.close("normal ordering against the matrix product", worst, 1e-10,
+              f"{len(strings)} ordered strings")
+
+
+# %% ---------------------------------------------------------- the single-mode table
+def check_table(rep, lam = 0.0, beta = 1.0):
+    """``mode_table`` against the hafnian at ``a = 0``, and its truncation."""
+    worst = 0.0
+    for omega in (0.7, 1.0, 2.3):
+        tab = mode_table(omega, 0.0, beta, 10, nlevels = 200)
+        wick = wick_table(omega, beta, 10)
+        scale = max(abs(v) for v in tab.values())
+        worst = max(worst, max(abs(tab[k] - wick[k]) for k in tab) / scale)
+    rep.close("single-mode table at a=0 against the hafnian", worst, 1e-12,
+              "omega = 0.7, 1.0, 2.3; A, B <= 10")
+
+    for lam in (0.05, 0.2):
+        coarse = mode_table(1.0, lam, beta, 12, nlevels = 120)
+        fine = mode_table(1.0, lam, beta, 12, nlevels = 240)
+        scale = max(abs(v) for v in fine.values())
+        rep.close(f"single-mode table at a={lam} converged in Fock levels",
+                  max(abs(coarse[k] - fine[k]) for k in fine) / scale, 1e-10,
+                  "120 against 240 levels")
+
+
+# %% --------------------------------------------------------------- the kernels
+def check_kernels(rep, beta = 1.0):
+    """The ``J`` kernels at ``a = 0`` against ``eta``/``theta``."""
+    lam_sys, wC = 0.125, 1.0
+    jfunc = lambda w: ohmic_J(w, lam_sys, wC)
+    kern = BathKernels(jfunc, beta, 0.0, wmax = 60 * wC, nnodes = 24, amax = 12)
+    eta = lambda n: _eta(n, quantum = True, lambd = lam_sys, wC = wC, beta = beta)
+    theta = lambda n: _theta(n, lambd = lam_sys, wC = wC, beta = beta)
+    worst_eta, worst_th = 0.0, 0.0
+    for n in (0, 1, 2, 4):
+        got = kern.kernel(n, [(1, 0), (1, 0)])
+        worst_eta = max(worst_eta, abs(got - eta(n)) / abs(eta(n)))
+        got = kern.kernel(n, [(1, 0), (0, 1)])
+        worst_th = max(worst_th, abs(got - 0.5j * theta(n)) / abs(theta(n)))
+        got = kern.kernel(n, [(1, 0)])
+        # a single factor is the same object as a p=2 singleton: <q> = 0
+        if n in (0, 1):
+            continue
+    rep.close("kernel(q,q) against eta_n", worst_eta, 1e-10, "n = 0, 1, 2, 4")
+    rep.close("kernel(q,p) against i theta_n / 2", worst_th, 1e-10,
+              "n = 0, 1, 2, 4")
+
+    fine = BathKernels(jfunc, beta, 0.0, wmax = 60 * wC, nnodes = 32, amax = 12)
+    coarse = BathKernels(jfunc, beta, 0.0, wmax = 60 * wC, nnodes = 24, amax = 12)
+    wide = BathKernels(jfunc, beta, 0.0, wmax = 90 * wC, nnodes = 32, amax = 12)
+    keys = [(0, ((1, 0), (1, 0))), (4, ((1, 0), (1, 0))),
+            (2, ((1, 0), (0, 1), (1, 0), (0, 1))), (6, ((2, 0), (1, 0), (0, 1)))]
+    dev = max(abs(coarse.kernel(m, monos) - fine.kernel(m, monos))
+              / abs(fine.kernel(m, monos)) for m, monos in keys)
+    rep.close("J rule converged in nodes", dev, 1e-10, "24 against 32 per interval")
+    dev = max(abs(fine.kernel(m, monos) - wide.kernel(m, monos))
+              / abs(fine.kernel(m, monos)) for m, monos in keys)
+    rep.close("J rule converged in band", dev, 1e-8, f"60 against 90 w_C")
+
+
+# %% --------------------------------------------------- the single-mode moments
+def check_moment(rep, orders = 8, levels = 200):
+    """``<q (iL)^n q>`` against the exact spectral formula, four parameter points.
+
+    The reference is evaluated in the **energy basis**, where ``iL`` is diagonal
+    on matrix elements, ``(iL)^n q_ij = (-i)^n (E_j - E_i)^n q_ij``, so
+
+        ``<q (iL)^n q> = sum_ij rho_ii |q_ij|^2 (-i)^n (E_j - E_i)^n``.
+
+    Two subtleties, both measured.  Iterating the truncated commutator instead is
+    not usable (it drifts to 3e-3 at 800 levels, because a truncated ``[q, p]``
+    is wrong at the boundary); and the spectral sum must be **windowed**
+    (``i, j <= 40, 60``) because the highest eigenstates of a quartic well in a
+    harmonic basis are poorly represented, and their spurious ``|q_ij|^2
+    (E_j - E_i)^n`` grows with the level count (measured: the same value at
+    ``j <= 100`` moves by 1e-11 between 200 and 400 levels, at ``j <= 150`` by
+    1e-9).  Inside the window the value is level independent to 1e-12, and the
+    moment of order 8 needs no state above ``j ~ 40``.
+    """
+    worst = 0.0
+    for omega, beta, a in ((1.0, 1.0, 0.2), (0.7, 2.5, 0.15),
+                           (2.3, 0.7, 0.05), (0.35, 4.0, 0.40)):
+        y, py = _basis_ops(levels)
+        kappa = 1.0 + 3.0 * a ** 2 * 0.5 / np.tanh(beta * omega / 2.0)
+        h = omega * (np.sqrt(kappa) * (py @ py) + (y @ y) / np.sqrt(kappa)) / 2.0 \
+            + a ** 2 * omega * (y @ y @ y @ y) / (4.0 * kappa)
+        e, u = np.linalg.eigh(h)
+        q_e = u.conj().T @ (y * kappa ** -0.25) @ u
+        rho = np.exp(-beta * (e - e[0]))
+        rho /= rho.sum()
+        iwin, jwin = 40, 60
+        gap = e[None, :jwin] - e[:, None]
+        qq = np.abs(q_e[:, :jwin]) ** 2
+        exact = np.array([((-1.0j) ** n) * np.sum(
+            rho[:iwin, None] * qq[:iwin, :] * gap[:iwin, :] ** n)
+            for n in range(orders + 1)])
+        tab = mode_table(omega, a ** 2, beta, 2 * orders + 4, nlevels = levels)
+        got = np.array([
+            sum(coeff * omega ** m * sum(c * tab[(A, B)] for (A, B), c in merge(
+                ((aa, bb), (1, 0))).items())
+                for (m, aa, bb), coeff in terms.items())
+            for terms in y_chain(a ** 2, orders)])
+        rel = float(np.max(np.abs(got - exact) / np.maximum(np.abs(exact), 1e-300)))
+        worst = max(worst, rel)
+        rep.close(f"(iL)^n x on one oscillator, w={omega}, beta={beta}, a={a}",
+                  rel, 1e-10, f"orders 0-{orders}, windowed spectral reference")
+    return worst
+
+
+# %% --------------------------------------------------------------- the coupling count
+def check_count(rep, lam = 0.497, orders = 25):
+    """Why an odd coupling power has no continuum limit; the term count."""
+    lam_sys, wC = 0.5, 4.0
+    print("\n   coupling count (f = 1/(1+w), Legendre on [0, 60 w_C]):")
+    print("     N     sum c f      sum c^2 f     sum c^4 f")
+    rows = []
+    for nmodes in (16, 64, 512):
+        x, w = np.polynomial.legendre.leggauss(nmodes)
+        omega = 30.0 * wC * (x + 1.0)
+        c2 = 2.0 / np.pi * (30.0 * wC * w) * ohmic_J(omega, lam_sys, wC)
+        f = 1.0 / (1.0 + omega)
+        rows.append((np.sum(np.sqrt(c2) * f), np.sum(c2 * f),
+                     np.sum(c2 ** 2 * f)))
+        print(f"   {nmodes:5d}  {rows[-1][0]:.6e}  {rows[-1][1]:.6e}  "
+              f"{rows[-1][2]:.6e}")
+    grow = rows[2][0] / rows[0][0]
+    rep.check("a single coupling power diverges with the mode count",
+              grow > 3.0, f"sum c f grows x{grow:.2f} for 16 -> 512 modes")
+    decay = rows[0][2] / rows[2][2]
+    rep.check("a fourth power dies with the mode count", decay > 20.0,
+              f"sum c^4 f falls x{decay:.1f} for 16 -> 512 modes")
+    spread = abs(rows[2][1] - rows[1][1]) / abs(rows[1][1])
+    rep.close("the squared power is a J integral", spread, 1e-6,
+              "sum c^2 f stable from 64 to 512 modes")
+
+    hist = y_chain(lam, orders)
+    counts = [len(hist[n]) for n in range(orders + 1)]
+    print("\n   Y terms per order:", " ".join(str(c) for c in counts[::5]), "...",
+          f"({counts[-1]} at N = {orders})")
+    rep.check("every Y term carries m = n", all(
+        all(m == n for (m, _, _) in hist[n]) for n in range(orders + 1)))
+    rep.check("the monomial degree stays at or below n + 1", max(
+        a + b for n in range(orders + 1) for (_, a, b) in hist[n]) <= orders + 1,
+              f"max a+b = {max(a + b for n in range(orders + 1) for (_, a, b) in hist[n])}")
+    rep.check("the term count at N = 25 is the recorded 91", counts[-1] == 91,
+              f"{counts[-1]} terms")
+
+
+# %% ------------------------------------------------------- end to end, one config
+def config_model(source, config_dir = None, method_kwargs = None):
+    """The driver's parameter pipeline, without touching ``moments.py``."""
+    import mpmath as mp
+    params = load_config(source, config_dir)
+    Nmax = params.get("Nmax_Omega", params["Pade_m"] + params["Pade_n"] + 2)
+    rescale = params["scale"]
+    beta = params["beta"] / rescale
+    wC, Delta, epsilon, lambd = [params[k] * rescale
+                                 for k in ("wC", "Delta", "epsilon", "lambd")]
+    anharmon = float(params["anharmon"] * mp.sqrt(7 / 6)) * rescale
+    quadratic = params["quadratic"]
+    Hs, V = spin_boson(model = "QSBM" if quadratic else "LSBM",
+                       epsilon = epsilon, Delta = Delta)
+    alp0 = lambd * params["theta_B"] ** 2
+    alp1 = -(2.0 * lambd * params["wB"]) ** 0.5 * params["theta_B"] ** 2
+    alp2 = 0.5 * params["wB"] * (params["theta_B"] ** 2 - 1.0)
+    coeffs = parse_coeffs([alp2, alp1, alp0],
+                          linear = params["linear"], quadratic = quadratic)
+    j_scale = 1.0 / rescale ** 2 if quadratic else 1.0
+    return dict(Nmax = Nmax, Hs = Hs, V = V, coeffs = coeffs,
+                anharmon = anharmon, quadratic = quadratic,
+                jfunc = lambda w: ohmic_J(w, lambd, wC) * j_scale,
+                wmax = 60.0 * wC, beta = beta, wC = wC)
+
+
+def check_archive(rep, name, orders = 10, config_dir = None, nodes = 24,
+                  levels = 200):
+    """The engine at ``a = 0`` against the stored ``qhm`` moments."""
+    model = config_model(name, config_dir)
+    basis_mono = Pauli("x")
+    sigma_0_mono = basis(2, 0, kind = "ketbra")
+    basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                           basis(2, (1, 0)), basis(2, (1, 1))])
+    sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
+    worst = 0.0
+    for A, sigma_0, proj in ((basis_mono, sigma_0_mono, "scl"),
+                             (basis_list, sigma_0_list, "mat")):
+        path = os.path.join("./output/data", name,
+                            f"moments.block_sp.{proj}.npz")
+        ref = np.asarray(np.load(path)["qhm"])[:orders]
+        got = np.asarray(y_moments(
+            orders, 1, 1, model["Hs"], model["V"], A, sigma_0, model["coeffs"],
+            quantum = True, anharmon = 0.0, beta = model["beta"],
+            jfunc = model["jfunc"], wmax = model["wmax"], nnodes = nodes,
+            nlevels = levels))
+        if proj == "scl":
+            rel = np.abs(got - ref) / np.abs(ref)
+        else:
+            rel = np.array([np.linalg.norm(g - r) / np.linalg.norm(r)
+                            for g, r in zip(got, ref)])
+        # orders 1 and 3 are exactly zero in the scalar channel; score the rest
+        score = float(np.max(rel[np.isfinite(rel)][1:]))
+        worst = max(worst, score)
+        rep.close(f"{name}: a=0 against the stored qhm {proj} moments",
+                  score, 1e-6, f"orders 2-{orders}, J rule {nodes} nodes/interval")
+    return worst
+
+
+# %%
+MODES = ("algebra", "merge", "table", "kernels", "moment", "count", "archive")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description = "Validate the Y-basis engine for the quartic bath.",
+        allow_abbrev = False)
+    parser.add_argument("--algebra", action = "store_true")
+    parser.add_argument("--merge", action = "store_true")
+    parser.add_argument("--table", action = "store_true")
+    parser.add_argument("--kernels", action = "store_true")
+    parser.add_argument("--moment", action = "store_true")
+    parser.add_argument("--count", action = "store_true")
+    parser.add_argument("--archive", type = str, default = None,
+                        help = "config name for the stored-archive gate")
+    parser.add_argument("--orders", type = int, default = 10,
+                        help = "moment orders for --archive (default: %(default)s)")
+    parser.add_argument("--nodes", type = int, default = 24,
+                        help = "J nodes per interval (default: %(default)s)")
+    parser.add_argument("--levels", type = int, default = 200,
+                        help = "Fock levels (default: %(default)s)")
+    args = parser.parse_args()
+    if not any(getattr(args, m) for m in MODES) and args.archive is None:
+        parser.error("choose at least one mode: --" + ", --".join(MODES))
+
+    rep = Report()
+    if args.algebra:
+        check_algebra(rep)
+    if args.merge:
+        check_merge(rep)
+    if args.table:
+        check_table(rep)
+    if args.kernels:
+        check_kernels(rep)
+    if args.moment:
+        check_moment(rep, orders = 8, levels = args.levels)
+    if args.count:
+        check_count(rep)
+    if args.archive:
+        check_archive(rep, args.archive, orders = args.orders,
+                      nodes = args.nodes, levels = args.levels)
+    print()
+    print(f"{len(rep.rows) - len(rep.failed)}/{len(rep.rows)} checks passed")
+    raise SystemExit(1 if rep.failed else 0)

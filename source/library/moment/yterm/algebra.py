@@ -1,0 +1,118 @@
+# %%
+"""The quartic bath in the single-oscillator (``Y``) basis: the exact algebra.
+
+Every term the two bath Liouvillians generate from the collective coordinate
+``x = sum_j c_j q_j`` is one sum over the modes with **one** coupling constant,
+
+    Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b ,
+
+so the whole moment algebra closes on ``(m, a, b)`` instead of multiplying
+bath strings.  That is what makes the quartic bath tractable: the string basis
+of ``moment/block_sp`` grows ``x2.36`` per order (``REJECTED.md`` section 21)
+because the quartic vertex is a *sum*, while a ``Y`` term stays a single sum.
+
+Conventions
+-----------
+``iL A = i [H, A]`` (Heisenberg, so ``dA/dt = iL A``), ``hbar = 1``, and the
+bath is the dimensionless form used by ``qutils``,
+
+    H_B = sum_j w_j (p_j^2 + q_j^2)/2 + lam * sum_j w_j q_j^4/4 ,
+    [q_j, p_j] = i ,   <q_j^2>_0 = coth(beta w_j / 2) / 2 .
+
+The two Liouvillians, ``iL_0 = i[H_B^{(2)}, .]`` and ``iL_1 = i[H_B^{(4)}, .]``,
+act on one ``Y`` term as (derived from McCoy, verified against the explicit
+Fock-space commutator to ``1e-13`` for every monomial with ``a+b <= 6``):
+
+    iL_0 Y_m^{a,b} =   a      Y_{m+1}^{a-1,b+1}
+                     - i a(a-1)/2     Y_{m+1}^{a-2,b}
+                     - b      Y_{m+1}^{a+1,b-1}
+                     + i b(b-1)/2     Y_{m+1}^{a,b-2}
+
+    iL_1 Y_m^{a,b} = - lam b            Y_{m+1}^{a+3,b-1}
+                     + 3i lam b(b-1)/2  Y_{m+1}^{a+2,b-2}
+                     + lam b(b-1)(b-2)  Y_{m+1}^{a+1,b-3}
+                     - 6i lam C(b,4)    Y_{m+1}^{a,b-4}
+
+Both branches raise ``m`` by one, so ``(iL)^n x`` carries ``m = n`` exactly.
+
+Coupling bookkeeping
+--------------------
+A term also carries ``p``, the power of the coupling constant it bears: ``p=1``
+for a factor descending from one system-bath vertex, ``p=2`` for one produced by
+``[x, .]`` (which collapses the two sums into one).  In the continuum limit
+
+    sum_k c_k^p f(w_k) = (2/pi) int J(w) f(w) dw   only for p = 2,
+
+``p=1`` diverges as the mode density (measured: ``sum c_k f`` grows
+``~sqrt(N)``) and ``p>=3`` vanishes (``sum c_k^4 f ~ 1/N``).  So an odd power of
+the coupling has no continuum limit and no term may carry one at the end of a
+moment; see ``REJECTED.md`` section 22.
+"""
+from math import comb
+
+# %%
+
+
+def iL0(factor):
+    """``iL_0`` of one ``Y`` factor: ``(p, m, a, b) -> [(coeff, factor), ...]``."""
+    p, m, a, b = factor
+    out = []
+    if a >= 1:
+        out.append((a, (p, m + 1, a - 1, b + 1)))
+    if a >= 2:
+        out.append((-0.5j * a * (a - 1), (p, m + 1, a - 2, b)))
+    if b >= 1:
+        out.append((-b, (p, m + 1, a + 1, b - 1)))
+    if b >= 2:
+        out.append((0.5j * b * (b - 1), (p, m + 1, a, b - 2)))
+    return out
+
+
+def iL1(factor, lam):
+    """``iL_1`` of one ``Y`` factor; empty for ``lam = 0``."""
+    p, m, a, b = factor
+    if lam == 0.0:
+        return []
+    out = []
+    if b >= 1:
+        out.append((-lam * b, (p, m + 1, a + 3, b - 1)))
+    if b >= 2:
+        out.append((1.5j * lam * b * (b - 1), (p, m + 1, a + 2, b - 2)))
+    if b >= 3:
+        out.append((lam * b * (b - 1) * (b - 2), (p, m + 1, a + 1, b - 3)))
+    if b >= 4:
+        out.append((-6.0j * lam * comb(b, 4), (p, m + 1, a, b - 4)))
+    return out
+
+
+def comm_x(factor):
+    """``[x, Y]`` of one factor: the two sums collapse, so ``p -> p + 1``.
+
+    ``[x, Y_m^{a,b}] = sum_k c_k^2 w_k^m q_k^a [q_k, p_k^b]``
+                    ``= i b sum_k c_k^2 w_k^m q_k^a p_k^{b-1}``,
+    and a ``p=2`` factor is already a single mode, so no further collapse is
+    possible (``[x, p=2 factor]`` would be ``p=3`` and is dropped downstream).
+    """
+    p, m, a, b = factor
+    if b == 0:
+        return []
+    return [(1.0j * b, (p + 1, m, a, b - 1))]
+
+
+def y_chain(lam, n_max):
+    """``(iL)^n x`` for ``n = 0 .. n_max``, one dict ``{(m, a, b): coeff}`` each.
+
+    ``x = Y_0^{1,0}``; every term of order ``n`` carries ``m = n``, which is the
+    structural fact that lets a moment be read as a single ``J`` integral.
+    """
+    terms = {(0, 1, 0): 1.0}
+    history = [dict(terms)]
+    for _ in range(n_max):
+        new = {}
+        for (m, a, b), c in terms.items():
+            for coeff, (_, ma, aa, bb) in (iL0((1, m, a, b))
+                                           + iL1((1, m, a, b), lam)):
+                new[(ma, aa, bb)] = new.get((ma, aa, bb), 0.0) + c * coeff
+        terms = {k: v for k, v in new.items() if v != 0.0}
+        history.append(terms)
+    return history

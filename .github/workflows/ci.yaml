@@ -73,10 +73,12 @@ jobs:
               - "source/requirements.txt"
               - ".github/workflows/ci.yaml"
               - ".github/actions/mkct-env/**"
-            # The anharmonic closure: the bath algebra and its kernels, and the
+            # The anharmonic bath: the Gaussian closure's algebra and kernels
+            # (check_anharm) and the exact Y-basis engine (check_y), plus the
             # driver that feeds them.  Only the archive-free modes run here.
             anharm:
               - "source/check_anharm.py"
+              - "source/check_y.py"
               - "source/moments.py"
               - "source/library/moment/**"
               - "source/environment.yaml"
@@ -227,3 +229,10 @@ jobs:
         run: |
           conda activate mkct
           python check_anharm.py --wick --lb
+
+      - name: The exact quartic bath in the Y basis
+        # The archive gate (--archive) needs output/data and is local only.
+        working-directory: source
+        run: |
+          conda activate mkct
+          python check_y.py --algebra --merge --table --kernels --moment --count

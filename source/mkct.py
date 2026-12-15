@@ -197,13 +197,13 @@ RUNLIST = [
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description = "MKCT solver.")
     ap.add_argument("-method", type = str, default = METHOD,
-                    choices = ["symbolic", "block_sp", "bary"],
+                    choices = ["symbolic", "block_sp", "y", "bary"],
                     help = "moment engine to read, or 'bary' for the shared "
                            "barycentric kernel (default: %(default)s)")
     ap.add_argument("-prefix", type = str, default = None,
                     help = "run a single config (default: the whole RUNLIST)")
     ap.add_argument("-moments", type = str, default = BARY_MOMENTS,
-                    choices = ["symbolic", "block_sp"],
+                    choices = ["symbolic", "block_sp", "y"],
                     help = "moment archive the kernel reads "
                            "(default: %(default)s)")
     ap.add_argument("-nmax", type = int, default = None,
