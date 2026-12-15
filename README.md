@@ -139,6 +139,7 @@ moments.py         # compute the moments (-method block_sp or symbolic)
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 reference.py       # reference correlation matrix (HEOM / extended DEOM)
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
+pade_orders.py     # cache selected Padé curves for talks FIG2 (corrmat_pade_orders.npz)
 ```
 
 The temporary MPS/tDMRG reference is not part of this workspace; it lives in the separate

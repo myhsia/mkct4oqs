@@ -135,7 +135,11 @@ scripts in `./source`:
   plotting and comparison scripts from `library/corrmat.py`.
 - `pade_scan.py` — Padé-order scan driver (QHM vs HEOM): owns the `RUNLIST`, the solver
   settings and the output paths, and calls `mre.py::run` to score
-  every admissible order and write `output/pade_scan.{md,json}`.  `-prefix` restricts the
+  every admissible order and write `output/pade_scan.{md,json}`.
+- `pade_orders.py` — computes the Padé-convergence curves selected by the scan
+  (or `-picks m n ...`) for QHM and saves `output/data/<prefix>/corrmat_pade_orders.npz`
+  (`<case>:m<m>n<n>` pairs, grouped schema), the data archive `talks/plot/FIG2@pade_conv.py`
+  plots without solving.  `-prefix` restricts the
   scan to some configs (names or paths); because the JSON is replaced, the other configs'
   rows are dropped rather than mixed with a different convention's data.
 - Surface-hopping reference: implemented and documented in the companion `sh4oqs`
@@ -1047,8 +1051,8 @@ bash tools/fetch-data.sh                # fetch newest data-* release locally
 `B-no_bias`, `C-fast_bath`, `D-slow_bath`, `E-lowT`, `F-highT`,
 `G-linear_quad`, excluding test prefixes (`A_base_line_n46` and the like) and
 labelled experiment archives.  Each scenario is one `<scenario>.zip` holding
-the canonical `corrmat*.npz` archives (including `corrmat_heom.npz` and
-`corrmat_bary_orders.npz`), `moments.*.npz` and `bathker.npz`; the scan JSONs
+the canonical `corrmat*.npz` archives (including `corrmat_heom.npz`,
+`corrmat_pade_orders.npz` and `corrmat_bary_orders.npz`), `moments.*.npz` and `bathker.npz`; the scan JSONs
 (`pade_scan_results.json`, `bary_scan.json`) and `SHA256SUMS` ride beside the
 zips in the same release.  Data releases are tagged `data-YYYYMMDD` (with `-N`
 on a same-day collision), parallel to the `bin-<sha7>` binary releases.
