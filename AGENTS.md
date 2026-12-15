@@ -570,8 +570,8 @@ Library in `./source/library`:
   `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`, and `A-base_line` runs at
   `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
-  quoted for it below are the new measurements.  The manuscript's `context/figures/` copies are
-  still the old-convention plots until the text is migrated.  `A-base_line_tf6` and
+  quoted for it below are the new measurements.  The manuscript and its figures live in the
+  companion `talks` repository.  `A-base_line_tf6` and
   `CF-verification` data still carry the doubled convention and their quoted numbers are the
   pre-migration ones until those scenarios are regenerated; `CF-verification`'s config also moved
   to `epsilon = 20` (see its bullet), so its existing archive is no longer what that config
@@ -1027,7 +1027,7 @@ python FIG4@robustness.py  #    per-method figures (every method found)
 python FIG3@reference.py   #    reference-scenario comparison figure (compare@A-base_line.pdf)
 ```
 
-Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct --push`).
+Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct`).
 
 The converged MPS/tDMRG comparison uses the shorter window of `A-base_line_tf6`, which no
 `RUNLIST` holds:
@@ -1130,375 +1130,6 @@ python FIG0@corrmat.py                            # -> corrmat-bary@A-base_line.
 python FIG4@robustness.py                         # -> bary@A-base_line.pdf
 ```
 
-## Manuscript (`./context`)
-
-The draft `context/mkct4oqs.tex` (RevTeX; bibliography in `context/reference.bib`)
-is compiled with `latexmk`, which runs the bibtex passes automatically. Run from `./context`:
-
-```bash
-latexmk -pdf -synctex=1 mkct4oqs.tex
-```
-
-**Contribution.** Following the scalar MKCT of `10.1063/5.0273707` and the tensorial MKCT of
-`bi2026gqme`, the manuscript extends the framework to anharmonic (`QAH`/`CAH`) and classical
-(`CHM`) baths, computes populations, coherences, and auto-/cross-correlations from matrix
-moments, and benchmarks them against HEOM and the FSSH surface-hopping reference. It uses
-the Ohmic density `J(omega) = pi*lambd/wC * omega * exp(-omega/wC)`; reference parameters
-(`A-base_line`): `epsilon=2`, `Delta=1`, `beta=0.5`, `lambd=0.5`, `wC=4`, `a'=0.4`; the robustness
-scenarios are `B`–`F` (no bias, bath timescale, temperature) plus `G`
-(linear–quadratic).
-
-**Structure.** Theory (Model and observables; Action of the Liouvillian; Thermal bath
-averages and weight families; Tensorial MKCT and the GQME), Numerical Results
-(Model, parameters, and methods; Reference scenario; Robustness across parameter
-regimes, which includes the linear--quadratic coupling), and the Conclusion, followed
-by three appendices: "Detailed workflow of the moment calculation" (Setup and
-conventions; Basis algebra and the Liouvillian; The moment matrices; Bath averages and
-observables), "Derivation of the Ohmic bath kernels", and "Computational cost".
-
-**Structure of the argument.** The theory section states only how an arbitrary system
-operator evolves from the basis correlation matrix, `⟨A(t)⟩ = Σ_ij A_i C_ij(t) σ*_0,j`;
-the formulas for the quantities actually plotted (populations, auto-correlation,
-cross-correlation) belong to the numerical section, which specialises that expression.
-Keep the split: a reader of the theory should not meet a scenario-specific observable,
-and the numerical section should not re-derive the moment hierarchy.
-
-**End matter (do not reorder).** The journal requires Conclusion, `\appendix`,
-Acknowledgments, Author Declarations (Conflict of Interest; Author Contributions; Data
-Availability), the appendix sections, then References.  Note that `\appendix` only
-switches the numbering scheme: the `\section*` blocks stand between it and the appendix
-sections, so moving the appendix material earlier breaks the required order.
-
-**Preamble patches.** The RevTeX 4.2 front matter is patched and must be kept when the
-preamble is edited: `\def\@email#1#2` (e-mail without the class's counter), a
-`\patchcmd` on `\@affil@script` for the affiliation font, and
-`\renewcommand\bibsection` so the bibliography is titled References.  Captions use
-`ragged2e` loaded before `caption` with `justification = Justified`; the class-trap
-reason is in the global `repo-rules` skill.
-
-**Bibliography.** `context/reference.bib` uses a canonical field order, aligned `=`,
-lowercase field names, braced values, numeric months, and official journal abbreviations;
-duplicate keys are merged (currently ~35 entries).
-
-**Figure layout.** For a single-window config (2-entry `xlims_calc`), each per-method PDF (`target-pade@`/`fssh@`)
-is: page 1 the **legend bar** — a 7.2×0.45 in (16:1) legend-only strip copied from the combined figure,
-spanning the same left/right margins (`GridPlt._legend_bar`); page 2 the **combined body** — population
-on the left and the autocorrelation/cross-correlation Re/Im 2×2 grid on the right, no legend
-(7.2×4.05 in, 16:9; `GridPlt.reim4gridplt(..., pop_lines=..., pop_xlims=...)`), a `2×3` gridspec
-with `wspace = 0.1`, `hspace = 0.1` and the population spanning both rows; its three column widths
-are `[pop span, corr span, corr span]`, so they are equal while `xlims_plot` gives both families one
-window and scale with the spans when it does not; page 3 the **coherence± body** (16:9, no legend;
-plain `reim4gridplt` without `pop_lines`).
-Every page pins `left = 0.08, right = 0.92` (the bodies also `top = 0.96, bottom = 0.12`), so the
-frame margins are symmetric and the legend bar spans the axes' full width; a cut body uses
-`width_ratios = [3, 2]`, `wspace = 0.05`, `hspace = 0`. A cut (two-window) PDF is shorter: page 1 the
-legend bar, page 2 the **population** page (a 1×2 cut with no Re/Im row), pages 3–4 the
-**correlation** and **coherence±** bodies, both the standard single-window 4-grid (rows = quantities,
-columns = Re/Im) over the config's full span with its own tick spacing
-(`FIG4@robustness.py::std_xlims` derives it from the cut's windows, taking the spacing from the
-window that reaches the end of the run, while the population keeps the
-config's cut `xlims_calc`). The
-reference scenario (`A-base_line`) is additionally consolidated by
-`FIG3@reference.py` into a single `compare@A-base_line.pdf`: page 1 the **quantum-bath legend**, page 2
-the **classical-bath legend**, page 3 the **quantum-family body** (HEOM plus the methods whose
-archives exist, MKCT/FSSH, for QHM/QAH; the reference data hold MKCT and FSSH), page 4 the
-**classical-family body** (the same for CHM/CAH), pages 5–6 the two
-**coherence± bodies**, page 7 the **bath kernels**. Colour encodes the case and linestyle the method
-(MKCT solid, FSSH dashed, HEOM black solid), with one legend per family. `FIG4@robustness.py` still writes the per-method
-`target-pade@A-base_line.pdf`, because its `RUNLIST` is shared with the sibling repositories, whose only
-scenario is the reference one; the manuscript uses the consolidated pages for that figure. The
-legend bar is included once per LaTeX figure via `\legendbar{X}` (page 1), while `\benchfig{X}` includes
-the legend-free body (page 2); the reference scenario is included via
-`\comparepage{n}{X}` as legend (page 1),
-quantum body (page 3), classical body (page 4), legend (page 2), and the appendix bath-kernel figure
-reads page 7 of `compare@A-base_line.pdf`; the quadratic coupling (`K`) is a single-column
-float (`\legendbar` plus the cut population page and the standard 4-grid correlation page, i.e. PDF
-pages 2–3; its page-4 coherence body is not included), and
-each `B`–`J` robustness scenario a single-column `\benchfig`
-(`target-pade@` only); all copies live in `context/figures/`. The Padé-convergence figure (`FIG2@pade_conv.py`)
-reuses the same bar + body layout for the reference scenario, overlaying the Padé orders with HEOM, as
-`pade@A-base_line.pdf` (page 1 the bar, page 2 the correlations beside the square reference-scenario
-error matrix with only the best pair starred, page 3 the same body beside that matrix with a legend
-column naming the four cases and the reference).  The basis-correlation figure
-(`FIG0@corrmat.py`) uses its own `4x4`-element layout (one page per case; `C_ij(t)` real blue,
-imaginary red) and is not part of the method-comparison float family.  Float placement and labels
-follow the global `repo-rules` skill.
-
-**Writing style.**
-- Name scenarios by physical descriptions, not config codes; give the real parameter values
-  once, at first use (the reference scenario), and let later captions say "the parameters are
-  those of the reference scenario of Fig.~X"; keep trend statements qualitative (natural units
-  make numerical values meaningless). A caption states the physics and the encoding; it does not
-  narrate a legend the reader can read off the figure.
-- Appendix moments: the moment matrices are given as the scalar triple `(a_n, c_n, d_n)` together
-  with the block form `Omega_n = [[A_n, B_n], [B_n, (-1)^n A_n^#]]` and the rule
-  `B_n = [[(-1)^n c_n, -a_n], [-a_n, -c_n]]`, not as explicit 4x4 blocks.
-- Shared LaTeX writing and source conventions (impersonal prose, label-strong cross-references,
-  `\ab` sizing, display environments, matrices, `\odv`, `simplewick`, float labels) live in the
-  global `repo-rules` skill.
-
-**Figures.** Read from `context/figures/`, which holds copies of `source/output/figures/*.pdf`
-(and is gitignored). After changing the pipeline, regenerate and re-copy them. A figure may be
-stubbed with the TeX Live demo `example-image.pdf` while its real plot is pending.
-
-`context/figures/abstract.tex` and `context/figures/workflow.tex` are the two hand-drawn figures,
-generated by no script: the TikZ teaser for the conference abstract and the method's workflow.
-Their sources are tracked and the directory's PDFs stay ignored. Each is built with
-`latexmk -pdf <name>.tex` from `./context/figures` and follows the modular TikZ convention of the
-global `repo-rules` skill. `abstract.tex` draws one module per part (the energy levels and
-each oscillator have their own frame), both panels fitted — the shorter one also to one point on the
-taller body's far edge — so they share a height and a top edge, every placement by anchor rather than by coordinate, each bath oscillator
-drawn as the article's quartic potential `V = q²/2 + a²q⁴/4` with its first-order levels
-`E_n = (n+½) + (3/16)a²(2n²+2n+1)`, all derived from the file's `\anharmon` (a' of the reference
-scenario) and `\Etop`, the well's depth at the rim, which decides how many levels fit (`\nmax` is the floor of the inverted spectrum), so changing either number re-renders the well and its ladder. The middle column is the
-interaction: the two Hamiltonians and the `\hat H_\text{int}` box share one measured height
-(`\blockh`, from the two formula macros and one `\pad`), and the block style also sets `text height`/`text depth` from `\syseq`, so the three `H` letters share one baseline (measured bottoms `59.39 pt` for all three) while the boxes stay equal at `y 38.93..92.51 pt` and stand on one line, and three coupling springs hang from
-that line — the first at the centre of the two titles, `\blockspace` further out each time — so the
-interaction term sits centred in the upper space and the `J(ω)` inset, an Ohmic curve whose peak is
-marked at `ω_C`, centred in the lower one. The whole interaction column fades from the system's
-colour to the bath's: the springs and the density are drawn twice, the bath pass under a system pass
-that `path fading = east`, and the `\hat H_\text{int}` chip is shaded `left color = sys!10, right
-color = bath!10`. The level module carries the populations as balls on the rails --- four in the
-bath's colour on `|0>`, two in the system's on `|1>`, the gap closed to `1.2cm` to hold them. The
-bath panel runs title, Hamiltonian, the four cases
-(`QHM`, `QAH`, `CHM`, `CAH` in typewriter and in matplotlib's `tab:` colours --- red, blue,
-purple, green by their HTML values, filled at 10 % --- against `Harmonic`/`Anharmonic` and
-`Quantum`/`Classical`)
-with the thermal variance of each statistics, then the ladder.
-
-`workflow.tex` draws the pipeline and nothing else, and the pair is orthogonal by rule: neither
-figure restates the other. `abstract.tex` owns the model — the Hamiltonians, `U(q)`, `J(ω)`, the
-four cases with their variances, the parameters — so `workflow.tex` states no formula, draws no
-spectral density, lists no four cases and carries no operator grid; the poster and the deck state
-those already. What it carries is a neutral full-height panel, `The model`, whose one-line body names the objects
-(`H_sys`, `H_int`, `J(ω)`, `etc.`; `H_int` rather than a bare `V`, which reads as a potential) and
-whose footer band carries the parameters (`ε, Δ, λ, ω_C, β`; the anharmonic coefficient `a′` is
-deliberately left out), followed by four stages, unnumbered because the arrows already carry the order. `Moments`,
-`Dynamics` and `Observables` are title + one capitalised body line + footer band (`Bath summed`,
-`One convolution`, `Read off 𝒞`; `{Ω_n}`, `C_ij(t)`, `ρ_ii, C_AB, etc.`), while
-**`Padé kernel`** is a title band and an object band with no body — one body line shorter than the
-rest, which is what opens the corridor under it (a single band carrying both lines was tried and
-read as crowded). A dashed return arrow then runs **straight** under the short kernel, from the
-east edge of `Moments` to the west edge of `Dynamics`, because the first moment is also the
-frequency matrix and the GQME therefore has two inputs rather than one; an arc was only needed
-while all five blocks stood at one height.
-
-Two alignments carry the row, both derived, never typed:
-
-- the **flow arrows** are one horizontal line at `\flowh = \panelwd/2 + \pad + \titleh/2`, the
-  centre of the title bands the five panels share (taking `east`/`west` slants every arrow once one
-  panel ends higher);
-- the **return arrow** is one horizontal line at `\bandmid = \panelwd/2 + \pad + \titleh +
-  \titlegap + \stageht + \vgap + \bandh/2`, the centre of the footer bands, so it leaves
-  `Moments` at the level of what it produces and enters `Dynamics` at the level of what it will
-  produce.
-
-Both carry `\panelwd/2` because the module's bounding box includes the panel's stroke, which is
-drawn centred on its path: an anchor taken from outside (`s1.north`) sits half a stroke above the
-panel's edge, and leaving it out put the return 0.72 pt high. The offset is taken from the **top**
-edge, not the south, because the drop shadow puts a 3 pt copy of the panel's bottom into the box.
-`stage out` takes `minimum height = \bandh` (15 pt), so the band's height is a declared number
-rather than whatever its text needs, which is what makes the formula exact.
-
-The gaps and the measured heights are set **after `\begin{document}`**, in the sans family the
-picture uses: `\vgap` and `\titlegap` are lengths, not macros, because a `2ex` read in the preamble
-is libertine's x-height while the same `2ex` inside the picture is biolinum's — the 0.73 pt between
-them was the other half of this error. Measured on the built sheet: the return lies on the band box
-centre to `0.00 pt` and the flow arrows on the title box centre to `0.00 pt`.
-
-The sheet is set in the sans family (`\renewcommand*\familydefault{\sfdefault}`) so it reads as a
-diagram, while `abstract.tex` keeps its libertine body; the maths stays serif in both, which is the
-intended mixture and not a defect to "fix".
-
-`The model` is a stage in shape, not in content: the same title band, the same measured body height
-and the same one-line footer band, so the five panels share one top edge without a `fit` hack; the
-four bodies are measured together and the tallest sets `\stageht`. All five blocks are one width,
-`\blockwd` 2.5 cm, and every body is `\parbox[c][\stageht][c]{\blockwd}{\centering …}`; the
-titles and bands take `\blockwd - 2\pad`, which is why the width is a measured need and not a
-preference: a `text width` node overflows without a warning. The tightest is the title
-`Observables`, `56.10 pt` in `60.87 pt`. The gaps are `\titlegap`, `\vgap` (lengths, set in the
-body — see below) and `\gap = 16pt`.
-
-`\pad`, `\gap`, `\blockwd` and `\panelwd` are length registers, never `pt` macros: a number
-written before such a macro concatenates inside `\dimexpr` (`3\gap` became `322pt`), which silently
-made an earlier version's input strip 27 cm wide. Measured: MediaBox `481.852 × 79.02 pt`, and every
-string against its own box — titles `Observables` `56.10/60.87`, `Padé kernel` `54.49/60.87`,
-`The model` `48.99/60.87`; bodies `Read off 𝒞` `43.04/70.87`, `Bath summed` `57.51/70.87`, `One
-convolution` `68.07/70.87`; bands `ε, Δ, λ, ω_C, β` `52.12/60.87`, `ρ_ii` `48.96/60.87`, `C_ij(t)`
-`47.37/60.87`, `K₁(t)` `46.80/60.87`, `{Ω_n}` `44.57/60.87`. The tightest spare is the body `One
-convolution` at `2.80 pt`.
-
-`context/NCTCC2026/docx/NCTCC2026Abstract_MingyuXia.docx` is the NCTCC submission (kept local, like
-the figure): the
-shortened abstract body, one figure, a centred caption and the keywords.  The figure is
-`output/figures/compare@AF.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
-population + auto-correlation pair (`Re` above `Im`), the reference on the left and the
-high-temperature one on the right — so the caption carries the left/right contrast and the legend
-bar carries the encoding; the body sentence about the anharmonic correction must stay visible
-in those panels (it is "largest where the quantum and classical variances differ most", not "loud in
-the populations").  Maths in the `.docx` is OMML (`m:oMath`), never plain text with a superscript
-written as a character, and the caption's text runs split around it.
-
-**The docx is built, not tracked.**  A `.docx` is a zip, and git cannot review a zip, so the document
-is kept as its unpacked tree under `context/NCTCC2026/docx/` (the twelve text parts, verbatim) and
-rebuilt by `tools/pack-docx.py`, which writes the product into that same folder,
-`context/NCTCC2026/docx/NCTCC2026Abstract_MingyuXia.docx`; `*.docx` stays ignored, as
-`source/output/**` already is, and the poster lives next to the folder in
-`context/NCTCC2026/poster/`.  The packer skips `.docx` beside the parts (like `.DS_Store` and `._*`),
-because the product is not a part and `--check`'s tree comparison would otherwise reject it as one.
-The packer pins
-what a folder cannot hold: the entry order, `date_time = (2026, 11, 30, 20, 0, 0)` on every entry,
-`external_attr = 0o600 << 16` and `create_system = 3`, which is what the submitted file carries.
-The one binary, `word/media/compare@AF.png`, is **not** in the tree: the packer reads it from
-`source/output/figures/compare@AF.png`, so re-rendering the figure makes `--check` fail until the
-docx is rebuilt — that is the stale-document alarm, not a defect.  `python3 tools/pack-docx.py`
-writes the docx, `--check` rebuilds in a temporary directory and compares sha256; a mismatch that
-still shows every part byte-identical is a Python/zlib change, which is accepted.  Measured at the
-2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file; the
-file was moved into the tree's folder on 2026-12-15 with `mv`, keeping that sha256 and its
-`2026-11-30 20:00` mtime, and `--check` at the new path still prints `identical:`.  The write path
-resets the mtime to the moment of the run, so a rebuild that must keep the date is followed by
-`touch -t 202611302000`.
-
-**Programme selection.** `context/NCTCC2026/timetable.md` is one table — date, time, symposium
-(`S<n>`), room, speaker, title, tier (★★★ / ★★ / ★) — of the congress reports worth attending, drawn
-from `NCTCC2026会议日程.pdf` (programme updated 2026-12-13, 20 pages).  The plenary, poster, closing
-and unarranged blocks carry `S = —`.  It is a selection and not a copy of the programme: what was
-dropped stays unlisted, the tier is a relevance judgement against this repository's method line and
-the *Outlook* frame of `context/mkct4oqs-talk.tex`, and nothing of the manuscript depends on it, so
-it carries no build step.
-
-**Poster.** The conference poster is the single file `context/NCTCC2026/poster/poster.tex`, the
-university class in poster mode (`\documentclass[mode = poster]{westlakethesis}`) with
-`beamerposter` on a 90 × 120 cm sheet (the 3:4 ratio the conference asks for) and `scale = 1.75`,
-which puts the body at 43.4 pt with a cap height of 0.99 cm — measured on the built sheet, and the
-pair to change if the type ever looks wrong. It builds from its own directory with
-
-```bash
-latexmk -lualatex poster.tex
-```
-
-`pdflatex` cannot run it: `LuaCJK` is loaded (the author names are Chinese) and refuses that engine,
-which is why an earlier `latexmk -pdf` attempt left only a `.fls` behind. `latexmk` also drives
-`biber`, since the bibliography is `biblatex`.
-
-**It reads four figures, and two of them have to be built first.** `\includegraphics` takes
-`../../figures/abstract.pdf` (the System Overview), `workflow.pdf` (the pipeline, at the top of the
-method block), `compare@AF.pdf` and `compare@CD.pdf` (Results). The first two are hand-drawn and
-tracked only as `.tex`: `context/figures/*.pdf` is gitignored, exactly like every other build product
-here, so a fresh clone must run `latexmk -pdf abstract.tex workflow.tex` in `./context/figures`
-before the poster will compile.  The left logo is `poster/media/ccs.pdf`, the conference's own
-badge; `/**/media/` ignores it, so it is **not** tracked -- it is the CCS's material, not ours, and
-no workflow builds LaTeX anyway.  A checkout that lacks the file still typesets the sheet, with a
-draft box where the badge belongs and one `File 'ccs.pdf' not found` warning. `workflow.tex` is a `standalone` sheet whose own body is 10 pt; at
-`width = \linewidth` on the 90 cm sheet that renders at 23.3 pt against the poster's 43.4 pt, 0.54 of
-the body text — legible at arm's length, and the reason the figure is given the full column width
-rather than a fraction of it.  (23.3 pt is the 20.2 pt measured when the sheet was 20.05 cm wide,
-rescaled by `20.05/17.4` after the three width levels narrowed it to 17.4 cm.)
-
-**The bibliography is the poster's own, and `bibsource` is deliberately absent.**
-`\westlakeset{bibsource = …}` makes `wu-depend.code.tex` load `gbt7714` and impose
-`\bibliographystyle{gbt7714-2025-numeric}`, and that style abbreviates every given name that is not
-pinyin — `format.latin.name` keeps a full name only when `is.name.pinyin` succeeds, and the 90 keys
-of the `.sty` (v3.1.2) contain no switch for it. Measured: `checkpinyin = false` abbreviates
-everything, and bracing the entry as `{Tanimura, {Yoshitaka}}` changes nothing, because the bst calls
-`format.name$` with `{ff}`. So the poster loads `biblatex` itself, with
-`style = chem-angew, giveninits = true, sorting = none`, clears `title`/`subtitle` per item, takes
-its entry size from `\renewcommand*{\bibfont}` — a size set before `\printbibliography` is discarded
-when the list opens its group — and prints bracketed labels through
-`\DeclareFieldFormat{labelnumberwidth}{[#1]\hspace{0.6em}}` (`\biblabelsep` has no effect there).
-The Oxford comma the other documents use comes from `finalnamedelim`, conditional on
-`listtotal > 2`. A bibliography for a preview list keeps the full author list: `maxbibnames` is not
-set.
-
-**The acknowledgement row** closes the right column: the poster's online copy and the group's
-homepage as two QR codes, with the laboratory's name beside them, all inside one `tikzpicture` that
-`\resizebox{\linewidth}{!}` scales to the column.  Each code and its label form one node, the label
-`\footnotesize\ttfamily` underneath (`Poster Online`, `Group Homepage`), so a label cannot drift
-from the code it names; the row is width-fitted, so a label wider than its code would widen the cell
-and shrink every glyph in the row, which is why the labels are set small.  Every horizontal gap is
-stated in QR heights — `2.75\baselineskip` between the codes, `1.375\baselineskip` before the
-name — never in ems, so the gaps scale with the codes, and the name block is a `\parbox` of
-`\textwidth - 6\baselineskip`.  The heights are set at frame level before the picture, in `\wuqrh`
-(`2.75\baselineskip`) and `\wuqrl` (7/29 of it, the university logo inside the second code); the
-build log's requested height for the logo, 45.30 pt, is 7/29 of `\wuqrh`, so each code is 6.60 cm
-square on the 90 × 120 sheet.  `\newsavebox`/`\newcommand`/`\FancyQrLoad` sit in the preamble: a
-`#1` inside a beamer frame body is read as a parameter of `\iterate`, which fails at `\end{frame}`;
-`\vcalign`, the centre-on-baseline helper the row used while it was three boxes, remains defined but
-the row no longer calls it.
-
-**Talk.** The group-meeting deck is `context/mkct4oqs-talk.tex` and its transcript is
-`context/speech_mkct4oqs-talk.tex` (a three-column article, one rule per frame change, one paragraph
-per beamer stop). The deck is the university class in beamer mode,
-`\documentclass[mode = beamer]{westlakethesis}`, which loads beamer at 16:10, the `westlake` theme
-and its decorations (from the package's own `media/`, so nothing is copied into the repository), and
-`libertine`; the deck states `\westlakeset{ title, author, date, bibsource = reference }` and keeps
-only what the theme does not set (`caption` with `labelformat = empty`, `physics3`, `tikz`,
-`booktabs`, `siunitx`, `CJKutf8`). The title and author use the class's `full/short` slash syntax, so
-a `/` inside either string splits it. Both files run from `./context`:
-
-```bash
-latexmk -pdf -synctex=1 mkct4oqs-talk.tex
-latexmk -pdf -synctex=1 speech_mkct4oqs-talk.tex
-```
-
-The deck reads the manuscript's own figures from `context/figures/` by page number, every call
-written out as `\includegraphics[…, page = n]{…}`; the page maps are the ones recorded above
-(`compare@` page 1/2 the legends, 3 the quantum body, 4 the classical body, 7 the bath kernels;
-`pade@`, `cpu@` and `stability@` page 2; `target-pade@` page 1 the 16:1 legend bar, page 2 a single-window
-scenario, pages 2--3 for the quadratic one). **Every comparison frame carries the legend bar** as its
-first line, then its bodies: a scenario pair is a `figure` with two `minipage`s at
-`.48\linewidth`, and the physics of the pairing — not a description of the legend — goes into the
-`\caption`. **Slides speak in fragments, not sentences.**  A block body is at most three items of about eight
-words, a caption at most two lines; the argument lives in the speech, not on the slide.  Anything
-longer reads as a paragraph and is what the audience stops reading.
-
-**Vertical distribution is explicit:** `\vspread` (`\par\vskip0pt plus 1filll` — the
-definition the deck ships) stands before the first element of a frame, between each pair of top-level
-elements, and after the last.  The one exception is a frame whose last element is `\refline`: no
-`\vspread` goes after it, or the trailing glue lifts the line off the bottom (measured: 4.4 pt).
-
-**Centre with the environment, not with `\centering`:** a table, a tikzpicture or a figure block at
-frame level sits in `\begin{center} … \end{center}`, while `\centering` stays where it belongs —
-inside `figure`, `minipage`, `column` and `tikzpicture`.  A results frame is one block:
-`\begin{center}`, the two `minipage`s of the pairing, then `\par\vskip2pt` and
-`\captionof{figure}{…}` *inside* the same `center`, so the caption cannot drift away from its figure
-and the block takes part in the frame's `\vspread` glue.  A real `figure` float is avoided there: it
-is placed by the float mechanism and the surrounding glue then has no effect.
-
-References are **not** collected at the end.  Each frame that uses one ends with
-`\refline{…}` — `\par\vspread` followed by a gray `\scriptsize` block, entries one per line
-(`\refline{\refA\\\refB}`) — so every reference block ends on the same baseline, `y = 270.84` pt on
-the 16:10 page (measured with `mutool draw -F stext`; the footline text starts at 276.3), and a
-multi-entry one grows upward.  The short form each line names comes from a `\newcommand` block at the
-top of the preamble whose comment gives the `reference.bib` key it transcribes, so a changed
-reference is a one-line edit and the mapping is auditable.  **Every author is written out — `et al.`
-is never used**, and initials precede the surname (`W.~Liu, Y.~Su, Y.~Wang, and W.~Dou`; a hyphenated
-given name keeps its hyphen, `R.-H.~Bi`), because most of the cited work is this group's own.
-
-The deck runs no BibTeX pass and sets no `bibsource`. The solver references ride on the pages that
-plot them, not on a methods page: HEOM and FSSH at the foot of *The Reference Scenario* (HEOM in
-black on the left, surface hopping dashed on the right) and the extended DEOM at the foot of
-*Linear--Quadratic Coupling*, whose legend bar already reads `extDEOM`. *Do the Two Evaluations
-Agree?* carries the moment engines only — the ε_n definition, the cases that agree, the empty
-quantum-anharmonic panel — plus the one metric sentence, and no reference at all. A `\footnote` is
-not used: inside a block beamer typesets its text inside the block.
-
-**The talk moves with the manuscript (red rule).** Any change the manuscript records — a parameter,
-a case, a claim, a trend, a number, a figure or its page map, the theory chain — is carried into
-`context/mkct4oqs-talk.tex` and `context/speech_mkct4oqs-talk.tex` in the same task, before the work
-is reported. The deck quotes the manuscript and introduces no result of its own: a new figure is
-added to both, a removed one is removed from both, and a renumbered figure page is updated in the
-`\includegraphics` call that reads it. A session that edits `source/` and leaves the manuscript
-unchanged owes the talk nothing; a session that touches the manuscript owes both files.
-
-Two gates enforce it rather than trusting the paragraph. The machine-wide `commit-msg` hook refuses a
-commit that stages `context/mkct4oqs.tex` without a staged `*-talk.tex` beside it, unless the message
-carries `Talk-Reviewed: unchanged, because …`. The session check (`source/tools/session_check.py`,
-the canonical copy the `upkeep` plugin runs at every session start) reports `talk older than the
-manuscript` when the talk's newest commit is an ancestor of the manuscript's, so a state left behind
-by a bypassed commit is in front of the next session before it starts.
-
 ## Validation
 
 The in-repository regressions, run from `./source`:
@@ -1553,7 +1184,7 @@ functional change, and the class most likely to break the compiled extensions.  
 unpinned, so the libraries float to latest at install time.
 
 `.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, manual dispatch, and the daily
-`41 9 * * *` schedule (skipping `context/**` and `**/*.md`).  A `changes` job
+`41 9 * * *` schedule (skipping `**/*.md`).  A `changes` job
 (`dorny/paths-filter`) gates the rest, so only the affected suites run, and they run in parallel.
 The gate also matches `github.event_name == 'schedule'`, without which the path filter would drop
 the scheduled run, and the environment cache key carries the UTC day, so that run re-solves the
@@ -1653,7 +1284,7 @@ its YAMLs from the filesystem.  The platforms are `linux-x64`, `linux-arm64` and
 writes** (the `.npz` path): a driver the bundle freezes, a library module on its import graph, a
 `config/`, or the requirements.  It is not finished until the `CI` run on `main` is
 green, the `bin-<sha7>` release exists for that commit, and `fetch-binaries.sh` has downloaded it
-into `dist/` with a passing numeric check.  `context/**` and `*.md` are not fundamental; neither is
+into `dist/` with a passing numeric check.  `*.md` is not fundamental; neither is
 plotting and layout — `source/FIG*.py`, `library/pltools.py`, `library/corrmat.py`,
 `library/corrmat_page.py` and `library/mre.py` are on no frozen driver's import graph (the
 entrypoints are `moments`, `dmrg`, `sh`), so a change there is verified locally instead: regenerate
@@ -1675,26 +1306,38 @@ frozen verification reproduces the source-run value (relative deviation 1.0e-13,
 the cluster itself (Rocky 9.6, glibc 2.34, login node) the `linux-x64` bundle reports its commit
 sha and passes the numeric verification.
 
-## Data generation on CI
+## Data generation and data releases
 
-Heavy data is generated on GitHub Actions by `.github/workflows/data.yaml`, one job per
-`<config> × <leg>` where the legs are `moments` (the moments alone) and `mkct` (the moments, then
-the MKCT solve); `methods: all` selects the `mkct` leg. The
-moments step calls `moments.main(prefix)`, i.e. the default `block_sp` engine.
-Each job uploads a `data-<config>-<leg>` artifact holding
-`data/<config>/` (the moments land there too). The workflow runs:
+Data are generated on the HPC cluster (reachable only on the campus network),
+not by a GitHub Actions workflow.  The old data workflows were retired; CI is
+limited to the tests, the environment, and the frozen binaries.  Use the frozen
+binary pushed with `tools/push-binaries.sh` and `hpc-job` for the production
+runs, and bring the resulting `output/data/<scenario>/` archives back into the
+local gitignored `source/output/data/` tree for inspection.
 
-- manually (`workflow_dispatch`) for a chosen `methods` value and `configs` list (default: the whole
-  `RUNLIST`); and
-- automatically on any `source/config/*.yaml` change (`push`/`pull_request`), running **all methods
-  but only for the changed configs**.
+A **verified** run is not a release.  A request to generate or regenerate a
+scenario only produces the local archives; never publish data unless the user
+explicitly asks for a new data release (after a full A-G regeneration the agent
+may ask whether to release it).
 
-Keep its default config list in step with the drivers' `RUNLIST`. To retrieve a run:
-`gh workflow run data.yaml`, `gh run watch <id> --exit-status`, `gh run download <id> -D <tmp>`, then
-copy each `<tmp>/data-<config>-<leg>/*` into `source/output/` (the generic watch/download mechanics
-live in the global `ci-artifacts` skill). The automatic path is very heavy (a config edit launches
-one long `mkct` job per changed config), so the lightweight checks stay in
-`.github/workflows/ci.yaml`.
+```bash
+bash tools/release-data.sh --plan       # validate and list the seven scenarios
+bash tools/release-data.sh --pack       # build dist/data-YYYYMMDD/ + SHA256SUMS
+bash tools/release-data.sh --release    # publish the data-YYYYMMDD release
+bash tools/fetch-data.sh                # fetch newest data-* release locally
+```
+
+`release-data.sh` packs only the seven production scenarios `A-base_line`,
+`B-no_bias`, `C-fast_bath`, `D-slow_bath`, `E-lowT`, `F-highT`,
+`G-linear_quad`, excluding test prefixes (`A_base_line_n46` and the like) and
+labelled experiment archives.  Each scenario is one `<scenario>.zip` holding
+the canonical `corrmat*.npz` archives (including `corrmat_heom.npz` and
+`corrmat_bary_orders.npz`), `moments.*.npz` and `bathker.npz`; the scan JSONs
+(`pade_scan_results.json`, `bary_scan.json`) and `SHA256SUMS` ride beside the
+zips in the same release.  Data releases are tagged `data-YYYYMMDD` (with `-N`
+on a same-day collision), parallel to the `bin-<sha7>` binary releases.
+`fetch-data.sh` selects the newest `data-*` release by date, never GitHub's
+`latest` (which may be a binary release).
 
 ## Git style
 

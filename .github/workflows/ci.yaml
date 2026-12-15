@@ -5,11 +5,9 @@ on:
     branches:
       - main
     paths-ignore:
-      - "context/**"
       - "**/*.md"
   pull_request:
     paths-ignore:
-      - "context/**"
       - "**/*.md"
   workflow_dispatch:
   schedule:

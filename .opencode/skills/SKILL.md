@@ -13,65 +13,8 @@ metadata:
 Shared conventions (repo etiquette, Python style, the git/PR workflow, LaTeX writing and source
 style, tooling/upkeep, local/CI parity) live in the global `repo-rules` skill.
 
-Project-specific figure layout:
-- Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
-  The two exceptions are `context/figures/abstract.tex` and `context/figures/workflow.tex`, the
-  hand-drawn TikZ figures: no script generates them, their sources are tracked (the PDFs stay
-  ignored), they are built with `latexmk -pdf <name>.tex` from `./context/figures`, and they follow
-  the modular TikZ convention of the global `repo-rules` skill (a module per part, both panels
-  fitted, the shorter one also to the taller body's far edge, so they share a height and a top edge,
-  placement by anchor, and each bath oscillator drawn as the article's quartic potential with its
-  first-order levels, both derived from `\anharmon`; `\nmax` follows from the well's depth `\Etop`).
-  The pair is **orthogonal**: `abstract.tex` owns the model (`H_sys`, `H_bath`, `V U(q)`, `J(ω)`,
-  the four cases with their variances, the parameters) and `workflow.tex` owns the computation, so
-  the workflow states no formula, draws no spectral density, lists no four cases and carries no
-  operator grid — the poster and the deck state those.  `abstract.tex`'s middle column is
-  the interaction (the two Hamiltonians and the `\hat H_\text{int}` box on one line at one measured
-  height, with three springs from the titles' centre dividing the gap into two equal spaces, the
-  `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
-  statistics' thermal variance, then the ladder.  `workflow.tex` is the pipeline: a neutral
-  full-height `The model` panel names the objects (`H_sys`, `H_int`, `J(ω)`, `etc.`) and carries the
-  parameters (`ε, Δ, λ, ω_C, β`, with `a′` left out) in its footer band, then four unnumbered stages
-  follow: `Moments`, `Dynamics`, `Observables` as title + one capitalised line (`Bath summed out`,
-  `One convolution`, `Contractions of 𝒞`) + footer band (`{Ω_n}`, `C_ij(t)`,
-  `ρ_ii(t), C_AB(t), etc.`), and `Padé kernel` as a title band plus an object band with no body,
-  so it is shorter than the rest.  The solid arrows are horizontal at
-  `\flowh = \panelwd/2 + \pad + \titleh/2` (the title bands' centre, or unequal heights would
-  slant them), and the dashed `Ω₁` return is horizontal at `\bandmid = \panelwd/2 + \pad +
-  \titleh + \titlegap + \stageht + \vgap + \bandh/2` (the footer bands' centre), measured from
-  the panel's **top** edge because the shadow sits in the box's south.  `\panelwd/2` is the panel's
-  stroke half-width, which the module's bounding box includes; `stage out` takes
-  `minimum height = \bandh` so the formula is exact.  The gaps and the measured heights are set
-  after `\begin{document}` in the sans family: a `2ex` read in the preamble is libertine's, not
-  biolinum's, and the 0.73 pt between them was half of this error.
-  `The model` is a stage in shape, not in content (same title band, same measured body height,
-  same footer band), so the five panels share one top edge.  All five blocks are one width,
-  `\blockwd` 2.5 cm (the tightest string is the title `Observables`, 56.10 pt in 60.87 pt); every
-  body is `\parbox[c][\stageht][c]{\blockwd}{\centering …}` and the five bodies are measured
-  together with the tallest setting `\stageht`.  The sheet is sans
-  (`\renewcommand*\familydefault{\sfdefault}`) while the maths stays serif, so it reads as a
-  diagram beside `abstract.tex`'s libertine body.  `\pad`/`\gap` and
-  the three levels are length registers rather than `pt` macros, since a number before such a macro
-  concatenates in `\dimexpr` (`3\gap` read as `322pt`).
-
-- The submission `context/NCTCC2026/docx/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git
-  cannot review a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the
-  twelve text parts, verbatim) and rebuilt by `tools/pack-docx.py`, which writes the product into that
-  same folder and skips `.docx` beside the parts (the product is not a part, and `--check`'s tree
-  comparison would otherwise reject it as one).  The packer pins the entry order, `date_time =
-  (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
-  gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
-  from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
-  `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
-  matches, reports the difference as an encoding change (Python/zlib), which is accepted.
-
-- The conference poster (`context/NCTCC2026/poster/poster.tex`) presents the same work at the level of
-  its blocks, so a claim it makes must be one the manuscript supports — and a number that is a
-  technical step rather than a result stays out of it.  It builds with `latexmk -lualatex` (`LuaCJK`
-  refuses `pdflatex`) and carries its **own** bibliography: `bibsource` is deliberately not set,
-  because the class's `gbt7714` abbreviates every non-pinyin given name with no key to stop it.  The
-  page size, the font scale and the biblatex settings are in `AGENTS.md`, under *Poster*.
-(Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
+Project-specific figure layout, the manuscript, the talk and the poster live in the companion
+`talks` repository (AGENTS.md there is the owner of those specifications).
 
 ## Background
 
@@ -780,10 +723,7 @@ Slurm job reads `AMD EPYC 7502, 8 cores`, never `32-Core ... , 8 cores`.
 The tests and checks that run in CI, and the shared cached environment they use, are recorded in
 `AGENTS.md` under "Continuous integration"; that section is the single source of truth.
 
-Heavy data is generated by the `data` workflow (`.github/workflows/data.yaml`): a `config × leg`
-matrix (`leg` = `moments`/`mkct`, the `mkct` leg computing the moments first), each leg
-uploading a `data-<config>-<leg>` artifact. The moments step uses the default `block_sp`
-engine. It runs manually (`methods` + `configs`, default all) and
-automatically on any `source/config/*.yaml` change, recomputing all methods for **only the changed
-configs**. Retrieve with `gh run watch` then `gh run download -D <tmp>` and copy into
-`source/output/` (see the global `ci-artifacts` skill).
+Heavy data are generated on the HPC cluster with the frozen binary; they are not generated by
+CI.  A verified run is packed and published only on the user's explicit request with
+`bash tools/release-data.sh --release` (tag `data-YYYYMMDD`), and retrieved with
+`bash tools/fetch-data.sh`.

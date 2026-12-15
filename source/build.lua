@@ -20,13 +20,10 @@ else
       run_moments = true
     elseif flag == "--mkct"    then
       run_mkct    = true
-    elseif flag == "--push"    then
-      push        = true
     elseif flag == "--all"     then
       clean_data  = true
       run_moments = true
       run_mkct    = true
-      push        = true
     end
   end
 end
@@ -81,11 +78,6 @@ if run_mkct then
   os.execute("python FIG3@reference.py")
   print("Finished MKCT. Time used: " ..
         format_time(os.difftime(os.time(), start_mkct)))
-end
-
--- 5. PUSH FIGURES
-if push then
-  os.execute("mkdir -p ../context/figures && cp output/figures/*.pdf ../context/figures/")
 end
 
 -- Final summary
