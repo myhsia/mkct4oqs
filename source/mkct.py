@@ -27,7 +27,7 @@ from mkct_pade.mkct_solver import MKCT_solver
 from mkct_rational.baryfit import fraction_from_moments as bary_from_moments
 from mkct_rational.engine import KernelConvolution
 from corrmat import BASIS
-from pltools import parse_xlims
+from fsutils import parse_xlims
 from fsutils import load_config, save_group, load_moments, moments_filename
 
 
