@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack context/NCTCC2026/docx/ back into the submission docx.
+"""Pack context/NCTCC2026/docx/ back into the submission docx, in that folder.
 
 The docx is a zip, and its bytes depend on things a folder cannot hold: the
 entry order, the timestamp on every entry, and the per-entry metadata.  Those
@@ -23,7 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TREE = ROOT / "context/NCTCC2026/docx"
-OUT = ROOT / "context/NCTCC2026Abstract_MingyuXia.docx"
+# the product sits beside the parts it packs
+OUT = ROOT / "context/NCTCC2026/docx/NCTCC2026Abstract_MingyuXia.docx"
 
 # the order the entries must appear in; media last, as Word wrote it
 ORDER = [
@@ -51,8 +52,10 @@ EXT_ATTR = 0o600 << 16
 
 def parts():
     """Yield (name, bytes) in the pinned order, checking the tree is complete."""
-    # macOS leaves .DS_Store and ._* beside the parts; they are not content
-    junk = lambda p: p.name == ".DS_Store" or p.name.startswith("._")
+    # macOS leaves .DS_Store and ._* beside the parts; they are not content.
+    # The packed docx is written here too, and it is the product, not a part.
+    junk = lambda p: (p.name == ".DS_Store" or p.name.startswith("._")
+                      or p.suffix == ".docx")
     tree_parts = {p.relative_to(TREE).as_posix() for p in TREE.rglob("*")
                   if p.is_file() and not junk(p)}
     expected = set(ORDER) - set(EXTERNAL)

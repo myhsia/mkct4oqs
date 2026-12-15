@@ -1328,7 +1328,8 @@ convolution` `68.07/70.87`; bands `ε, Δ, λ, ω_C, β` `52.12/60.87`, `ρ_ii` 
 `47.37/60.87`, `K₁(t)` `46.80/60.87`, `{Ω_n}` `44.57/60.87`. The tightest spare is the body `One
 convolution` at `2.80 pt`.
 
-`context/NCTCC2026摘要_夏明宇.docx` is the NCTCC submission (kept local, like the figure): the
+`context/NCTCC2026/docx/NCTCC2026Abstract_MingyuXia.docx` is the NCTCC submission (kept local, like
+the figure): the
 shortened abstract body, one figure, a centred caption and the keywords.  The figure is
 `output/figures/compare@AF.pdf` from `source/FIG7@demo.py` — four columns, each scenario a
 population + auto-correlation pair (`Re` above `Im`), the reference on the left and the
@@ -1340,8 +1341,12 @@ written as a character, and the caption's text runs split around it.
 
 **The docx is built, not tracked.**  A `.docx` is a zip, and git cannot review a zip, so the document
 is kept as its unpacked tree under `context/NCTCC2026/docx/` (the twelve text parts, verbatim) and
-rebuilt by `tools/pack-docx.py`; `*.docx` stays ignored, as `source/output/**` already is, and the
-poster lives beside it in `context/NCTCC2026/poster/`.  The packer pins
+rebuilt by `tools/pack-docx.py`, which writes the product into that same folder,
+`context/NCTCC2026/docx/NCTCC2026Abstract_MingyuXia.docx`; `*.docx` stays ignored, as
+`source/output/**` already is, and the poster lives next to the folder in
+`context/NCTCC2026/poster/`.  The packer skips `.docx` beside the parts (like `.DS_Store` and `._*`),
+because the product is not a part and `--check`'s tree comparison would otherwise reject it as one.
+The packer pins
 what a folder cannot hold: the entry order, `date_time = (2026, 11, 30, 20, 0, 0)` on every entry,
 `external_attr = 0o600 << 16` and `create_system = 3`, which is what the submitted file carries.
 The one binary, `word/media/compare@AF.png`, is **not** in the tree: the packer reads it from
@@ -1349,7 +1354,11 @@ The one binary, `word/media/compare@AF.png`, is **not** in the tree: the packer 
 docx is rebuilt — that is the stale-document alarm, not a defect.  `python3 tools/pack-docx.py`
 writes the docx, `--check` rebuilds in a temporary directory and compares sha256; a mismatch that
 still shows every part byte-identical is a Python/zlib change, which is accepted.  Measured at the
-2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file.
+2026-12-09 pack: 412 957 bytes, sha256 `65d7c823722ead80…`, identical to the submitted file; the
+file was moved into the tree's folder on 2026-12-15 with `mv`, keeping that sha256 and its
+`2026-11-30 20:00` mtime, and `--check` at the new path still prints `identical:`.  The write path
+resets the mtime to the moment of the run, so a rebuild that must keep the date is followed by
+`touch -t 202611302000`.
 
 **Programme selection.** `context/NCTCC2026/timetable.md` is one table — date, time, symposium
 (`S<n>`), room, speaker, title, tier (★★★ / ★★ / ★) — of the congress reports worth attending, drawn

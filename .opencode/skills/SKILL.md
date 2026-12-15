@@ -54,9 +54,11 @@ Project-specific figure layout:
   the three levels are length registers rather than `pt` macros, since a number before such a macro
   concatenates in `\dimexpr` (`3\gap` read as `322pt`).
 
-- The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
-  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the twelve text parts,
-  verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
+- The submission `context/NCTCC2026/docx/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git
+  cannot review a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the
+  twelve text parts, verbatim) and rebuilt by `tools/pack-docx.py`, which writes the product into that
+  same folder and skips `.docx` beside the parts (the product is not a part, and `--check`'s tree
+  comparison would otherwise reject it as one).  The packer pins the entry order, `date_time =
   (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
   gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
   from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
