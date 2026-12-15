@@ -199,12 +199,7 @@ def plot(prefix, rows, picked, curves, tf, path, xy_ticks = None):
     with PdfPages(part) as pdf:
         pdf.savefig(figp)
     plt.close(figp)
-    src = "target-bary@" + prefix + ".pdf"
-    for d in ("./output/figures", "../context/figures"):
-        cand = os.path.join(d, src)
-        if os.path.exists(cand):
-            src = cand
-            break
+    src = os.path.join("./output/figures", "target-bary@" + prefix + ".pdf")
     # the legend column, attached to the right of the composed page: its
     # frame spans the panels' band and its entries are spread over it.  It keys
     # the body the page carries (the cases and the reference), not page 2's depths.

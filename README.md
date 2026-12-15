@@ -30,10 +30,9 @@ Repository layout
 
 ```text
 .
-├── .github/                 # CI: ci.yaml (checks), data.yaml (heavy data),
+├── .github/                 # CI: ci.yaml (checks), binaries.yaml (frozen releases)
 │   └── actions/mkct-env/    #   and the cached-conda-environment composite action
 ├── .opencode/               # the physics skill
-├── context/                 # manuscript sources (draft, figures, bibliography)
 ├── source/                  # all code and drivers (the working directory)
 │   ├── build.lua
 │   ├── config/              # YAML run configurations (A-base_line … G-linear_quad)
@@ -283,10 +282,9 @@ lua build.lua --all
 - `--clean`:   clean the cached and output files.
 - `--moments`: compute the moments (`python moments.py`).
 - `--mkct`:    compute the basis correlation matrix, its reference, and plots (`mkct.py`, `reference.py`, `FIG0@corrmat.py`, `FIG4@robustness.py`, `FIG3@reference.py`).
-- `--push`:    copy the generated figures into `../context/figures/`.
 - `--all`:     run everything (also the default when no flag is given).
 
-The order is `moments -> reference data -> mkct (matrix, scalar, plot) -> push`. The reference
+The order is `moments -> reference data -> mkct (matrix, scalar, plot)`. The reference
 data are linked from the companion repositories before plotting: `tools/link_heom.sh` places the
 HEOM/extDEOM matrix of the shared reference in `source/output/data/<prefix>/`, so that the
 references are available when plotting.
@@ -311,9 +309,10 @@ continuous integration service, and the local setup and CI build the same `mkct`
 environment from [`source/environment.yaml`](./source/environment.yaml). The `ci` workflow
 ([`.github/workflows/ci.yaml`](./.github/workflows/ci.yaml)) is path-filtered into parallel
 jobs that byte-compile `source/`, run the config-resolution check, and run the kernel
-regressions (`check_bary.py`). The `data` workflow
-([`.github/workflows/data.yaml`](./.github/workflows/data.yaml)) generates heavy data
-(moments, MKCT) for chosen configs and uploads per-config artifacts.
+regressions (`check_bary.py`). Heavy data are generated on the HPC cluster (using the frozen binary) and published as
+`data-YYYYMMDD` releases with `tools/release-data.sh` when the user asks for a data
+release; `tools/fetch-data.sh` retrieves the newest one.  The old data workflow was
+retired.
 
 _Current build status:_
 ![build status](https://github.com/myhsia/mkct4oqs/actions/workflows/ci.yaml/badge.svg?branch=main)
