@@ -163,7 +163,7 @@ jobs:
           sys.path.insert(0, os.path.abspath("library"))
 
           from fsutils import load_config
-          from pltools import parse_xlims
+          from fsutils import parse_xlims
 
           KEYS = ("Pade_m", "Pade_n", "linear", "quadratic", "Delta", "epsilon",
                   "beta", "lambd", "wC", "anharmon", "scale", "xlims_calc")

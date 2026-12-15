@@ -26,6 +26,12 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
 
 ## Project layout
 
+All plotting scripts (`FIG*.py`) and plotting-only modules (`pltools.py`, `corrmat_page.py`,
+`pdfpage.py`) now live in the companion `talks` repository; this repository is compute-only and
+writes data under `source/output/data/` (never figures).  The shared plotting tools read the data
+archives through `talks/plot/`, with the five corrmat groups `pade`, `bary`, `dmrg`, `fssh`,
+`mash` plus the `heom` reference.
+
 `REJECTED.md` at the root is the record of every rejected method -- what was tried,
 the mechanism of failure, the measured numbers -- and it is the only thing a removed method may not
 take with it.  The user-facing README is at the repository root (`README.md`; the code underneath is
@@ -70,12 +76,6 @@ scripts in `./source`:
   engine, which matters for a one-case run where the default `-njobs -1` would fork.  It also
   writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
-- `FIG5@stability.py` — draws the scale-invariant per-order relative error between
-  `moments.block_sp.*` and `moments.symbolic.*` (same directory), one panel per case,
-  real on even orders and imaginary on odd ones; both archives are made with
-  `python moments.py -prefix <p>` (one per `-method`).  It also asserts that every
-  stored moment array is `float64`/`complex128`.  `check.py`, which gated the same
-  comparison against a flat tolerance, is retired — see `REJECTED.md` §14.
 - `bary.py` — the **shared barycentric kernel driver**: a front end to `mkct.py` (`-method bary`,
   same run list, case styles and archive writing), writing `output/data/<prefix>/corrmat_bary.npz`
   in the grouped schema so `FIG0`/`FIG4`/`FIG3` pick it up once `bary` is in `corrmat.METHODS`.
@@ -118,61 +118,6 @@ scripts in `./source`:
   `Omega_5` on move, that the classical case is untouched at every order, that every kernel the
   hierarchy asks for is inside its infrared bound `fa+fb < n+1`, and that `Omega_1`-`Omega_4` still
   match the stored archive).
-- `FIG0@corrmat.py` — the basis correlation matrix of one method (the page itself lives in
-  `library/corrmat_page.py`, shared with `FIG6`): reads
-  `output/data/<prefix>/corrmat_<method>.npz` (matrix MKCT from `mkct.py`, or the FSSH/MASH
-  archive written by the surface-hopping driver) and draws the 4x4 grid of `C_ij(t)` elements,
-  real (blue) and imaginary (red), one page per case, as
-  `output/figures/corrmat-<method>@<prefix>.pdf` (the supporting-
-  information figure style of the tensorial MKCT); every method whose matrix is present in
-  the data directory is drawn (`mkct`, `fssh`, `mash`, `dmrg`; grouped or per-case), and
-  methods without an archive are skipped.  This repository keeps the canonical copy and
-  draws `mkct` only (the SH/DMRG data are not linked here); the public repos run their
-  synced copy for their own methods.  Each panel
-  carries its `C_ij(t)` tag in the same rounded box as the `\Re`/`\Im` tags, at the
-  south-east corner.  `-label TAG` selects a tagged run and `-tmax T` overrides the axis
-  window (default: the config `tf`), which is how a run that stops earlier — or one extended
-  beyond `tf` — is drawn on its own range; the file is then suffixed `_t<T>`.
-  The panels are square, with the combined bodies' tight `wspace`/`hspace = 0.1` (the shared
-  y-axis keeps the y ticks and numbers on the left column only).  All panels share the 4-grid
-  y-range (ticks at -1/0/1, limits a hair beyond).  It plots the
-  correlation/coherence window — `xlims_plot`'s second group, with that group's tick
-  spacing, so the page stops where the dynamics pages stop — not the cut of the dynamics
-  figures; a cut config keeps its full computed width `[0, xlims_calc[0][1]]`, and `-tmax`
-  overrides either.  The `qhm`
-  page (the first) of every method additionally overlays the HEOM/extDEOM reference `C(t)`
-  read from `-ref DIR` (default `.`, the same data directory) in dashed black when it
-  exists; the other pages stay method-only.  `-prefix NAME` restricts the run to one
-  config.
-- `FIG1@cpu_time.py` — the CPU-time comparison of the two engines for `A-base_line`
-  (`output/figures/cpu@A-base_line.pdf`; page 1 the 16:1 legend bar, page 2 the 16:9 semilog
-  body; colour = case, marker = engine).  It reads the `timing_<case>` arrays of
-  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz`, written by any run whose engine
-  forks nothing (`-njobs 1`, or `-time` for a one-case run), so the figure tracks the machine and
-  the run that last refreshed the moments: measure it deliberately on the machine the number is
-  meant to describe, and re-read it after any moments regeneration elsewhere.  It plots the
-  accumulated iteration cost with the basis construction excluded.  One line inside the frame, at
-  its south-east corner, reads `Run on \underline{\strut\texttt{<model>}} on
-  \underline{\strut\texttt{<date>}}`: the machine
-  and the day the benchmark's run began (the archive keeps the full ISO start; the cases stop at
-  different times, so the start is the one they share), both read from the archive, with
-  `-model TEXT` overriding the name.  The line is right-aligned inside the axes, where the
-  block-sparse curves reach only ~0.2 of the height at `N = 25`; at 13 pt it is 395 pt wide against
-  a 435-pt axes, measured.  The rotated y-label carries only `CPU time (lg)` — the verbatim model
-  string does not fit a 233-pt axes (measured 360 pt at 13 pt) and trimming it would misname the
-  machine.  The `\strut` inside each underline is load-bearing: `\underline` puts its
-  rule at the depth of the box it wraps, so a model string with a comma or a descender drew its
-  rule one step below the date's (measured: rows 50 and 51 at 220 dpi before, both on 50-51 after).
-  The source of `fig:cputime`.
-- `FIG5@stability.py` — the high-order cross-engine check: reads the
-  `moments.block_sp.mat.npz` and `moments.symbolic.mat.npz` written at the **same**
-  `-nmax` (normally one cluster job per case, `-case` and `-outdir`), collects the cases
-  across the per-case archives, and draws `err_n = ||Omega_n^bs - Omega_n^sym||_F /
-  ||Omega_n^sym||_F` on a `$\lg$` axis, one 2x2 panel set for the four cases.  The moments
-  alternate parity (real at even `n`, purely imaginary at odd `n`), so the two curves are
-  the real and the imaginary content: `Re` on the even orders (blue), `Im` on the odd ones
-  (red).  Page 1 the 16:1 legend bar, page 2 the 16:9 body;
-  `output/figures/stability@A-base_line.pdf`.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
@@ -197,213 +142,11 @@ scripts in `./source`:
   repository; `FIG3@reference.py` reads the reference scenario's FSSH matrix from that
   checkout (`-sh`, default `../../sh4oqs/source/output/data`, or `SH_REF_DATA`).  No SH
   data are linked into this repository (the SH figures are drawn in `sh4oqs`).
-- `FIG4@robustness.py` — per-method comparison figures, one `<group>@<prefix>.pdf` per
-  (`mkct`, `fssh`, `mash`, `dmrg`) group and config; every group present in the data
-  directory is drawn and `-ref DIR` is the HEOM/extDEOM reference overlaid on each.  This
-  repository keeps the canonical copy and draws `mkct` only; the public repos run their
-  synced copy for their own method groups.  Every curve is rebuilt from the
-  `corrmat_*.npz` archives with `library/corrmat.py`.  A quantity is drawn when every case
-  carries it.  A **scalar-only** prefix
-  (only `corr_pade.npz`, from `mkct.py`) gets instead a reduced one-page autocorrelation figure
-  (`target-pade@<prefix>.pdf`), the population/coherence/cross pages being dropped for lack of data.
 - The surface-hopping accuracy is reported as a table, not a figure: the runner
   `../sh4oqs/source/sh_error.py` writes `output/sh_error.json` / `.md` with the relative
   Frobenius error (`||C - C'||_F / ||C'||_F`, %, over `[0, tf]`) of every method against
   HEOM, per demo.  The per-method figures (`target-pade@`, `fssh@`, `mash@`, `dmrg@`) are drawn
   from the same metric's inputs in each method's own repository.
-- `FIG3@reference.py` — the consolidated reference-scenario comparison figure
-  `compare@A-base_line.pdf`: page 1 the quantum-bath legend; page 2 the classical-bath legend;
-  page 3 the quantum-family body (HEOM plus the MKCT and FSSH archives that exist, for
-  `qhm`/`qah`); page 4 the classical-family body (the same for `chm`/`cah`); pages 5–6 the two
-  coherence± bodies; page 7 the bath kernels.
-  Colour encodes the case and linestyle the method (MKCT solid, FSSH dashed, HEOM black solid), with one
-  legend per family; see `COMPARE_GROUPS` / `LEGEND_QUANTUM` / `LEGEND_CLASSICAL`.  A method enters
-  only when its `corrmat_<method>.npz` is present: the current `A-base_line` data hold MKCT and
-  FSSH, so the drawn figure has those two and HEOM.  All curves are rebuilt from the `corrmat_*.npz` archives
-  (`library/corrmat.py`).  A scalar-only prefix gets a reduced one-page MKCT-autocorrelation figure instead.
-- `FIG2@pade_conv.py` — Padé-convergence figure for the reference scenario: takes the displayed orders
-  from the Padé-order scan (`output/pade_scan_results.json`) via the explicit `PICKS` list (falling
-  back, when `PICKS` is None, to the best-ranked pair plus two others spanning the bounded error
-  range), solves the QHM GQME at those orders **in memory** and writes
-  `output/figures/pade@<prefix>.pdf`: page 1 the legend bar, page 2 the
-  auto-/cross-correlation Re/Im grid beside the square reference-scenario error
-  matrix with its colour bar (only the best pair is marked, with the star; the displayed orders are
-  not boxed on the map), and page 3 a
-  **wide** page pairing `target-pade@<prefix>.pdf`'s second page (copied, never
-  redrawn, width unchanged) with that same matrix scaled to the page's ink top and
-  bottom, plus a **legend column** that keys the body the page carries — `QHM`, `QAH`, `CHM`, `CAH`
-  and the reference (`HEOM`, or `extDEOM` for a quadratic config) — taken from
-  `FIG4@robustness.py`'s `VARIANTS` by import, the same way `FIG7` does, so the column and the body
-  cannot drift; page 2's order key stays on page 1's bar.  The page carries no case tag, and all
-  panels overlay the HEOM
-  reference.  The grid's x window and ticks are the correlation/coherence group of
-  `xlims_plot` (the dynamics window), while the solve still runs to `xlims_calc`; a cut config
-  keeps the full computed width.  The solved curves are not archived: every curve a figure or a comparison draws is
-  rebuilt from a `corrmat_*` archive through `library/corrmat.py`, so a per-order copy here would
-  be a second source of truth that nothing reads.
-- `FIG6@bary_conv.py` — **the barycentric convergence page**: `output/figures/bary@<prefix>.pdf`,
-  page 1 the 16:1 legend bar, page 2 the 16:9 body, the 4x4 basis-correlation grid of the
-  quantum-harmonic case at three moment depths (left, the HEOM matrix dashed underneath) beside the
-  error against the moments consumed (right, log axis), page 3 the same wide `target-bary@…` +
-  error-panel pairing as `FIG2` (with the ladder in place of the matrix), whose legend column keys
-  the body's cases rather than page 2's depths.
-  It is the barycentric counterpart of
-  `FIG2`, and the same `library/corrmat_page.py::convergence` layout draws both, so the two pages
-  cannot drift apart.  Reads `output/bary_scan.json` for the ladder and the selected depths and
-  `corrmat_bary_orders.npz` for the curves; repeats no solve.  The error axis is clipped to a decade
-  above the best measured value with the out-of-band points pinned to the top edge and ringed,
-  because the shallow end of the ladder spans many decades and an unclipped axis flattens the region
-  the figure is about.  `-picks N1 N2 ...` overrides the three depths.  Its x window, and its tick
-  spacing, are the correlation/coherence group of `xlims_plot` — the same as the dynamics and
-  `FIG0` pages, and a cut config keeps the full computed width.
-  The **degree** ladder -- where the error has an interior optimum, so `L` is not a knob and the
-  method carries one parameter -- is text, not a figure: `output/bary_scan.md` lists it per config
-  beside the depth ladder, with the optimum starred.
-- `FIG7@demo.py` — **the paired demo pages** for the conference abstract, one per entry of its
-  `PAIRS` list (`A/F`, `C/D`, `E/F`) and one per entry of its `STACKS` list (`EFCD`: the two
-  temperature limits above the two bath timescales), written as
-  `output/figures/compare@<letters>.pdf` (or `compare-short@<letters>.pdf` under `--short`, below)
-  and named after the config letters unless `-out` overrides
-  it for a single `-pair`/`-stack`; `-stack EFCD` rebuilds the stacked page alone.  A stacked page
-  puts one pair per band (band seam `PAIRSEAM = 0.095`, chosen so the gap between two stacked pairs is 2x the gap
-  between the Re and Im panels of one pair (measured 26.5 against 13.25 pt)), gives the letters in order (`a b1 b2 c d1 d2`
-  then `e f1 f2 g h1 h2`) and carries the legend as a **transparent 16:1 strip above the bands** — the frame's face is
-  `"none"` while its grey edge stays, which `framealpha` alone cannot do — stretched across the
-  whole drawing width (`left = 0.04`, `right = 0.96`, no legend column), while a single pair
-  keeps the fitted column on the right, and the `Time` label hangs under the bottom row's tick labels, with the
-  bottom margin a **fixed 36 pt** rather than a fraction of the page (`bottom = 36 / page height`),
-  so its ink sits 6.48 pt above the page edge on a 291.6 pt and on a 638.6 pt page alike; four
-  columns, two rows, each config drawn as the same pair — population spanning both rows, then the
-  auto-correlation with `Re` above `Im` (HEOM overlaid).  The reference scenario (`-a`, default
-  `A-base_line`) comes first and a second scenario (`-b`, default `F-highT`) second, so the two
-  halves are read identically; the column widths keep each config's own population:correlation
-  window ratio while each config takes half the page.  **Only the two outer edges carry a scale**:
-  the reference population keeps `0/0.5/1.0` on the left with its `rho` labels inside that band,
-  between the ticks (the family's `_pop_split_labels` pin), while the high-temperature population
-  and the reference correlation column are bare — they share those scales — and the
-  high-temperature correlation column carries `+-1` on the right of *both* `Re` and `Im`, its label
-  at the same pin, inside the numbers' column at the height the dropped `0` would occupy.  The panel letters `(a)`, `(b_1)`, `(b_2)`, `(c)`, `(d_1)`, `(d_2)` are plain `$\mathtt{(b_1)}$` text with **no frame** — `pltools` sets `text.usetex`, so the typesetting goes through LaTeX and `\mathtt` covers the parentheses and the subscript digit as well (matplotlib's own mathtext would take the parens from the symbol font whatever is wrapped).  `_align_letters` pins their **ink** box **4 pt inside the right spine and 4 pt below the top spine, both constants**, measured after a draw and corrected once — the relative inset of `_align_corner_badges` would put a full-height population panel's letter 5.8 pt down against a half-height correlation panel's 2.8 pt, and a wider panel's 2.9 pt in against 2.2 pt, so neither the tops nor the right-hand gaps would match.  Measured: 4.00 pt on both axes for all six, glyph tops 275.94 pt for `(a) (b_1) (c) (d_1)` and 147.63 pt for `(b_2) (d_2)`.  One per grid,
-  `(a)`/`(c)` for the two populations and a pair for each correlation column — sit at the
-  **north-east** corner (the curves start at the north-west one, `C(0) = 1` and `rho_11(0) = 1`, so a
-  box there would land on the data), and the `Re`/`Im` tags at the south-east corner.  A
-  **legend** fills the right of the wider canvas: `left = 0.04`, `right = 0.84` and a frameless
-  legend axes at `[0.8878, 0.15, 0.10, 0.81]` (the population panel's band), one entry per case in
-  the `VARIANTS` order with its
-  own line sample.  The entry spacing is **fitted**, not fixed: the frame grows by
-  `(n-1) * font.size` per unit of `labelspacing`, so the driver draws, measures the frame
-  against the population panel's band and corrects `labelspacing` (at most three passes); the
-  two rectangles then coincide at `y 43.74..279.94 pt` (height 236.20) with residuals
-  `+0.00 / -0.00 pt`.  The **frame is matplotlib's default** — the rounded light box with a grey edge that the
-  `_legend_bar` pages also carry, so the two legible legends of the family look alike; nothing
-  about that box is retyped here.  The margins
-  are **fractions of a 14.4 in page**, so matching the family's 0.08 would double them in
-  points: `left = 0.04` gives the same 41.5 pt as `target-*.pdf`; the legend sits in its own band on the right (there is no
-  separator rule; one was drawn and removed, its position kept): the frame is
-  `x 922.3..1022.3 pt`, `y 46.2..274.6 pt`, 51.4 pt clear of the last panel and 14.5 pt from the
-  page edge.  The labels are `FIG4`'s `\ttfamily` strings, so the legend matches the panel
-  letters, and `Time` is centred on the plotting area (`x = (0.04 + 0.84)/2`), not on the figure.  Both are
-  placed by `GridPlt._align_corner_badges` (a 2.5 % inset of the axes width and height, measured on
-  the patch), not by a fraction of the axes given at the call site.  The **letters** use a local
-  `_align_letters` instead, with both insets constant at 4 pt, so the six letters match in
-  their top and right-hand gaps whatever each panel's size; the top row lands on one line
-  (measured `y = 275.94 pt` for all four) and `(b_2) (d_2)` on another (`147.63 pt`).  The page is **nested grids** — an outer `2 x 2`
-  (`wspace = SEAM = 0.10`) holding one `subgridspec(2, 2, wspace = hspace = 0.1)` per scenario —
-  so the pair keeps the family's geometry while the scenario seam gets its own value: measured
-  `18.81 / 39.50 / 18.81 pt`, the seam 2.10 x the inner gap.  The same numeric `0.10` gives both
-  because the outer gap is a fraction of a *half* page and the inner one of a panel.  Margins are the
-  family's (`left = 0.08`, `right = 0.92`, `top = 0.96`, `bottom = 0.12`) and the labelled ink stays
-  20.4 pt inside them; the narrow inner gaps are only possible because no panel carries numbers on
-  an inner edge.  The page is drawn **twice the family's width**,
-  `figsize = 2 * GridPlt.W` = 14.4 x 4.05 in, so each panel carries twice the points per unit time;
-  the fonts are absolute points and are raised to **16 pt** for this page (`plt.rcParams[...] = 16`,
-  set after `pltools`' 15), so the figure is meant to be inserted at its **natural size** (~28 cm) —
-  squeezed back into 14 cm the text would halve.  The correlation label sits *between* the `+-1`
-  numbers (`GridPlt._pin_ylabel`, 10.3 pt from the spine) with 2.95 pt of vertical clearance, and
-  the `Time` label needs `bottom = 0.15` with `va = "bottom"` to clear the x tick labels
-  (measured 3.9 pt).  At that width the config's own tick
-  count fits again (four x labels; the three-label cap was for the narrow page, where a fourth
-  collided into `2432`).  Measured clearances: `rho` labels 28.9 pt from the
-  nearest number, the correlation labels 8.1 pt, the two middle columns none.  The case styles and
-  the loader are imported from `FIG4@robustness.py`, so the two figures cannot drift; `--bar`
-  prepends the 16:1 legend bar.  It reads the archives only and solves nothing.
-  **`--short` is the two-column sheet.**  It writes a second group,
-  `output/figures/compare-short@{AF,CD,EF,EFCD}.pdf`, and leaves `compare@*` alone: the four long
-  pages regenerate pixel-identical (`magick compare -metric AE` = 0 on all four at 150 dpi).  Three
-  things change.  (i) *Every window loses its last tick range*:
-  `[[lo, hi], n] -> [[lo, hi - (hi-lo)/n], n-1]`, the step unchanged, so A/D read `0 8 16 24` +
-  `0 8 16`, C/E `0 12 24 36` + `0 12 24` and F `0 4 8 12` + `0 4 8`, and the axis ends on the last
-  tick it keeps (measured from the page text on all four).  Every pair becomes 3:2, where the long
-  page's A/D and C/E are 4:3, so the three single-pair shorts share one geometry.  (ii) *The
-  right-hand column's entry is one rounded box stood on its side*: the line sample's 2.6 em becomes
-  the chip's **height**, 41.60 pt, and its 16.40 pt cell height its **width** (both measured on the
-  PDF's stroke path), so the column is 1.025 em + 2 borderpad = **29.20 pt** wide where the
-  line+text column took 54.40; 3 pt circular corners, edge = the curve's colour and dash, face a
-  **10 % tint of that colour** — put into the
-  face colour, never a patch-level `alpha`, which would fade the edge too, as the `Re`/`Im` tags
-  do; measured over white `rgb(250,233,234)` QHM, `(233,241,247)` QAH, `(244,240,248)` CHM,
-  `(234,245,234)` CAH, `(230,230,230)` HEOM, each the 0.1 blend within 1/255.  The label runs
-  **clockwise** (`rotation = 270`, the family's right-hand `ylabel` convention) with
-  `rotation_mode = "anchor"` and its baseline `_CAP_EM/2` left of the cell centre, so the cap band
-  is centred across the 16.40 pt width and the label's length across the 41.60 pt height: measured
-  `HEOM` 32.77 pt long with 4.4 pt at each end, `QHM/QAH/CHM/CAH` 24.58 pt, cap ink 2.95-3.33 pt
-  from either side (the 0.19 pt CMTT overshoot, as before).  The legend's own labels stay empty with
-  `handletextpad = 0`.  **Only the column is boxed**: the stacked page's strip keeps the family's
-  line + text, which has the horizontal room for it (five entries across 681 pt, the strip 27.76 pt
-  tall in its 34.0 pt band), and `--bar` carries line samples, since a chip on its side cannot sit
-  in the 34 pt strip.  The box fills the legend's handle
-  cell, whose lower-left is `(-xdescent, -ydescent)` — the convention `HandlerPatch` draws with —
-  so the chip is centred in its cell; drawing at `(xdescent, ydescent)` lifts every entry by
-  `2 * ydescent` (5.6 pt at 16 pt), which put `QHM` against the frame's top
-  and left `HEOM` adrift from its bottom (measured 0.80 / 12.96 pt).  Centred, the same
-  measurement reads **6.40 pt above and 7.36 pt below** on the column and on the EFCD strip alike;
-  the 0.96 pt residual is matplotlib's own frame slack, 0.34 mm at the page's natural size.  Three
-  details keep the chip a sample of the curve rather than a look-alike.  Its edge takes the
-  **curve's linewidth** and is **round-capped**: a patch keeps `Patch`'s butt caps, which drew the
-  dotted entries as short square dashes (PDF `linecap="0,0,0"`) where the panels draw long round
-  ones (`1,1,1`).  Its dash is **scaled so whole periods tile the closed path**: `BoxStyle.Round` is one
-  path that starts and ends at the same point, the loop is `2(w+h) - 1.5072 dr` (the corners are
-  quadratic Beziers, `1.6232 dr` each, not quarter circles) = 111.48 pt against a 5.475 pt dotted
-  period, and a pattern cannot wrap a path, so the seam cuts one gap into two pieces that sum to
-  `off + (L mod P)` whatever the phase is — measured 5.955 pt against 3.975 pt elsewhere (4.18
-  against 2.2 pt of visible gap), which no phase can equalise.  `_loop_pattern` instead scales the
-  whole sequence by `L / (kP)` with `k = round(L/P)` (20 here, scale 1.018: `1.527 / 4.047` against
-  the curve's `1.500 / 3.975`, the on:off ratio untouched), so the seam falls on a period boundary
-  and the raster measures 20 dots and 20 gaps, all 2.12-2.40 pt (median 2.28), the seam included.
-  And the label is
-  set on its **baseline**, `0.6325 em` below the cell centre (the measured CMTT cap height,
-  10.12 pt at 16 pt), because `va="center"` centres the text box, whose descent carries no ink and
-  lifted the capitals 1.16 pt; the caps now sit 3.14 pt from either edge (measured cap top 3.145,
-  baseline 3.135), and the ink reads 3.33 / 2.95 only because CMTT's capitals dip 0.19 pt below
-  their baseline, while `QHM`/`QAH` keep that cap line with the Q's tail 0.92 pt off the bottom.
-  The
-  handler is a `HandlerBase` in
-  this driver, **not** in `pltools`, so the shared copy stays byte-identical and nothing needs
-  syncing; the chip takes its colour and dash from the handles the population axes already carry,
-  so it cannot drift from the panels, and the outer frame, the fitted `labelspacing` and the stacked
-  strip's `mode="expand"` are reused unchanged.  (iii) *The width is content-driven*.  The long page
-  fixes `2W` first and lets the points-per-time-unit fall out of it (6.717 for a pair, 5.150 for
-  EFCD); the short page keeps that unit and takes the band the shortened spans need, plus the long
-  page's margins **in points**, each the long page's value less half its 14.5 pt edge gap: 34.22
-  left, 44.15 to the legend frame, 7.25 to the paper edge (the long page keeps 41.47 / 51.4 /
-  14.5), and the measured boxed column, 1.825 em = 29.20 pt against the line+text column's
-  100.0 pt.  The
-  **gaps are distances taken from the long page's own**: the population|correlation and the
-  scenario seam a **third** (18.81 -> 6.27 and 39.50 -> 13.17 pt) and the Re|Im row gap **half**
-  (12.53 -> 6.27), which is why the two horizontal-into-vertical gaps agree; because a fraction of
-  a shrinking average is not a shrinking distance, each is converted back to the wspace that draws
-  it (`w = 2g/(band - g)`, and for the rows `2h/(4 + h)` = 0.0488), and the short page's own scales
-  give 7.21 / 15.14 / 7.04 pt on EFCD.  Measured MediaBoxes:
-  `677.90 x 291.60 pt` (ratio 2.325, was 3.56 before the short group existed) for all three pairs
-  and `715.99 x 694.13 pt` (1.032, was 1.49) for EFCD; the height never moves, so the ratio falls,
-  and the trim leaves the ink 9.36 pt from the left edge and 7.20 pt from the right (12.48 pt on
-  EFCD, whose right column carries tick labels), with the pair page's right-hand labels still
-  22.56 pt clear of the legend frame.
-  At `\textwidth` (17.8 cm) the 16 pt text prints at 10.7 pt against the long page's 7.8 pt, while at
-  `\columnwidth` it would still be 5.2 pt — this group targets a float spanning the two columns, not
-  a single-column float.  The driver prints the fit: the boxed frame lands in its reserved slot
-  `29.20 pt` in `29.20 pt` (residual `0.00`), the column's `borderpad` leaves 6.40 pt at each end
-  and the fitted spacing 10.56 pt between the five chips (measured 10.56 on all four), and the
-  stacked strip measures 27.76 pt in its 34.0 pt band with the line + text entries.
 **Reference solver (`source/reference.py`).**  Linear coupling is compared against
 qutip's `HEOMSolver`; polynomial (quadratic) coupling against the extended DEOM
 (`source/library/extended_deom.py`), i.e. the extended dissipaton equation of motion of
@@ -435,14 +178,14 @@ to one config.  The five reported observables are contractions of that matrix
 (`library/corrmat.py`), so they are no longer written separately.  The one reference serves all
 four bath models, exactly as the shared reference data always did.
 
-**Canonical shared pieces.**  `source/reference.py`, `source/FIG0@corrmat.py`,
-`source/FIG4@robustness.py`, `source/config/`, and
-`source/library/{qutils,fsutils,pltools,paths,extended_deom,mre,corrmat}.py` are versioned **here**.
-The public
-`dmrg4oqs` and `sh4oqs` repositories keep **synced copies** (they need a public clone and
-CI without a token), so after changing any of them run `bash tools/sync_from_mkct.sh` in each and
-commit.  The HEOM/MPS method documentation lives in `dmrg4oqs`; the `corrmat_heom.npz`
-reference data are linked into `source/output/data/<prefix>/` by `source/tools/link_heom.sh`, and
+**Canonical shared pieces.**  `source/reference.py`, `source/config/`, and
+`source/library/{qutils,fsutils,paths,extended_deom,mre,corrmat}.py` are versioned **here**.
+The public `dmrg4oqs` and `sh4oqs` repositories keep **synced copies** of those compute pieces
+(they need a public clone and CI without a token), so after changing any of them run
+`bash tools/sync_from_mkct.sh` in each and commit.  Plotting scripts and plotting-only modules
+live only in `talks` (which syncs the compute pieces and solvers it reads).  The HEOM/MPS method
+documentation lives in `dmrg4oqs`; the `corrmat_heom.npz` reference data are linked into
+`source/output/data/<prefix>/` by `source/tools/link_heom.sh`, and
 `source/tools/session_check.sh` is the repository's declared session check (see *Validation*).
 
 Library in `./source/library`:
@@ -508,30 +251,6 @@ Library in `./source/library`:
 - `mre.py` — shared relative error against HEOM (the relative Frobenius metric of the
   Padé-order scan, and now of the `dmrg4oqs`/`sh4oqs` comparisons) and the scan/report core;
   the driver is `source/pade_scan.py`.
-- `corrmat_page.py` — the **4x4 basis-correlation page**, the one owner of that figure
-  specification: `page(case, series, tf, parts, ref, ref_label, tag)` draws the `C_ij(t)` grid for a
-  *list* of `(t, C, colour, style, label)` series, with the real part blue and the imaginary part red
-  for the single-method case and one colour per series otherwise, the reference dashed black, and
-  `parts = ("re",)` / `("im",)` for the split pages.  `convergence(case, series, tf, right, ...)`
-  is the same grid beside a right-hand panel, which is what the two convergence pages (`FIG2`,
-  `FIG6`) draw.  The panel callback is `right(ax, cax)`: `cax` is that panel's colour-bar axes
-  (`None` when the panel has none).  Passing `panel_aspect` (the panel's data `dy / dx`) sizes the
-  column to it instead of to a flat share — the panel's top lands on the grid's top spine, its bar
-  (thickness `GridPlt.panel_bar_height`) flush with the grid's bottom spine, the cells square — so
-  the column carries no dead space; the grid yields the width.  `FIG2` passes it, `FIG6` keeps the
-  flat slot.  `page` and `convergence` draw **no case tag** when `tag = None`, which is how `FIG2`
-  emits its two panels.  `FIG0` (one method) and `FIG6` (one curve per depth) both import it; the `FIG0`
-  render was verified pixel-identical across all four pages after the panel split.
-- `pdfpage.py` — PDF composition for the wide figure pages: `attach_right(base, page, panel, gap,
-  out, front)` copies a page at its own width, scales a tight-cropped panel to that page's **ink**
-  top and bottom (measured by rendering at 300 dpi and thresholding, with a warning-and-page-box
-  fallback when no rasteriser exists), and writes the wider sheet.  `strip_ground` turns every
-  white fill into an unpainted path end (`f` → `n`, `b` → `S`), so no page carries a white artboard
-  or an opaque axes patch and a beamer background reads through; it is applied to every page
-  written, our own included, and `strip_file(path)` applies it to an existing PDF in place — the
-  repair for a figure produced before pages were drawn without an artboard, since a regenerated
-  figure already comes out transparent.  Needs `pypdf` (plotting-only; no frozen entrypoint
-  imports it).
 - `corrmat.py` — the canonical basis (`BASIS`, `basis_list`), the method list (`METHODS`, which
   includes `bary`, so `available_methods` and therefore `FIG0`/`FIG4` see `corrmat_bary.npz`) and the
   operator tables `A`/`Brho0` of the reported observables, with `observables(C)` contracting a
@@ -539,7 +258,7 @@ Library in `./source/library`:
   method's archives (grouped first, per-case fallback) and `available_methods` applies the same
   naming rules as a cheap existence scan, so `FIG0`/`FIG4` draw exactly the methods a data
   directory holds.  Every consumer rebuilds the curves from the stored `corrmat_*.npz` with it.
-- `fsutils.py`, `pltools.py`, `paths.py` — shared filesystem/plot utilities and the runtime
+- `fsutils.py`, `paths.py` — shared filesystem/IO and the runtime
   resolver (`paths.resource_dir` picks `./config` or the frozen bundle's copy,
   `paths.install_cache_env` keeps the matplotlib/numba caches writable, `paths.n_cpus` honours
   a Slurm allocation, `paths.cpu_model` names the chip and its usable cores for a benchmark's
@@ -551,7 +270,7 @@ Library in `./source/library`:
   its `base:`), `ensure_dir` (every writer creates its output directory), the writers and loaders
   (`save_time`/`load_npz` for one `(t, y, identifier)` series, `save_group`/`load_group` for
   per-case series with their own time axes, `save_moments`/`load_moments` for the moments,
-  `load_timing`), the canonical `moments_filename`, and the text formatter `tab_str`.  `pltools`
+  `load_timing`), the canonical `moments_filename`, and the text formatter `tab_str`.  the `talks` plotting library
   holds the grid plotters (`GridPlt`) and `parse_xlims`; its error-matrix helpers are
   `GridPlt.log_range` (the log-colour limits, `ERROR_DECADES` decades wide, saturating the
   divergent tail), `GridPlt.matrix_panel` (one `m`/`n` error matrix drawn into an axes), and the
@@ -805,7 +524,7 @@ Library in `./source/library`:
   while `w_max = 60 w_C` with 32 modes gives **6.4e-7**.  `E_r` and `sqrt(theta_1/theta_0)`
   reach 0.5000 / 2.8284 in both cases, so the low orders cannot certify the discretisation:
   check the *highest* order the moment budget consumes.
-- **Legends are transparent with a frame line, everywhere.**  `library/pltools.py` sets
+- **Legends are transparent with a frame line, everywhere.**  the `talks` plotting library sets
   `legend.frameon = True`, `legend.facecolor = "none"` and `legend.edgecolor = "0.5"` in its
   rcParams block, so every legend — the `_legend_bar` page, an in-body legend, or a driver's own
   `ax.legend` — has a transparent interior and the same grey frame.  `FIG5@stability.py` used to
@@ -931,7 +650,7 @@ Library in `./source/library`:
   scalar.  Population ticks keep their `0.0 / 0.5 / 1.0`.
 - **Figure colours** (`FIG4@robustness.py` `VARIANTS`): QHM `C3` red solid, QAH `C0` blue dotted, CHM `C4` purple
   solid, CAH `C2` green dotted, HEOM black solid.
-- **Figure pages carry no artboard** (`library/pltools.py`): the module's `rcParams` block sets
+- **Figure pages carry no artboard** (the `talks` plotting library): the module's `rcParams` block sets
   `savefig.transparent = True`, so neither the figure nor any axes patch is painted and a PDF
   page holds only strokes and glyphs.  A beamer slide's background (the westlake theme's
   watermark sits behind every frame) therefore shows through instead of a white rectangle; on
@@ -944,20 +663,20 @@ Library in `./source/library`:
   `PdfPages.savefig` reads the rcParam through `Figure.savefig`; a new driver needs no call.
   The one visual consequence: `FIG2`'s error matrix is a `pcolormesh`, so an infeasible (NaN)
   pair is a hole that shows the background rather than white.
-- **Figure side labels** (`library/pltools.py`): the side labels (the left/right y-labels and the
+- **Figure side labels** (the `talks` plotting library): the side labels (the left/right y-labels and the
   K-population split texts) are pinned by their **baseline** at `GridPlt.LABEL_BASE_PT` (10.3 pt)
   from the spine, via `_pin_ylabel`/`_pin_text` + `set_label_coords` (never measured by ink);
   the x-labels use `_pin_xlabel`, which pins the baseline `LABEL_BASE_PT` below (or above) the
   **tick-label bounding box** instead, because the tick numbers, not the spine, are the first
   neighbour there. matplotlib's `fig.align_ylabels` is not used, and no label copies another
   label's bounding box, so a descender (e.g. a subscript `y`) cannot shift the label.
-- **Figure ticks** (`library/pltools.py`): `pltools` sets `axes.formatter.use_mathtext = True`, so
+- **Figure ticks** (the `talks` plotting library): the `talks` plotting library sets `axes.formatter.use_mathtext = True`, so
   every tick label is TeX math and `+`/`−` advance equally.  The 4-grid carries its y ticks on the
   **third** column's right side, keeping only `−1` and `+1` (the `0` is dropped, `$+g$` formatter);
   the first and last x labels are
   anchored west/east (`_anchor_end_xticks`), so a trailing `8` and the next column's leading `0`
   cannot read as one number.
-- **Figure line caps** (`library/pltools.py`): solid caps stay `round`; dashed/dotted caps are
+- **Figure line caps** (the `talks` plotting library): solid caps stay `round`; dashed/dotted caps are
   also `round`, and each gap of the `dashed`/`dotted`/`dashdot` patterns is widened by one
   linewidth (the patterns are linewidth-scaled), so a round-capped gap has the same visible
   width as a plain butt-cap one instead of being eaten by the protruding caps.
@@ -970,14 +689,14 @@ Library in `./source/library`:
   projections) the block-sparse engine takes **5 m 36 s** (`-nproc 4 -njobs 1`) and the symbolic
   engine **50 m 17 s** at `-nproc 4 -njobs 2` (it was 82 m 49 s at `-njobs 1`): the symbolic
   engine is the long pole and the inner workers are worth using.
-- **Figure boxes** (`library/pltools.py`): `GridPlt.round_box` draws a `FancyBboxPatch` whose
+- **Figure boxes** (the `talks` plotting library): `GridPlt.round_box` draws a `FancyBboxPatch` whose
   corners stay circular in display space: it measures the display scale per axis and sets
   `mutation_aspect`, because `boxstyle="round,rounding_size=r"` measures `r` in the patch's own
   coordinates and would otherwise stretch the corner into a quarter-ellipse.  `GridPlt.TAG_BBOX`
   is the shared translucent tag style behind the `\Re`/`\Im` tags and the `C_ij(t)` corner tags
   of `FIG0@corrmat.py`.  A reduced fill opacity goes into the face colour, never into a
   patch-level `alpha`, which would fade the frame as well.
-- **Figure top-row ticks** (`library/pltools.py`): in a two-row `Re`/`Im` grid the top row keeps no
+- **Figure top-row ticks** (the `talks` plotting library): in a two-row `Re`/`Im` grid the top row keeps no
   x tick marks and no tick labels (`labelbottom = False, bottom = False`); the bottom row carries
   them.  All three grid paths (the plain single-window page, the cut bodies, the combined body) do
   this, and `FIG2@pade_conv.py` repeats it for its correlation grid, so a new grid follows suit.
@@ -1016,15 +735,12 @@ Library in `./source/library`:
 
 ## Workflows
 
-Standard pipeline (order matters so references exist before plotting):
+Standard pipeline (compute only; plotting lives in the companion `talks` repository):
 
 ```bash
 python moments.py          # 1. moments
 python mkct.py             # 2. MKCT solve (matrix, else scalar)
 python reference.py        # 3. reference C(t) (shared by the four cases)
-python FIG0@corrmat.py     #    C_ij(t) per method found (corrmat-<method>@)
-python FIG4@robustness.py  #    per-method figures (every method found)
-python FIG3@reference.py   #    reference-scenario comparison figure (compare@A-base_line.pdf)
 ```
 
 Or via `build.lua`: `texlua build.lua --all` (flags `--clean --moments --mkct`).
@@ -1050,7 +766,7 @@ Block-sparse moments (the default engine) and their comparison with the symbolic
 ```bash
 python moments.py -prefix A-base_line -method block_sp     # -> output/data/A-base_line/
 python moments.py -prefix A-base_line -method symbolic     # -> same directory
-python FIG5@stability.py                                   # block_sp vs symbolic, drawn
+# block_sp vs symbolic comparison is drawn by talks FIG5@stability.py
 ```
 
 The surviving method and its regressions:
@@ -1058,7 +774,7 @@ The surviving method and its regressions:
 ```bash
 python mkct.py -prefix A-base_line -method bary         # -> corrmat_bary.npz
 python check_bary.py --bary --jfraction
-python FIG3@reference.py                               # -> compare@<prefix>.pdf (MKCT, FSSH, HEOM)
+# reference-scenario comparison is drawn by talks FIG3@reference.py
 ```
 
 CPU-time benchmark of the two engines (same archives, `-time`):
@@ -1207,7 +923,7 @@ The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` pl
 `library/mkct_pade/**` and `qutils.py` to `kernel`; `check_anharm.py` and
 `library/moment/**` to `anharm` (the `check_bary.py` imports it exercises, so an
 unrelated driver edit does not pay for it; its `--prefix` archive branch, which also uses
-`corrmat`/`fsutils`/`pltools`, is not run in CI); any `environment.yaml`, `requirements.txt`, or `.github/`
+`corrmat`/`fsutils`/the `talks` plotting library, is not run in CI); any `environment.yaml`, `requirements.txt`, or `.github/`
 change re-runs everything. `need_env` mirrors the `config`/`kernel` gates rather than `config`
 alone: `kernel` depends on `build_env`, so a kernel-only change must still build the environment
 or the job would be skipped. A new method is added the same way: a
@@ -1244,7 +960,7 @@ its YAMLs from the filesystem.  The platforms are `linux-x64`, `linux-arm64` and
 - **The bundle is the compute path only.**  `qutip`, `matplotlib`, `PIL`, `lxml`, `tkinter`,
   `IPython` and `pytest` are excluded: matplotlib reached the graph through a lazy import under
   `sympy` even though nothing plots, and its data plus compiled deps were 23 MB of every bundle.
-  `parse_xlims` therefore lives in `fsutils` (re-exported by `pltools` for the figure scripts), and
+  `parse_xlims` therefore lives in `fsutils` (re-exported by the `talks` plotting library for the figure scripts), and
   `tools/verify_binary.py` runs a generated config through both moment engines, so a lost
   sympy fails there, not in a run.
 
@@ -1285,7 +1001,7 @@ writes** (the `.npz` path): a driver the bundle freezes, a library module on its
 `config/`, or the requirements.  It is not finished until the `CI` run on `main` is
 green, the `bin-<sha7>` release exists for that commit, and `fetch-binaries.sh` has downloaded it
 into `dist/` with a passing numeric check.  `*.md` is not fundamental; neither is
-plotting and layout — `source/FIG*.py`, `library/pltools.py`, `library/corrmat.py`,
+plotting and layout — `source/FIG*.py`, the `talks` plotting library, `library/corrmat.py`,
 `library/corrmat_page.py` and `library/mre.py` are on no frozen driver's import graph (the
 entrypoints are `moments`, `dmrg`, `sh`), so a change there is verified locally instead: regenerate
 the PDF, then `latexmk` with 0 overfull and 0 undefined, and CI runs only `syntax`.  The
