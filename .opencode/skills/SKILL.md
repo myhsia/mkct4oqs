@@ -1,6 +1,6 @@
 ---
 name: mkct
-description: MKCT moment method for spin-boson dynamics (harmonic and anharmonic baths, linear and quadratic coupling, quantum and classical-bath branches) — use when computing, validating, explaining or plotting MKCT moments, memory kernels and correlation functions
+description: MKCT moment method for spin-boson dynamics (harmonic and anharmonic baths, linear and quadratic coupling, quantum and classical-bath branches) — use when computing, validating or explaining MKCT moments, memory kernels and correlation functions; plotting code lives in the companion talks repository
 license: MIT
 compatibility: opencode
 metadata:
@@ -13,63 +13,8 @@ metadata:
 Shared conventions (repo etiquette, Python style, the git/PR workflow, LaTeX writing and source
 style, tooling/upkeep, local/CI parity) live in the global `repo-rules` skill.
 
-Project-specific figure layout:
-- Figures are read from `context/figures/` (copies of `source/output/figures/*.pdf`; gitignored).
-  The two exceptions are `context/figures/abstract.tex` and `context/figures/workflow.tex`, the
-  hand-drawn TikZ figures: no script generates them, their sources are tracked (the PDFs stay
-  ignored), they are built with `latexmk -pdf <name>.tex` from `./context/figures`, and they follow
-  the modular TikZ convention of the global `repo-rules` skill (a module per part, both panels
-  fitted, the shorter one also to the taller body's far edge, so they share a height and a top edge,
-  placement by anchor, and each bath oscillator drawn as the article's quartic potential with its
-  first-order levels, both derived from `\anharmon`; `\nmax` follows from the well's depth `\Etop`).
-  The pair is **orthogonal**: `abstract.tex` owns the model (`H_sys`, `H_bath`, `V U(q)`, `J(ω)`,
-  the four cases with their variances, the parameters) and `workflow.tex` owns the computation, so
-  the workflow states no formula, draws no spectral density, lists no four cases and carries no
-  operator grid — the poster and the deck state those.  `abstract.tex`'s middle column is
-  the interaction (the two Hamiltonians and the `\hat H_\text{int}` box on one line at one measured
-  height, with three springs from the titles' centre dividing the gap into two equal spaces, the
-  `J(ω)` inset in the lower one), and its bath panel runs the Hamiltonian, the four cases with each
-  statistics' thermal variance, then the ladder.  `workflow.tex` is the pipeline: a neutral
-  full-height `The model` panel names the objects (`H_sys`, `H_int`, `J(ω)`, `etc.`) and carries the
-  parameters (`ε, Δ, λ, ω_C, β`, with `a′` left out) in its footer band, then four unnumbered stages
-  follow: `Moments`, `Dynamics`, `Observables` as title + one capitalised line (`Bath summed out`,
-  `One convolution`, `Contractions of 𝒞`) + footer band (`{Ω_n}`, `C_ij(t)`,
-  `ρ_ii(t), C_AB(t), etc.`), and `Padé kernel` as a title band plus an object band with no body,
-  so it is shorter than the rest.  The solid arrows are horizontal at
-  `\flowh = \panelwd/2 + \pad + \titleh/2` (the title bands' centre, or unequal heights would
-  slant them), and the dashed `Ω₁` return is horizontal at `\bandmid = \panelwd/2 + \pad +
-  \titleh + \titlegap + \stageht + \vgap + \bandh/2` (the footer bands' centre), measured from
-  the panel's **top** edge because the shadow sits in the box's south.  `\panelwd/2` is the panel's
-  stroke half-width, which the module's bounding box includes; `stage out` takes
-  `minimum height = \bandh` so the formula is exact.  The gaps and the measured heights are set
-  after `\begin{document}` in the sans family: a `2ex` read in the preamble is libertine's, not
-  biolinum's, and the 0.73 pt between them was half of this error.
-  `The model` is a stage in shape, not in content (same title band, same measured body height,
-  same footer band), so the five panels share one top edge.  All five blocks are one width,
-  `\blockwd` 2.5 cm (the tightest string is the title `Observables`, 56.10 pt in 60.87 pt); every
-  body is `\parbox[c][\stageht][c]{\blockwd}{\centering …}` and the five bodies are measured
-  together with the tallest setting `\stageht`.  The sheet is sans
-  (`\renewcommand*\familydefault{\sfdefault}`) while the maths stays serif, so it reads as a
-  diagram beside `abstract.tex`'s libertine body.  `\pad`/`\gap` and
-  the three levels are length registers rather than `pt` macros, since a number before such a macro
-  concatenates in `\dimexpr` (`3\gap` read as `322pt`).
-
-- The submission `context/NCTCC2026Abstract_MingyuXia.docx` is a **build artifact**: git cannot review
-  a zip, so the document is tracked as its unpacked tree `context/NCTCC2026/docx/` (the twelve text parts,
-  verbatim) and rebuilt by `tools/pack-docx.py`, which pins the entry order, `date_time =
-  (2026, 11, 30, 20, 0, 0)`, `external_attr = 0o600 << 16` and `create_system = 3`.  `*.docx` stays
-  gitignored.  The one binary, `word/media/compare@AF.png`, is not in the tree — the packer takes it
-  from `source/output/figures/compare@AF.png`, so re-rendering the figure legitimately makes
-  `--check` fail until the docx is rebuilt.  `--check` compares sha256 and, when every part still
-  matches, reports the difference as an encoding change (Python/zlib), which is accepted.
-
-- The conference poster (`context/NCTCC2026/poster/poster.tex`) presents the same work at the level of
-  its blocks, so a claim it makes must be one the manuscript supports — and a number that is a
-  technical step rather than a result stays out of it.  It builds with `latexmk -lualatex` (`LuaCJK`
-  refuses `pdflatex`) and carries its **own** bibliography: `bibsource` is deliberately not set,
-  because the class's `gbt7714` abbreviates every non-pinyin given name with no key to stop it.  The
-  page size, the font scale and the biblatex settings are in `AGENTS.md`, under *Poster*.
-(Push and pull-request status and local/CI parity: see the global `repo-rules` skill.)
+Project-specific figure layout, the manuscript, the talk and the poster live in the companion
+`talks` repository (AGENTS.md there is the owner of those specifications).
 
 ## Background
 
@@ -204,7 +149,7 @@ the [fsutils.py](../../source/library/fsutils.py) script for filesystem/output I
 the [corrmat.py](../../source/library/corrmat.py) module for the basis correlation matrix, its
 contraction to the five observables, and the archive lookup (`load_corrmat`, plus the
 `available_methods` existence scan that `FIG0`/`FIG4` iterate),
-and the [pltools.py](../../source/library/pltools.py) script for plotting and xlims parsing quickly.
+and the shared plotting kit in the companion `talks` repository for figures and xlims parsing.
 The sub-libraries import the shared primitives from `qutils` (adding `source/library` to `sys.path`),
 so the operators/states and the bath construction live in one place rather than being repeated in the
 former `surface_hopping/bath.py` module; the high-level composition (observable sets,
@@ -254,7 +199,7 @@ Building on the four cases above, the moment library now supports:
   (`|Im cohe+| = 0.13` there, and `0.13` for `A-base_line`, whose populations plateau too at
   `0.15`), against `<= 7e-3` for `QHM`/`QAH`.  Whether that plateau belongs to the classical
   approximation or to the moment-to-kernel reconstruction is open; the moments themselves agree
-  with the independent block-sparse engine (`FIG5@stability.py`) and the classical Liouvillian annihilates
+  with the independent block-sparse engine (`talks` `FIG5@stability.py`) and the classical Liouvillian annihilates
   `rho_eq`.  `B-no_bias` is where the two branches differ most plainly, because its populations
   relax while its coherence does not.
 - **Quantum anharmonic bath**: a **weight-family** extension of `BathMode` (see
@@ -307,7 +252,7 @@ this skill needs:
 
 The FSSH reference is implemented and documented in the separate public
 [`sh4oqs`](https://github.com/myhsia/sh4oqs) repository, which also draws its own
-`corrmat-<method>@`/`<method>@` figures.  `FIG3@reference.py` reads the reference scenario's FSSH
+`corrmat-<method>@`/`<method>@` figures.  `talks` `FIG3@reference.py` reads the reference scenario's FSSH
 matrix directly from that checkout (`-sh`, default `../../sh4oqs/source/output/data`), so no SH
 data are linked here; the reference scenario is consolidated into `compare@A-base_line.pdf`.
 
@@ -326,7 +271,7 @@ zero), writing
 `output/pade_scan.md` and `output/pade_scan_results.json`. Run with the cached JSON or `--rescan`. The
 markdown gives the worst-to-best ranking per config above a `1e3 %` error cutoff (the JSON keeps
 every pair, recording infeasible (singular) ones as `null`). The reference-scenario error matrix is drawn in `fig:pade` by
-`FIG2@pade_conv.py`.
+`talks` `FIG2@pade_conv.py`.
 
 The metric window is strictly the config's `xlims_calc`: `tf = parse_xlims(xlims_calc, reorder = True)[0][1]`
 (the displayed maximum; for a cut config the later window's right edge, gap included). MKCT is
@@ -343,13 +288,13 @@ re-run `source/tools/link_heom.sh`.
 $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$, $\eta_n^\text c(0,0)$ for
 $n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`,
 `eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). The generic `GridPlt.semilog_page`
-(`pltools.py`) draws a semilog page, with the values (including the $n{=}0$ divergence
-arrow) supplied by the caller; `FIG3@reference.py` renders it as page 7 of `compare@A-base_line.pdf`,
+(the talks plotting library) draws a semilog page, with the values (including the $n{=}0$ divergence
+arrow) supplied by the caller; `talks` `FIG3@reference.py` renders it as page 7 of `compare@A-base_line.pdf`,
 which the manuscript includes in the appendix.
 
 ### 7. Padé-convergence figure
 
-[`./source/FIG2@pade_conv.py`](../../source/FIG2@pade_conv.py) solves the QHM GQME for the reference scenario at
+`talks/plot/FIG2@pade_conv.py` solves the QHM GQME for the reference scenario at
 orders chosen from the scan: the explicit `PICKS` list or, when `PICKS` is None, the best-ranked
 pair plus two others spanning the bounded error range (so the displayed orders are not hand-picked
 and not ordered by moment count), keeps the solved curves in memory only, and writes
@@ -381,7 +326,7 @@ An independent moment engine lives in
 [`moment/block_sp`](../../source/library/moment/block_sp) and is driven by
 [`moments.py -method block_sp`](../../source/moments.py). It does not import the symbolic engine; it reproduces the same
 moments through a different representation and is validated against the symbolic method by
-[`FIG5@stability.py`](../../source/FIG5@stability.py), which draws the per-order difference.
+[`talks` `FIG5@stability.py`](../../source/FIG5@stability.py), which draws the per-order difference.
 
 - **Bath-string basis** (`bath_basis.py`): a key is `(positions, momenta)`, each entry a
   `(power, family)` pair; from the empty string, `BathStringBasis` enumerates the normally
@@ -414,14 +359,14 @@ moments through a different representation and is validated against the symbolic
   `J`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
   four tensorial cases as `-nproc` processes (default 4, `min(nproc, #cases)` workers per
   group; inner `-njobs` workers, default share the cores over the group's cases
-  (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `FIG5@stability.py` compares
+  (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `talks` `FIG5@stability.py` compares
   `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory),
   one panel per case, using `||new-ref||/||ref||` per order (matrix projection). The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
   Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
   one-time construction) and then `(order, cpu, wall)` after each order; `moments.py -time`
   (which forces a serial engine) stores it as `timing_<case>` in the archive, and
-  `FIG1@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
+  `talks` `FIG1@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
   the per-order costs (setup excluded; the setup is reported separately).
 
   **Run cluster jobs from node-local scratch.** The drivers keep `joblib.Memory` under
@@ -438,7 +383,7 @@ moments through a different representation and is validated against the symbolic
   the symbolic term list grows by a fitted `e^{0.34...0.39 n}` per order (measured from the
   stored `timing_*` of the 25-order run), so the serial symbolic cost dominates and the
   cross-engine comparison can only reach the order the symbolic engine survives.
-  `FIG5@stability.py` draws that comparison at equal `-nmax`: per case,
+  `talks` `FIG5@stability.py` draws that comparison at equal `-nmax`: per case,
   `err_n = ||Omega_n^bs - Omega_n^sym||_F / ||Omega_n^sym||_F` on a `$\lg$` axis, split by
   the moments' parity (real at even `n`, imaginary at odd `n`) into the `Re` and `Im`
   curves, one 2x2 body after the legend bar.
@@ -592,7 +537,7 @@ Two measured conventions, both counter-intuitive:
   numerators" rule does not transfer to this basis.
 
 **The degree ladder has an optimum, and that is the honest shape of the convergence.**
-Measured at the full moment set (`bary_scan.py`, `FIG6@bary_conv.py`):
+Measured at the full moment set (`bary_scan.py`, `talks` `FIG6@bary_conv.py`):
 
 | `L` | 9 | 10 | 11 | 12 | 13 | **14** | 15 | 16 | 18 | 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -638,7 +583,7 @@ interior optimum starred, then the depth ladder with the degree the rule picked 
 depth, then the best `(L, N, E)` and the error of the written archive.  One figure
 survives, the convergence page `bary@<prefix>.pdf`: page 1 the 16:1 legend bar, page 2
 the 4x4 grid at three depths beside the error curve, drawn by
-`library/corrmat_page.py::convergence` -- the same layout as the Pade page.  It reads
+`talks plot/library/corrmat_page.py::convergence` -- the same layout as the Pade page.  It reads
 `corrmat_bary_orders.npz`, the only ladder cache kept.
 
 Page map of the convergence page: page 1 the 16:1 legend bar, page 2 the 16:9 body with
@@ -670,8 +615,8 @@ movement, and the anharmonic moment growth is faster (`|Omega_n|^(1/n)` reaches 
 
 **The artefact.**  `bary.py` writes `corrmat_bary.npz` (same grouped schema, `C(0) = I`
 exactly), and `bary` is in `corrmat.METHODS`, so the standard figures pick it up with no
-edits: `FIG0@corrmat.py` gives the 4x4 `C_ij(t)` grid against HEOM dashed
-(`corrmat-bary@<prefix>.pdf`) and `FIG4@robustness.py` gives populations, coherences and
+edits: `talks` `FIG0@corrmat.py` gives the 4x4 `C_ij(t)` grid against HEOM dashed
+(`corrmat-bary@<prefix>.pdf`) and `talks` `FIG4@robustness.py` gives populations, coherences and
 the `corr`/`xorr` panels (`target-bary@<prefix>.pdf`).  Read back from the archives at the
 production `dt = 1e-3` the errors are 0.951 / 1.317 / 0.368 % (matrix Frobenius) and
 2.251 / 2.023 / 1.801 % (scalar curve) against the fitted method's 0.580 / 0.876 / 0.282
@@ -744,15 +689,15 @@ remaining error is the information the moment sequence carries about the kernel 
   (default 4, `min(nproc, #cases)` workers per group); the inner engine uses the `-njobs`
   joblib workers (default share the cores over the group's cases,
   `cpu // min(nproc, #cases)`; `-njobs 1` avoids the nested-loky overhead), and
-  the CSR phases are always serial.  `FIG5@stability.py` compares
+  the CSR phases are always serial.  `talks` `FIG5@stability.py` compares
   `output/data/<prefix>/moments.block_sp.*` with `moments.symbolic.*` (same directory) by
   `||new-ref||/||ref||` per order.
 - **Coding style**: see the global `repo-rules` skill.
 - The MKCT driver `mkct.py` resolves the mode per prefix (`resolve_mode`): **matrix** (populations,
   coherence, auto-/cross-correlation) when the matrix moments exist, otherwise **scalar** (autocorrelation
   only) when only the scalar moments exist.  Both paths use the unified
-  `mkct_pade/mkct_solver.py`.  A **scalar-only** prefix is drawn by `FIG4@robustness.py` /
-  `FIG3@reference.py` as a reduced one-page autocorrelation figure (one full-height Re/Im row), dropping the
+  `mkct_pade/mkct_solver.py`.  A **scalar-only** prefix is drawn by `talks` `FIG4@robustness.py` /
+  `talks` `FIG3@reference.py` as a reduced one-page autocorrelation figure (one full-height Re/Im row), dropping the
   population/coherence/cross pages that lack data.
 - `mkct.py` uses a shared `DT = 1e-3` and `TF = 20`: it solves to `tf = TF * xlims_calc[0][1]` and outputs
   `[0, xlims_calc[0][1]]`; both engines truncate the result to `tfout` (the scalar engine runs the convolution to
@@ -761,7 +706,7 @@ remaining error is the information the moment sequence carries about the kernel 
 - **`xlims_calc`**: 2 entries `[[0, T], n]` = single-window figure (`n` tick pieces); 4 entries
   `[[t0,t1], n0, [t2,t3], n1]` = cut (two-window). `xlims_calc[0][1]` is the calculation/output time `tfout`
   (`mkct.py`), so enlarging a window needs re-running those drivers, shrinking
-  only needs the plotting scripts (`FIG4@robustness.py` / `FIG3@reference.py`).
+  only needs the plotting scripts (`talks` `FIG4@robustness.py` / `talks` `FIG3@reference.py`).
 
 ## Workflows and validation
 
@@ -782,7 +727,7 @@ python FIG5@stability.py
 ```
 
 High-order cross-engine check at equal order (here 36; both runs write into a separate
-directory so the production archives stay intact, then `FIG5@stability.py`):
+directory so the production archives stay intact, then `talks` `FIG5@stability.py`):
 
 ```bash
 python moments.py -prefix A-base_line -method block_sp  -nmax 36 -outdir output/data/A-base_line_hi
@@ -808,10 +753,7 @@ Slurm job reads `AMD EPYC 7502, 8 cores`, never `32-Core ... , 8 cores`.
 The tests and checks that run in CI, and the shared cached environment they use, are recorded in
 `AGENTS.md` under "Continuous integration"; that section is the single source of truth.
 
-Heavy data is generated by the `data` workflow (`.github/workflows/data.yaml`): a `config × leg`
-matrix (`leg` = `moments`/`mkct`, the `mkct` leg computing the moments first), each leg
-uploading a `data-<config>-<leg>` artifact. The moments step uses the default `block_sp`
-engine. It runs manually (`methods` + `configs`, default all) and
-automatically on any `source/config/*.yaml` change, recomputing all methods for **only the changed
-configs**. Retrieve with `gh run watch` then `gh run download -D <tmp>` and copy into
-`source/output/` (see the global `ci-artifacts` skill).
+Heavy data are generated on the HPC cluster with the frozen binary; they are not generated by
+CI.  A verified run is packed and published only on the user's explicit request with
+`bash tools/release-data.sh --release` (tag `data-YYYYMMDD`), and retrieved with
+`bash tools/fetch-data.sh`.

@@ -11,7 +11,8 @@ and Anharmonic Baths from Memory Kernel Coupling Theory*. It implements memory k
 coupling theory (MKCT) for the spin-boson model with quantum or classical baths and
 harmonic or quartic-anharmonic potentials: the moments are computed by independent
 engines — a symbolic hierarchy of higher-order moments (`moment/symbolic`), a block-sparse
-Liouvillian in the truncated bath-string basis (`block_sp`) — and the resulting
+Liouvillian in the truncated bath-string basis (`block_sp`), and the exact quartic bath in the
+single-oscillator basis (`yterm`) — and the resulting
 generalized quantum master equation yields the populations and the auto- and
 cross-correlation functions, benchmarked against hierarchical equations of motion (HEOM)
 and fewest-switches surface hopping (FSSH).
@@ -30,27 +31,19 @@ Repository layout
 
 ```text
 .
-├── .github/                 # CI: ci.yaml (checks), data.yaml (heavy data),
+├── .github/                 # CI: ci.yaml (checks), binaries.yaml (frozen releases)
 │   └── actions/mkct-env/    #   and the cached-conda-environment composite action
 ├── .opencode/               # the physics skill
-├── context/                 # manuscript sources (draft, figures, bibliography)
 ├── source/                  # all code and drivers (the working directory)
 │   ├── build.lua
 │   ├── config/              # YAML run configurations (A-base_line … G-linear_quad)
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
 │   ├── tools/               # link_heom.sh: link the reference data from dmrg4oqs
-│   ├── moments.py           # compute the moments (-method block_sp or symbolic)
-│   ├── FIG5@stability.py    # relative error of the two engines, order by order
+│   ├── moments.py           # compute the moments (-method block_sp/symbolic/y)
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── reference.py         # reference correlation matrix (HEOM / extended DEOM)
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
-│   ├── FIG0@corrmat.py      # basis correlation matrix C_ij(t) per method
-│   ├── FIG1@cpu_time.py     # CPU-time comparison of the two moment engines
-│   ├── FIG5@stability.py    # high-order cross-engine moment comparison
-│   ├── FIG2@pade_conv.py    # Padé-convergence figure
-│   ├── FIG3@reference.py    # consolidated reference-scenario figure
-│   ├── FIG4@robustness.py   # per-method figures
 │   └── library/             # the libraries (see below)
 ├── AGENTS.md                # maintainer notes and conventions
 ├── LICENSE
@@ -75,12 +68,17 @@ library/moment
 │   ├── poly_moments.py      # the main moment function
 │   ├── sb_general_term.py   # the general term (quantum/classical, harmonic/anharmonic)
 │   └── writer.py            # moments to .npz (native arrays)
-└── block_sp            # the block-sparse Liouvillian engine
-    ├── apply_iLv_blocks.py  # one structured iLv application with I/Hs/V operator labels
-    ├── bath_basis.py        # the truncated bath-string basis (BFS to K_max)
-    ├── block_L.py           # the block-sparse Liouvillian and its CSR assembly
-    ├── block_moments.py     # the moment iteration and scalar/matrix projection
-    └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
+├── block_sp            # the block-sparse Liouvillian engine
+│   ├── apply_iLv_blocks.py  # one structured iLv application with I/Hs/V operator labels
+│   ├── bath_basis.py        # the truncated bath-string basis (BFS to K_max)
+│   ├── block_L.py           # the block-sparse Liouvillian and its CSR assembly
+│   ├── block_moments.py     # the moment iteration and scalar/matrix projection
+│   └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
+└── yterm               # the exact quartic bath: Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b
+    ├── algebra.py           # iL_0 and iL_1 in the Y basis, [x, .] collapse
+    ├── table.py             # single-oscillator equilibrium tables and J-integrated kernels
+    ├── string.py            # ordered bath strings, their action and the continuum pairing rule
+    └── moments.py           # y_moments: the entry point (-method y, quantum cases)
 ```
 
 A Cayley-moment engine and its descendants were tried and rejected; `REJECTED.md` (sections
@@ -97,7 +95,7 @@ Two notes on the moment modules:
 
 The moments are stored under `output/data/<prefix>/` in one native `.npz` archive per
 engine and projection (`moments.<method>.mat.npz`, `moments.<method>.scl.npz`, with
-`method` = `block_sp`/`symbolic`), with one array per case under its case
+`method` = `block_sp`/`symbolic`/`y`), with one array per case under its case
 name (qhm/qah/chm/cah): the matrix projection is a complex `(n_moments, d, d)` array and the
 scalar projection a complex `(n_moments,)` array, replacing the former flat-text `.dat` files.
 `moments.py -time` additionally stores `timing_<case>`, the per-order CPU/wall time.
@@ -118,10 +116,9 @@ The block-sparse engine is selected with `python moments.py -method block_sp` (t
 default) for a prefix (e.g. `A-base_line`; Ohmic density,
 `Nmax_Omega = Pade_m + Pade_n + 2`) and writes
 `output/data/<prefix>/moments.<method>.{scl,mat}.npz`.
-[`source/FIG5@stability.py`](./source/FIG5@stability.py) draws the difference between the
-block-sparse archive and the symbolic one, per case and order by order, using the
-scale-invariant relative error `||new - ref|| / ||ref||`
-(the meaningful metric for matrix moments, whose entries can be dominated by cancellation).
+The difference between the block-sparse archive and the symbolic one per case and order by order
+(scale-invariant relative error `||new - ref|| / ||ref||`) is plotted by the shared `talks`
+repository (`FIG5@stability.py`) using the same data archives.
 The two methods agree to `~1e-7` (harmonic cases) and `~1e-11`–`1e-13`
 (anharmonic/classical).
 
@@ -129,7 +126,7 @@ The remaining modules in [`source/library`](./source/library) are:
 
 ```text
 library
-├── moment                # moment engines: shared bath modules + symbolic/ and block_sp/
+├── moment                # moment engines: shared bath modules + symbolic/, block_sp/, yterm/
 ├── mkct_pade             # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
 │                         #   shared algebra (core), matrix GQME (matrix_gqme),
 │                         #   legacy scalar functions (scalar_gqme)
@@ -138,23 +135,17 @@ library
 ├── corrmat.py            # basis correlation matrix -> the five observables
 ├── qutils.py             # quantum utilities: Pauli/basis/qubit, commutator, spin-boson model, expectation values, FFT
 ├── fsutils.py            # filesystem/IO: config loading, output writers and loaders
-└── pltools.py            # plotting utilities and xlims parsing
+└── paths.py              # runtime resolver and version helpers
 ```
 
 The running scripts at the top level are:
 
 ```text
-moments.py         # compute the moments (-method block_sp or symbolic)
-FIG5@stability.py  # relative error of the two engines, order by order
+moments.py         # compute the moments (-method block_sp/symbolic/y)
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 reference.py       # reference correlation matrix (HEOM / extended DEOM)
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
-FIG0@corrmat.py    # basis correlation matrix C_ij(t) per method, one page per case
-FIG1@cpu_time.py   # CPU-time comparison of the two moment engines
-FIG5@stability.py  # high-order cross-engine moment comparison (equal -nmax)
-FIG4@robustness.py # per-method figures: each method found against the reference
-FIG3@reference.py  # consolidated reference-scenario comparison figure
-FIG2@pade_conv.py  # Padé-convergence figure for the reference scenario
+pade_orders.py     # cache selected Padé curves for talks FIG2 (corrmat_pade_orders.npz)
 ```
 
 The temporary MPS/tDMRG reference is not part of this workspace; it lives in the separate
@@ -164,7 +155,8 @@ Workspaces for the figures in the paper
 ---------------------------------------
 
 All running demos for the paper are stored in this single workspace, driven by the
-[`source/config`](./source/config) list:
+[`source/config`](./source/config) list.  Plotting scripts and plotting modules now live only in
+the companion `talks` repository; this repository produces the data archives they read:
 
 - `A-base_line`: the reference scenario; its consolidated `compare@A-base_line.pdf` compares the
   methods (HEOM, MKCT and FSSH) across the quantum and
@@ -183,7 +175,7 @@ The reference dynamics (qutip's `HEOMSolver` for linear coupling, the extended D
 for quadratic coupling) are implemented and documented in the public companion
 repository [`dmrg4oqs`](https://github.com/myhsia/dmrg4oqs); run it
 there and link its `corrmat_heom.npz` into `source/output/data/<prefix>/` with
-`bash tools/link_heom.sh` before plotting.  Linear coupling uses the standard
+`bash tools/link_heom.sh` after generating the data.  Linear coupling uses the standard
 hierarchical equations of motion; polynomial coupling uses the dissipaton
 extension, the extended DEOM of Xu *et al.* and Chen *et al.*  The upstream C++
 reference implementation of that hierarchy is the GitLab repository
@@ -192,8 +184,8 @@ reference implementation of that hierarchy is the GitLab repository
 The reference solver writes only the basis correlation matrix of the harmonic case
 (`output/data/<prefix>/corrmat_heom.npz`): `python reference.py` (all prefixes) or
 `-prefix NAME` for one.  The five reported observables are contractions of that matrix, rebuilt by
-the plotting scripts from `source/library/corrmat.py`; `FIG0@corrmat.py` overlays the matrix on its
-first page in dashed black.
+the plotting scripts in `talks` from `source/library/corrmat.py`; the shared `FIG0@corrmat.py` in `talks`
+overlays the matrix on its first page in dashed black.
 
 Surface-hopping reference dynamics
 ----------------------------------
@@ -203,12 +195,11 @@ reference computed by surface hopping: **FSSH** (fewest-switches) and **MASH**. 
 implemented in this repository; it lives in the companion public repository
 [`sh4oqs`](https://github.com/myhsia/sh4oqs), which runs the four cases (`qhm`, `qah`, `chm`,
 `cah`) for the harmonic and anharmonic (quartic/Morse-truncated) bath as well as the linear
-(`V = sigma_z`) and quadratic (`V = |1><1|`, `G-linear_quad`) couplings, and draws its own
-figures.
+(`V = sigma_z`) and quadratic (`V = |1><1|`, `G-linear_quad`) couplings, and is plotted through the shared `talks` figure tools.
 
 Each method writes one basis correlation matrix, `corrmat_<method>[_<label>].npz` (keyed by
-case, with `C(0) = I`); `FIG3@reference.py` reads the reference scenario's matrix from that
-checkout (`-sh DIR`, default `../../sh4oqs/source/output/data`). The result is a
+case, with `C(0) = I`); the shared `talks` reference figure reads the FSSH/MASH archives from the
+combined data tree. The result is a
 **cross-check**: with classical nuclei it is reliable mainly for slow baths and high
 temperatures, and is expected to deviate for fast/quantum baths.
 
@@ -282,25 +273,24 @@ lua build.lua --all
 
 - `--clean`:   clean the cached and output files.
 - `--moments`: compute the moments (`python moments.py`).
-- `--mkct`:    compute the basis correlation matrix, its reference, and plots (`mkct.py`, `reference.py`, `FIG0@corrmat.py`, `FIG4@robustness.py`, `FIG3@reference.py`).
-- `--push`:    copy the generated figures into `../context/figures/`.
+- `--mkct`:    compute the basis correlation matrix and its reference (`mkct.py`, `reference.py`).
 - `--all`:     run everything (also the default when no flag is given).
 
-The order is `moments -> reference data -> mkct (matrix, scalar, plot) -> push`. The reference
+The order is `moments -> reference data -> mkct (matrix, scalar)`; plotting is owned by `talks`. The reference
 data are linked from the companion repositories before plotting: `tools/link_heom.sh` places the
 HEOM/extDEOM matrix of the shared reference in `source/output/data/<prefix>/`, so that the
-references are available when plotting.
+references are available for the shared plots.
 
 The moment engine is chosen with `-method` (default `block_sp`; the alternatives are
 `symbolic`), for a single prefix with `-prefix`. Every engine writes into
-`output/data/<prefix>/` (`moments.<method>.{mat,scl}.npz`), and `FIG5@stability.py`
+`output/data/<prefix>/` (`moments.<method>.{mat,scl}.npz`); the shared `talks` `FIG5@stability.py`
 draws the difference between the two archives:
 
 ```bash
 cd source
 python moments.py -prefix A-base_line                  # block-sparse (default)
 python moments.py -prefix A-base_line -method symbolic # symbolic
-python FIG5@stability.py                               # block_sp vs symbolic, drawn
+# plotting (including FIG5) lives in the companion talks repository
 ```
 
 Continuous integration
@@ -311,9 +301,10 @@ continuous integration service, and the local setup and CI build the same `mkct`
 environment from [`source/environment.yaml`](./source/environment.yaml). The `ci` workflow
 ([`.github/workflows/ci.yaml`](./.github/workflows/ci.yaml)) is path-filtered into parallel
 jobs that byte-compile `source/`, run the config-resolution check, and run the kernel
-regressions (`check_bary.py`). The `data` workflow
-([`.github/workflows/data.yaml`](./.github/workflows/data.yaml)) generates heavy data
-(moments, MKCT) for chosen configs and uploads per-config artifacts.
+regressions (`check_bary.py`). Heavy data are generated on the HPC cluster (using the frozen binary) and published as
+`data-YYYYMMDD` releases with `tools/release-data.sh` when the user asks for a data
+release; `tools/fetch-data.sh` retrieves the newest one.  The old data workflow was
+retired.
 
 _Current build status:_
 ![build status](https://github.com/myhsia/mkct4oqs/actions/workflows/ci.yaml/badge.svg?branch=main)
