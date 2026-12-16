@@ -238,15 +238,13 @@ this skill needs:
   windowed energy-basis reference to `7.5e-13` at `a` up to 0.4; the `J` kernels match the analytic
   `eta`/`theta` to `8e-16`.  The archived `qah`/`cah` arrays are the **closure's**, not this
   engine's, until they are regenerated and written to a `moments.y.*` archive.
-- **Where it stops, for now.**  Its bath strings keep their operator order, so the count grows x2.15
-  (`a = 0`) to x2.5 (`a > 0`) per moment order — 34 390 strings at order 12 against the block-sparse
-  engine's x1.21 — and it reaches `N ~ 15` at the reference `a` before its `max_terms` cap.  A
-  normal-ordered canonical form is the missing piece for the 25-moment production archive; the
-  moments it does produce are exact, not approximate.
-
-
-- **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
-  `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
+- **Canonical strings, and how far it reaches.**  Strings are sorted by a total order on the
+  factors; swapping an out-of-order pair adds the commutator, which is again one factor with
+  `p -> p_1 + p_2`, so the sorted multiset is the unique normal form and equal factors are
+  contiguous (the grouped matching sum is then valid again).  Measured growth: x1.39 per order at
+  `a = 0`, x1.73 at the reference `a = 0.108` (against x2.15 / x2.5 in operator order, which
+  capped the engine at `N ~ 15`).  Order 25 carries ~3.7e6 strings: a cluster job, not a laptop
+  run.
 
 ### 4. Surface-hopping reference (companion repository)
 

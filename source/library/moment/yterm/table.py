@@ -32,9 +32,9 @@ Infrared behaviour: at small ``w`` the integrand is
 (measured: ``a+b <= 1 + 2m`` for a single factor), so the exponent stays
 non-negative and ``J(w) ~ w`` makes the marginal case integrable.
 """
-from math import comb, factorial
-
 import numpy as np
+
+from moment.yterm.algebra import merge
 
 # %%
 
@@ -94,26 +94,6 @@ def mode_table(omega, lam, beta, amax, bmax = None, nlevels = 200):
             table[(a, b)] = complex(np.trace(rho @ x)) * qs ** a * ps ** b
         ya = _q_mul(ya)
     return table
-
-
-def merge(monos):
-    """Normal-order an ordered monomial product onto ``(A, B)`` coefficients.
-
-    ``monos`` is a tuple of ``(a, b)`` meaning ``q^a p^b`` in that order.  Uses
-    ``p^B q^a = sum_s C(B,s) C(a,s) s! (-i)^s q^(a-s) p^(B-s)``, so the result is
-    independent of the state and of ``w``.  Verified against the explicit matrix
-    products in ``check_y.py``.
-    """
-    out = {(0, 0): 1.0}
-    for a, b in monos:
-        new = {}
-        for (aa, bb), c in out.items():
-            for s in range(min(bb, a) + 1):
-                coef = comb(bb, s) * comb(a, s) * factorial(s) * (-1.0j) ** s
-                key = (aa + a - s, bb + b - s)
-                new[key] = new.get(key, 0.0) + c * coef
-        out = new
-    return out
 
 
 def wick_table(omega, beta, amax, bmax = None):

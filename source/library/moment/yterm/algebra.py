@@ -48,7 +48,7 @@ for a factor descending from one system-bath vertex, ``p=2`` for one produced by
 the coupling has no continuum limit and no term may carry one at the end of a
 moment; see ``REJECTED.md`` section 22.
 """
-from math import comb
+from math import comb, factorial
 
 # %%
 
@@ -116,3 +116,59 @@ def y_chain(lam, n_max):
         terms = {k: v for k, v in new.items() if v != 0.0}
         history.append(terms)
     return history
+
+
+def merge(monos):
+    """Normal-order an ordered monomial product onto ``(A, B)`` coefficients.
+
+    ``monos`` is a tuple of ``(a, b)`` meaning ``q^a p^b`` in that order.  Uses
+    ``p^B q^a = sum_s C(B,s) C(a,s) s! (-i)^s q^(a-s) p^(B-s)``, so the result is
+    independent of the state and of ``w``.  Verified against the explicit matrix
+    products in ``check_y.py``.
+    """
+    out = {(0, 0): 1.0}
+    for a, b in monos:
+        new = {}
+        for (aa, bb), c in out.items():
+            for s in range(min(bb, a) + 1):
+                coef = comb(bb, s) * comb(a, s) * factorial(s) * (-1.0j) ** s
+                key = (aa + a - s, bb + b - s)
+                new[key] = new.get(key, 0.0) + c * coef
+        out = new
+    return out
+
+
+def factor_key(factor):
+    """Total order on ``Y`` factors: q-carrying before p-carrying, then labels.
+
+    A canonical (sorted) string makes equal factors contiguous, which is what
+    lets the average group them and multiply by their count: two copies at
+    different positions would otherwise leave different remaining *orders*.
+    Putting every factor with a q-part before every factor with a p-part is the
+    bosonic normal order, so a surviving pair is always ``<q^a p^b q^c p^d>`` in
+    that order.
+    """
+    _, m, a, b = factor
+    return (b > 0, m, a, b)
+
+
+def commutator(f1, f2):
+    """``[F_1, F_2]`` collapsed onto the same mode: one sum with ``p1 + p2``.
+
+    ``[sum_j c_j^p1 w_j^m1 M1, sum_k c_k^p2 w_k^m2 M2]`` keeps only ``j = k``,
+    so the result is a sum over ``(A, B)`` of single factors carrying the
+    product of the weights.  Terms with ``p1 + p2 > 2`` have no continuum limit
+    and are dropped (``p`` never decreases, so this is exact in the continuum).
+    """
+    p1, m1, a1, b1 = f1
+    p2, m2, a2, b2 = f2
+    if p1 + p2 > 2:
+        return []
+    pos = merge(((a1, b1), (a2, b2)))
+    neg = merge(((a2, b2), (a1, b1)))
+    out = []
+    for A, B in pos.keys() | neg.keys():
+        c = pos.get((A, B), 0.0) - neg.get((A, B), 0.0)
+        if c != 0.0:
+            out.append((complex(c), (p1 + p2, m1 + m2, A, B)))
+    return out

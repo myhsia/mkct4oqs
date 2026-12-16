@@ -75,9 +75,10 @@ library/moment
 │   ├── block_moments.py     # the moment iteration and scalar/matrix projection
 │   └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
 └── yterm               # the exact quartic bath: Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b
-    ├── algebra.py           # iL_0 and iL_1 in the Y basis, [x, .] collapse
+    ├── algebra.py           # iL_0 and iL_1 in the Y basis, [x, .] collapse, factor commutator
+    ├── order.py             # canonical (sorted) strings, normal ordering with the commutators
     ├── table.py             # single-oscillator equilibrium tables and J-integrated kernels
-    ├── string.py            # ordered bath strings, their action and the continuum pairing rule
+    ├── string.py            # bath strings, their action and the continuum pairing rule
     └── moments.py           # y_moments: the entry point (-method y, quantum cases)
 ```
 

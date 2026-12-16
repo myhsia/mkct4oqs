@@ -1,36 +1,40 @@
 # %%
 """Bath strings of ``Y`` factors, their Liouvillian action and their average.
 
-A bath operator the moment hierarchy produces is an ordered product of *factors*,
-each one single sum over the modes,
+A bath operator the moment hierarchy produces is a product of *factors*, each one
+single sum over the modes,
 
     F = sum_j c_j^p w_j^m q_j^a p_j^b      represented as (p, m, a, b),
 
 with ``p`` in ``{1, 2}``: ``p = 1`` for a factor descending from one
 system-bath vertex, ``p = 2`` for one produced by ``[x, .]``, which collapses the
-two sums into one.  The bath average is fixed by the *continuum pairing rule*,
-not by Wick's theorem: the equilibrium state factorizes over the modes, so a
-product of factors averages to a sum over mode assignments, and in the continuum
-only assignments giving every mode exactly two couplings survive.  Hence
+two sums into one.  Strings are kept in **canonical (sorted) order**
+(:mod:`moment.yterm.order`), the normal form from commuting factors through each
+other.
+
+The bath average is fixed by the *continuum pairing rule*, not by Wick's theorem:
+the equilibrium state factorizes over the modes, so a product of factors averages
+to a sum over mode assignments, and in the continuum only assignments giving
+every mode exactly two couplings survive.  Hence
 
     <F_1 ... F_n> = sum over perfect matchings of the p=1 factors
                     prod over pairs   kernel(m_i + m_j, [(a_i,b_i), (a_j,b_j)])
                     prod over p=2     kernel(m_i, [(a_i,b_i)])
 
 each ``kernel`` being one exact single-mode expectation integrated against
-``J`` (:class:`moment.yterm.table.BathKernels`).  A pair's kernel is *ordered* —
-``<q^a p^b q^a' p^b'>`` is not the transpose of ``<q^a' p^b' q^a p^b>`` — so the
-two factors go in the order they occupy in the string.
+``J`` (:class:`moment.yterm.table.BathKernels`).  The pair kernel is *ordered*;
+sorting makes equal factors contiguous, which is what lets the matching group
+them and multiply by their count.
 
 Terms with ``p >= 3`` and an odd number of ``p = 1`` factors contribute zero in
-the continuum (``REJECTED.md`` section 22): ``sum_k c_k^p f(w_k)`` diverges as
-``sqrt(N)`` for ``p = 1`` and dies as ``1/N`` for ``p = 4``.  Both are dropped at
-the projection, and :class:`StringMoments` counts them so the size of the
-discarded continuum correction is a reported number rather than an assumption.
+the continuum (``REJECTED.md`` section 22).  Both are dropped at the projection,
+and :class:`StringMoments` counts them so the size of the discarded continuum
+correction is a reported number rather than an assumption.
 """
 import numpy as np
 
 from moment.yterm.algebra import comm_x, iL0, iL1
+from moment.yterm.order import place
 
 # %%
 
@@ -38,38 +42,60 @@ from moment.yterm.algebra import comm_x, iL0, iL1
 X_FACTOR = (1, 0, 1, 0)
 
 
+def pack(string):
+    """Pack a canonical string into one ``bytes`` (4 bytes per factor).
+
+    The ``terms`` dict carries one entry per reachable string -- 3.7e6 of them
+    at order 25 -- and a tuple of tuples costs about 1 kB each against 33 + 4L
+    bytes here: the difference is the peak memory of the production order.
+    """
+    out = bytearray()
+    for p, m, a, b in string:
+        out += bytes((p, m, a, b))
+    return bytes(out)
+
+
+def unpack(key):
+    """Inverse of :func:`pack`."""
+    return tuple((key[i], key[i + 1], key[i + 2], key[i + 3])
+                 for i in range(0, len(key), 4))
+
+
 def apply_bath(string, lam):
-    """``iL_B`` of a string: the derivation, one factor at a time."""
-    out = []
+    """``iL_B`` of a string: ``(coeff, left, right, new_factor)`` per term.
+
+    ``left``/``right`` are the sorted halves around the acted-on factor, so the
+    caller places ``new_factor`` where the old one stood
+    (:func:`order.place`) -- inserting from the front would add a commutator to
+    a factor that was already in order.
+    """
     for i, factor in enumerate(string):
         for coeff, new in iL0(factor) + iL1(factor, lam):
-            out.append((coeff, string[:i] + (new,) + string[i + 1:]))
-    return out
+            yield coeff, string[:i], string[i + 1:], new
 
 
 def apply_int(string):
-    """The two bath strings ``iL_int`` produces, with their coefficients.
+    """The two ``iL_int`` branches as ``(coeff, left, right, new_factor)``.
 
-    ``i[V x, op B] = i[V, op] (x B) + i op V [x, B]``, so one string prepends
-    ``x`` and the other replaces a factor by its commutator with ``x``; the
-    coefficient returned here is the branch's bath-side factor, and the caller
-    attaches the matching system factor (``i[V, op]`` or ``i op V``).
+    ``i[V x, op B] = i[V, op] (x B) + i op V [x, B]``: the first prepends ``x``
+    (``coeff = None`` marks that branch), the second replaces one factor by its
+    commutator with ``x``.
     """
-    out = [(None, (X_FACTOR,) + string)]
+    yield None, (), string, X_FACTOR
     for i, factor in enumerate(string):
         for coeff, new in comm_x(factor):
-            out.append((coeff, string[:i] + (new,) + string[i + 1:]))
-    return out
+            yield coeff, string[:i], string[i + 1:], new
 
 
 class StringMoments:
     """The moment skeleton of one run: strings keyed, system operators summed.
 
     ``kernels`` is a :class:`moment.yterm.table.BathKernels`; ``Hs``, ``V`` are
-    the system matrices.  A term is ``string -> op``, where ``op`` is a ``(d, d)``
-    matrix (scalar projection) or a ``(N, d, d)`` array of basis operators (matrix
-    projection).  Because the bath action does not touch ``op``, terms sharing a
-    string are combined by summing ``op``, exactly as in the symbolic engine.
+    the system matrices.  A term is ``string (packed) -> op``, where ``op`` is a
+    ``(d, d)`` matrix (scalar projection) or a ``(N, d, d)`` array of basis
+    operators (matrix projection).  Because the bath action does not touch
+    ``op``, terms sharing a string are combined by summing ``op``, exactly as in
+    the symbolic engine.
     """
 
     def __init__(self, kernels, Hs, V):
@@ -100,14 +126,13 @@ class StringMoments:
         return total * self._match(p1)
 
     def _match(self, state):
-        """Sum over perfect matchings of an ordered tuple of ``p = 1`` factors.
+        """Sum over perfect matchings of a canonical tuple of ``p = 1`` factors.
 
-        The recursion pairs the *first* factor with every later position and
-        recurses on the remaining sequence.  Grouping equal factors and
-        multiplying by their count is **not** valid here: two copies of one type
-        at different positions leave different remaining *orders* (``[B,A,C]``
-        against ``[A,B,C]``), and the pair kernel is order sensitive.  Memoising
-        on the remaining sequence keeps that exact.
+        The strings are sorted, so equal factors are adjacent and choosing any
+        of them leaves the same remaining sequence: the matching may group them
+        and multiply by their count.  (On *unsorted* strings that grouping is
+        wrong -- ``[B, A, C]`` against ``[A, B, C]`` -- which is why every string
+        is sorted first; :mod:`moment.yterm.order`.)
         """
         if not state:
             return 1.0
@@ -116,34 +141,21 @@ class StringMoments:
             return got
         head, rest = state[0], state[1:]
         total = 0.0
-        for j, other in enumerate(rest):
+        i = 0
+        while i < len(rest):
+            other = rest[i]
+            j = i
+            while j < len(rest) and rest[j] == other:
+                j += 1
             kern = self.kernels.kernel(head[1] + other[1],
                                        [(head[2], head[3]), (other[2], other[3])])
-            if kern == 0.0:
-                continue
-            total += kern * self._match(rest[:j] + rest[j + 1:])
+            if kern != 0.0:
+                total += (j - i) * kern * self._match(rest[:i] + rest[i + 1:])
+            i = j
         self.match_cache[state] = total
         return total
 
     # ---------------- Liouvillian action ----------------
-    def apply(self, terms, lam):
-        """One ``iL`` on ``{string: op}``."""
-        new = {}
-        for string, op in terms.items():
-            # i[H_s, op]
-            self._add(new, string, 1.0j * self._comm(self.Hs, op))
-            # i[H_B, string]: the Y rules already are i[H_B, .]
-            for coeff, nstr in apply_bath(string, lam):
-                self._add(new, nstr, coeff * op)
-            # i[H_int, op x]
-            for coeff, nstr in apply_int(string):
-                if coeff is None:
-                    new_op = 1.0j * self._comm(self.V, op)
-                else:
-                    new_op = 1.0j * coeff * self._right(op, self.V)
-                self._add(new, nstr, new_op)
-        return new
-
     def _comm(self, a, op):
         """``[a, op]`` for a scalar ``op`` or a stack of basis operators."""
         if op.ndim == 2:
@@ -158,10 +170,32 @@ class StringMoments:
 
     @staticmethod
     def _add(terms, string, op):
-        if string in terms:
-            terms[string] = terms[string] + op
+        key = pack(string)
+        if key in terms:
+            terms[key] = terms[key] + op
         else:
-            terms[string] = op.copy()
+            terms[key] = op.copy()
+
+    def apply(self, terms, lam):
+        """One ``iL`` on ``{packed string: op}``, kept in canonical order."""
+        new = {}
+        for key, op in terms.items():
+            string = unpack(key)
+            # i[H_s, op]
+            self._add(new, string, 1.0j * self._comm(self.Hs, op))
+            # i[H_B, string]: the Y rules already are i[H_B, .]
+            for coeff, left, right, factor in apply_bath(string, lam):
+                for c2, nstr in place(factor, left, right):
+                    self._add(new, nstr, coeff * c2 * op)
+            # i[H_int, op x]
+            for coeff, left, right, factor in apply_int(string):
+                if coeff is None:
+                    new_op = 1.0j * self._comm(self.V, op)
+                else:
+                    new_op = 1.0j * coeff * self._right(op, self.V)
+                for c2, nstr in place(factor, left, right):
+                    self._add(new, nstr, c2 * new_op)
+        return new
 
     # ---------------- projection ----------------
     def project(self, terms, A, sigma_0):
@@ -171,15 +205,15 @@ class StringMoments:
         if projection == "scalar":
             denominator = np.trace(A @ A.conj().T @ np.asarray(sigma_0))
             out = 0.0 + 0.0j
-            for string, op in terms.items():
-                ev = self.expectation(string)
+            for key, op in terms.items():
+                ev = self.expectation(unpack(key))
                 if ev == 0.0:
                     continue
                 out += ev * np.trace(op @ A.conj().T @ np.asarray(sigma_0))
             return out / denominator
         out = np.zeros((A.shape[0], A.shape[0]), dtype = complex)
-        for string, op in terms.items():
-            ev = self.expectation(string)
+        for key, op in terms.items():
+            ev = self.expectation(unpack(key))
             if ev == 0.0:
                 continue
             out += ev * np.einsum("jab,iab->ji", op, np.conj(A))

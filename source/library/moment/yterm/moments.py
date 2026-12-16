@@ -24,6 +24,7 @@ import time
 
 import numpy as np
 
+from moment.yterm.order import place
 from moment.yterm.string import StringMoments
 from moment.yterm.table import BathKernels
 
@@ -52,7 +53,7 @@ def y_moments(
     nlevels: int = 200,
     maxlevels: int = 2400,
     amax: int = None,
-    max_terms: int = 500000,
+    max_terms: int = 5000000,
     verbose: bool = True,
 ):
     """Moments ``Omega_1 .. Omega_Nmax_Omega`` of the quartic bath.
@@ -98,14 +99,19 @@ def y_moments(
         timing.append((0, time.process_time() - t_cpu,
                        time.perf_counter() - t_wall))
     for order in range(1, Nmax_Omega + 1):
+        # the sorting and matching memo tables are per-order working sets: at
+        # high order they would hold every string of every order (3.7e6 at
+        # N = 25) and triple the peak memory
+        place.cache_clear()
+        engine.match_cache.clear()
         terms = engine.apply(terms, lam)
         if len(terms) > max_terms:
             raise RuntimeError(
                 f"the Y expansion reached {len(terms)} bath strings at order "
-                f"{order}, above max_terms = {max_terms}: the ordered-string "
-                f"representation grows x2.15 (a = 0) to x2.5 (a > 0) per order "
-                f"(measured, AGENTS.md *The exact quartic bath*), so this order "
-                f"needs a normal-ordered canonical form first")
+                f"{order}, above max_terms = {max_terms}; the canonical strings "
+                f"grow x1.39 (a = 0) and x1.73 (a = 0.108) per order "
+                f"(AGENTS.md *The exact quartic bath*), so order 25 carries "
+                f"~3.7e6 strings -- raise max_terms, or run it on the cluster")
         moments.append(engine.project(terms, A, sigma_0))
         if verbose and (order % 5 == 0 or order == Nmax_Omega):
             print(f"  Y engine order {order}: {len(terms)} strings", flush = True)

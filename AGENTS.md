@@ -126,10 +126,13 @@ scripts in `./source`:
   convergence), `--kernels` (the `J`-integrated kernels at `a = 0` against the analytic
   `eta`/`theta`, and the rule's convergence in nodes and band), `--moment` (the single-oscillator
   moment sequence against a *windowed* energy-basis reference, four `(w, beta, a)` points),
-  `--count` (the coupling-count table and the reachable `Y`-term count) and `--archive NAME` (end
-  to end: the engine at `a = 0` against the stored `qhm` moments of a config, both projections;
-  local, since it needs `output/data`).  Measured: 21/21 checks, `1e-13`-`1e-16` where the algebra
-  or a kernel is compared, `2.6e-14`/`7.4e-14` on the archive gate.
+  `--canonical` (the sorted expansion against the explicit operators in the interior of a
+  truncated space, one and two modes), `--matching` (the grouped matching sum against explicit
+  enumeration), `--count` (the coupling-count table, the reachable `Y`-term count and the
+  canonical string growth) and `--archive NAME` (end to end: the engine at `a = 0` against the
+  stored `qhm` moments of a config, both projections; local, since it needs `output/data`).
+  Measured: 27/27 checks, `1e-13`-`1e-16` where the algebra or a kernel is compared,
+  `2.8e-14`/`6.9e-14` on the archive gate.
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
@@ -217,12 +220,13 @@ Library in `./source/library`:
     (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
     classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
   - `yterm/` — the **exact quartic bath** (`-method y`), the closure's replacement:
-    `algebra.py` (the `Y_m^{a,b}` action of `iL_0`/`iL_1` and the `[x, .]` collapse),
-    `table.py` (the single-oscillator equilibrium tables, the normal ordering `merge`, and the
-    `J`-integrated kernels), `string.py` (ordered bath strings, their Liouvillian action and the
-    continuum pairing rule) and `moments.py` (`y_moments`, the driver's entry point).  Why it
-    exists, what it measures and why `sum_k c_k f(w_k)` never appears are in `REJECTED.md`
-    section 22; the conventions are under *The exact quartic bath* below.
+    `algebra.py` (the `Y_m^{a,b}` action of `iL_0`/`iL_1`, the `[x, .]` collapse, the normal
+    ordering `merge` and the factor `commutator`), `order.py` (canonical sorted strings),
+    `table.py` (the single-oscillator equilibrium tables and the `J`-integrated kernels),
+    `string.py` (bath strings, their Liouvillian action and the continuum pairing rule) and
+    `moments.py` (`y_moments`, the driver's entry point).  Why it exists, what it measures and
+    why `sum_k c_k f(w_k)` never appears are in `REJECTED.md` section 22; the conventions are
+    under *The exact quartic bath* below.
 - `mkct_rational/` — the rational reconstruction: the **moment algebra**, the **march engine**
   and the **shared barycentric denominator** that survived.  `algebra.py` holds three primitives and
   nothing else -- `kernel_series` (the Taylor vector `c_n = K_1^(n)(0)/n!`, every coefficient divided
@@ -786,16 +790,24 @@ Library in `./source/library`:
     (`1.5 * anharmon**2` in `apply_iLB`).
   - Not implemented, and both raise: the classical bath (Poisson branch, so `cah`) and nonlinear
     coupling.  `-method y` therefore drops the classical cases.
-  - **Cost, measured** (`A-base_line`, one core, `-case qhm,qah`, both projections): **12.8 s** at
-    `-nmax 10` and **17.1 s** at `-nmax 12`.  The limit is not the kernels but the number of distinct
-    *ordered* bath strings — 1 873 at order 10 and 8 641 at 12 for `a = 0` (x2.15 per order), 5 607
-    and 34 390 for the reference `a = 0.108` (x2.5) — against the block-sparse engine's x1.21,
-    because that basis is normally ordered while this one must keep the order (a pair's kernel is
-    ordered).  So the engine reaches `N ~ 18` at `a = 0` and `N ~ 15` at the reference `a` before the
-    `max_terms` cap (5e5, refused with a message); the 25-moment production archive needs a
-    **normal-ordered canonical form** first, which is the next step and the only obstacle between
-    this engine and the `qah` archive.  The kernels are cheap: 168 `J` nodes, one Fock space each,
-    seconds.
+  - **Canonical (sorted) strings.**  A string keeps its operator order only up to sorting: the
+    commutator of two `Y` factors is again one factor with `p -> p_1 + p_2`, so an out-of-order
+    pair is swapped and the commutator inserted as a `p = 2` factor (`order.py`, `algebra.py`).
+    The sorted multiset is the unique normal form (normally ordered products of single sums
+    carry distinct mode-index patterns), equal factors are contiguous, and the average may group
+    them again — the grouping that the ordered representation made wrong
+    (`[B, A, C]` against `[A, B, C]`) and cost 10 % at `Omega_5`.  Gates:
+    `check_y --canonical` (the expansion against the explicit one- and two-mode operators in the
+    *interior* of the truncated space: the Y rules are identities of the infinite algebra, and a
+    truncated commutator violates them at the boundary by `13.4` at 6 levels) and `--matching`
+    (the grouped sum against explicit enumeration).  Both at `1e-14`/`0`.
+  - **Growth and cost, measured** (`A_base_line`): canonical strings grow **x1.39** per order at
+    `a = 0` (3 948 at order 18) and **x1.73** at the reference `a = 0.108` (89 943 at 18), against
+    x2.15 / x2.5 in operator order (which capped the engine at `N ~ 15`).  Wall time on one core:
+    2.0 s setup + 3.5 s for order 18 (`qah`, one projection); order 25 carries ~3.7e6 strings,
+    which is the cluster regime and above `max_terms` (default 5e6, a memory guard).  Kernels are
+    cheap: 168 `J` nodes, one Fock space each, 2 s; the sorting and matching memo tables are
+    cleared per order (they would hold every string of every order otherwise).
 - **`anharmon` is rescaled with `scale`, and it should not be.**  `moments.py` multiplies the
   (dimensionless) quartic coefficient by `rescale` along with the frequencies, so the archived
   `qah`/`cah` moments carry `a^2 s^2`, while a Hamiltonian that scales as `s H` keeps `a^2` fixed

@@ -49,6 +49,8 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import load_config, load_moments                   # noqa: E402
 from moment.memory import _eta, _theta                          # noqa: E402
 from moment.yterm.algebra import iL0, iL1, y_chain              # noqa: E402
+from moment.yterm.order import canonical                        # noqa: E402
+from moment.yterm.string import StringMoments, unpack           # noqa: E402
 from moment.yterm.moments import y_moments                      # noqa: E402
 from moment.yterm.table import (BathKernels, _basis_ops, fock_operators,  # noqa: E402
                                 merge, mode_table, wick_table)
@@ -239,6 +241,159 @@ def check_moment(rep, orders = 8, levels = 200):
     return worst
 
 
+# %% ------------------------------------------------------- canonical ordering
+def _bath_ops(levels):
+    q = np.zeros((levels, levels))
+    p = np.zeros((levels, levels), dtype = complex)
+    idx = np.arange(1, levels)
+    q[idx - 1, idx] = np.sqrt(idx) / np.sqrt(2.0)
+    q[idx, idx - 1] = np.sqrt(idx) / np.sqrt(2.0)
+    p[idx - 1, idx] = -1.0j * np.sqrt(idx) / np.sqrt(2.0)
+    p[idx, idx - 1] = 1.0j * np.sqrt(idx) / np.sqrt(2.0)
+    return q, p
+
+
+def _interior(levels, cut):
+    """Projector on the levels ``cut .. levels - cut`` of one mode."""
+    keep = np.zeros(levels)
+    keep[cut:levels - cut] = 1.0
+    return np.diag(keep)
+
+
+def check_canonical(rep, lam = 0.0, levels = 40, cut = 10, orders = 4,
+                    omega = 1.3, coup = 0.8):
+    """``canonical`` and ``apply`` against the single-mode operator, in the interior.
+
+    One quartic oscillator, ``nlevels = 40`` levels, compared on levels
+    ``10..30``: the Y rules are exact operator identities of the *infinite*
+    algebra, while a truncated commutator is not (``[q^2, p] = 2 i q`` fails by
+    ``13.4`` at the boundary of a 6-level space), so the comparison has to stay
+    away from the cut.  Starting from the identity would be vacuous: ``(iL)^n 1
+    = 0`` for every ``n``.
+    """
+    q, p = _bath_ops(levels)
+    h = omega * (p @ p + q @ q) / 2.0 + lam * omega * (q @ q @ q @ q) / 4.0
+    x = coup * q
+    eps, Delta = 0.9, 0.4
+    Hs = np.array([[eps / 2, Delta], [Delta, -eps / 2]])
+    V = np.array([[0.5, 0.0], [0.0, -0.5]])
+    d = 2
+    H = np.kron(Hs, np.eye(levels)) + np.kron(np.eye(d), h) + np.kron(V, x)
+    P = np.kron(np.eye(d), _interior(levels, cut))
+    A0 = np.array([[0.3 + 0.1j, 0.7], [0.2, -0.4]])
+
+    def factor_op(f):
+        pp, m, a, b = f
+        loc = np.eye(levels, dtype = complex)
+        for _ in range(a):
+            loc = loc @ q
+        for _ in range(b):
+            loc = loc @ p
+        return coup ** pp * omega ** m * loc
+
+    terms = {(): A0.copy()}
+    op = np.kron(A0, np.eye(levels)).astype(complex)
+    worst = 0.0
+    seen = 0.0
+    for n in range(1, orders + 1):
+        op = 1.0j * (H @ op - op @ H)
+        eng = StringMoments(None, Hs, V)
+        terms = eng.apply(terms, lam)
+        pred = np.zeros_like(op)
+        for key, sop in terms.items():
+            bath = np.eye(levels, dtype = complex)
+            for f in unpack(key):
+                bath = bath @ factor_op(f)
+            pred += np.kron(sop, bath)
+        num = np.linalg.norm((P @ (pred - op) @ P))
+        den = np.linalg.norm(P @ op @ P)
+        if den > 1e-12:
+            worst = max(worst, num / den)
+            seen = max(seen, den)
+    rep.close(f"canonical strings vs the one-mode operator, lam = {lam}",
+              worst, 1e-10,
+              f"orders 1-{orders}, levels {cut}..{levels - cut} of {levels}")
+
+
+def check_commutator(rep, lam = 0.37, levels = 24, cut = 8):
+    """``commutator`` against the explicit two-mode commutator, in the interior."""
+    omega = (0.7, 1.9)
+    coup = (0.6, 0.8)
+    q, p = _bath_ops(levels)
+    one = np.eye(levels)
+    P1 = _interior(levels, cut)
+    Pmask = np.kron(P1, P1)
+
+    def factor_op(f):
+        pp, m, a, b = f
+        loc = np.eye(levels, dtype = complex)
+        for _ in range(a):
+            loc = loc @ q
+        for _ in range(b):
+            loc = loc @ p
+        total = np.zeros((levels ** 2, levels ** 2), dtype = complex)
+        for k, (o, c) in enumerate(zip(omega, coup)):
+            term = np.kron(loc, one) if k == 0 else np.kron(one, loc)
+            total += c ** pp * o ** m * term
+        return total
+
+    from moment.yterm.algebra import commutator
+    worst = 0.0
+    for f1 in ((1, 1, 1, 0), (1, 0, 0, 1), (1, 2, 2, 1)):
+        for f2 in ((1, 0, 1, 0), (1, 1, 0, 1), (1, 0, 1, 1)):
+            lhs = factor_op(f1) @ factor_op(f2) - factor_op(f2) @ factor_op(f1)
+            rhs = np.zeros_like(lhs)
+            for coeff, h in commutator(f1, f2):
+                rhs += coeff * factor_op(h)
+            num = np.linalg.norm(Pmask @ (lhs - rhs) @ Pmask)
+            den = np.linalg.norm(Pmask @ lhs @ Pmask)
+            if den > 1e-12:
+                worst = max(worst, num / den)
+    rep.close("commutator against the explicit two-mode commutator", worst,
+              1e-10, "3 x 3 factor pairs, interior of 24 levels per mode")
+
+
+def check_matching(rep, length = 8, trials = 6):
+    """The grouped matching sum against explicit enumeration of matchings.
+
+    The grouping is valid only because the strings are sorted (equal factors
+    adjacent); this compares it with the position recursion on sorted states
+    with an asymmetric kernel, which is what the ordered pair kernel is.
+    """
+    import random
+
+    class FakeKernel:
+        def kernel(self, m, monos):
+            (a, b), (c, d) = monos
+            return complex(m + 1, a - c + 2 * (b - d) + 1)
+
+    def brute(state):
+        if not state:
+            return 1.0
+        head, rest = state[0], state[1:]
+        tot = 0.0
+        for j in range(len(rest)):
+            tot += FakeKernel().kernel(
+                head[1] + rest[j][1],
+                [(head[2], head[3]), (rest[j][2], rest[j][3])]) * brute(
+                    rest[:j] + rest[j + 1:])
+        return tot
+
+    rng = random.Random(7)
+    worst = 0.0
+    for _ in range(trials):
+        state = []
+        for _ in range(length // 2):
+            f = (1, rng.randint(0, 3), rng.choice([0, 1, 2]), rng.choice([0, 1]))
+            state.extend([f, f])
+        state = tuple(sorted(state, key = lambda f: (f[3] > 0, f[1], f[2], f[3])))
+        eng = StringMoments(FakeKernel(), np.eye(2), np.eye(2))
+        got, ref = eng._match(state), brute(state)
+        worst = max(worst, abs(got - ref) / max(abs(ref), 1e-30))
+    rep.close("grouped matching vs explicit enumeration on sorted strings",
+              worst, 1e-12, f"length {length}, asymmetric kernel")
+
+
 # %% --------------------------------------------------------------- the coupling count
 def check_count(rep, lam = 0.497, orders = 25):
     """Why an odd coupling power has no continuum limit; the term count."""
@@ -276,6 +431,32 @@ def check_count(rep, lam = 0.497, orders = 25):
               f"max a+b = {max(a + b for n in range(orders + 1) for (_, a, b) in hist[n])}")
     rep.check("the term count at N = 25 is the recorded 91", counts[-1] == 91,
               f"{counts[-1]} terms")
+
+    # the bath strings themselves: canonical (sorted) order, so the count grows
+    # ~x1.4 (a = 0) instead of the x2.15 of operator order
+    from qutils import basis, parse_coeffs, spin_boson
+    Hs, V = spin_boson(model = "LSBM", epsilon = 0.5 * 0.25, Delta = 0.25 * 0.25)
+    Alist = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                      basis(2, (1, 0)), basis(2, (1, 1))])
+
+    class _Null:
+        def kernel(self, m, monos):
+            return 0.0
+
+    for label, a in (("a = 0", 0.0), ("a = 0.108", 0.108)):
+        eng = StringMoments(_Null(), Hs, V)
+        terms = {(): Alist.copy()}
+        seen = []
+        upto = 18
+        for n in range(1, upto + 1):
+            terms = eng.apply(terms, a ** 2)
+            seen.append(len(terms))
+        grow = (seen[-1] / seen[-4]) ** (1.0 / 3.0)
+        print(f"   strings, {label}: order {upto - 3} {seen[-4]}, "
+              f"{upto} {seen[-1]}, per-order growth x{grow:.2f}")
+        rep.close(f"canonical string count grows slowly, {label}", grow,
+                  1.6 if a == 0.0 else 2.0,
+                  "operator order was x2.15 (a = 0) and x2.5 (a > 0)")
 
 
 # %% ------------------------------------------------------- end to end, one config
@@ -338,7 +519,8 @@ def check_archive(rep, name, orders = 10, config_dir = None, nodes = 24,
 
 
 # %%
-MODES = ("algebra", "merge", "table", "kernels", "moment", "count", "archive")
+MODES = ("algebra", "merge", "canonical", "matching", "table", "kernels",
+         "moment", "count", "archive")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -346,6 +528,8 @@ if __name__ == "__main__":
         allow_abbrev = False)
     parser.add_argument("--algebra", action = "store_true")
     parser.add_argument("--merge", action = "store_true")
+    parser.add_argument("--canonical", action = "store_true")
+    parser.add_argument("--matching", action = "store_true")
     parser.add_argument("--table", action = "store_true")
     parser.add_argument("--kernels", action = "store_true")
     parser.add_argument("--moment", action = "store_true")
@@ -367,6 +551,12 @@ if __name__ == "__main__":
         check_algebra(rep)
     if args.merge:
         check_merge(rep)
+    if args.canonical:
+        check_canonical(rep, lam = 0.0)
+        check_canonical(rep, lam = 0.05, orders = 3)
+        check_commutator(rep)
+    if args.matching:
+        check_matching(rep)
     if args.table:
         check_table(rep)
     if args.kernels:
