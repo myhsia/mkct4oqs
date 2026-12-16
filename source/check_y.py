@@ -19,6 +19,14 @@ Modes
                truncated space.  This is the gate the note's formulas fail.
 ``--merge``    the normal-ordering of an ordered monomial product against the
                explicit matrix product, and it is exercised by every kernel.
+``--canonical`` the sorted string expansion against the explicit one-mode
+               operator in the interior of a truncated space, and the factor
+               commutator against the explicit two-mode commutator.
+``--matching`` the grouped matching sum against explicit enumeration of
+               matchings on sorted strings with an asymmetric kernel.
+``--discrete`` the whole engine at ``a > 0`` against an exact two-mode quartic
+               bath (all mode assignments, no continuum limit): the ``a > 0``
+               end-to-end gate, orders 1-3 in a 16-level space per mode.
 ``--table``    the single-mode table at ``a = 0`` against the analytic hafnian,
                and its Fock-truncation convergence.
 ``--kernels``  the ``J``-integrated kernels at ``a = 0`` against the analytic
@@ -394,6 +402,116 @@ def check_matching(rep, length = 8, trials = 6):
               worst, 1e-12, f"length {length}, asymmetric kernel")
 
 
+# %% ------------------------------------------- a discrete quartic bath, exactly
+def _plain_table(omega, lam, beta, amax, levels):
+    """``<q^A p^B>`` of one quartic oscillator in the *plain* Fock basis."""
+    q, p, h0 = fock_operators(omega, levels)
+    h = h0 + lam * omega * (q @ q @ q @ q) / 4.0
+    e, v = np.linalg.eigh(h)
+    rho = (v * np.exp(-beta * e)) @ v.T
+    rho /= np.trace(rho)
+    tab = {}
+    for a in range(amax + 1):
+        x = np.eye(levels, dtype = complex)
+        for _ in range(a):
+            x = x @ q
+        tab[(a, 0)] = complex(np.trace(rho @ x))
+        for b in range(1, amax + 1 - a):
+            x = x @ p
+            tab[(a, b)] = complex(np.trace(rho @ x))
+    return tab, rho
+
+
+def check_discrete(rep, lam = 0.2, orders = 3, levels = 16, beta = 1.0):
+    """The full engine at ``a > 0`` against an exact two-mode quartic bath.
+
+    Two quartic modes of a given ``(w_k, c_k)``: the reference is ``(iL)^n A`` in
+    the exact ``d x levels^2`` Hilbert space, the engine is the same string
+    expansion with the average summing over *all* mode assignments (a finite
+    bath has no continuum limit, so the pairing rule is not used here).  This is
+    the ``a > 0`` end-to-end gate: algebra, commutators, canonical order, the
+    string bookkeeping and both projections, against an independent object.
+    """
+    omega = (0.9, 2.1)
+    coup = (0.5, 0.7)
+    q, p = _bath_ops(levels)
+    one = np.eye(levels)
+    qs = [np.kron(q, one), np.kron(one, q)]
+    ps = [np.kron(p, one), np.kron(one, p)]
+    bath_h = np.zeros((levels ** 2, levels ** 2), dtype = complex)
+    x_op = np.zeros_like(bath_h)
+    for o, c, qk, pk in zip(omega, coup, qs, ps):
+        bath_h += o * (pk @ pk + qk @ qk) / 2.0 + lam * o * (qk @ qk @ qk @ qk) / 4.0
+        x_op += c * qk
+    eps, Delta = 0.9, 0.4
+    Hs = np.array([[eps / 2, Delta], [Delta, -eps / 2]])
+    V = np.array([[0.5, 0.0], [0.0, -0.5]])
+    d = 2
+    H = np.kron(Hs, np.eye(levels ** 2)) + np.kron(np.eye(d), bath_h) \
+        + np.kron(V, x_op)
+    A0 = np.array([[0.3 + 0.1j, 0.7], [0.2, -0.4]])
+    sigma_0 = np.array([[1.0, 0.0], [0.0, 0.0]])
+    built = [_plain_table(o, lam, beta, 2 * orders + 2, levels) for o in omega]
+    tabs = [b[0] for b in built]
+    rho_bath = np.kron(built[0][1], built[1][1])
+    bath_one = np.eye(levels ** 2)
+
+    class Full(StringMoments):
+        def expectation(self, string):
+            if not string:
+                return 1.0
+            import itertools
+            total = 0.0
+            for assign in itertools.product(range(2), repeat = len(string)):
+                val = 1.0
+                for k in range(2):
+                    facs = [f for f, a in zip(string, assign) if a == k]
+                    if not facs:
+                        continue
+                    w = 1.0
+                    for pp, m, _a, _b in facs:
+                        w *= coup[k] ** pp * omega[k] ** m
+                    norm = merge(tuple((f[2], f[3]) for f in facs))
+                    val *= w * sum(c * tabs[k][(A, B)]
+                                   for (A, B), c in norm.items())
+                total += val
+            return total
+
+    eng = Full(None, Hs, V)
+    terms = {(): A0.copy()}
+    x = np.kron(A0, np.eye(levels ** 2)).astype(complex)
+    den = np.trace(A0 @ A0.conj().T @ sigma_0)
+    worst = 0.0
+    for n in range(1, orders + 1):
+        x = 1.0j * (H @ x - x @ H)
+        terms = eng.apply(terms, lam)
+        got = eng.project(terms, A0, sigma_0)
+        ref = np.trace(x @ np.kron(A0.conj().T @ sigma_0, rho_bath)) / den
+        worst = max(worst, abs(got - ref) / max(abs(ref), 1e-12))
+    rep.close(f"exact two-mode quartic bath, scal, a = {lam}",
+              worst, 1e-5, f"orders 1-{orders}, {levels} levels per mode; the "
+              "residual is the truncated reference (7.9e-5 at 12, 3.4e-6 at 16)")
+
+    eng2 = Full(None, Hs, V)
+    Alist = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                      basis(2, (1, 0)), basis(2, (1, 1))])
+    terms = {(): Alist.copy()}
+    xs = [np.kron(Alist[j], bath_one).astype(complex) for j in range(4)]
+    worst = 0.0
+    for n in range(1, orders + 1):
+        xs = [1.0j * (H @ x - x @ H) for x in xs]
+        terms = eng2.apply(terms, lam)
+        got = eng2.project(terms, Alist, None)
+        ref = np.zeros((4, 4), dtype = complex)
+        for j in range(4):
+            for i in range(4):
+                ref[j, i] = np.trace(xs[j] @ np.kron(Alist[i].conj().T, rho_bath))
+        worst = max(worst, np.linalg.norm(got - ref)
+                    / max(np.linalg.norm(ref), 1e-12))
+    rep.close(f"exact two-mode quartic bath, mat, a = {lam}",
+              worst, 1e-5, f"orders 1-{orders}, {levels} levels per mode")
+
+
 # %% --------------------------------------------------------------- the coupling count
 def check_count(rep, lam = 0.497, orders = 25):
     """Why an odd coupling power has no continuum limit; the term count."""
@@ -519,8 +637,8 @@ def check_archive(rep, name, orders = 10, config_dir = None, nodes = 24,
 
 
 # %%
-MODES = ("algebra", "merge", "canonical", "matching", "table", "kernels",
-         "moment", "count", "archive")
+MODES = ("algebra", "merge", "canonical", "matching", "discrete", "table",
+         "kernels", "moment", "count", "archive")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -529,6 +647,7 @@ if __name__ == "__main__":
     parser.add_argument("--algebra", action = "store_true")
     parser.add_argument("--merge", action = "store_true")
     parser.add_argument("--canonical", action = "store_true")
+    parser.add_argument("--discrete", action = "store_true")
     parser.add_argument("--matching", action = "store_true")
     parser.add_argument("--table", action = "store_true")
     parser.add_argument("--kernels", action = "store_true")
@@ -557,6 +676,8 @@ if __name__ == "__main__":
         check_commutator(rep)
     if args.matching:
         check_matching(rep)
+    if args.discrete:
+        check_discrete(rep)
     if args.table:
         check_table(rep)
     if args.kernels:

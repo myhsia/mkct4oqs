@@ -233,4 +233,4 @@ jobs:
         working-directory: source
         run: |
           conda activate mkct
-          python check_y.py --algebra --merge --table --kernels --moment --count
+          python check_y.py --algebra --merge --canonical --matching --discrete --table --kernels --moment --count
