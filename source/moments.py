@@ -67,6 +67,7 @@ from moment.block_sp.block_moments    import block_moments
 from moment.block_sp.expval_bath_poly import expval_BathPoly as expval_block
 from moment.yterm.moments             import y_moments
 from moment.memory import memory_cache
+from moment.params import rescaled
 
 METHOD = "block_sp"  # default engine; override with -method
 
@@ -218,34 +219,18 @@ def main(source: str, method: str = METHOD, name: str = None):
     # Diagnostic override for high-order scans.
     if args.nmax is not None:
         Nmax_Omega = args.nmax
-    rescale     = params["scale"]
-    lambd       = params["lambd"]
-    theta_B     = params["theta_B"]
-    wB          = params["wB"]
-    wC          = params["wC"]
-    Delta       = params["Delta"]
-    epsilon     = params["epsilon"]
-    beta        = params["beta"]
-    anharmon    = float(params["anharmon"] * mp.sqrt(7/6))
-    ## 4.2 Rescale the parameters to avoid numerical issues
-    beta /= rescale
-    wC, Delta, epsilon, lambd, wB, anharmon = [x * rescale \
-                                for x in [wC, Delta, epsilon, lambd, wB, anharmon]]
-    ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    Hs, V = spin_boson(
-        model   = "QSBM" if quadratic else "LSBM",
-        epsilon = epsilon, Delta = Delta)
-    #### a. Linear coupling
-    ####    In the convention of this file, `poly_coeffs` are dimensionless
-    #### b. Quadratic coupling
-    ####    Parameters adapted from https://doi.org/10.1063/5.0134700.
-    # In the convention of this file, poly_coeffs has the dimension of energy,
-    # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
-    alp0          = lambd * theta_B**2
-    alp1          = -(2.0 * lambd * wB)**0.5 * theta_B**2
-    alp2          = 0.5 * wB * (theta_B**2 - 1.0)
-    poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
-                                 linear = linear, quadratic = quadratic)
+    ## 4.2 The rescaled model (library/moment/params.py owns the rule: energies
+    ##     scale by ``scale``, beta divides by it, the dimensionless quartic
+    ##     coefficient ``anharmon`` does not move)
+    model       = rescaled(params)
+    rescale     = model["rescale"]
+    lambd       = model["lambd"]
+    wC          = model["wC"]
+    beta        = model["beta"]
+    anharmon    = model["anharmon"]
+    Hs          = model["Hs"]
+    V           = model["V"]
+    poly_coeffs = model["poly"]
     ## 4.4 Spectral Density and Memory Cache
     engine = "symbolic" if method == "symbolic" else "block"
     theta, eta, expval_BathPoly_wrapper = memory_cache(

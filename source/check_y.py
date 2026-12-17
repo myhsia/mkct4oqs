@@ -57,6 +57,7 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 from fsutils import load_config, load_moments                   # noqa: E402
 from moment.memory import _eta, _theta                          # noqa: E402
 from moment.yterm.algebra import iL0, iL1, y_chain              # noqa: E402
+from moment.params import rescaled                              # noqa: E402
 from moment.yterm.order import canonical                        # noqa: E402
 from moment.yterm.string import StringMoments, unpack           # noqa: E402
 from moment.yterm.moments import y_moments                      # noqa: E402
@@ -577,30 +578,52 @@ def check_count(rep, lam = 0.497, orders = 25):
                   "operator order was x2.15 (a = 0) and x2.5 (a > 0)")
 
 
+# %% ------------------------------------------------------- the scale invariant
+def check_scale(rep, name = "A-base_line", orders = 4, nodes = 12, levels = 120,
+                scales = (0.25, 0.5)):
+    """The rescale is a numerical device: ``Omega_n / s^n`` cannot depend on ``s``.
+
+    Two copies of one physical config differing only in ``scale`` are run
+    through the engine (the anharmonic case, ``anharmon`` the config's).  If the
+    quartic coefficient were scaled with the energies the two would differ in
+    their anharmonic part by ``(s_1 / s_2)^2``; the gate is what would catch it.
+    """
+    params = load_config(name)
+    results = {}
+    for s in scales:
+        model = rescaled(dict(params, scale = s))
+        A = np.asarray(Pauli("x"))
+        sigma_0 = basis(2, 0, kind = "ketbra")
+        j_scale = 1.0 / s ** 2 if model["quadratic"] else 1.0
+        got = np.asarray(y_moments(
+            orders, 1, 1, model["Hs"], model["V"], A, sigma_0, model["poly"],
+            quantum = True, anharmon = model["anharmon"], beta = model["beta"],
+            jfunc = lambda w: ohmic_J(w, model["lambd"], model["wC"]) * j_scale,
+            wmax = 60.0 * model["wC"], nnodes = nodes, nlevels = levels,
+            verbose = False, max_terms = 10 ** 7))
+        div = np.array([s ** n for n in range(1, orders + 1)])
+        results[s] = got / div.reshape((orders,) + (1,) * (got.ndim - 1))
+    a, b = results[scales[0]], results[scales[1]]
+    rel = float(np.max(np.abs(a - b) / np.maximum(np.abs(a), 1e-300)))
+    rep.close(f"moments / s^n independent of scale, {name} qah", rel, 1e-10,
+              f"scale {scales[0]} against {scales[1]}, orders 1-{orders}")
+
+
 # %% ------------------------------------------------------- end to end, one config
-def config_model(source, config_dir = None, method_kwargs = None):
-    """The driver's parameter pipeline, without touching ``moments.py``."""
-    import mpmath as mp
+def config_model(source, config_dir = None):
+    """The driver's rescaled model for ``--archive`` (``library/moment/params``)."""
     params = load_config(source, config_dir)
     Nmax = params.get("Nmax_Omega", params["Pade_m"] + params["Pade_n"] + 2)
-    rescale = params["scale"]
-    beta = params["beta"] / rescale
-    wC, Delta, epsilon, lambd = [params[k] * rescale
-                                 for k in ("wC", "Delta", "epsilon", "lambd")]
-    anharmon = float(params["anharmon"] * mp.sqrt(7 / 6)) * rescale
-    quadratic = params["quadratic"]
-    Hs, V = spin_boson(model = "QSBM" if quadratic else "LSBM",
-                       epsilon = epsilon, Delta = Delta)
-    alp0 = lambd * params["theta_B"] ** 2
-    alp1 = -(2.0 * lambd * params["wB"]) ** 0.5 * params["theta_B"] ** 2
-    alp2 = 0.5 * params["wB"] * (params["theta_B"] ** 2 - 1.0)
-    coeffs = parse_coeffs([alp2, alp1, alp0],
-                          linear = params["linear"], quadratic = quadratic)
+    model = rescaled(params)
+    quadratic = model["quadratic"]
+    rescale = model["rescale"]
     j_scale = 1.0 / rescale ** 2 if quadratic else 1.0
-    return dict(Nmax = Nmax, Hs = Hs, V = V, coeffs = coeffs,
-                anharmon = anharmon, quadratic = quadratic,
-                jfunc = lambda w: ohmic_J(w, lambd, wC) * j_scale,
-                wmax = 60.0 * wC, beta = beta, wC = wC)
+    return dict(Nmax = Nmax, Hs = model["Hs"], V = model["V"],
+                coeffs = model["poly"], anharmon = model["anharmon"],
+                quadratic = quadratic,
+                jfunc = lambda w: ohmic_J(w, model["lambd"], model["wC"]) * j_scale,
+                wmax = 60.0 * model["wC"], beta = model["beta"],
+                wC = model["wC"])
 
 
 def check_archive(rep, name, orders = 10, config_dir = None, nodes = 24,
@@ -638,7 +661,7 @@ def check_archive(rep, name, orders = 10, config_dir = None, nodes = 24,
 
 # %%
 MODES = ("algebra", "merge", "canonical", "matching", "discrete", "table",
-         "kernels", "moment", "count", "archive")
+         "kernels", "moment", "count", "scale", "archive")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -648,6 +671,7 @@ if __name__ == "__main__":
     parser.add_argument("--merge", action = "store_true")
     parser.add_argument("--canonical", action = "store_true")
     parser.add_argument("--discrete", action = "store_true")
+    parser.add_argument("--scale", action = "store_true")
     parser.add_argument("--matching", action = "store_true")
     parser.add_argument("--table", action = "store_true")
     parser.add_argument("--kernels", action = "store_true")
@@ -678,6 +702,8 @@ if __name__ == "__main__":
         check_matching(rep)
     if args.discrete:
         check_discrete(rep)
+    if args.scale:
+        check_scale(rep)
     if args.table:
         check_table(rep)
     if args.kernels:

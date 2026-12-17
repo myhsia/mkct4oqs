@@ -50,7 +50,8 @@ from moment.bath_mode import BathMode, apply_iLB        # noqa: E402
 from moment.bath_polynomial import BathPolynomial       # noqa: E402
 from moment.block_sp.block_moments import block_moments  # noqa: E402
 from moment.block_sp.expval_bath_poly import expval_BathPoly  # noqa: E402
-from moment.memory import memory_cache                  # noqa: E402
+from moment.memory import memory_cache
+from moment.params import rescaled                  # noqa: E402
 from qutils import basis, parse_coeffs, spin_boson      # noqa: E402
 
 import mpmath as mp                                     # noqa: E402
@@ -213,21 +214,11 @@ def lb_checks(rep: Report):
 def _parameters(name: str):
     """The moment pipeline of ``moments.py``, for one config."""
     params = load_config(name)
-    rescale = params["scale"]
-    beta = params["beta"] / rescale
-    wC, Delta, epsilon, lambd, wB = [params[k] * rescale
-                                     for k in ("wC", "Delta", "epsilon",
-                                               "lambd", "wB")]
-    anharmon = float(params["anharmon"] * mp.sqrt(7 / 6)) * rescale
-    Hs, V = spin_boson(model = "QSBM" if params["quadratic"] else "LSBM",
-                       epsilon = epsilon, Delta = Delta)
-    alp0 = lambd * params["theta_B"] ** 2
-    alp1 = -(2.0 * lambd * wB) ** 0.5 * params["theta_B"] ** 2
-    alp2 = 0.5 * wB * (params["theta_B"] ** 2 - 1.0)
-    poly = parse_coeffs([alp2, alp1, alp0], linear = params["linear"],
-                        quadratic = params["quadratic"])
-    return dict(beta = beta, wC = wC, lambd = lambd, rescale = rescale,
-                anharmon = anharmon, Hs = Hs, V = V, poly = poly, params = params)
+    model = rescaled(params)
+    return dict(beta = model["beta"], wC = model["wC"], lambd = model["lambd"],
+                rescale = model["rescale"], anharmon = model["anharmon"],
+                Hs = model["Hs"], V = model["V"], poly = model["poly"],
+                params = params)
 
 
 def _apply_iLB_legacy(mode, anharmon = 0.0, beta = 1.0, quantum = True):
