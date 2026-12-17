@@ -219,9 +219,11 @@ Building on the four cases above, the moment library now supports:
 ### 3b. The exact quartic bath (the quantum anharmonic case)
 
 The closure above is an approximation; [`library/moment/yterm`](../../source/library/moment/yterm)
-is the exact treatment: `moments.py` routes the quantum anharmonic case (linear coupling)
-through it, writing into the same four-case archive (`moments.block_sp.*`); CAH keeps the
-decoupling.  The physics is in
+is the exact treatment: `moments.py` routes both anharmonic cases (linear coupling, quantum and
+classical) through it, writing into the same archive (`moments.block_sp.*`) as the unstarred
+`qah`/`cah`.  The historical Gaussian decoupling is kept in the same archive as the starred
+`qah*`/`cah*` (six keys: `qhm,qah,qah*,chm,cah,cah*`), for the two comparison pages appended to
+the corrmat/target/compare PDFs (never in the LaTeX).  The physics is in
 `REJECTED.md` section 22 and `AGENTS.md` under *The exact quartic bath*; the three facts a reader of
 this skill needs:
 
@@ -229,7 +231,8 @@ this skill needs:
   Poisson rules (the commutator descendant branches dropped, `{x, Y}` without the `i`, the
   interaction second branch `-V op {x, B}`, free canonical sorting, the classical phase-space
   equilibrium `<q^A p^B>` from a 1-D quartic integral and the Gaussian `p`).  `moments.py` routes
-  both anharmonic cases for the linear-coupling configs (A-F); G keeps the decoupling.
+  both anharmonic cases for the linear-coupling configs (A-F); G keeps the decoupling for both
+  (so its `qah`/`cah` equal their starred twins).
 - **The basis is one sum, not a string.**  `Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b`; the quartic
   vertex is a sum of fourth powers, so it has no linear-mode representation, and in the `Y` basis
   every term carries exactly one coupling constant and the algebra closes.  `m = n` at order `n`.

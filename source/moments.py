@@ -175,20 +175,25 @@ sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
 _JOB = {}
 
 
-def _case_tag(quantum, anharmon):
-    """Case key of the moments archive (qhm/qah/chm/cah)."""
-    if quantum:
-        return "qah" if anharmon else "qhm"
-    return "cah" if anharmon else "chm"
+def _case_tag(quantum, anharmon, approx = False):
+    """Case key of the moments archive (qhm/qah/qah*/chm/cah/cah*).
+
+    The starred keys are the historical Gaussian decoupling kept for the
+    record (the "what the wrong treatment would have given" comparison); the
+    unstarred anharmonic cases are the exact Y-basis engine.
+    """
+    base = ("qah" if anharmon else "qhm") if quantum else \
+           ("cah" if anharmon else "chm")
+    return base + ("*" if (anharmon and approx) else "")
 
 
 def _run_case(case):
-    _quantum, _anharmon, _A, _sigma_0 = case
+    _quantum, _anharmon, _A, _sigma_0, _approx = case
     theta   = _JOB["theta"]
     eta     = _JOB["eta"]
     wrapper = _JOB["expval"]
     timing  = []
-    if _anharmon and _JOB.get("exact_anharm"):
+    if _anharmon and not _approx and _JOB.get("exact_anharm"):
         # both anharmonic cases are the exact Y-basis engine
         # (library/moment/yterm; Poisson rules and the classical equilibrium
         # for quantum=False); the Gaussian decoupling stays for the
@@ -271,10 +276,9 @@ def main(source: str, method: str = METHOD, name: str = None):
     )
 
     if args.prewarm:
-        if method == "y" or (method == "block_sp" and not quadratic
-                             and args.case and "qah" in args.case):
+        if method == "y":
             raise SystemExit("error: -prewarm fills the theta/eta cache, which "
-                             "the Y engine (the qah case) does not use")
+                             "the Y engine does not use")
         # one serial pass over every kernel the run can ask for: theta and eta
         # for orders up to 2*Nmax and the four family/parity combinations that
         # the anharmonic and classical branches use
@@ -300,23 +304,25 @@ def main(source: str, method: str = METHOD, name: str = None):
     # decoupling stays only for a nonlinear coupling
     exact_anharm = method == "block_sp" and not quadratic
     # The projection mode is inferred from the shapes of _A and _sigma_0.
-    cases = [
-        (True,  0.0,      basis_mono, sigma_0_mono),
-        (True,  anharmon, basis_mono, sigma_0_mono),
-        (False, 0.0,      basis_mono, sigma_0_mono),
-        (False, anharmon, basis_mono, sigma_0_mono),
-        (True,  0.0,      basis_list, sigma_0_list),
-        (True,  anharmon, basis_list, sigma_0_list),
-        (False, 0.0,      basis_list, sigma_0_list),
-        (False, anharmon, basis_list, sigma_0_list),
-    ]
+    cases = []
+    for _A, _sigma_0 in ((basis_mono, sigma_0_mono),
+                         (basis_list, sigma_0_list)):
+        cases += [
+            (True,  0.0,      _A, _sigma_0, False),
+            (True,  anharmon, _A, _sigma_0, False),
+            (True,  anharmon, _A, _sigma_0, True),
+            (False, 0.0,      _A, _sigma_0, False),
+            (False, anharmon, _A, _sigma_0, False),
+            (False, anharmon, _A, _sigma_0, True),
+        ]
     if args.case:
         wanted = {c.strip() for c in args.case.split(",") if c.strip()}
-        unknown = wanted - {"qhm", "qah", "chm", "cah"}
+        unknown = wanted - {"qhm", "qah", "qah*", "chm", "cah", "cah*"}
         if unknown:
             parser.error("unknown -case value(s): " + ", ".join(sorted(unknown)))
         # a tag names both of its projections: the scalar and the tensorial run
-        cases = [c for c in cases if _case_tag(c[0], c[1]) in wanted]
+        cases = [c for c in cases
+                 if _case_tag(c[0], c[1], c[4]) in wanted]
     if method == "block_sp" and exact_anharm:
         # The Y engine begins from the microscopic bath, so it needs neither the
         # closure's theta/eta cache nor the prewarm.
@@ -361,7 +367,7 @@ def main(source: str, method: str = METHOD, name: str = None):
                     mp_context = multiprocessing.get_context("fork")) as pool:
                 results = list(pool.map(_run_case, group))
         for case, (moments, timing, diag) in zip(group, results):
-            tag = _case_tag(case[0], case[1])
+            tag = _case_tag(case[0], case[1], case[4])
             series[projection][tag] = moments
             if timing_ok:
                 timings[projection][tag] = \

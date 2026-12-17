@@ -38,13 +38,17 @@ take with it.  The user-facing README is at the repository root (`README.md`; th
 described there with root-relative links, and the drivers run from `./source`). Running
 scripts in `./source`:
 
-- `moments.py` — compute the moments for the four cases in both projections
+- `moments.py` — compute the moments in both projections
   (`moments.<method>.{mat,scl}.npz`, one array per case under its case name) with either
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
-  truncated bath-string basis) or `symbolic` (the symbolic hierarchy).  The quantum anharmonic
-  case (QAH) of a linear-coupling config is always evaluated by the exact quartic bath engine
-  (`library/moment/yterm`, see *The exact quartic bath*) and written into the same four-case
-  archive; CAH keeps the Gaussian decoupling; all engines write into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
+  truncated bath-string basis) or `symbolic` (the symbolic hierarchy).  The archive holds six
+  cases: the four physical ones `qhm`, `qah`, `chm`, `cah` plus the two starred
+  `qah*`, `cah*`.  The unstarred anharmonic cases of a linear-coupling config are evaluated by
+  the exact quartic bath engine (`library/moment/yterm`, see *The exact quartic bath*); the
+  starred ones are the historical Gaussian decoupling kept for the record (the exact-vs-starred
+  comparison pages appended to the corrmat/target/compare PDFs, never in the manuscript).  A
+  `-case` value may name any of the six (`-case 'qah*,cah*'` quotes the star).  All engines
+  write into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
   glob patterns such as `'config/*.yaml'`, expanded by the driver — and `-config-dir DIR` says
   where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
   run: `-nmax N` replaces the Padé-derived moment order (the `K_max` default follows as `d*N`,
@@ -843,7 +847,15 @@ Library in `./source/library`:
   **8.6e-8 (scl) / 3.7e-8 (mat) over orders 2-25**, growing smoothly with the order as the
   block_sp archive's own double-precision loss; the exact `qah` differs from the closure's from
   `Omega_2` on (the quartic equilibrium shifts the second moment) and by `1.7e4` at `Omega_25`.
-  G-linear_quad's `qah` (quadratic coupling) stays the Gaussian decoupling.
+  G-linear_quad's `qah` (quadratic coupling) stays the Gaussian decoupling and equals
+  its starred twin.
+  - **The starred cases.**  `qah*`/`cah*` in the same archive are the Gaussian (Hartree)
+    decoupling of the quartic residual (the block-sparse engine, `quantum=True/False` with
+    `anharmon`): the historical treatment, kept only for the record.  `mkct.py`/`bary.py` solve
+    six cases into `corrmat_bary.npz` (no separate file); the four main figure pages read the
+    unstarred four, and the two compiled-in-star pages (`FIG0@corrmat.py::exact_star_page`,
+    `FIG4@robustness.py`, `FIG3@reference.py`) read both when the archive holds them.  They
+    never appear in the manuscript, SI or talk text.
   The classical anharmonic case was regenerated on the cluster the same way
   (the exact Poisson engine, 2026-12-17): its `cah` changes from the Gaussian
   decoupling by 91x-4.5e3 across A-F, the classical harmonic `chm` is unchanged;
