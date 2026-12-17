@@ -22,9 +22,9 @@ Modes:
 - ``--lb``: the action is the derivation ``i[H_eff, .]`` of the quadratic
   closure and must carry the family; checks the coordinate and momentum actions
   for families 0-3, the classical branch, and the Leibniz rule.
-- ``--moments NAME``: runs the block-sparse engine for the anharmonic quantum
-  case and compares it with the stored archive: ``Omega_1``-``Omega_4`` must be
-  unchanged (the closure first acts on a momentum mode at the fourth moment),
+- ``--moments NAME``: replays the closure against the legacy action for the anharmonic quantum
+  case (in memory; the stored archive now holds the exact Y engine): ``Omega_1``-``Omega_4``
+  must be unchanged (the closure first acts on a momentum mode at the fourth moment),
   ``Omega_5`` on must move (the family is dropped from there on), and every
   kernel the hierarchy asks for must be inside its infrared convergence bound
   ``fa + fb < n + 1``.
@@ -335,25 +335,11 @@ def moment_checks(rep: Report, name: str, nmax: int = 8):
                       f"kernels, highest family "
                       f"{max([fa + fb for _, fa, fb in seen['eta']] or [0])}")
 
-    path = f"./output/data/{name}/moments.block_sp.mat.npz"
-    if os.path.exists(path):
-        ref = load_moments(path)
-        basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                               basis(2, (1, 0)), basis(2, (1, 1))])
-        sigma0 = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
-        fixed = _moments_of(p, nmax, "./output/cache/" + name,
-                            {"theta": set(), "eta": set()}, quantum = True)
-        for n in range(min(4, nmax)):
-            den = float(np.linalg.norm(ref["qah"][n]))
-            rep.close(f"qah: Omega_{n + 1} agrees with the stored archive",
-                      float(np.linalg.norm(fixed[n] - ref["qah"][n])) / den,
-                      1e-10)
-        tail = max(float(np.linalg.norm(fixed[n] - ref["qah"][n])) /
-                   float(np.linalg.norm(ref["qah"][n]))
-                   for n in range(4, min(nmax, len(ref["qah"]))))
-        print(f"   (information) qah Omega_5.. vs the stored archive: {tail:.3e}; "
-              "nonzero while the archive predates the fix")
-
+    # the stored archive's qah/cah are now the exact Y engine (quantum and
+    # classical), not this closure; the closure remains only for the
+    # quadratic-coupling model, so there is no archive to replay here.
+    print("   (note) the stored qah/cah are the exact Y engine; "
+          "the closure is replayed in memory only")
 
 
 # %% ------------------------------------------------------------------- entry

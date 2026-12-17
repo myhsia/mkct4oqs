@@ -835,14 +835,21 @@ Library in `./source/library`:
   (which put `a^2 s^2 = 0.0117` into `A_base_line`'s anharmonic moments against the manuscript's
   `a^2 = 0.1867`).  **Regenerated 2026-12-17 on the cluster** (`douwj`, `block_sp`, all seven
   configs, all four cases): `qah` moves by 20x-1000x, `cah` by 1.5x-140x against the pre-fix
-  archives, `qhm`/`chm` are unchanged (1e-9, quadrature); `check_anharm.py --moments` passes again
-  (11/11).  The same run evaluated the QAH case of A-F with the exact Y engine (25 moments,
+  archives, `qhm`/`chm` are unchanged (1e-9, quadrature); `check_anharm.py --moments` replays the
+  closure in memory (the archive is the exact engine now, 7/7).  The same run evaluated the QAH
+  case of A-F with the exact Y engine (25 moments,
   written into `moments.block_sp.{mat,scl}.npz`; `moments.py` routes the quantum anharmonic case
   to `y_moments`): the harmonic `qhm` moments of the Y engine against `block_sp` agree to
   **8.6e-8 (scl) / 3.7e-8 (mat) over orders 2-25**, growing smoothly with the order as the
   block_sp archive's own double-precision loss; the exact `qah` differs from the closure's from
   `Omega_2` on (the quartic equilibrium shifts the second moment) and by `1.7e4` at `Omega_25`.
   G-linear_quad's `qah` (quadratic coupling) stays the Gaussian decoupling.
+  The classical anharmonic case was regenerated on the cluster the same way
+  (the exact Poisson engine, 2026-12-17): its `cah` changes from the Gaussian
+  decoupling by 91x-4.5e3 across A-F, the classical harmonic `chm` is unchanged;
+  `check_anharm.py --moments` now replays the closure in memory only (the
+  stored `qah`/`cah` are the exact Y engine), and the `chm` half of
+  `check_y.py --archive` gates the classical engine to 3.0e-15 / 2.2e-15.
 - Set `sys.pycache_prefix = os.path.abspath("./output/pycache")` **after** third-party imports and **before**
   the first project import in every run script.
 
