@@ -84,8 +84,10 @@ parser.add_argument("-njobs", type = int, default = -1,
 parser.add_argument("-inner_max_num_threads", type = int, default = 1,
                     help = "Max number of threads per inner job")
 parser.add_argument("-method", type = str, default = METHOD,
-                    choices = ["symbolic", "block_sp", "y"],
-                    help = "moment engine (default: %(default)s)")
+                    choices = ["symbolic", "block_sp"],
+                    help = "moment engine (default: %(default)s); the quantum "
+                           "anharmonic case of a linear-coupling config is "
+                           "always the exact Y-basis engine")
 parser.add_argument("-time", action = "store_true",
                     help = "force a serial engine so a one-case run still "
                            "records the per-order CPU/wall time (a run with "
@@ -186,6 +188,15 @@ def _run_case(case):
     eta     = _JOB["eta"]
     wrapper = _JOB["expval"]
     timing  = []
+    if _quantum and _anharmon and _JOB.get("exact_qah"):
+        # QAH is the exact Y-basis engine (library/moment/yterm); the Gaussian
+        # decoupling is kept for CAH, the only classical method available
+        result = y_moments(
+            *_JOB["y_settings"],
+            _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
+            quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"],
+            timing = timing, **_JOB["y_kwargs"])
+        return result, timing, None
     result  = _JOB["solve"](
         *_JOB["settings"],
         _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
@@ -258,9 +269,10 @@ def main(source: str, method: str = METHOD, name: str = None):
     )
 
     if args.prewarm:
-        if method == "y":
+        if method == "y" or (method == "block_sp" and not quadratic
+                             and args.case and "qah" in args.case):
             raise SystemExit("error: -prewarm fills the theta/eta cache, which "
-                             "the Y engine does not use")
+                             "the Y engine (the qah case) does not use")
         # one serial pass over every kernel the run can ask for: theta and eta
         # for orders up to 2*Nmax and the four family/parity combinations that
         # the anharmonic and classical branches use
@@ -279,10 +291,12 @@ def main(source: str, method: str = METHOD, name: str = None):
         # Default bath-string truncation K_max
         kmax       = params.get("depth", (len(poly_coeffs) - 1) * Nmax_Omega)
         solve      = block_moments
-    elif method == "y":
-        solve      = y_moments
     else:
         solve      = poly_moments
+    # QAH is exact in the quartic coefficient: the Y-basis engine replaces the
+    # Gaussian decoupling for the quantum anharmonic case.  The decoupling stays
+    # for CAH (no classical exact engine) and for a nonlinear coupling.
+    exact_qah = method == "block_sp" and not quadratic
     # The projection mode is inferred from the shapes of _A and _sigma_0.
     cases = [
         (True,  0.0,      basis_mono, sigma_0_mono),
@@ -301,13 +315,13 @@ def main(source: str, method: str = METHOD, name: str = None):
             parser.error("unknown -case value(s): " + ", ".join(sorted(unknown)))
         # a tag names both of its projections: the scalar and the tensorial run
         cases = [c for c in cases if _case_tag(c[0], c[1]) in wanted]
-    if method == "y":
-        # the Y engine carries the quantum bath only (the classical branch is
-        # the Poisson form and the classical single-mode state: not implemented)
-        cases = [c for c in cases if c[0]]
+    if method == "block_sp" and exact_qah:
+        # The Y engine begins from the microscopic bath, so it needs neither the
+        # closure's theta/eta cache nor the prewarm.
+        y_kwargs["verbose"] = False
     _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
                 theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
-                beta = beta, y_kwargs = y_kwargs)
+                beta = beta, y_kwargs = y_kwargs, exact_qah = exact_qah)
     # the four scalar cases, then the four tensorial cases, as processes
     groups = (("scalar", [c for c in cases if c[2].ndim == 2]),
               ("matrix", [c for c in cases if c[2].ndim == 3]))
@@ -331,12 +345,10 @@ def main(source: str, method: str = METHOD, name: str = None):
         if method == "block_sp":
             _JOB["settings"] = (Nmax_Omega, kmax, n_inner, t_inner)
             _JOB["kwargs"] = {}
-        elif method == "y":
-            _JOB["settings"] = (Nmax_Omega, n_inner, t_inner)
-            _JOB["kwargs"] = _JOB["y_kwargs"]
         else:
             _JOB["settings"] = (Nmax_Omega, n_inner, t_inner)
             _JOB["kwargs"] = {}
+        _JOB["y_settings"] = (Nmax_Omega, n_inner, t_inner)
         if workers == 1:
             # one case: run it here, so a frozen bundle forks nothing
             results = [_run_case(case) for case in group]

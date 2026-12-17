@@ -40,7 +40,7 @@ Repository layout
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
 │   ├── tools/               # link_heom.sh: link the reference data from dmrg4oqs
-│   ├── moments.py           # compute the moments (-method block_sp/symbolic/y)
+│   ├── moments.py           # compute the moments (-method block_sp/symbolic; exact qah)
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── reference.py         # reference correlation matrix (HEOM / extended DEOM)
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
@@ -79,7 +79,7 @@ library/moment
     ├── order.py             # canonical (sorted) strings, normal ordering with the commutators
     ├── table.py             # single-oscillator equilibrium tables and J-integrated kernels
     ├── string.py            # bath strings, their action and the continuum pairing rule
-    └── moments.py           # y_moments: the entry point (-method y, quantum cases)
+    └── moments.py           # y_moments: the exact quantum anharmonic case
 ```
 
 A Cayley-moment engine and its descendants were tried and rejected; `REJECTED.md` (sections
@@ -96,7 +96,7 @@ Two notes on the moment modules:
 
 The moments are stored under `output/data/<prefix>/` in one native `.npz` archive per
 engine and projection (`moments.<method>.mat.npz`, `moments.<method>.scl.npz`, with
-`method` = `block_sp`/`symbolic`/`y`), with one array per case under its case
+`method` = `block_sp`/`symbolic`), with one array per case under its case
 name (qhm/qah/chm/cah): the matrix projection is a complex `(n_moments, d, d)` array and the
 scalar projection a complex `(n_moments,)` array, replacing the former flat-text `.dat` files.
 `moments.py -time` additionally stores `timing_<case>`, the per-order CPU/wall time.
@@ -142,7 +142,7 @@ library
 The running scripts at the top level are:
 
 ```text
-moments.py         # compute the moments (-method block_sp/symbolic/y)
+moments.py         # compute the moments (-method block_sp/symbolic; exact qah)
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 reference.py       # reference correlation matrix (HEOM / extended DEOM)
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)

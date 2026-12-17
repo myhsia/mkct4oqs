@@ -216,10 +216,12 @@ Building on the four cases above, the moment library now supports:
   that was to replace this closure is in `REJECTED.md` section 21: its basis grows x2.36 per moment
   order, so it is a low-order reference, not a regenerator.
 
-### 3b. The exact quartic bath (`-method y`)
+### 3b. The exact quartic bath (the quantum anharmonic case)
 
 The closure above is an approximation; [`library/moment/yterm`](../../source/library/moment/yterm)
-is the exact treatment, used with `moments.py -method y` (quantum cases only).  The physics is in
+is the exact treatment: `moments.py` routes the quantum anharmonic case (linear coupling)
+through it, writing into the same four-case archive (`moments.block_sp.*`); CAH keeps the
+decoupling.  The physics is in
 `REJECTED.md` section 22 and `AGENTS.md` under *The exact quartic bath*; the three facts a reader of
 this skill needs:
 
@@ -236,8 +238,9 @@ this skill needs:
 - **What it agrees with.**  At `a = 0` it reproduces the stored `qhm` moments to `2.6e-14`
   (scalar) / `7.4e-14` (matrix), orders 2-10; the single-oscillator moment sequence matches a
   windowed energy-basis reference to `7.5e-13` at `a` up to 0.4; the `J` kernels match the analytic
-  `eta`/`theta` to `8e-16`.  The archived `qah`/`cah` arrays are the **closure's**, not this
-  engine's, until they are regenerated and written to a `moments.y.*` archive.
+  `eta`/`theta` to `8e-16`.  The production `qah` arrays (A-F) are this engine's since the
+  2026-12-17 regeneration; G-linear_quad (quadratic coupling) keeps the decoupling; `cah` is the
+  classical decoupling.
 - **Canonical strings, and how far it reaches.**  Strings are sorted by a total order on the
   factors; swapping an out-of-order pair adds the commutator, which is again one factor with
   `p -> p_1 + p_2`, so the sorted multiset is the unique normal form and equal factors are

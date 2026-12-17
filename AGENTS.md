@@ -41,9 +41,10 @@ scripts in `./source`:
 - `moments.py` — compute the moments for the four cases in both projections
   (`moments.<method>.{mat,scl}.npz`, one array per case under its case name) with either
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
-  truncated bath-string basis), `symbolic` (the symbolic hierarchy) or `y` (the exact quartic
-  bath, quantum cases only — see *The exact quartic bath*); all engines write
-  into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
+  truncated bath-string basis) or `symbolic` (the symbolic hierarchy).  The quantum anharmonic
+  case (QAH) of a linear-coupling config is always evaluated by the exact quartic bath engine
+  (`library/moment/yterm`, see *The exact quartic bath*) and written into the same four-case
+  archive; CAH keeps the Gaussian decoupling; all engines write into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
   glob patterns such as `'config/*.yaml'`, expanded by the driver — and `-config-dir DIR` says
   where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
   run: `-nmax N` replaces the Padé-derived moment order (the `K_max` default follows as `d*N`,
@@ -223,7 +224,7 @@ Library in `./source/library`:
     moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
     (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
     classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
-  - `yterm/` — the **exact quartic bath** (`-method y`), the closure's replacement:
+  - `yterm/` — the **exact quartic bath** (the quantum anharmonic case), the closure's replacement:
     `algebra.py` (the `Y_m^{a,b}` action of `iL_0`/`iL_1`, the `[x, .]` collapse, the normal
     ordering `merge` and the factor `commutator`), `order.py` (canonical sorted strings),
     `table.py` (the single-oscillator equilibrium tables and the `J`-integrated kernels),
@@ -761,7 +762,7 @@ Library in `./source/library`:
   `qah` arrays predate that fix**, so they are stale from `Omega_5` on until the config is re-run —
   minutes of the closure engine, no cluster.  The exact residual hierarchy that would have replaced
   the closure was measured and rejected for its basis growth: `REJECTED.md` section 21.
-- **The exact quartic bath** (`-method y`, `library/moment/yterm`) supersedes that closure for the
+- **The exact quartic bath** (`library/moment/yterm`; the quantum anharmonic case in `moments.py`) supersedes that closure for the
   quantum case: it is exact in the quartic coefficient, with no truncation in `a` and no basis
   growth.  The vertex `(1/4) sum_j w_j a^2 q_j^4` is a **sum** of fourth powers and has no
   representation in the linear-mode string basis, which is why the closure existed; the engine
@@ -793,7 +794,8 @@ Library in `./source/library`:
     squares the `anharmon` the driver passes — exactly the quantity the closure consumes
     (`1.5 * anharmon**2` in `apply_iLB`).
   - Not implemented, and both raise: the classical bath (Poisson branch, so `cah`) and nonlinear
-    coupling.  `-method y` therefore drops the classical cases.
+    coupling; the exact engine therefore serves the quantum linear-coupling cases (A-F), while
+    G-linear_quad's QAH keeps the Gaussian decoupling.
   - **Canonical (sorted) strings.**  A string keeps its operator order only up to sorting: the
     commutator of two `Y` factors is again one factor with `p -> p_1 + p_2`, so an out-of-order
     pair is swapped and the commutator inserted as a `p = 2` factor (`order.py`, `algebra.py`).
@@ -824,12 +826,13 @@ Library in `./source/library`:
   `a^2 = 0.1867`).  **Regenerated 2026-12-17 on the cluster** (`douwj`, `block_sp`, all seven
   configs, all four cases): `qah` moves by 20x-1000x, `cah` by 1.5x-140x against the pre-fix
   archives, `qhm`/`chm` are unchanged (1e-9, quadrature); `check_anharm.py --moments` passes again
-  (11/11).  The same run produced **`moments.y.*.npz`** (`-method y`, 25 moments) for `qhm` and
-  `qah` on A-F (G is quadratic, 17 moments, no y archive): its `qhm` against `block_sp` agrees to
+  (11/11).  The same run evaluated the QAH case of A-F with the exact Y engine (25 moments,
+  written into `moments.block_sp.{mat,scl}.npz`; `moments.py` routes the quantum anharmonic case
+  to `y_moments`): the harmonic `qhm` moments of the Y engine against `block_sp` agree to
   **8.6e-8 (scl) / 3.7e-8 (mat) over orders 2-25**, growing smoothly with the order as the
   block_sp archive's own double-precision loss; the exact `qah` differs from the closure's from
-  `Omega_2` on (6.4e-2 there, where the closure has no anharmonic effect until `Omega_4`) and by
-  `1.7e4` at `Omega_25`.
+  `Omega_2` on (the quartic equilibrium shifts the second moment) and by `1.7e4` at `Omega_25`.
+  G-linear_quad's `qah` (quadratic coupling) stays the Gaussian decoupling.
 - Set `sys.pycache_prefix = os.path.abspath("./output/pycache")` **after** third-party imports and **before**
   the first project import in every run script.
 
