@@ -793,9 +793,19 @@ Library in `./source/library`:
   - The quartic coefficient is `a^2` (the manuscript's `(1/4) w_j a^2 q_j^4`), so `y_moments`
     squares the `anharmon` the driver passes — exactly the quantity the closure consumes
     (`1.5 * anharmon**2` in `apply_iLB`).
-  - Not implemented, and both raise: the classical bath (Poisson branch, so `cah`) and nonlinear
-    coupling; the exact engine therefore serves the quantum linear-coupling cases (A-F), while
-    G-linear_quad's QAH keeps the Gaussian decoupling.
+  - **Classical bath (``quantum=False``), exact as well.**  The same engine serves CAH with the
+    Poisson substitutions: the action rules drop the commutator descendant branches and are real
+    (``iL_0^cl = a Y^{a-1,b+1} - b Y^{a+1,b-1}``, ``iL_1^cl = -lam b Y^{a+3,b-1}``),
+    ``{x, Y} = b sum_k c_k^2 w_k^m q_k^a p_k^{b-1}`` (no ``i``), the interaction's second branch is
+    ``-V op {x,B}`` (V on the left, coefficient ``-coeff``), and the bath functions commute so the
+    canonical ordering is a plain sort (no commutator terms).  The single-oscillator equilibrium is
+    the classical canonical average (``p`` Gaussian with variance ``1/(beta w)``, ``q`` a 1-D
+    quartic integral; ``<q^A p^B> = <q^A><p^B>``, even/even only, ``<q p> = 0``; analytic at
+    ``lam = 0``).  ``moments.py`` routes both the quantum and classical anharmonic cases through
+    ``y_moments(quantum=...)`` for A-F; only the quadratic-coupling G keeps the Gaussian
+    decoupling for both.  Gates: ``check_y --classical`` (algebra against the explicit Poisson
+    bracket, table/kernels against the analytic classical limits, the two-mode classical
+    polynomial exact reference at 1e-16) and the ``chm`` part of ``check_y --archive``.
   - **Canonical (sorted) strings.**  A string keeps its operator order only up to sorting: the
     commutator of two `Y` factors is again one factor with `p -> p_1 + p_2`, so an out-of-order
     pair is swapped and the commutator inserted as a `p = 2` factor (`order.py`, `algebra.py`).
@@ -957,7 +967,7 @@ The in-repository regressions, run from `./source`:
 python FIG5@stability.py                         # block_sp vs symbolic, drawn per order
 python check_bary.py --bary --jfraction            # the surviving method and the correction
 python check_anharm.py --wick --lb --moments A-base_line   # the anharmonic weight family
-python check_y.py --algebra --merge --canonical --matching --discrete --scale \
+python check_y.py --algebra --merge --canonical --matching --discrete --classical --scale \
                   --table --kernels --moment --count    # the exact quartic bath
 python check_y.py --archive A-base_line                    # its a=0 gate against the archive
 python check_bary.py --bary-prefix A-base_line    # archive integrity: C(0) = I, HEOM error
@@ -1022,7 +1032,7 @@ dependency set:
   shared barycentric denominator and the class correction (rotation, guarded Hankel, positivity).
 - `anharm` restores that environment and runs `python check_anharm.py --wick --lb` (the Gaussian
   identity the manuscript mistook for Wick's theorem and the closed Liouvillian's weight family) and
-  `python check_y.py --algebra --merge --canonical --matching --discrete --scale --table --kernels --moment --count`
+  `python check_y.py --algebra --merge --canonical --matching --discrete --classical --scale --table --kernels --moment --count`
   (the exact quartic bath: its algebra, ordering, matching, the discrete `a > 0` gate, single-mode
   tables, `J` kernels, one-oscillator moments and the coupling count).  `check_anharm.py --moments` and `check_y.py --archive` need `output/data`, so
   they are local only.

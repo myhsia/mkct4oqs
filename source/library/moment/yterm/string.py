@@ -61,29 +61,33 @@ def unpack(key):
                  for i in range(0, len(key), 4))
 
 
-def apply_bath(string, lam):
+def apply_bath(string, lam, quantum = True):
     """``iL_B`` of a string: ``(coeff, left, right, new_factor)`` per term.
 
     ``left``/``right`` are the sorted halves around the acted-on factor, so the
     caller places ``new_factor`` where the old one stood
     (:func:`order.place`) -- inserting from the front would add a commutator to
-    a factor that was already in order.
+    a factor that was already in order.  ``quantum=False`` uses the Poisson
+    rules (the descendant commutator terms are absent, the coefficients real).
     """
     for i, factor in enumerate(string):
-        for coeff, new in iL0(factor) + iL1(factor, lam):
+        for coeff, new in (iL0(factor, quantum)
+                           + iL1(factor, lam, quantum)):
             yield coeff, string[:i], string[i + 1:], new
 
 
-def apply_int(string):
+def apply_int(string, quantum = True):
     """The two ``iL_int`` branches as ``(coeff, left, right, new_factor)``.
 
-    ``i[V x, op B] = i[V, op] (x B) + i op V [x, B]``: the first prepends ``x``
-    (``coeff = None`` marks that branch), the second replaces one factor by its
-    commutator with ``x``.
+    Quantum: ``i[V x, op B] = i[V, op] (x B) + i op V [x, B]``.
+    Classical: ``i[V,A]U - V{U,A}`` gives ``i[V, op] (x B) - V op {x, B}``:
+    the first branch prepends ``x`` (``coeff = None`` marks that branch), the
+    second replaces one factor by its Poisson bracket with ``x`` (``comm_x``);
+    the caller attaches the system factor with the matching sign and side.
     """
     yield None, (), string, X_FACTOR
     for i, factor in enumerate(string):
-        for coeff, new in comm_x(factor):
+        for coeff, new in comm_x(factor, quantum):
             yield coeff, string[:i], string[i + 1:], new
 
 
@@ -98,8 +102,9 @@ class StringMoments:
     the symbolic engine.
     """
 
-    def __init__(self, kernels, Hs, V):
+    def __init__(self, kernels, Hs, V, quantum = True):
         self.kernels = kernels
+        self.quantum = quantum
         self.Hs = np.asarray(Hs, dtype = complex)
         self.V = np.asarray(V, dtype = complex)
         self.match_cache = {}
@@ -168,6 +173,12 @@ class StringMoments:
             return op @ a
         return np.einsum("aij,jk->aik", op, a)
 
+    def _left(self, a, op):
+        """``a @ op`` for a scalar ``op`` or a stack of basis operators."""
+        if op.ndim == 2:
+            return a @ op
+        return np.einsum("ij,ajk->aik", a, op)
+
     @staticmethod
     def _add(terms, string, op):
         key = pack(string)
@@ -184,16 +195,21 @@ class StringMoments:
             # i[H_s, op]
             self._add(new, string, 1.0j * self._comm(self.Hs, op))
             # i[H_B, string]: the Y rules already are i[H_B, .]
-            for coeff, left, right, factor in apply_bath(string, lam):
-                for c2, nstr in place(factor, left, right):
+            for coeff, left, right, factor in apply_bath(string, lam,
+                                                         self.quantum):
+                for c2, nstr in place(factor, left, right, self.quantum):
                     self._add(new, nstr, coeff * c2 * op)
             # i[H_int, op x]
-            for coeff, left, right, factor in apply_int(string):
+            for coeff, left, right, factor in apply_int(string, self.quantum):
                 if coeff is None:
                     new_op = 1.0j * self._comm(self.V, op)
-                else:
+                elif self.quantum:
+                    # i op V [x, B], with [x, B] = i * coeff * new factor
                     new_op = 1.0j * coeff * self._right(op, self.V)
-                for c2, nstr in place(factor, left, right):
+                else:
+                    # - V op {x, B}, with {x, B} = coeff * new factor
+                    new_op = -coeff * self._left(self.V, op)
+                for c2, nstr in place(factor, left, right, self.quantum):
                     self._add(new, nstr, c2 * new_op)
         return new
 

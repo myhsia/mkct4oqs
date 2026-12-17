@@ -79,7 +79,7 @@ library/moment
     ├── order.py             # canonical (sorted) strings, normal ordering with the commutators
     ├── table.py             # single-oscillator equilibrium tables and J-integrated kernels
     ├── string.py            # bath strings, their action and the continuum pairing rule
-    └── moments.py           # y_moments: the exact quantum anharmonic case
+    └── moments.py           # y_moments: the exact (quantum or classical) anharmonic case
 ```
 
 A Cayley-moment engine and its descendants were tried and rejected; `REJECTED.md` (sections

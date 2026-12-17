@@ -48,13 +48,17 @@ def _combine(pairs):
 
 
 @lru_cache(maxsize = 1 << 20)
-def place(factor, left, right):
+def place(factor, left, right, quantum = True):
     """Canonical form of ``left * factor * right`` for sorted ``left``/``right``.
 
     Returns ``((coeff, sorted_string), ...)``: the swapped factor plus the
     commutators the swap generates, each inserted canonically into the sorted
-    remainder.
+    remainder.  Classically (``quantum=False``) the bath functions commute, so
+    sorting is free: no commutator terms are generated.
     """
+    if not quantum:
+        return ((1.0, tuple(sorted(left + (factor,) + right,
+                                  key = factor_key))),)
     if left and factor_key(left[-1]) > factor_key(factor):
         prev, lrest = left[-1], left[:-1]
         out = [(c, s) for c, s in place(factor, lrest, (prev,) + right)]
@@ -72,14 +76,16 @@ def place(factor, left, right):
     return ((1.0, left + (factor,) + right),)
 
 
-def _insert_left(factor, rest):
+def _insert_left(factor, rest, quantum = True):
     """Insert a factor at the front of a sorted string (bubbles it right)."""
-    return place(factor, (), rest)
+    return place(factor, (), rest, quantum)
 
 
 @lru_cache(maxsize = None)
-def canonical(string):
+def canonical(string, quantum = True):
     """Sorted normal form of an arbitrary string: ``((coeff, sorted_string), ...)``."""
+    if not quantum:
+        return ((1.0, tuple(sorted(string, key = factor_key))),)
     if not string:
         return ((1.0, ()),)
     head, rest = string[0], string[1:]

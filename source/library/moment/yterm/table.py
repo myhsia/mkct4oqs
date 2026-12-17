@@ -14,10 +14,13 @@ Primitive moments
     H(w) = w (p^2 + q^2)/2 + lam w q^4/4 ,
 
 in the dimensionless convention of ``qutils`` (``<q^2> = coth(beta w/2)/2`` at
-``lam = 0``), from the exact Gibbs state in a truncated Fock space of the
-harmonic oscillator of the same ``w``.  Every ordered monomial string the engine
-meets is normally ordered first (:func:`merge`), so the table is needed only for
-the plain ``q^A p^B``.
+``lam = 0``).  Quantum: the exact Gibbs state in a truncated Fock space
+(:class:`NodeTable`).  Classical (``quantum=False``): the canonical phase-space
+average at temperature ``beta`` (:class:`ClassicalTable`; ``<q^2> =
+1/(beta w)`` at ``lam = 0``), where ``p`` is Gaussian and ``q`` a one-dimensional
+quartic integral.  Every ordered monomial string the engine meets is normally
+ordered first (:func:`merge`), so the table is needed only for the plain
+``q^A p^B``.
 
 Kernels
 -------
@@ -204,6 +207,62 @@ def _equilibrium(y, py, omega, lam, beta, kappa):
     return rho / np.trace(rho)
 
 
+class ClassicalTable:
+    """Lazily built phase-space ``<q^A p^B>`` of one classical quartic oscillator.
+
+    Equilibrium averages over ``exp(-beta H(w))`` with
+    ``H(w) = w(p^2+q^2)/2 + lam w q^4/4``.  The two variables factorize:
+    ``p`` is Gaussian with variance ``1/(beta w)`` and ``q`` carries the quartic
+    weight ``exp(-x (q^2/2 + lam q^4/4))``, ``x = beta w``.  Both factors are
+    even, so a moment vanishes unless ``A`` and ``B`` are both even.  ``q`` is a
+    one-dimensional Gauss-Legendre integral on ``[0, qmax]``; at ``lam = 0``
+    the moments are analytic, ``<q^{2m}> = <p^{2m}> = (2m-1)!! / (beta w)^m``.
+    """
+
+    def __init__(self, omega, lam, beta, ng = 256):
+        self.omega, self.lam, self.beta = omega, lam, beta
+        self.ng = ng
+        self.vals = {}
+        if lam != 0.0:
+            x = beta * omega
+            u = (-x / 2.0 + np.sqrt(x * x / 4.0 + x * lam * 45.0)) / (x * lam / 2.0)
+            qmax = np.sqrt(u)
+            gx, gw = np.polynomial.legendre.leggauss(ng)
+            self.q = 0.5 * qmax * (gx + 1.0)
+            wgt = 0.5 * qmax * gw
+            self.wt = wgt * np.exp(-x * (0.5 * self.q ** 2 + 0.25 * lam * self.q ** 4))
+            self.z = np.sum(self.wt)
+
+    def _q_moment(self, k):
+        if self.lam == 0.0:
+            return _gauss_moment(k, self.beta * self.omega)
+        return float(np.sum(self.wt * self.q ** k) / self.z)
+
+    def _p_moment(self, k):
+        return _gauss_moment(k, self.beta * self.omega)
+
+    def __getitem__(self, key):
+        a, b = key
+        got = self.vals.get((a, b))
+        if got is not None:
+            return got
+        if a % 2 or b % 2:
+            got = 0.0
+        else:
+            got = self._q_moment(a) * self._p_moment(b)
+        self.vals[(a, b)] = got
+        return got
+
+
+def _gauss_moment(k, x):
+    """``<z^k> = (k-1)!! / x^(k/2)`` for an even power of a Gaussian variance ``1/x``."""
+    m = k // 2
+    val = 1.0
+    for i in range(1, m + 1):
+        val *= (2 * i - 1) / x
+    return val
+
+
 class BathKernels:
     """``J``-integrated single-mode moments on a composite Gauss-Legendre grid.
 
@@ -219,9 +278,10 @@ class BathKernels:
     """
 
     def __init__(self, jfunc, beta, lam, wmax, nnodes, amax, bmax = None,
-                 nlevels = 200, maxlevels = 2400):
+                 nlevels = 200, maxlevels = 2400, quantum = True, ng = 256):
         self.beta, self.lam = beta, lam
         self.amax = amax
+        self.quantum = quantum
         self.bmax = amax if bmax is None else bmax
         omega, weights = quad_rule(wmax, nnodes, beta)
         self.omega = omega
@@ -231,14 +291,21 @@ class BathKernels:
         # a stiff quartic well whose spread the bare basis over-resolves.  At
         # ``lam = 0`` the table is analytic (:class:`NodeTable`), so no Fock
         # space is built and the level count is irrelevant.
-        if lam == 0.0:
+        if not quantum:
+            self.levels = [ng] * len(omega)
+            self.capped = 0
+            self.tables = [ClassicalTable(w, lam, beta, ng = ng) for w in omega]
+        elif lam == 0.0:
             self.levels = [nlevels] * len(omega)
+            self.capped = 0
+            self.tables = [NodeTable(w, lam, beta, nlevels)
+                           for w in omega]
         else:
             self.levels = [min(maxlevels, max(nlevels, _levels(lam, beta, w)))
                            for w in omega]
-        self.capped = sum(1 for n in self.levels if n >= maxlevels)
-        self.tables = [NodeTable(w, lam, beta, n)
-                       for w, n in zip(omega, self.levels)]
+            self.capped = sum(1 for n in self.levels if n >= maxlevels)
+            self.tables = [NodeTable(w, lam, beta, n)
+                           for w, n in zip(omega, self.levels)]
         self.cache = {}
 
     def kernel(self, m, monos):
@@ -247,7 +314,7 @@ class BathKernels:
         got = self.cache.get(key)
         if got is not None:
             return got
-        norm = merge(tuple(monos))
+        norm = merge(tuple(monos), quantum = self.quantum)
         for a, b in norm:
             if a > self.amax or b > self.bmax:
                 raise ValueError(

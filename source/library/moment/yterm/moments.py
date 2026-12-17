@@ -9,16 +9,17 @@ Entry point :func:`y_moments`, interchangeable with ``block_moments`` and
 
 evaluated in the **exact quartic equilibrium** (``iL rho_eq = 0`` holds, which the
 Gaussian closure's reference does not), with linear coupling.  No truncation in
-``lam``: the only truncations are the Fock space of the single oscillator
-(``nlevels``), the ``J`` quadrature (``nnodes``, ``wmax``) and the moment order.
+``lam``.  Quantum (``quantum=True``): Fock-space equilibrium of the single
+oscillator; classical (``quantum=False``): canonical phase-space average, and
+the Poisson rules of :mod:`moment.yterm.algebra` (no descendant terms).
 
 The moment is ``Omega_n = <op (iL)^n op>`` in the operator form of the symbolic
 engine (``(X, Y) = Tr[X Y^dag sigma_0] / Tr[op op^dag sigma_0]``), and the bath
 average of each string follows the continuum pairing rule of
 :mod:`moment.yterm.string`.
 
-Not implemented here: the classical bath (``quantum = False``) and nonlinear
-coupling, both rejected with an explicit error rather than silently wrong.
+Not implemented here: nonlinear coupling, rejected with an explicit error
+rather than silently wrong.
 """
 import time
 
@@ -65,11 +66,6 @@ def y_moments(
     builds its own single-mode kernels.  Timing entries are ``(order, cpu, wall)``
     with ``order = 0`` the setup, as the other engines write them.
     """
-    if not quantum:
-        raise NotImplementedError(
-            "the Y engine implements the quantum bath only; the classical "
-            "quartic bath (CAH) needs the Poisson branch and the classical "
-            "single-mode state")
     if len(poly_coeffs) != 2 or poly_coeffs[0] != 1.0:
         raise NotImplementedError(
             "the Y engine implements linear coupling only "
@@ -87,12 +83,13 @@ def y_moments(
 
     kernels = BathKernels(jfunc = jfunc, beta = beta, lam = lam,
                           wmax = wmax, nnodes = nnodes, amax = amax,
-                          nlevels = nlevels, maxlevels = maxlevels)
+                          nlevels = nlevels, maxlevels = maxlevels,
+                          quantum = quantum)
     if kernels.capped:
         print(f"warning: {kernels.capped} J nodes hit the Fock level cap "
               f"({max(kernels.levels)}); their single-mode state is truncated",
               flush = True)
-    engine = StringMoments(kernels, Hs, V)
+    engine = StringMoments(kernels, Hs, V, quantum = quantum)
     terms = {(): A.copy()}
     moments = []
     if timing is not None:

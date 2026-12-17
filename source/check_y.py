@@ -27,6 +27,12 @@ Modes
 ``--discrete`` the whole engine at ``a > 0`` against an exact two-mode quartic
                bath (all mode assignments, no continuum limit): the ``a > 0``
                end-to-end gate, orders 1-3 in a 16-level space per mode.
+``--classical`` the classical bath (``quantum=False``): the Poisson rules
+               against the explicit Poisson bracket, the classical table
+               against the Gaussian moments and its quadrature convergence, the
+               classical ``J`` kernels against ``eta^(c)``, and the whole
+               classical engine at ``a > 0`` against the exact two-mode
+               polynomial algebra.
 ``--table``    the single-mode table at ``a = 0`` against the analytic hafnian,
                and its Fock-truncation convergence.
 ``--kernels``  the ``J``-integrated kernels at ``a = 0`` against the analytic
@@ -36,9 +42,9 @@ Modes
                exact Fock evolution of ``i[H, .]``, at four ``(w, beta, a)``
                points -- the algebra plus the table, with no bath sum.
 ``--archive``  end to end: the engine at ``a = 0`` against the stored ``qhm``
-               moments of a config (both projections), which is the gate that
-               says the string basis, the pairing rule and the projections are
-               right.
+               and ``chm`` moments of a config (both projections), which is the
+               gate that says the string basis, the pairing rule and the
+               projections are right.
 ``--count``    the coupling-count table (why an odd power of the coupling has no
                continuum limit) and the reachable ``Y``-term count per order.
 
@@ -56,13 +62,13 @@ sys.pycache_prefix = os.path.abspath("./output/pycache")
 
 from fsutils import load_config, load_moments                   # noqa: E402
 from moment.memory import _eta, _theta                          # noqa: E402
-from moment.yterm.algebra import iL0, iL1, y_chain              # noqa: E402
+from moment.yterm.algebra import iL0, iL1, comm_x, y_chain       # noqa: E402
 from moment.params import rescaled                              # noqa: E402
 from moment.yterm.order import canonical                        # noqa: E402
 from moment.yterm.string import StringMoments, unpack           # noqa: E402
 from moment.yterm.moments import y_moments                      # noqa: E402
-from moment.yterm.table import (BathKernels, _basis_ops, fock_operators,  # noqa: E402
-                                merge, mode_table, wick_table)
+from moment.yterm.table import (BathKernels, ClassicalTable, _basis_ops,  # noqa: E402
+                                fock_operators, merge, mode_table, wick_table)
 from qutils import basis, ohmic_J, parse_coeffs, Pauli, spin_boson  # noqa: E402
 
 
@@ -192,7 +198,8 @@ def check_kernels(rep, beta = 1.0):
     coarse = BathKernels(jfunc, beta, 0.0, wmax = 60 * wC, nnodes = 24, amax = 12)
     wide = BathKernels(jfunc, beta, 0.0, wmax = 90 * wC, nnodes = 32, amax = 12)
     keys = [(0, ((1, 0), (1, 0))), (4, ((1, 0), (1, 0))),
-            (2, ((1, 0), (0, 1), (1, 0), (0, 1))), (6, ((2, 0), (1, 0), (0, 1)))]
+            (2, ((1, 0), (0, 1), (1, 0), (0, 1))),
+            (6, ((2, 0), (0, 2), (2, 0), (0, 2)))]
     dev = max(abs(coarse.kernel(m, monos) - fine.kernel(m, monos))
               / abs(fine.kernel(m, monos)) for m, monos in keys)
     rep.close("J rule converged in nodes", dev, 1e-10, "24 against 32 per interval")
@@ -628,7 +635,7 @@ def config_model(source, config_dir = None):
 
 def check_archive(rep, name, orders = 10, config_dir = None, nodes = 24,
                   levels = 200):
-    """The engine at ``a = 0`` against the stored ``qhm`` moments."""
+    """The engine at ``a = 0`` against the stored ``qhm`` and ``chm`` moments."""
     model = config_model(name, config_dir)
     basis_mono = Pauli("x")
     sigma_0_mono = basis(2, 0, kind = "ketbra")
@@ -636,31 +643,255 @@ def check_archive(rep, name, orders = 10, config_dir = None, nodes = 24,
                            basis(2, (1, 0)), basis(2, (1, 1))])
     sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
     worst = 0.0
-    for A, sigma_0, proj in ((basis_mono, sigma_0_mono, "scl"),
-                             (basis_list, sigma_0_list, "mat")):
-        path = os.path.join("./output/data", name,
-                            f"moments.block_sp.{proj}.npz")
-        ref = np.asarray(np.load(path)["qhm"])[:orders]
-        got = np.asarray(y_moments(
-            orders, 1, 1, model["Hs"], model["V"], A, sigma_0, model["coeffs"],
-            quantum = True, anharmon = 0.0, beta = model["beta"],
-            jfunc = model["jfunc"], wmax = model["wmax"], nnodes = nodes,
-            nlevels = levels))
-        if proj == "scl":
-            rel = np.abs(got - ref) / np.abs(ref)
-        else:
-            rel = np.array([np.linalg.norm(g - r) / np.linalg.norm(r)
-                            for g, r in zip(got, ref)])
-        # orders 1 and 3 are exactly zero in the scalar channel; score the rest
-        score = float(np.max(rel[np.isfinite(rel)][1:]))
-        worst = max(worst, score)
-        rep.close(f"{name}: a=0 against the stored qhm {proj} moments",
-                  score, 1e-6, f"orders 2-{orders}, J rule {nodes} nodes/interval")
+    for quantum, case in ((True, "qhm"), (False, "chm")):
+        for A, sigma_0, proj in ((basis_mono, sigma_0_mono, "scl"),
+                                 (basis_list, sigma_0_list, "mat")):
+            path = os.path.join("./output/data", name,
+                                f"moments.block_sp.{proj}.npz")
+            ref = np.asarray(np.load(path)[case])[:orders]
+            got = np.asarray(y_moments(
+                orders, 1, 1, model["Hs"], model["V"], A, sigma_0,
+                model["coeffs"], quantum = quantum, anharmon = 0.0,
+                beta = model["beta"], jfunc = model["jfunc"],
+                wmax = model["wmax"], nnodes = nodes, nlevels = levels))
+            if proj == "scl":
+                rel = np.abs(got - ref) / np.abs(ref)
+            else:
+                rel = np.array([np.linalg.norm(g - r) / np.linalg.norm(r)
+                                for g, r in zip(got, ref)])
+            # orders 1 and 3 are exactly zero in the scalar channel; score the rest
+            score = float(np.max(rel[np.isfinite(rel)][1:]))
+            worst = max(worst, score)
+            rep.close(f"{name}: a=0 against the stored {case} {proj} moments",
+                      score, 1e-6,
+                      f"orders 2-{orders}, J rule {nodes} nodes/interval")
     return worst
 
 
+# %% ------------------------------------------------------------- the classical bath
+def check_classical_algebra(rep):
+    """The classical Y rules against the explicit Poisson bracket."""
+    import sympy as sp
+    q, p, w = sp.symbols("q p w", positive = True)
+
+    def pois(A, B):
+        return sp.diff(A, q) * sp.diff(B, p) - sp.diff(A, p) * sp.diff(B, q)
+
+    H0 = w * (p ** 2 + q ** 2) / 2
+    H1 = w * q ** 4 / 4
+    bad = {"iL0": 0, "iL1": 0, "comm_x": 0}
+    for a in range(7):
+        for b in range(8 - a):
+            F = q ** a * p ** b
+            T0 = sp.expand(pois(F, H0))
+            P0 = sum(c * w ** m * q ** aa * p ** bb
+                     for c, (pp, m, aa, bb) in iL0((1, 0, a, b), quantum = False))
+            if sp.expand(T0 - P0) != 0:
+                bad["iL0"] += 1
+            T1 = sp.expand(pois(F, H1))
+            P1 = sum(c * w ** m * q ** aa * p ** bb
+                     for c, (pp, m, aa, bb) in iL1((1, 0, a, b), lam = 1.0,
+                                                   quantum = False))
+            if sp.expand(T1 - P1) != 0:
+                bad["iL1"] += 1
+            Tx = sp.expand(pois(q, F))
+            Px = sum(c * q ** aa * p ** bb
+                     for c, (pp, m, aa, bb) in comm_x((1, 0, a, b),
+                                                      quantum = False))
+            if sp.expand(Tx - Px) != 0:
+                bad["comm_x"] += 1
+    rep.check("classical iL0, iL1, {x, .} against the Poisson bracket",
+              all(v == 0 for v in bad.values()),
+              f"mismatches {bad} for all a+b <= 7")
+
+
+def check_classical_table(rep, lam = 0.1867, beta = 1.0, omega = 1.0):
+    """The classical single-oscillator table: the harmonic limit and convergence."""
+    x = beta * omega
+
+    def gauss(k):
+        m = k // 2
+        v = 1.0
+        for i in range(1, m + 1):
+            v *= (2 * i - 1) / x
+        return v
+
+    T = ClassicalTable(omega, 0.0, beta, ng = 64)
+    worst = 0.0
+    for a in range(9):
+        for b in range(9):
+            want = 0.0 if (a % 2 or b % 2) else gauss(a) * gauss(b)
+            got = T[(a, b)]
+            worst = max(worst, abs(got - want) / max(abs(want), 1.0))
+    rep.close("classical table at a=0 against the Gaussian moments",
+              worst, 1e-13, "q^A p^B, A, B <= 8")
+    rep.close("classical <q p> vanishes", abs(T[(1, 1)]), 1e-15)
+
+    coarse = ClassicalTable(omega, lam, beta, ng = 256)
+    fine = ClassicalTable(omega, lam, beta, ng = 512)
+    worst = 0.0
+    for a in range(0, 13, 2):
+        for b in range(0, 13, 2):
+            worst = max(worst, abs(coarse[(a, b)] - fine[(a, b)])
+                        / max(abs(fine[(a, b)]), 1e-30))
+    rep.close("classical table at a>0 converged in quadrature nodes",
+              worst, 1e-11, "256 against 512 nodes")
+
+
+def check_classical_kernels(rep, beta = 1.0):
+    """The classical J kernels at a=0 against the analytic eta^(c), and the rule."""
+    lam_sys, wC = 0.125, 1.0
+    jfunc = lambda w: ohmic_J(w, lam_sys, wC)
+    kern = BathKernels(jfunc, beta, 0.0, wmax = 60 * wC, nnodes = 24, amax = 12,
+                       quantum = False)
+    worst = 0.0
+    for n in (0, 1, 2, 4):
+        got = kern.kernel(n, [(1, 0), (1, 0)])
+        ref = _eta(n, quantum = False, lambd = lam_sys, wC = wC, beta = beta)
+        worst = max(worst, abs(got - ref) / abs(ref))
+    rep.close("classical kernel(q,q) against eta_n^(c)", worst, 1e-11,
+              "n = 0, 1, 2, 4")
+    # p^2 kernel: (2/pi) int J w^m /(beta w) = eta_m^(c) as well (same variance)
+    got = kern.kernel(1, [(0, 1), (0, 1)])
+    ref = _eta(1, quantum = False, lambd = lam_sys, wC = wC, beta = beta)
+    rep.close("classical kernel(p,p) against eta_n^(c)", abs(got - ref) / abs(ref),
+              1e-11, "n = 1")
+
+    fine = BathKernels(jfunc, beta, 0.0, wmax = 60 * wC, nnodes = 32, amax = 12,
+                       quantum = False)
+    wide = BathKernels(jfunc, beta, 0.0, wmax = 90 * wC, nnodes = 32, amax = 12,
+                       quantum = False)
+    keys = [(0, ((1, 0), (1, 0))), (4, ((1, 0), (1, 0))),
+            (2, ((1, 0), (0, 1), (1, 0), (0, 1))),
+            (6, ((2, 0), (0, 2), (2, 0), (0, 2)))]
+    dev = max(abs(kern.kernel(m, monos) - fine.kernel(m, monos))
+              / abs(fine.kernel(m, monos)) for m, monos in keys)
+    rep.close("classical J rule converged in nodes", dev, 1e-11,
+              "24 against 32 per interval")
+    dev = max(abs(fine.kernel(m, monos) - wide.kernel(m, monos))
+              / abs(fine.kernel(m, monos)) for m, monos in keys)
+    rep.close("classical J rule converged in band", dev, 1e-8,
+              "60 against 90 w_C")
+
+
+def check_classical_discrete(rep, lam = 0.2, orders = 4, beta = 1.0):
+    """The full classical engine at a>0 against an exact two-mode quartic bath.
+
+    The reference is an exact polynomial algebra (phase-space monomials of the
+    two modes x system matrices) evolved under the classical generator
+    ``i[H_s,.] + {.,H_B} + i[V,.]x + V{x,.}``; the engine is the same string
+    expansion with the average summing over all mode assignments (no continuum
+    limit for a finite bath).  Tests the algebra, the interaction sign and side,
+    the free sorting and both projections.
+    """
+    import itertools
+    omega = (0.9, 2.1)
+    coup = (0.5, 0.7)
+    eps, Delta = 0.9, 0.4
+    Hs = np.array([[eps / 2, Delta], [Delta, -eps / 2]], dtype = complex)
+    V = np.array([[0.5, 0.0], [0.0, -0.5]], dtype = complex)
+    tabs = [ClassicalTable(o, lam, beta, ng = 256) for o in omega]
+
+    def comm(A, O):
+        if O.ndim == 2:
+            return A @ O - O @ A
+        return np.einsum("ij,ajk->aik", A, O) - np.einsum("aij,jk->aik", O, A)
+
+    def left(A, O):
+        if O.ndim == 2:
+            return A @ O
+        return np.einsum("ij,ajk->aik", A, O)
+
+    def poly_apply(terms):
+        """One exact iL on {(a1,b1,a2,b2): op}."""
+        out = {}
+
+        def add(k, v):
+            if k in out:
+                out[k] = out[k] + v
+            else:
+                out[k] = v.copy()
+        for key, op in terms.items():
+            a1, b1, a2, b2 = key
+            add(key, 1j * comm(Hs, op))
+            for j, (a, b) in enumerate(((a1, b1), (a2, b2))):
+                base = [a1, b1, a2, b2]
+                if a >= 1:
+                    k = list(base); k[2 * j] -= 1; k[2 * j + 1] += 1
+                    add(tuple(k), omega[j] * a * op)
+                if b >= 1:
+                    k = list(base); k[2 * j] += 1; k[2 * j + 1] -= 1
+                    add(tuple(k), -omega[j] * b * op)
+                    k = list(base); k[2 * j] += 3; k[2 * j + 1] -= 1
+                    add(tuple(k), -lam * omega[j] * b * op)
+                k = list(base); k[2 * j] += 1
+                add(tuple(k), 1j * coup[j] * comm(V, op))
+                if b >= 1:
+                    k = list(base); k[2 * j + 1] -= 1
+                    add(tuple(k), -coup[j] * b * left(V, op))
+        return {k: v for k, v in out.items() if np.max(np.abs(v)) > 0}
+
+    class Full(StringMoments):
+        def expectation(self, string):
+            if not string:
+                return 1.0
+            total = 0.0
+            for assign in itertools.product(range(2), repeat = len(string)):
+                val = 1.0
+                for k in range(2):
+                    facs = [f for f, a in zip(string, assign) if a == k]
+                    if not facs:
+                        continue
+                    ww = 1.0
+                    for pp, m, _a, _b in facs:
+                        ww *= coup[k] ** pp * omega[k] ** m
+                    A = sum(f[2] for f in facs)
+                    B = sum(f[3] for f in facs)
+                    val *= ww * tabs[k][(A, B)]
+                total += val
+            return total
+
+    A0 = np.array([[0.3 + 0.1j, 0.7], [0.2, -0.4]])
+    sigma_0 = np.array([[1.0, 0.0], [0.0, 0.0]])
+    eng = Full(None, Hs, V, quantum = False)
+    terms = {(): A0.copy()}
+    poly = {(0, 0, 0, 0): A0.copy()}
+    den = np.trace(A0 @ A0.conj().T @ sigma_0)
+    worst = 0.0
+    for n in range(1, orders + 1):
+        terms = eng.apply(terms, lam)
+        poly = poly_apply(poly)
+        got = eng.project(terms, A0, sigma_0)
+        ref = 0.0j
+        for (a1, b1, a2, b2), op in poly.items():
+            ev = tabs[0][(a1, b1)] * tabs[1][(a2, b2)]
+            ref += ev * np.trace(op @ A0.conj().T @ sigma_0) / den
+        worst = max(worst, abs(got - ref) / max(abs(ref), 1e-12))
+    rep.close(f"exact two-mode classical quartic bath, scal, a = {lam}",
+              worst, 1e-12, f"orders 1-{orders}, polynomial exact reference")
+
+    Alist = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
+                      basis(2, (1, 0)), basis(2, (1, 1))])
+    eng2 = Full(None, Hs, V, quantum = False)
+    terms = {(): Alist.copy()}
+    poly = {(0, 0, 0, 0): Alist.copy()}
+    worst = 0.0
+    for n in range(1, orders + 1):
+        terms = eng2.apply(terms, lam)
+        poly = poly_apply(poly)
+        got = eng2.project(terms, Alist, None)
+        ref = np.zeros((4, 4), dtype = complex)
+        for (a1, b1, a2, b2), op in poly.items():
+            ev = tabs[0][(a1, b1)] * tabs[1][(a2, b2)]
+            ref += ev * np.einsum("jab,iab->ji", op, np.conj(Alist))
+        worst = max(worst, np.linalg.norm(got - ref)
+                    / max(np.linalg.norm(ref), 1e-12))
+    rep.close(f"exact two-mode classical quartic bath, mat, a = {lam}",
+              worst, 1e-12, f"orders 1-{orders}, polynomial exact reference")
+
+
 # %%
-MODES = ("algebra", "merge", "canonical", "matching", "discrete", "table",
+MODES = ("algebra", "merge", "canonical", "matching", "discrete", "classical", "table",
          "kernels", "moment", "count", "scale", "archive")
 
 if __name__ == "__main__":
@@ -671,6 +902,7 @@ if __name__ == "__main__":
     parser.add_argument("--merge", action = "store_true")
     parser.add_argument("--canonical", action = "store_true")
     parser.add_argument("--discrete", action = "store_true")
+    parser.add_argument("--classical", action = "store_true")
     parser.add_argument("--scale", action = "store_true")
     parser.add_argument("--matching", action = "store_true")
     parser.add_argument("--table", action = "store_true")
@@ -702,6 +934,11 @@ if __name__ == "__main__":
         check_matching(rep)
     if args.discrete:
         check_discrete(rep)
+    if args.classical:
+        check_classical_algebra(rep)
+        check_classical_table(rep)
+        check_classical_kernels(rep)
+        check_classical_discrete(rep)
     if args.scale:
         check_scale(rep)
     if args.table:

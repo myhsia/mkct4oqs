@@ -23,6 +23,7 @@ The two Liouvillians, ``iL_0 = i[H_B^{(2)}, .]`` and ``iL_1 = i[H_B^{(4)}, .]``,
 act on one ``Y`` term as (derived from McCoy, verified against the explicit
 Fock-space commutator to ``1e-13`` for every monomial with ``a+b <= 6``):
 
+
     iL_0 Y_m^{a,b} =   a      Y_{m+1}^{a-1,b+1}
                      - i a(a-1)/2     Y_{m+1}^{a-2,b}
                      - b      Y_{m+1}^{a+1,b-1}
@@ -53,50 +54,64 @@ from math import comb, factorial
 # %%
 
 
-def iL0(factor):
-    """``iL_0`` of one ``Y`` factor: ``(p, m, a, b) -> [(coeff, factor), ...]``."""
+def iL0(factor, quantum = True):
+    """``iL_0`` of one ``Y`` factor: ``(p, m, a, b) -> [(coeff, factor), ...]``.
+
+    Classical (``quantum=False``): the Poisson bracket ``{Y, H_0}`` keeps only
+    the two classical transport terms (the descendant terms are quantum
+    commutators and vanish), with real coefficients.
+    """
     p, m, a, b = factor
     out = []
     if a >= 1:
         out.append((a, (p, m + 1, a - 1, b + 1)))
-    if a >= 2:
+    if a >= 2 and quantum:
         out.append((-0.5j * a * (a - 1), (p, m + 1, a - 2, b)))
     if b >= 1:
         out.append((-b, (p, m + 1, a + 1, b - 1)))
-    if b >= 2:
+    if b >= 2 and quantum:
         out.append((0.5j * b * (b - 1), (p, m + 1, a, b - 2)))
     return out
 
 
-def iL1(factor, lam):
-    """``iL_1`` of one ``Y`` factor; empty for ``lam = 0``."""
+def iL1(factor, lam, quantum = True):
+    """``iL_1`` of one ``Y`` factor; empty for ``lam = 0``.
+
+    Classical (``quantum=False``): ``{Y, H_1}`` with
+    ``H_1 = (lam/4) sum_j w_j q_j^4`` keeps only the single real term
+    ``-lam b Y_{m+1}^{a+3,b-1}``.
+    """
     p, m, a, b = factor
     if lam == 0.0:
         return []
     out = []
     if b >= 1:
         out.append((-lam * b, (p, m + 1, a + 3, b - 1)))
-    if b >= 2:
-        out.append((1.5j * lam * b * (b - 1), (p, m + 1, a + 2, b - 2)))
-    if b >= 3:
-        out.append((lam * b * (b - 1) * (b - 2), (p, m + 1, a + 1, b - 3)))
-    if b >= 4:
-        out.append((-6.0j * lam * comb(b, 4), (p, m + 1, a, b - 4)))
+    if quantum:
+        if b >= 2:
+            out.append((1.5j * lam * b * (b - 1), (p, m + 1, a + 2, b - 2)))
+        if b >= 3:
+            out.append((lam * b * (b - 1) * (b - 2), (p, m + 1, a + 1, b - 3)))
+        if b >= 4:
+            out.append((-6.0j * lam * comb(b, 4), (p, m + 1, a, b - 4)))
     return out
 
 
-def comm_x(factor):
-    """``[x, Y]`` of one factor: the two sums collapse, so ``p -> p + 1``.
+def comm_x(factor, quantum = True):
+    """``[x, Y]`` (quantum) or ``{x, Y}`` (classical) of one factor.
 
-    ``[x, Y_m^{a,b}] = sum_k c_k^2 w_k^m q_k^a [q_k, p_k^b]``
-                    ``= i b sum_k c_k^2 w_k^m q_k^a p_k^{b-1}``,
-    and a ``p=2`` factor is already a single mode, so no further collapse is
-    possible (``[x, p=2 factor]`` would be ``p=3`` and is dropped downstream).
+    The two sums collapse, so ``p -> p + 1``:
+
+        [x, Y_m^{a,b}] = i b sum_k c_k^2 w_k^m q_k^a p_k^{b-1}   (quantum),
+        {x, Y_m^{a,b}} =   b sum_k c_k^2 w_k^m q_k^a p_k^{b-1}   (classical).
+
+    A ``p=2`` factor is already a single mode, so no further collapse is
+    possible (``p=3`` is dropped downstream).
     """
     p, m, a, b = factor
     if b == 0:
         return []
-    return [(1.0j * b, (p + 1, m, a, b - 1))]
+    return [((1.0j if quantum else 1.0) * b, (p + 1, m, a, b - 1))]
 
 
 def y_chain(lam, n_max):
@@ -118,14 +133,17 @@ def y_chain(lam, n_max):
     return history
 
 
-def merge(monos):
+def merge(monos, quantum = True):
     """Normal-order an ordered monomial product onto ``(A, B)`` coefficients.
 
     ``monos`` is a tuple of ``(a, b)`` meaning ``q^a p^b`` in that order.  Uses
     ``p^B q^a = sum_s C(B,s) C(a,s) s! (-i)^s q^(a-s) p^(B-s)``, so the result is
     independent of the state and of ``w``.  Verified against the explicit matrix
-    products in ``check_y.py``.
+    products in ``check_y.py``.  Classical (``quantum=False``): the phase-space
+    variables commute, so the exponents simply add.
     """
+    if not quantum:
+        return {(sum(a for a, _ in monos), sum(b for _, b in monos)): 1.0}
     out = {(0, 0): 1.0}
     for a, b in monos:
         new = {}

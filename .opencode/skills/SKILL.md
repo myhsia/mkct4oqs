@@ -225,6 +225,11 @@ decoupling.  The physics is in
 `REJECTED.md` section 22 and `AGENTS.md` under *The exact quartic bath*; the three facts a reader of
 this skill needs:
 
+- **The classical anharmonic case is exact too** (`quantum=False`): the same engine with the
+  Poisson rules (the commutator descendant branches dropped, `{x, Y}` without the `i`, the
+  interaction second branch `-V op {x, B}`, free canonical sorting, the classical phase-space
+  equilibrium `<q^A p^B>` from a 1-D quartic integral and the Gaussian `p`).  `moments.py` routes
+  both anharmonic cases for the linear-coupling configs (A-F); G keeps the decoupling.
 - **The basis is one sum, not a string.**  `Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b`; the quartic
   vertex is a sum of fourth powers, so it has no linear-mode representation, and in the `Y` basis
   every term carries exactly one coupling constant and the algebra closes.  `m = n` at order `n`.

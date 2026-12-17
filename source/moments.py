@@ -188,9 +188,11 @@ def _run_case(case):
     eta     = _JOB["eta"]
     wrapper = _JOB["expval"]
     timing  = []
-    if _quantum and _anharmon and _JOB.get("exact_qah"):
-        # QAH is the exact Y-basis engine (library/moment/yterm); the Gaussian
-        # decoupling is kept for CAH, the only classical method available
+    if _anharmon and _JOB.get("exact_anharm"):
+        # both anharmonic cases are the exact Y-basis engine
+        # (library/moment/yterm; Poisson rules and the classical equilibrium
+        # for quantum=False); the Gaussian decoupling stays for the
+        # nonlinear-coupling config
         result = y_moments(
             *_JOB["y_settings"],
             _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
@@ -293,10 +295,10 @@ def main(source: str, method: str = METHOD, name: str = None):
         solve      = block_moments
     else:
         solve      = poly_moments
-    # QAH is exact in the quartic coefficient: the Y-basis engine replaces the
-    # Gaussian decoupling for the quantum anharmonic case.  The decoupling stays
-    # for CAH (no classical exact engine) and for a nonlinear coupling.
-    exact_qah = method == "block_sp" and not quadratic
+    # both anharmonic cases are exact in the quartic coefficient: the Y-basis
+    # engine (quantum or classical bath) replaces the Gaussian decoupling; the
+    # decoupling stays only for a nonlinear coupling
+    exact_anharm = method == "block_sp" and not quadratic
     # The projection mode is inferred from the shapes of _A and _sigma_0.
     cases = [
         (True,  0.0,      basis_mono, sigma_0_mono),
@@ -315,13 +317,14 @@ def main(source: str, method: str = METHOD, name: str = None):
             parser.error("unknown -case value(s): " + ", ".join(sorted(unknown)))
         # a tag names both of its projections: the scalar and the tensorial run
         cases = [c for c in cases if _case_tag(c[0], c[1]) in wanted]
-    if method == "block_sp" and exact_qah:
+    if method == "block_sp" and exact_anharm:
         # The Y engine begins from the microscopic bath, so it needs neither the
         # closure's theta/eta cache nor the prewarm.
         y_kwargs["verbose"] = False
     _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
                 theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
-                beta = beta, y_kwargs = y_kwargs, exact_qah = exact_qah)
+                beta = beta, y_kwargs = y_kwargs,
+                exact_anharm = exact_anharm)
     # the four scalar cases, then the four tensorial cases, as processes
     groups = (("scalar", [c for c in cases if c[2].ndim == 2]),
               ("matrix", [c for c in cases if c[2].ndim == 3]))
