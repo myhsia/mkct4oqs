@@ -215,8 +215,47 @@ Building on the four cases above, the moment library now supports:
   stale from `Omega_5` until the config is re-run (minutes, no cluster).  The exact residual hierarchy
   that was to replace this closure is in `REJECTED.md` section 21: its basis grows x2.36 per moment
   order, so it is a low-order reference, not a regenerator.
-- **Rescaling**: with `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n` and
-  `theta_n^s = eta_n^s = s^{n+2}(...)`; the solver recovers physical values via `Omega/s` and `Kt/s^2`.
+
+### 3b. The exact quartic bath (the quantum anharmonic case)
+
+The closure above is an approximation; [`library/moment/yterm`](../../source/library/moment/yterm)
+is the exact treatment: `moments.py` routes both anharmonic cases (linear coupling, quantum and
+classical) through it, writing into the same archive (`moments.block_sp.*`) as the unstarred
+`qah`/`cah`.  The historical Gaussian decoupling is kept in the same archive as the starred
+`qah*`/`cah*` (six keys: `qhm,qah,qah*,chm,cah,cah*`), for the two comparison pages appended to
+the corrmat/target/compare PDFs (never in the LaTeX).  The physics is in
+`REJECTED.md` section 22 and `AGENTS.md` under *The exact quartic bath*; the three facts a reader of
+this skill needs:
+
+- **The classical anharmonic case is exact too** (`quantum=False`): the same engine with the
+  Poisson rules (the commutator descendant branches dropped, `{x, Y}` without the `i`, the
+  interaction second branch `-V op {x, B}`, free canonical sorting, the classical phase-space
+  equilibrium `<q^A p^B>` from a 1-D quartic integral and the Gaussian `p`).  `moments.py` routes
+  both anharmonic cases for the linear-coupling configs (A-F); G keeps the decoupling for both
+  (so its `qah`/`cah` equal their starred twins).
+- **The basis is one sum, not a string.**  `Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b`; the quartic
+  vertex is a sum of fourth powers, so it has no linear-mode representation, and in the `Y` basis
+  every term carries exactly one coupling constant and the algebra closes.  `m = n` at order `n`.
+- **The average is a mode index pattern, not Wick.**  The bath equilibrium factorizes, so a string's
+  average is a sum over mode assignments; in the continuum only the assignments with two couplings
+  per mode survive, i.e. perfect matchings of the `p = 1` factors, each pair an *ordered*
+  single-mode moment integrated against `J`.  Hence a term with an odd number of couplings is
+  identically zero: `sum_k c_k f(w_k)` is not unknown, it is absent (measured: it diverges as the
+  bath densifies, `check_y --count`), and `c_k > 0` with `c_k = sqrt(2J dw/pi)` evaluates the
+  divergence rather than the moment.
+- **What it agrees with.**  At `a = 0` it reproduces the stored `qhm` moments to `2.6e-14`
+  (scalar) / `7.4e-14` (matrix), orders 2-10; the single-oscillator moment sequence matches a
+  windowed energy-basis reference to `7.5e-13` at `a` up to 0.4; the `J` kernels match the analytic
+  `eta`/`theta` to `8e-16`.  The production `qah` arrays (A-F) are this engine's since the
+  2026-12-17 regeneration; G-linear_quad (quadratic coupling) keeps the decoupling; `cah` is the
+  classical decoupling.
+- **Canonical strings, and how far it reaches.**  Strings are sorted by a total order on the
+  factors; swapping an out-of-order pair adds the commutator, which is again one factor with
+  `p -> p_1 + p_2`, so the sorted multiset is the unique normal form and equal factors are
+  contiguous (the grouped matching sum is then valid again).  Measured growth: x1.39 per order at
+  `a = 0`, x1.73 at the reference `a = 0.108` (against x2.15 / x2.5 in operator order, which
+  capped the engine at `N ~ 15`).  Order 25 carries ~3.7e6 strings: a cluster job, not a laptop
+  run.
 
 ### 4. Surface-hopping reference (companion repository)
 
@@ -551,8 +590,9 @@ once and is not a controlled comparison.  That is why the ladders are reported a
 `bary_scan.json`) lists, per config, the degree ladder at the fixed moment set with its
 interior optimum starred, then the depth ladder with the degree the rule picked at each
 depth, then the best `(L, N, E)` and the error of the written archive.  One figure
-survives, the convergence page `bary@<prefix>.pdf`: page 1 the 16:1 legend bar, page 2
-the 4x4 grid at three depths beside the error curve, drawn by
+survives, the convergence page `bary@A-base_line.pdf` (the reference scenario only:
+`C-fast_bath` was removed from the scan and its figure deleted): page 1 the 16:1 legend
+bar, page 2 the 4x4 grid at three depths beside the error curve, drawn by
 `talks plot/library/corrmat_page.py::convergence` -- the same layout as the Pade page.  It reads
 `corrmat_bary_orders.npz`, the only ladder cache kept.
 
