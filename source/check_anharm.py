@@ -22,9 +22,9 @@ Modes:
 - ``--lb``: the action is the derivation ``i[H_eff, .]`` of the quadratic
   closure and must carry the family; checks the coordinate and momentum actions
   for families 0-3, the classical branch, and the Leibniz rule.
-- ``--moments NAME``: runs the block-sparse engine for the anharmonic quantum
-  case and compares it with the stored archive: ``Omega_1``-``Omega_4`` must be
-  unchanged (the closure first acts on a momentum mode at the fourth moment),
+- ``--moments NAME``: replays the closure against the legacy action for the anharmonic quantum
+  case (in memory; the stored archive now holds the exact Y engine): ``Omega_1``-``Omega_4``
+  must be unchanged (the closure first acts on a momentum mode at the fourth moment),
   ``Omega_5`` on must move (the family is dropped from there on), and every
   kernel the hierarchy asks for must be inside its infrared convergence bound
   ``fa + fb < n + 1``.
@@ -50,7 +50,8 @@ from moment.bath_mode import BathMode, apply_iLB        # noqa: E402
 from moment.bath_polynomial import BathPolynomial       # noqa: E402
 from moment.block_sp.block_moments import block_moments  # noqa: E402
 from moment.block_sp.expval_bath_poly import expval_BathPoly  # noqa: E402
-from moment.memory import memory_cache                  # noqa: E402
+from moment.memory import memory_cache
+from moment.params import rescaled                  # noqa: E402
 from qutils import basis, parse_coeffs, spin_boson      # noqa: E402
 
 import mpmath as mp                                     # noqa: E402
@@ -213,21 +214,11 @@ def lb_checks(rep: Report):
 def _parameters(name: str):
     """The moment pipeline of ``moments.py``, for one config."""
     params = load_config(name)
-    rescale = params["scale"]
-    beta = params["beta"] / rescale
-    wC, Delta, epsilon, lambd, wB = [params[k] * rescale
-                                     for k in ("wC", "Delta", "epsilon",
-                                               "lambd", "wB")]
-    anharmon = float(params["anharmon"] * mp.sqrt(7 / 6)) * rescale
-    Hs, V = spin_boson(model = "QSBM" if params["quadratic"] else "LSBM",
-                       epsilon = epsilon, Delta = Delta)
-    alp0 = lambd * params["theta_B"] ** 2
-    alp1 = -(2.0 * lambd * wB) ** 0.5 * params["theta_B"] ** 2
-    alp2 = 0.5 * wB * (params["theta_B"] ** 2 - 1.0)
-    poly = parse_coeffs([alp2, alp1, alp0], linear = params["linear"],
-                        quadratic = params["quadratic"])
-    return dict(beta = beta, wC = wC, lambd = lambd, rescale = rescale,
-                anharmon = anharmon, Hs = Hs, V = V, poly = poly, params = params)
+    model = rescaled(params)
+    return dict(beta = model["beta"], wC = model["wC"], lambd = model["lambd"],
+                rescale = model["rescale"], anharmon = model["anharmon"],
+                Hs = model["Hs"], V = model["V"], poly = model["poly"],
+                params = params)
 
 
 def _apply_iLB_legacy(mode, anharmon = 0.0, beta = 1.0, quantum = True):
@@ -344,25 +335,11 @@ def moment_checks(rep: Report, name: str, nmax: int = 8):
                       f"kernels, highest family "
                       f"{max([fa + fb for _, fa, fb in seen['eta']] or [0])}")
 
-    path = f"./output/data/{name}/moments.block_sp.mat.npz"
-    if os.path.exists(path):
-        ref = load_moments(path)
-        basis_list = np.array([basis(2, (0, 0)), basis(2, (0, 1)),
-                               basis(2, (1, 0)), basis(2, (1, 1))])
-        sigma0 = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
-        fixed = _moments_of(p, nmax, "./output/cache/" + name,
-                            {"theta": set(), "eta": set()}, quantum = True)
-        for n in range(min(4, nmax)):
-            den = float(np.linalg.norm(ref["qah"][n]))
-            rep.close(f"qah: Omega_{n + 1} agrees with the stored archive",
-                      float(np.linalg.norm(fixed[n] - ref["qah"][n])) / den,
-                      1e-10)
-        tail = max(float(np.linalg.norm(fixed[n] - ref["qah"][n])) /
-                   float(np.linalg.norm(ref["qah"][n]))
-                   for n in range(4, min(nmax, len(ref["qah"]))))
-        print(f"   (information) qah Omega_5.. vs the stored archive: {tail:.3e}; "
-              "nonzero while the archive predates the fix")
-
+    # the stored archive's qah/cah are now the exact Y engine (quantum and
+    # classical), not this closure; the closure remains only for the
+    # quadratic-coupling model, so there is no archive to replay here.
+    print("   (note) the stored qah/cah are the exact Y engine; "
+          "the closure is replayed in memory only")
 
 
 # %% ------------------------------------------------------------------- entry

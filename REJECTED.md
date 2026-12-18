@@ -851,3 +851,67 @@ reference to `1e-16`) is only **1.4x serial, 2x on eight cores**: it was never t
 from `BathStringBasis(N, N, apply_fn=...)` with the residual `apply_L`. At **N <= 8 the whole harness
 runs in about two seconds**, so a low-order validation tool is cheap — the rejected thing is its use
 as a 25-moment regenerator, not its correctness.
+
+## 22. The "unknown" `sum_k c_k f(w_k)` of the quartic bath: it is zero, not unknown
+
+**What was proposed.** A note from a collaborator (`bibliography/09-anharmonicity/
+anharmonic_quartic.tex`) writes the quartic bath in the single-oscillator basis
+`Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b` and closes the moment algebra there. Every term the two
+bath Liouvillians generate stays one sum over the modes, which is the right basis (the quartic vertex
+`sum_j w_j q_j^4` cannot be written as a product of linear modes, which is why section 21's
+ordered-product hierarchy doubled per order). It then stops at one object it calls unknown: the
+off-diagonal (`k != l`) part of an inner product is a sum of a *single* power of the coupling,
+`I' = sum_k c_k f(w_k)`, while the spectral density only fixes squares,
+`J(w) = (pi/2) sum_k c_k^2 delta(w - w_k)`. The suggested escape was to assume `c_k > 0` and write
+`c_k = sqrt(2 J(w_k) dw/pi)`.
+
+**Why `I'` never appears.** Two independent reasons, both measurable:
+
+1. *It has no continuum limit.* With `c_k^2 = (2/pi) J(w_k) dw` a single power sums to
+   `~dw^{-1/2}` and diverges as the bath densifies, while `c^2` converges and `c^4` dies as `dw`.
+   Measured (Ohmic, Legendre nodes on `[0, 60 w_C]`, `f = 1/(1+w)`):
+
+   | `N` | `sum c f` | `sum c^2 f` | `sum c^4 f` |
+   |---:|---:|---:|---:|
+   | 16 | 0.64543 | 0.68979 | 1.0144 |
+   | 64 | 1.24963 | 0.66478 | 0.27385 |
+   | 512 | 3.51466 | 0.664779 | 0.03448 |
+
+   So the `sqrt(J)` prescription *creates* the divergent object rather than evaluating it: an odd
+   power of the coupling is not "unknown", it is not there. (Both columns scale exactly as
+   `sqrt(N)` and `1/N`; `sum c^2 f` is stable to seven digits from `N = 64` on.)
+2. *Parity and factorisation kill it term by term.* The bath state factorizes over the modes and
+   `x = sum_k c_k q_k` is linear, so `q_j` has zero mean and every surviving index pattern pairs the
+   couplings two at a time. In the `Y` basis each term carries exactly one coupling from its single
+   system-bath vertex, and its moment is `sum_k c_k^2 w_k^m <q_k^a p_k^b q_k>`: the `k != l` piece of
+   the author's general two-`Y` product vanishes because one factor is `<q_l> = 0`.
+
+**The algebra in the note is wrong in four places.** Derived from McCoy and checked against the
+explicit Fock-space commutator (interior of a truncated space, `lam = 0.37`, every monomial with
+`a+b <= 6`): **worst relative error 1.0e-13**. The note's general formulas omit the descendant
+branches:
+
+```
+iL_0 Y_m^{a,b} =  a Y_{m+1}^{a-1,b+1} - (i/2) a(a-1) Y_{m+1}^{a-2,b}
+                - b Y_{m+1}^{a+1,b-1} + (i/2) b(b-1) Y_{m+1}^{a,b-2}
+iL_1 Y_m^{a,b} = -lam b Y_{m+1}^{a+3,b-1} + (3i/2) lam b(b-1) Y_{m+1}^{a+2,b-2}
+                + lam b(b-1)(b-2) Y_{m+1}^{a+1,b-3} - 6i lam C(b,4) Y_{m+1}^{a,b-4}
+```
+
+(the `a-2` and `b-2` branches are what the note's double sums were reaching for; its `iL_1` has only
+the first term, and its `iL_0` has a spurious `m` inside a coefficient). Both branches raise `m` by
+exactly one, so `m = n` at order `n` — which is why the note's demonstration table, listing thirteen
+terms all labelled `m = 8` at the sixth order with `O(1e-6)` corrections where the verified algebra
+gives eight terms at `m = 6` with `O(lam * 10)` coefficients, cannot be right either.
+
+**What replaced it.** `library/moment/yterm/` (section "the `Y` engine" in `AGENTS.md`): the exact
+quartic equilibrium, the corrected algebra, and the continuum pairing rule. Verified: the algebra
+against the Fock commutator (`1e-13`), the moment sequence against exact Fock evolution of
+`i[H, .]` (`6e-16` … `3e-11` for orders 0-8 at four `(w, beta, lam)` points), and the whole engine at
+`lam = 0` against the stored `qhm` archive (`1e-5` before the composite `J` rule was fitted, `2e-5`
+was the rule's own error). Measured key counts: **91 `Y` terms at N = 25** (max `a+b = n+1`, growth
+1.08 per order) against 655 / 20 211 / 623 489 / ~`3e9` for section 21's basis.
+
+**How to regenerate.** `python check_y.py --algebra --merge --table --kernels` (seconds) and
+`python check_y.py --archive A-base_line` (the stored-archive gate); the coupling-count table is
+`python check_y.py --count`.

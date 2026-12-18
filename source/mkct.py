@@ -184,6 +184,10 @@ VARIANTS = {
     "qah": ("C0", ":", 1.5, 1.0),
     "chm": ("C4", "-", 1.8, 0.5),
     "cah": ("C2", ":", 1.8, 0.5),
+    # the historical Gaussian decoupling kept in the record (the appended
+    # exact-vs-starred pages draw from these keys; the four main pages never do)
+    "qah*": ("C0", (0, (2, 1)), 1.2, 0.8),
+    "cah*": ("C2", (0, (2, 1)), 1.2, 0.8),
 }
 RUNLIST = [
     "A-base_line",

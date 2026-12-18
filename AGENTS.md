@@ -38,11 +38,17 @@ take with it.  The user-facing README is at the repository root (`README.md`; th
 described there with root-relative links, and the drivers run from `./source`). Running
 scripts in `./source`:
 
-- `moments.py` — compute the moments for the four cases in both projections
+- `moments.py` — compute the moments in both projections
   (`moments.<method>.{mat,scl}.npz`, one array per case under its case name) with either
   engine, selected by `-method`: `block_sp` (default; the block-sparse Liouvillian in the
-  truncated bath-string basis) or `symbolic` (the symbolic hierarchy); all engines write
-  into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
+  truncated bath-string basis) or `symbolic` (the symbolic hierarchy).  The archive holds six
+  cases: the four physical ones `qhm`, `qah`, `chm`, `cah` plus the two starred
+  `qah*`, `cah*`.  The unstarred anharmonic cases of a linear-coupling config are evaluated by
+  the exact quartic bath engine (`library/moment/yterm`, see *The exact quartic bath*); the
+  starred ones are the historical Gaussian decoupling kept for the record (the exact-vs-starred
+  comparison pages appended to the corrmat/target/compare PDFs, never in the manuscript).  A
+  `-case` value may name any of the six (`-case 'qah*,cah*'` quotes the star).  All engines
+  write into `output/data/<name>/`.  `-prefix` takes the configs to run — names, `.yaml` paths or
   glob patterns such as `'config/*.yaml'`, expanded by the driver — and `-config-dir DIR` says
   where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
   run: `-nmax N` replaces the Padé-derived moment order (the `K_max` default follows as `d*N`,
@@ -94,12 +100,14 @@ scripts in `./source`:
 - `bary_scan.py` — the scan of the shared barycentric denominator: the **degree ladder**
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
-  scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Measured: the ladder has
-  an optimum (`A-base_line` 0.953 % at `L = 14`, `C-fast_bath` 1.292 % at `L = 14`,
-  `CF-verification` 0.198 % at `L = 19`), and past it the error rises — more poles fit the samples
-  and extrapolate worse.  The depth ladder falls from `9313 %` at `N = 20` to `2.54 %` at `N = 24`
-  on the reference scenario while the chosen degree grows (`L = 9 -> 13`), and `0.951 %` at
-  `N = 25` (`L = 14`); on `C-fast_bath` it goes `791.8, 10.4, 1.292 %` at `N = 20, 22, 25`.
+  scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Its `RUNLIST` is
+  the reference scenario alone (`A-base_line`): `C-fast_bath` and `CF-verification` were removed
+  from the scan on 2026-12-18, and `C-fast_bath`'s `corrmat_bary_orders.npz` and
+  `bary@C-fast_bath.pdf` with it.  Measured on the reference scenario (scan of 2026-12-18):
+  the ladder has an optimum (`A-base_line` 1.348 % at `L = 14`, archive 1.354 %), and past it the
+  error rises — more poles fit the samples and extrapolate worse.  The depth ladder falls from
+  `1281 %` at `N = 20` to `2.402 %` at `N = 24` on the reference scenario while the chosen
+  degree grows (`L = 9 -> 13`), and `1.348 %` at `N = 25` (`L = 14`).
 - `check_bary.py` — the surviving method's regressions and the class correction: `--bary` (a
   synthetic common-denominator matrix kernel with three poles and a quadratic numerator: every live
   element is found, one shared denominator reproduces the whole matrix, the recovered degree matches
@@ -118,12 +126,29 @@ scripts in `./source`:
   `Omega_5` on move, that the classical case is untouched at every order, that every kernel the
   hierarchy asks for is inside its infrared bound `fa+fb < n+1`, and that `Omega_1`-`Omega_4` still
   match the stored archive).
+- `check_y.py` — the **exact quartic bath** engine's regressions (`library/moment/yterm`):
+  `--algebra` (`iL_0`/`iL_1` of one `Y` against the explicit Fock commutator, every monomial with
+  `a+b <= 6`), `--merge` (the normal ordering against the explicit matrix product), `--table` (the
+  single-oscillator equilibrium table at `a = 0` against the analytic hafnian, and its Fock
+  convergence), `--kernels` (the `J`-integrated kernels at `a = 0` against the analytic
+  `eta`/`theta`, and the rule's convergence in nodes and band), `--moment` (the single-oscillator
+  moment sequence against a *windowed* energy-basis reference, four `(w, beta, a)` points),
+  `--canonical` (the sorted expansion against the explicit operators in the interior of a
+  truncated space, one and two modes), `--matching` (the grouped matching sum against explicit
+  enumeration), `--discrete` (the whole engine at `a > 0` against an exact two-mode quartic bath,
+  all mode assignments), `--scale` (one config at two `scale` values: `Omega_n / s^n` must
+  agree), `--count` (the coupling-count table, the reachable `Y`-term count and the
+  canonical string growth) and `--archive NAME` (end to end: the engine at `a = 0` against the
+  stored `qhm` moments of a config, both projections; local, since it needs `output/data`).
+  Measured: 29/29 checks, `1e-13`-`1e-16` where the algebra or a kernel is compared, `2.8e-14`/`6.9e-14`
+  on the archive gate and `3.4e-6`/`1.8e-6` on the discrete `a > 0` gate (the truncated reference's
+  own error: `7.9e-5` at 12 levels, `3.4e-6` at 16).
 - `mkct.py` — MKCT driver: for each prefix it runs the **matrix** path (populations, coherence,
   auto-/cross-correlation) when the matrix moments (`moments.<method>.mat.npz`, case-keyed) exist,
   otherwise the **scalar** path (autocorrelation only) when only the scalar moments
-  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,bary}` selects the engine
+  (`moments.<method>.scl.npz`) exist; `-method {block_sp,symbolic,y,bary}` selects the engine
   (default `block_sp`), and the mode is resolved per prefix by `resolve_mode`.  `-method bary` keeps
-  the default engine's moments (`-moments` chooses between `block_sp` and `symbolic`) and replaces
+  the default engine's moments (`-moments` chooses between `block_sp`, `symbolic` and `y`) and replaces
   the Pade kernel by the shared barycentric fraction, writing `corrmat_bary.npz`; `bary.py` is its
   front end.  Both paths solve
   via the unified `mkct_pade/mkct_solver.py`.  Only the correlation matrix is written, as
@@ -194,8 +219,9 @@ documentation lives in `dmrg4oqs`; the `corrmat_heom.npz` reference data are lin
 
 Library in `./source/library`:
 
-- `moment/` — the moment engines, with the modules both share at the top (`bath_mode.py`,
-  `bath_polynomial.py`, `memory.py`) and one sub-package per engine:
+- `moment/` — the moment engines, with the modules all share at the top (`bath_mode.py`,
+  `bath_polynomial.py`, `memory.py`, `params.py` — the config to rescaled-model pipeline and
+  the one owner of the `scale` rule) and one sub-package per engine:
   - `symbolic/` — the symbolic hierarchy (Liouvillian, bath modes, generating function):
     `poly_moments.py`, `apply_iLv.py`, `sb_general_term.py`, `expval_bath_poly.py`, `writer.py`.
   - `block_sp/` — the block-sparse Liouvillian: the truncated bath-string basis
@@ -204,6 +230,14 @@ Library in `./source/library`:
     moment iteration (`block_moments.py`), and the fast Wick/hafnian expectation
     (`expval_bath_poly.py`).  The classical bath uses the Poisson `iLSB` branch and the
     classical variance; the quantum anharmonic term uses the family-1 `coth` weight.
+  - `yterm/` — the **exact quartic bath** (the quantum anharmonic case), the closure's replacement:
+    `algebra.py` (the `Y_m^{a,b}` action of `iL_0`/`iL_1`, the `[x, .]` collapse, the normal
+    ordering `merge` and the factor `commutator`), `order.py` (canonical sorted strings),
+    `table.py` (the single-oscillator equilibrium tables and the `J`-integrated kernels),
+    `string.py` (bath strings, their Liouvillian action and the continuum pairing rule) and
+    `moments.py` (`y_moments`, the driver's entry point).  Why it exists, what it measures and
+    why `sum_k c_k f(w_k)` never appears are in `REJECTED.md` section 22; the conventions are
+    under *The exact quartic bath* below.
 - `mkct_rational/` — the rational reconstruction: the **moment algebra**, the **march engine**
   and the **shared barycentric denominator** that survived.  `algebra.py` holds three primitives and
   nothing else -- `kernel_series` (the Taylor vector `c_n = K_1^(n)(0)/n!`, every coefficient divided
@@ -734,6 +768,102 @@ Library in `./source/library`:
   `qah` arrays predate that fix**, so they are stale from `Omega_5` on until the config is re-run —
   minutes of the closure engine, no cluster.  The exact residual hierarchy that would have replaced
   the closure was measured and rejected for its basis growth: `REJECTED.md` section 21.
+- **The exact quartic bath** (`library/moment/yterm`; the quantum anharmonic case in `moments.py`) supersedes that closure for the
+  quantum case: it is exact in the quartic coefficient, with no truncation in `a` and no basis
+  growth.  The vertex `(1/4) sum_j w_j a^2 q_j^4` is a **sum** of fourth powers and has no
+  representation in the linear-mode string basis, which is why the closure existed; the engine
+  closes the algebra on `Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b`, where every term carries exactly
+  one coupling constant.  `iL_0` and `iL_1` of one `Y` are the four- and one-term rules in
+  `algebra.py` (both raise `m` by one, so `m = n` at order `n`; the note that proposed the basis
+  omits the `a-2`/`b-2` descendant branches and the `iL_1` terms `l = 2..4`, so its demonstration
+  table is wrong — `REJECTED.md` section 22).  `[x, .]` collapses the two mode sums into one
+  `p = 2` factor.
+  - **The bath average is not Wick's theorem.**  The equilibrium state factorizes over the modes,
+    and in the continuum only the assignments giving every mode two couplings survive, so a string
+    is averaged by summing perfect matchings of its `p = 1` factors (`string.py`), each pair a
+    `J`-integrated *ordered* single-mode moment (`table.py`).
+  - **No `sum_k c_k f(w_k)`.**  An odd coupling power has no continuum limit (`check_y --count`:
+    `sum c_k f` grows `x5.45` from 16 to 512 modes, `sum c_k^4 f` falls `x29`), so it is dropped;
+    the note's `I'` is zero rather than unknown, and the `sqrt(J)` prescription evaluates the
+    divergent object.
+  - **A pair's ordering matters**, so the matching sum may not group equal factors by type: two
+    copies at different positions leave different remaining *orders*.  That bug was worth 10 % at
+    `Omega_5`; the recursion is over the remaining sequence.
+  - The single-mode table is the exact quartic equilibrium in the Fock basis of the
+    **Hartree-renormalised** frequency `w sqrt(kappa)` — a basis only, never the dynamics; at
+    `a = 0` it switches to the analytic hafnian, because a truncated state cannot hold the
+    `1/(beta w)` spread of the deep-infrared nodes (that bias was `7e-3` on `eta_0`).
+  - The `J` rule is composite: first interval `[0, 2/beta]`, then doubling to `wmax` (`-ywmax`,
+    default 60 `w_C`), `-ynodes` per interval (24 against 32 agreed to `1e-15`),
+    `-ylevels` the floor of the per-node Fock space; a node at the level cap warns.
+  - The quartic coefficient is `a^2` (the manuscript's `(1/4) w_j a^2 q_j^4`), so `y_moments`
+    squares the `anharmon` the driver passes — exactly the quantity the closure consumes
+    (`1.5 * anharmon**2` in `apply_iLB`).
+  - **Classical bath (``quantum=False``), exact as well.**  The same engine serves CAH with the
+    Poisson substitutions: the action rules drop the commutator descendant branches and are real
+    (``iL_0^cl = a Y^{a-1,b+1} - b Y^{a+1,b-1}``, ``iL_1^cl = -lam b Y^{a+3,b-1}``),
+    ``{x, Y} = b sum_k c_k^2 w_k^m q_k^a p_k^{b-1}`` (no ``i``), the interaction's second branch is
+    ``-V op {x,B}`` (V on the left, coefficient ``-coeff``), and the bath functions commute so the
+    canonical ordering is a plain sort (no commutator terms).  The single-oscillator equilibrium is
+    the classical canonical average (``p`` Gaussian with variance ``1/(beta w)``, ``q`` a 1-D
+    quartic integral; ``<q^A p^B> = <q^A><p^B>``, even/even only, ``<q p> = 0``; analytic at
+    ``lam = 0``).  ``moments.py`` routes both the quantum and classical anharmonic cases through
+    ``y_moments(quantum=...)`` for A-F; only the quadratic-coupling G keeps the Gaussian
+    decoupling for both.  Gates: ``check_y --classical`` (algebra against the explicit Poisson
+    bracket, table/kernels against the analytic classical limits, the two-mode classical
+    polynomial exact reference at 1e-16) and the ``chm`` part of ``check_y --archive``.
+  - **Canonical (sorted) strings.**  A string keeps its operator order only up to sorting: the
+    commutator of two `Y` factors is again one factor with `p -> p_1 + p_2`, so an out-of-order
+    pair is swapped and the commutator inserted as a `p = 2` factor (`order.py`, `algebra.py`).
+    The sorted multiset is the unique normal form (normally ordered products of single sums
+    carry distinct mode-index patterns), equal factors are contiguous, and the average may group
+    them again — the grouping that the ordered representation made wrong
+    (`[B, A, C]` against `[A, B, C]`) and cost 10 % at `Omega_5`.  Gates:
+    `check_y --canonical` (the expansion against the explicit one- and two-mode operators in the
+    *interior* of the truncated space: the Y rules are identities of the infinite algebra, and a
+    truncated commutator violates them at the boundary by `13.4` at 6 levels) and `--matching`
+    (the grouped sum against explicit enumeration).  Both at `1e-14`/`0`.
+  - **Growth and cost, measured** (`A-base_line`): canonical strings grow **x1.39** per order at
+    `a = 0` (3 948 at order 18) and **x1.73** at the reference `a = 0.108` (89 943 at 18), against
+    x2.15 / x2.5 in operator order (which capped the engine at `N ~ 15`).  Wall time on one core:
+    2.0 s setup + 3.5 s for order 18 (`qah`, one projection); order 25 carries ~3.7e6 strings,
+    which is the cluster regime and above `max_terms` (default 5e6, a memory guard).  Kernels are
+    cheap: 168 `J` nodes, one Fock space each, 2 s; the sorting and matching memo tables are
+    cleared per order (they would hold every string of every order otherwise).
+- **`scale` is a numerical device, and the rescale rule is dimensional.**  `scale = s` means
+  `H -> s H`, `beta -> beta/s`: the energies (`wC`, `Delta`, `epsilon`, `lambd`, `wB`) scale by `s`,
+  the inverse temperature divides by `s`, and the dimensionless `anharmon` (`a`) and `theta_B` do
+  **not** move: `w_j a^2 q_j^4 / 4` is already scaled through `w_j`, and the relative shift
+  `3 a^2 <q^2>` is invariant only when `a` is.  `library/moment/params.py::rescaled` is the one
+  owner of the rule (`moments.py`, `check_anharm.py`, `check_y.py` and `reference.py` all read it),
+  and `check_y.py --scale` gates it: one config at `scale = 0.25` and `0.5` must give the same
+  `Omega_n / s^n` -- **0.0** now, `3.4e-2` with the pre-2026-12-17 rule that multiplied `a` by `s`
+  (which put `a^2 s^2 = 0.0117` into `A-base_line`'s anharmonic moments against the manuscript's
+  `a^2 = 0.1867`).  **Regenerated 2026-12-17 on the cluster** (`douwj`, `block_sp`, all seven
+  configs, all four cases): `qah` moves by 20x-1000x, `cah` by 1.5x-140x against the pre-fix
+  archives, `qhm`/`chm` are unchanged (1e-9, quadrature); `check_anharm.py --moments` replays the
+  closure in memory (the archive is the exact engine now, 7/7).  The same run evaluated the QAH
+  case of A-F with the exact Y engine (25 moments,
+  written into `moments.block_sp.{mat,scl}.npz`; `moments.py` routes the quantum anharmonic case
+  to `y_moments`): the harmonic `qhm` moments of the Y engine against `block_sp` agree to
+  **8.6e-8 (scl) / 3.7e-8 (mat) over orders 2-25**, growing smoothly with the order as the
+  block_sp archive's own double-precision loss; the exact `qah` differs from the closure's from
+  `Omega_2` on (the quartic equilibrium shifts the second moment) and by `1.7e4` at `Omega_25`.
+  G-linear_quad's `qah` (quadratic coupling) stays the Gaussian decoupling and equals
+  its starred twin.
+  - **The starred cases.**  `qah*`/`cah*` in the same archive are the Gaussian (Hartree)
+    decoupling of the quartic residual (the block-sparse engine, `quantum=True/False` with
+    `anharmon`): the historical treatment, kept only for the record.  `mkct.py`/`bary.py` solve
+    six cases into `corrmat_bary.npz` (no separate file); the four main figure pages read the
+    unstarred four, and the two compiled-in-star pages (`FIG0@corrmat.py::exact_star_page`,
+    `FIG4@robustness.py`, `FIG3@reference.py`) read both when the archive holds them.  They
+    never appear in the manuscript, SI or talk text.
+  The classical anharmonic case was regenerated on the cluster the same way
+  (the exact Poisson engine, 2026-12-17): its `cah` changes from the Gaussian
+  decoupling by 91x-4.5e3 across A-F, the classical harmonic `chm` is unchanged;
+  `check_anharm.py --moments` now replays the closure in memory only (the
+  stored `qah`/`cah` are the exact Y engine), and the `chm` half of
+  `check_y.py --archive` gates the classical engine to 3.0e-15 / 2.2e-15.
 - Set `sys.pycache_prefix = os.path.abspath("./output/pycache")` **after** third-party imports and **before**
   the first project import in every run script.
 
@@ -858,6 +988,9 @@ The in-repository regressions, run from `./source`:
 python FIG5@stability.py                         # block_sp vs symbolic, drawn per order
 python check_bary.py --bary --jfraction            # the surviving method and the correction
 python check_anharm.py --wick --lb --moments A-base_line   # the anharmonic weight family
+python check_y.py --algebra --merge --canonical --matching --discrete --classical --scale \
+                  --table --kernels --moment --count    # the exact quartic bath
+python check_y.py --archive A-base_line                    # its a=0 gate against the archive
 python check_bary.py --bary-prefix A-base_line    # archive integrity: C(0) = I, HEOM error
 python reference.py -prefix G-linear_quad        # extended DEOM, quadratic coupling
 ```
@@ -918,9 +1051,12 @@ dependency set:
   resolution through `load_config` + `parse_xlims` with the required keys.
 - `kernel` restores that environment and runs `python check_bary.py --bary --jfraction`: the
   shared barycentric denominator and the class correction (rotation, guarded Hankel, positivity).
-- `anharm` restores that environment and runs `python check_anharm.py --wick --lb`: the Gaussian
-  identity the manuscript mistook for Wick's theorem and the closed Liouvillian's weight family.  Its
-  `--moments` mode needs `output/data`, so it is local only.
+- `anharm` restores that environment and runs `python check_anharm.py --wick --lb` (the Gaussian
+  identity the manuscript mistook for Wick's theorem and the closed Liouvillian's weight family) and
+  `python check_y.py --algebra --merge --canonical --matching --discrete --classical --scale --table --kernels --moment --count`
+  (the exact quartic bath: its algebra, ordering, matching, the discrete `a > 0` gate, single-mode
+  tables, `J` kernels, one-oscillator moments and the coupling count).  `check_anharm.py --moments` and `check_y.py --archive` need `output/data`, so
+  they are local only.
 
 The `changes` filters map paths to jobs: `source/**` to `syntax`; `config/**` plus
 `fsutils.py`/`pltools.py` to `config`; `check_bary.py`, `bary.py`, `library/mkct_rational/**`,

@@ -13,6 +13,11 @@ tensorial, the four matrix units ``E_ij``):
 - ``-method block_sp``: the block-sparse Liouvillian (normally ordered bath
   strings with Wick expectation values, plus a global scipy CSR matrix for
   ``x <- L x``; the projection is inferred from the shape).
+- ``-method y``: the exact quartic bath in the ``Y_m^{a,b}`` basis
+  (``library/moment/yterm``), quantum cases only; it replaces the Gaussian
+  closure of the anharmonic bath and is exact in the quartic coefficient.  Its
+  ``J`` rule is set by ``-ynodes`` (per interval), ``-ylevels`` (Fock floor) and
+  ``-ywmax`` (band, in units of ``w_C``).
 
 The four cases of each projection (scalar first, then tensorial) run as
 ``-nproc`` independent processes (default 4), each using ``-njobs`` inner
@@ -29,10 +34,11 @@ the bath kernels to ``output/data/<prefix>/bathker.npz``.  ``-nmax`` and
 archives stay untouched.
 
 Usage:
-    python moments.py [-method {symbolic,block_sp}]
+    python moments.py [-method {symbolic,block_sp,y}]
                       [-prefix SPEC ...] [-config-dir DIR]
                       [-time]
                       [-nmax N] [-outdir DIR]
+                      [-ynodes N] [-ylevels N] [-ywmax X]
                       [-nproc N] [-njobs J] [-inner_max_num_threads T]
 """
 # %%
@@ -59,7 +65,9 @@ from moment.symbolic.poly_moments     import poly_moments
 from moment.symbolic.expval_bath_poly import expval_BathPoly as expval_symbolic
 from moment.block_sp.block_moments    import block_moments
 from moment.block_sp.expval_bath_poly import expval_BathPoly as expval_block
+from moment.yterm.moments             import y_moments
 from moment.memory import memory_cache
+from moment.params import rescaled
 
 METHOD = "block_sp"  # default engine; override with -method
 
@@ -77,7 +85,9 @@ parser.add_argument("-inner_max_num_threads", type = int, default = 1,
                     help = "Max number of threads per inner job")
 parser.add_argument("-method", type = str, default = METHOD,
                     choices = ["symbolic", "block_sp"],
-                    help = "moment engine (default: %(default)s)")
+                    help = "moment engine (default: %(default)s); the quantum "
+                           "anharmonic case of a linear-coupling config is "
+                           "always the exact Y-basis engine")
 parser.add_argument("-time", action = "store_true",
                     help = "force a serial engine so a one-case run still "
                            "records the per-order CPU/wall time (a run with "
@@ -107,6 +117,14 @@ parser.add_argument("-case", type = str, default = None,
                            "(qhm/qah/chm/cah, e.g. 'qhm,qah'); both projections of "
                            "a named case are kept, so one cluster job can carry one "
                            "case with the whole node")
+parser.add_argument("-ynodes", type = int, default = 24,
+                    help = "Gauss-Legendre nodes of the Y engine's J rule "
+                           "(default: %(default)s)")
+parser.add_argument("-ylevels", type = int, default = 200,
+                    help = "Fock levels of the Y engine's single-mode state "
+                           "(default: %(default)s)")
+parser.add_argument("-ywmax", type = float, default = 60.0,
+                    help = "Y engine's J band in units of w_C (default: %(default)s)")
 parser.add_argument("-version", "--version", action = "version",
                     version = paths.version_string("moments"),
                     help = "print the build identity and exit")
@@ -157,19 +175,35 @@ sigma_0_list = np.einsum("iyk,jxk->ijxy", basis_list, basis_list)
 _JOB = {}
 
 
-def _case_tag(quantum, anharmon):
-    """Case key of the moments archive (qhm/qah/chm/cah)."""
-    if quantum:
-        return "qah" if anharmon else "qhm"
-    return "cah" if anharmon else "chm"
+def _case_tag(quantum, anharmon, approx = False):
+    """Case key of the moments archive (qhm/qah/qah*/chm/cah/cah*).
+
+    The starred keys are the historical Gaussian decoupling kept for the
+    record (the "what the wrong treatment would have given" comparison); the
+    unstarred anharmonic cases are the exact Y-basis engine.
+    """
+    base = ("qah" if anharmon else "qhm") if quantum else \
+           ("cah" if anharmon else "chm")
+    return base + ("*" if (anharmon and approx) else "")
 
 
 def _run_case(case):
-    _quantum, _anharmon, _A, _sigma_0 = case
+    _quantum, _anharmon, _A, _sigma_0, _approx = case
     theta   = _JOB["theta"]
     eta     = _JOB["eta"]
     wrapper = _JOB["expval"]
     timing  = []
+    if _anharmon and not _approx and _JOB.get("exact_anharm"):
+        # both anharmonic cases are the exact Y-basis engine
+        # (library/moment/yterm; Poisson rules and the classical equilibrium
+        # for quantum=False); the Gaussian decoupling stays for the
+        # nonlinear-coupling config
+        result = y_moments(
+            *_JOB["y_settings"],
+            _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
+            quantum = _quantum, anharmon = _anharmon, beta = _JOB["beta"],
+            timing = timing, **_JOB["y_kwargs"])
+        return result, timing, None
     result  = _JOB["solve"](
         *_JOB["settings"],
         _JOB["Hs"], _JOB["V"], _A, _sigma_0, _JOB["poly_coeffs"],
@@ -203,34 +237,18 @@ def main(source: str, method: str = METHOD, name: str = None):
     # Diagnostic override for high-order scans.
     if args.nmax is not None:
         Nmax_Omega = args.nmax
-    rescale     = params["scale"]
-    lambd       = params["lambd"]
-    theta_B     = params["theta_B"]
-    wB          = params["wB"]
-    wC          = params["wC"]
-    Delta       = params["Delta"]
-    epsilon     = params["epsilon"]
-    beta        = params["beta"]
-    anharmon    = float(params["anharmon"] * mp.sqrt(7/6))
-    ## 4.2 Rescale the parameters to avoid numerical issues
-    beta /= rescale
-    wC, Delta, epsilon, lambd, wB, anharmon = [x * rescale \
-                                for x in [wC, Delta, epsilon, lambd, wB, anharmon]]
-    ## 4.3 System Hamiltonian, Interaction Operator, and Coupling Coefficients
-    Hs, V = spin_boson(
-        model   = "QSBM" if quadratic else "LSBM",
-        epsilon = epsilon, Delta = Delta)
-    #### a. Linear coupling
-    ####    In the convention of this file, `poly_coeffs` are dimensionless
-    #### b. Quadratic coupling
-    ####    Parameters adapted from https://doi.org/10.1063/5.0134700.
-    # In the convention of this file, poly_coeffs has the dimension of energy,
-    # hence the J(w) will have the dimension of 1/[w], so we rescaled it here.
-    alp0          = lambd * theta_B**2
-    alp1          = -(2.0 * lambd * wB)**0.5 * theta_B**2
-    alp2          = 0.5 * wB * (theta_B**2 - 1.0)
-    poly_coeffs   = parse_coeffs([alp2, alp1, alp0],
-                                 linear = linear, quadratic = quadratic)
+    ## 4.2 The rescaled model (library/moment/params.py owns the rule: energies
+    ##     scale by ``scale``, beta divides by it, the dimensionless quartic
+    ##     coefficient ``anharmon`` does not move)
+    model       = rescaled(params)
+    rescale     = model["rescale"]
+    lambd       = model["lambd"]
+    wC          = model["wC"]
+    beta        = model["beta"]
+    anharmon    = model["anharmon"]
+    Hs          = model["Hs"]
+    V           = model["V"]
+    poly_coeffs = model["poly"]
     ## 4.4 Spectral Density and Memory Cache
     engine = "symbolic" if method == "symbolic" else "block"
     theta, eta, expval_BathPoly_wrapper = memory_cache(
@@ -245,7 +263,22 @@ def main(source: str, method: str = METHOD, name: str = None):
     )
 
 
+    ## 4.5 The Y engine's bath data (spectral density and quadrature)
+    # The quartic coefficient of the bath is ``a^2`` in the manuscript's
+    # ``(1/4) w_j a^2 q_j^4`` -- the same quantity the Gaussian closure consumes
+    # (``1.5 * anharmon**2`` in ``apply_iLB``), so ``y_moments`` squares it too.
+    j_scale = 1.0 / rescale**2 if quadratic else 1.0
+    y_kwargs = dict(
+        jfunc   = lambda w: ohmic_J(w, lambd, wC) * j_scale,
+        wmax    = args.ywmax * wC,
+        nnodes  = args.ynodes,
+        nlevels = args.ylevels,
+    )
+
     if args.prewarm:
+        if method == "y":
+            raise SystemExit("error: -prewarm fills the theta/eta cache, which "
+                             "the Y engine does not use")
         # one serial pass over every kernel the run can ask for: theta and eta
         # for orders up to 2*Nmax and the four family/parity combinations that
         # the anharmonic and classical branches use
@@ -266,27 +299,38 @@ def main(source: str, method: str = METHOD, name: str = None):
         solve      = block_moments
     else:
         solve      = poly_moments
+    # both anharmonic cases are exact in the quartic coefficient: the Y-basis
+    # engine (quantum or classical bath) replaces the Gaussian decoupling; the
+    # decoupling stays only for a nonlinear coupling
+    exact_anharm = method == "block_sp" and not quadratic
     # The projection mode is inferred from the shapes of _A and _sigma_0.
-    cases = [
-        (True,  0.0,      basis_mono, sigma_0_mono),
-        (True,  anharmon, basis_mono, sigma_0_mono),
-        (False, 0.0,      basis_mono, sigma_0_mono),
-        (False, anharmon, basis_mono, sigma_0_mono),
-        (True,  0.0,      basis_list, sigma_0_list),
-        (True,  anharmon, basis_list, sigma_0_list),
-        (False, 0.0,      basis_list, sigma_0_list),
-        (False, anharmon, basis_list, sigma_0_list),
-    ]
+    cases = []
+    for _A, _sigma_0 in ((basis_mono, sigma_0_mono),
+                         (basis_list, sigma_0_list)):
+        cases += [
+            (True,  0.0,      _A, _sigma_0, False),
+            (True,  anharmon, _A, _sigma_0, False),
+            (True,  anharmon, _A, _sigma_0, True),
+            (False, 0.0,      _A, _sigma_0, False),
+            (False, anharmon, _A, _sigma_0, False),
+            (False, anharmon, _A, _sigma_0, True),
+        ]
     if args.case:
         wanted = {c.strip() for c in args.case.split(",") if c.strip()}
-        unknown = wanted - {"qhm", "qah", "chm", "cah"}
+        unknown = wanted - {"qhm", "qah", "qah*", "chm", "cah", "cah*"}
         if unknown:
             parser.error("unknown -case value(s): " + ", ".join(sorted(unknown)))
         # a tag names both of its projections: the scalar and the tensorial run
-        cases = [c for c in cases if _case_tag(c[0], c[1]) in wanted]
+        cases = [c for c in cases
+                 if _case_tag(c[0], c[1], c[4]) in wanted]
+    if method == "block_sp" and exact_anharm:
+        # The Y engine begins from the microscopic bath, so it needs neither the
+        # closure's theta/eta cache nor the prewarm.
+        y_kwargs["verbose"] = False
     _JOB.update(solve = solve, Hs = Hs, V = V, poly_coeffs = poly_coeffs,
                 theta = theta, eta = eta, expval = expval_BathPoly_wrapper,
-                beta = beta)
+                beta = beta, y_kwargs = y_kwargs,
+                exact_anharm = exact_anharm)
     # the four scalar cases, then the four tensorial cases, as processes
     groups = (("scalar", [c for c in cases if c[2].ndim == 2]),
               ("matrix", [c for c in cases if c[2].ndim == 3]))
@@ -313,6 +357,7 @@ def main(source: str, method: str = METHOD, name: str = None):
         else:
             _JOB["settings"] = (Nmax_Omega, n_inner, t_inner)
             _JOB["kwargs"] = {}
+        _JOB["y_settings"] = (Nmax_Omega, n_inner, t_inner)
         if workers == 1:
             # one case: run it here, so a frozen bundle forks nothing
             results = [_run_case(case) for case in group]
@@ -322,7 +367,7 @@ def main(source: str, method: str = METHOD, name: str = None):
                     mp_context = multiprocessing.get_context("fork")) as pool:
                 results = list(pool.map(_run_case, group))
         for case, (moments, timing, diag) in zip(group, results):
-            tag = _case_tag(case[0], case[1])
+            tag = _case_tag(case[0], case[1], case[4])
             series[projection][tag] = moments
             if timing_ok:
                 timings[projection][tag] = \

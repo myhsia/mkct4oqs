@@ -11,7 +11,8 @@ and Anharmonic Baths from Memory Kernel Coupling Theory*. It implements memory k
 coupling theory (MKCT) for the spin-boson model with quantum or classical baths and
 harmonic or quartic-anharmonic potentials: the moments are computed by independent
 engines — a symbolic hierarchy of higher-order moments (`moment/symbolic`), a block-sparse
-Liouvillian in the truncated bath-string basis (`block_sp`) — and the resulting
+Liouvillian in the truncated bath-string basis (`block_sp`), and the exact quartic bath in the
+single-oscillator basis (`yterm`) — and the resulting
 generalized quantum master equation yields the populations and the auto- and
 cross-correlation functions, benchmarked against hierarchical equations of motion (HEOM)
 and fewest-switches surface hopping (FSSH).
@@ -39,7 +40,7 @@ Repository layout
 │   ├── environment.yaml     # conda environment (pinned interpreter + requirements.txt)
 │   ├── requirements.txt     # Python dependencies (unpinned: always the latest)
 │   ├── tools/               # link_heom.sh: link the reference data from dmrg4oqs
-│   ├── moments.py           # compute the moments (-method block_sp or symbolic)
+│   ├── moments.py           # compute the moments (-method block_sp/symbolic; exact qah)
 │   ├── mkct.py              # MKCT driver (matrix, else scalar)
 │   ├── reference.py         # reference correlation matrix (HEOM / extended DEOM)
 │   ├── pade_scan.py         # Padé-order scan driver against HEOM
@@ -67,12 +68,18 @@ library/moment
 │   ├── poly_moments.py      # the main moment function
 │   ├── sb_general_term.py   # the general term (quantum/classical, harmonic/anharmonic)
 │   └── writer.py            # moments to .npz (native arrays)
-└── block_sp            # the block-sparse Liouvillian engine
-    ├── apply_iLv_blocks.py  # one structured iLv application with I/Hs/V operator labels
-    ├── bath_basis.py        # the truncated bath-string basis (BFS to K_max)
-    ├── block_L.py           # the block-sparse Liouvillian and its CSR assembly
-    ├── block_moments.py     # the moment iteration and scalar/matrix projection
-    └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
+├── block_sp            # the block-sparse Liouvillian engine
+│   ├── apply_iLv_blocks.py  # one structured iLv application with I/Hs/V operator labels
+│   ├── bath_basis.py        # the truncated bath-string basis (BFS to K_max)
+│   ├── block_L.py           # the block-sparse Liouvillian and its CSR assembly
+│   ├── block_moments.py     # the moment iteration and scalar/matrix projection
+│   └── expval_bath_poly.py  # Gaussian (Wick/hafnian) bath expectation values
+└── yterm               # the exact quartic bath: Y_m^{a,b} = sum_j c_j w_j^m q_j^a p_j^b
+    ├── algebra.py           # iL_0 and iL_1 in the Y basis, [x, .] collapse, factor commutator
+    ├── order.py             # canonical (sorted) strings, normal ordering with the commutators
+    ├── table.py             # single-oscillator equilibrium tables and J-integrated kernels
+    ├── string.py            # bath strings, their action and the continuum pairing rule
+    └── moments.py           # y_moments: the exact (quantum or classical) anharmonic case
 ```
 
 A Cayley-moment engine and its descendants were tried and rejected; `REJECTED.md` (sections
@@ -120,7 +127,7 @@ The remaining modules in [`source/library`](./source/library) are:
 
 ```text
 library
-├── moment                # moment engines: shared bath modules + symbolic/ and block_sp/
+├── moment                # moment engines: shared bath modules + symbolic/, block_sp/, yterm/
 ├── mkct_pade             # unified MKCT solver (mkct_solver) with pluggable engine (convolution),
 │                         #   shared algebra (core), matrix GQME (matrix_gqme),
 │                         #   legacy scalar functions (scalar_gqme)
@@ -135,7 +142,7 @@ library
 The running scripts at the top level are:
 
 ```text
-moments.py         # compute the moments (-method block_sp or symbolic)
+moments.py         # compute the moments (-method block_sp/symbolic; exact qah)
 mkct.py            # MKCT driver: matrix correlations/dynamics, else the scalar autocorrelation
 reference.py       # reference correlation matrix (HEOM / extended DEOM)
 pade_scan.py       # Padé-order scan against HEOM (writes output/pade_scan.*)
