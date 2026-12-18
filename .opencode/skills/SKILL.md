@@ -590,8 +590,9 @@ once and is not a controlled comparison.  That is why the ladders are reported a
 `bary_scan.json`) lists, per config, the degree ladder at the fixed moment set with its
 interior optimum starred, then the depth ladder with the degree the rule picked at each
 depth, then the best `(L, N, E)` and the error of the written archive.  One figure
-survives, the convergence page `bary@<prefix>.pdf`: page 1 the 16:1 legend bar, page 2
-the 4x4 grid at three depths beside the error curve, drawn by
+survives, the convergence page `bary@A-base_line.pdf` (the reference scenario only:
+`C-fast_bath` was removed from the scan and its figure deleted): page 1 the 16:1 legend
+bar, page 2 the 4x4 grid at three depths beside the error curve, drawn by
 `talks plot/library/corrmat_page.py::convergence` -- the same layout as the Pade page.  It reads
 `corrmat_bary_orders.npz`, the only ladder cache kept.
 

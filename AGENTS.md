@@ -100,12 +100,14 @@ scripts in `./source`:
 - `bary_scan.py` — the scan of the shared barycentric denominator: the **degree ladder**
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
-  scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Measured: the ladder has
-  an optimum (`A-base_line` 0.953 % at `L = 14`, `C-fast_bath` 1.292 % at `L = 14`,
-  `CF-verification` 0.198 % at `L = 19`), and past it the error rises — more poles fit the samples
-  and extrapolate worse.  The depth ladder falls from `9313 %` at `N = 20` to `2.54 %` at `N = 24`
-  on the reference scenario while the chosen degree grows (`L = 9 -> 13`), and `0.951 %` at
-  `N = 25` (`L = 14`); on `C-fast_bath` it goes `791.8, 10.4, 1.292 %` at `N = 20, 22, 25`.
+  scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Its `RUNLIST` is
+  `A-base_line` and `CF-verification`; the convergence benchmark is the reference scenario only
+  (`C-fast_bath` was removed from the scan on 2026-12-18, and its `corrmat_bary_orders.npz` and
+  `bary@C-fast_bath.pdf` with it).  Measured on the reference scenario (scan of 2026-12-18):
+  the ladder has an optimum (`A-base_line` 1.348 % at `L = 14`, archive 1.354 %), and past it the
+  error rises — more poles fit the samples and extrapolate worse.  The depth ladder falls from
+  `1281 %` at `N = 20` to `2.402 %` at `N = 24` on the reference scenario while the chosen
+  degree grows (`L = 9 -> 13`), and `1.348 %` at `N = 25` (`L = 14`).
 - `check_bary.py` — the surviving method's regressions and the class correction: `--bary` (a
   synthetic common-denominator matrix kernel with three poles and a quadratic numerator: every live
   element is found, one shared denominator reproduces the whole matrix, the recovered degree matches
