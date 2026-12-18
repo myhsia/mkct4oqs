@@ -101,9 +101,9 @@ scripts in `./source`:
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
   scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Its `RUNLIST` is
-  `A-base_line` and `CF-verification`; the convergence benchmark is the reference scenario only
-  (`C-fast_bath` was removed from the scan on 2026-12-18, and its `corrmat_bary_orders.npz` and
-  `bary@C-fast_bath.pdf` with it).  Measured on the reference scenario (scan of 2026-12-18):
+  the reference scenario alone (`A-base_line`): `C-fast_bath` and `CF-verification` were removed
+  from the scan on 2026-12-18, and `C-fast_bath`'s `corrmat_bary_orders.npz` and
+  `bary@C-fast_bath.pdf` with it.  Measured on the reference scenario (scan of 2026-12-18):
   the ladder has an optimum (`A-base_line` 1.348 % at `L = 14`, archive 1.354 %), and past it the
   error rises — more poles fit the samples and extrapolate worse.  The depth ladder falls from
   `1281 %` at `N = 20` to `2.402 %` at `N = 24` on the reference scenario while the chosen

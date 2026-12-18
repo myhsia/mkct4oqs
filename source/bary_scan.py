@@ -45,7 +45,7 @@ import mre as core
 
 JSON = "./output/bary_scan.json"
 MD = "./output/bary_scan.md"
-RUNLIST = ("A-base_line", "CF-verification")
+RUNLIST = ("A-base_line",)
 #: The orders whose curves the figure draws: below, at, and above the optimum.
 CURVE_ORDERS = (13, 14, 18)
 DT, TF_FACTOR = 1e-2, 20.0
@@ -282,7 +282,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description = "Barycentric degree and depth scan.")
     ap.add_argument("-prefix", nargs = "+", default = None,
                     help = "configs to scan (default: RUNLIST, the reference "
-                           "scenario and CF-verification)")
+                           "scenario)")
     args = ap.parse_args()
     main(tuple(args.prefix) if args.prefix else RUNLIST)
 
