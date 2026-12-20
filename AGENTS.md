@@ -496,8 +496,10 @@ Library in `./source/library`:
   the same unit; the YAML factors track `wC` (`A` base `.01`, `C` `"/2"`, `D` `"*2"`,
   `B`/`E`/`F`/`G` inherit).  At this fixed unit the stored order-25 moment growth is
   `0.79`-`0.98` (`A .92`, `B .79`, `C .87`, `D .98`, `E .92`, `F .92`; `G .51` at N=17) and
-  **every admissible `(m, n)` pair builds for all four cases** (measured: 0 singular pairs over
-  the full ladder, 840 per A-F and 312 for G, gated by `check_scale.py`).  The old `s = 0.25`
+  **every admissible `(m, n)` pair with `m, n >= 3` builds for all four cases** (measured:
+  0 singular pairs over that ladder, 420 per A-F and 168 for G; the four extreme `m=2`,
+  `m+n >= 21` `qah` pairs on B/D can be singular on the re-regenerated archives, gated by
+  `check_scale.py`).  The old `s = 0.25`
   fixed only `s*wC = 1` and left `A` at `1e23` and `E` at `1e39`, where the classical-channel
   Padé went exactly singular.  If a future higher order ever needs preconditioning, that belongs
   inside the Padé solve, never in the archived `scale`.
@@ -858,9 +860,9 @@ Library in `./source/library`:
   pair and the moment count (see `library/moment/params.py`); the YAMLs carry the `wC` factor
   relatively.  The old hand-chosen values made the stored order-25 moments reach `1e23` (`A`,
   `qhm`; `1e34` for `qah`) and `1e39` (`E`), and the classical-channel Padé Toeplitz block went
-  exactly singular there.  At the fixed rule, all admissible pairs build on all four cases
-  (`check_scale.py`), the stored moment arrays are multiplied by `(s_new/s_old)^(k+1)` to
-  1e-13, and every physical result is unchanged.
+  exactly singular there.  At the fixed rule every production pair builds on all four cases and
+  the admissible `m, n >= 3` ladder has no singular pair (`check_scale.py`; the extreme `m=2`,
+  `m+n >= 21` `qah` tail on B/D can still be singular), and every physical result is unchanged.
   - **The starred cases.**  `qah*`/`cah*` in the same archive are the Gaussian (Hartree)
     decoupling of the quartic residual (the block-sparse engine, `quantum=True/False` with
     `anharmon`): the historical treatment, kept only for the record.  `mkct.py`/`bary.py` solve

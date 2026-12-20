@@ -34,8 +34,9 @@ i.e. ``0.01`` for the ``wC = 4`` base line; the scenarios that change the bath
 cutoff carry the corresponding relative YAML factor (``"/2"``, ``"*2"``) and
 the configuration itself stays comment-free.  Judged on the worst case among the four cases, this keeps the stored
 largest moment O(1) near the 25-moment budget and the elementwise Padé systems
-build for every admissible ``(m, n)`` pair (measured: zero singular pairs over
-the full ladder on all seven configs, ``check_scale.py``).  If a much higher
+build for every production pair on all seven configs (measured: zero singular
+pairs on the admissible ``m, n >= 3`` ladder, ``check_scale.py``; the extreme
+``m = 2``, ``m+n >= 21`` ``qah`` tail on B/D can be singular).  If a much higher
 order ever needs preconditioning, that belongs inside the Padé solve, never in
 the archived ``scale``.
 """

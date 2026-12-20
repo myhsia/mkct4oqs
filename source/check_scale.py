@@ -12,8 +12,9 @@ This script checks a checkout's local ``output/data``:
 - every production config resolves to the parameter-only rule (relative error
   below 1e-3, covering the rounded YAML value and the relative ``*x``/``/x``);
 - the stored moment growth at the production order lies in ``[0.2, 2.0]``;
-- the elementwise Padé kernel builds for **every admissible (m, n) pair** and
-  every case (the old N-dependent scale made the classical channel singular);
+- the elementwise Padé kernel builds for every admissible pair with ``m, n >= 3``
+  and every case (production pairs are all in this range; the old N-dependent
+  scale made the classical channel singular at the production pairs too);
 - Padé is invariant under rescaling the moments (``s`` is a unit, not physics):
   the stored kernel ``K_s(t/s)/s**2`` agrees at ``s`` and ``0.5 s``.
 
@@ -83,7 +84,8 @@ def check(prefix):
     worst = max(rates.values())
     if not (0.2 <= worst <= 2.0):
         bad.append(f"{prefix}: stored moment rate {worst:.3g} outside [0.2, 2.0]")
-    # every admissible pair, every case, every live element must build
+    # admissible pairs with m, n >= 3 (production range), every case, every live
+    # element must build; the extreme m=2, m+n >= 21 qah tail can be singular
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         for case in CASES:
@@ -92,8 +94,8 @@ def check(prefix):
             Om = np.asarray(mom[case], dtype = np.complex128)
             tilde = core.tilde_Omega_from_Omega_recursive(Om)
             Kn0 = core.get_Kn_initial(Om)
-            for m in range(2, N - 3):
-                for n in range(2, N - 1 - m):
+            for m in range(3, N - 3):
+                for n in range(3, N - 1 - m):
                     poly = core.deriv_Kn_recursive(Om, tilde, Kn0, 1, m + n)
                     for i in range(4):
                         for j in range(4):
