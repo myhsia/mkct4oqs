@@ -678,8 +678,9 @@ remaining error is the information the moment sequence carries about the kernel 
   the YAMLs carry the relative `wC` factor (`A` base, `C "/2"`, `D "*2"`, others inherit).
   The old `s = 0.25` left `A` at `1e23` and `E` at `1e39` and made the classical Padé exactly
   singular.  At the fixed rule the stored order-25 rate is 0.82-1.02 (G 0.53 at N=17) and every
-  admissible `(m, n)` pair builds for all four cases; `check_scale.py` gates the rule, the stored
-  rate band, the full all-pair Padé build and the kernel's scale invariance.
+  admissible `(m, n)` pair with `m, n >= 3` builds for all four cases (the extreme `m=2`,
+  `m+n >= 21` `qah` tail on B/D can be singular); `check_scale.py` gates the rule, the stored
+  rate band, the all-pair Padé build and the kernel's scale invariance.
 - The populations are written `ρ₀₀(t) = ⟨0|ρ(t)|0⟩ = ⟨|0⟩⟨0|(t)⟩` and
   `ρ₁₁(t) = ⟨1|ρ(t)|1⟩ = ⟨|1⟩⟨1|(t)⟩` in the text and in the figure labels, never `P₀`/`P₁`; the code
   builds them as the `\kbproj0`/`\kbproj1` expectations.
