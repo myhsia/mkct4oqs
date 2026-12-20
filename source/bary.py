@@ -13,14 +13,15 @@ once ``bary`` is in ``corrmat.METHODS``.
 
 The single parameter is ``-nmax``, the number of moments consumed; the denominator
 degree is chosen inside the family (``n_coef - 10``, see
-:func:`mkct_rational.baryfit.default_degree`).
+:func:`mkct_rational.baryfit.default_degree`), or pinned for one config by the
+optional ``Bary_degree`` key in its YAML (``G-linear_quad`` uses 10; the rule's
+5 blows up on its 17-moment quadratic archive).
 
 Run from ``./source`` with the ``mkct`` environment active::
 
     python bary.py                                # whole RUNLIST, all moments
     python bary.py -prefix A-base_line            # one config
     python bary.py -prefix A-base_line -nmax 18   # consume 18 moments
-    python bary.py -prefix CF-verification -moments symbolic
 """
 # %%
 import argparse

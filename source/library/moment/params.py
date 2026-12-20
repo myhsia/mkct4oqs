@@ -18,9 +18,26 @@ before 2026-12-17) puts ``a^2 s^2`` into the stored anharmonic moments: for
 manuscript's ``a^2 = 0.1867``, a 16-fold weaker quartic term whose result would
 also have depended on ``s`` at all.
 
-Stored quantities follow the same powers: moments ``Omega_n -> s^n Omega_n``,
-kernels ``theta_n, eta_n -> s^(n+2) (...)``, and the solver divides them back
-(``Omega / s`` and ``Kt / s^2``).
+Stored quantities follow the same powers: the archived moments are indexed
+``Omega_k`` with ``k = 0 .. N-1`` and scale as ``s^(k+1)`` (equivalently
+``Omega_n -> s^n Omega_n`` for moment order ``n >= 1``), kernels
+``theta_n, eta_n -> s^(n+2) (...)``, and the solver divides them back.
+
+Because ``s`` is only a numerical unit, its value must not depend on the
+truncation order a run happens to use (changing ``Pade_m``/``Pade_n`` must reuse
+the same archived moments and the same unit).  The shipped configs therefore use
+a **parameter-only** calibration,
+
+    scale = 0.01 * (4 / wC) = 0.04 / wC,
+
+i.e. ``0.01`` for the ``wC = 4`` base line; the scenarios that change the bath
+cutoff carry the corresponding relative YAML factor (``"/2"``, ``"*2"``) and
+the configuration itself stays comment-free.  Judged on the worst case among the four cases, this keeps the stored
+largest moment O(1) near the 25-moment budget and the elementwise Padé systems
+build for every admissible ``(m, n)`` pair (measured: zero singular pairs over
+the full ladder on all seven configs, ``check_scale.py``).  If a much higher
+order ever needs preconditioning, that belongs inside the Padé solve, never in
+the archived ``scale``.
 """
 import mpmath as mp
 

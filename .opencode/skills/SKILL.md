@@ -516,8 +516,7 @@ Levenberg polish.
 **Convention migration (2026-11-28).**  The `A-base_line` numbers in this section are
 remeasured under `H_sys = (epsilon/2) sigma_z + Delta sigma_x` with `V = sigma_z/2`,
 `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling); the
-`C-fast_bath` numbers are remeasured; the `CF-verification` numbers are the pre-migration
-measurements until that scenario is regenerated (see `AGENTS.md`, *Convention migration*).
+`C-fast_bath` numbers are remeasured (see `AGENTS.md`, *Convention migration*).
 
 Measured with the production march and the matrix Frobenius metric:
 
@@ -525,7 +524,6 @@ Measured with the production march and the matrix Frobenius metric:
 |---|---:|---:|
 | A-base_line | 0.951 | 0.600 |
 | C-fast_bath | 1.317 | 0.841 |
-| CF-verification | 0.338 | 0.256 |
 
 The fitted column is the **retired** method, kept here because it was more accurate on two
 of three configs; it was removed at the user's call for one method instead of two, and
@@ -560,7 +558,9 @@ rule is unavoidable.  What does grow monotonically is the chosen degree as the d
 (`L* = 5, 7, 9, 9, 10, 11, 12, 14` for `N_mom = 10 ... 25`) together with a fall of the
 error from `2.3e24 %` at `N = 10` to `0.953 %` at `N = 25`, with the intermediate excursions the fitted scan also has.
 The default degree is `n_coef - 10` (`L = N - 11`), at the remeasured A-base_line minimum
-(14) and at the C-fast_bath one.
+(14) and at the C-fast_bath one.  `G-linear_quad` (17 moments) is the exception: the rule's
+degree 5 blows up (`6.0e66 %`), and the `dt = 1e-3` ladder over `L = 3..13` has its minimum at
+`L = 10` (`1.237 %`), which its config pins as `Bary_degree: 10`.
 
 **The rule is calibrated at `N = 25` and must not be extrapolated (measured 2026-12-01).**
 With the moment budget raised (current convention: the first 25 moments of each regenerated
@@ -671,8 +671,15 @@ remaining error is the information the moment sequence carries about the kernel 
   the basis construction, so a short wall time buys no diagnosis.  What the larger budgets
   bought is in `REJECTED.md` section 19: nothing.
 - `scale` in a config is a **numerical device only**; physical parameters are the raw YAML values and the
-  reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega_n^s = s^n Omega_n`
-  and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers physical values via `Omega/s` and `Kt/s^2`.
+  reported time axis is physical. With `scale = s`, the stored moments/kernels carry `Omega[k] ~ s^(k+1)`
+  (equivalently `Omega_n^s = s^n Omega_n` for `n >= 1`) and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the
+  solver recovers physical values via `Omega/s` and `Kt/s^2`.  Its value is **parameter-only**,
+  `scale = 0.04 / wC` (`0.01` at the base line), independent of the Padé pair and moment count;
+  the YAMLs carry the relative `wC` factor (`A` base, `C "/2"`, `D "*2"`, others inherit).
+  The old `s = 0.25` left `A` at `1e23` and `E` at `1e39` and made the classical Padé exactly
+  singular.  At the fixed rule the stored order-25 rate is 0.82-1.02 (G 0.53 at N=17) and every
+  admissible `(m, n)` pair builds for all four cases; `check_scale.py` gates the rule, the stored
+  rate band, the full all-pair Padé build and the kernel's scale invariance.
 - The populations are written `ρ₀₀(t) = ⟨0|ρ(t)|0⟩ = ⟨|0⟩⟨0|(t)⟩` and
   `ρ₁₁(t) = ⟨1|ρ(t)|1⟩ = ⟨|1⟩⟨1|(t)⟩` in the text and in the figure labels, never `P₀`/`P₁`; the code
   builds them as the `\kbproj0`/`\kbproj1` expectations.
