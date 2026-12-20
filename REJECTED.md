@@ -915,3 +915,30 @@ was the rule's own error). Measured key counts: **91 `Y` terms at N = 25** (max 
 **How to regenerate.** `python check_y.py --algebra --merge --table --kernels` (seconds) and
 `python check_y.py --archive A-base_line` (the stored-archive gate); the coupling-count table is
 `python check_y.py --count`.
+
+---
+
+## 23. The Padé top-coefficient "fix": not necessary (scale rule instead)
+
+`deriv_Kn_recursive` leaves its highest Taylor coefficient `m` undivided by `m!`. The
+mathematically clean repair (`fixed`: divide every coefficient `0..m`) was implemented in a
+read-only probe and measured on all seven configs, both variants, at six scales per config
+(`270` rows; preserved moments rescaled exactly in memory, because `Omega[k] ~ s^(k+1)`):
+
+- Both variants are **scale-invariant** in error (the QHM error is the same to printed
+  precision over the scale grid; the two differ in the kernel by `17 %` on `qhm` and `3.9 %`
+  on `chm` at the same pair).
+- `fixed(m, n) == as-is(m+1, n+1)` at every pair measured:
+  A `1.714 %`, B `2.677 %`, C `0.965 %`, D `1.018 %`, E `1.593 %`, F `0.680 %`,
+  G `1.207 %` (the as-is value equals the corrected value one order lower per side).
+- The classical-channel `LinAlgError` is **not** caused by the missing factorial. It comes
+  from the absolute moment magnitude: at `s = 0.25`, `A`'s stored order-25 moments reach
+  `1e23` (`1e34` for `qah`) and `E`'s `1e39`; lowering `s` to the parameter-only
+  `scale = 0.04 / wC` removes the failure for both variants and every case (and every
+  admissible `(m, n)` pair; even `fixed` builds at the old scale).
+
+**Decision (2026-12-19):** the factorial normalisation is left as-is (as `AGENTS.md` records);
+the scale rule alone makes all four cases build on all configs, keeps the published order
+mapping and numbers, and needs no scan regeneration. The probe is reproducible from the
+`scale` rule and `check_scale.py`; if the scan is ever regenerated for another reason, the
+fix can be paired with `fixed` pairs shifted by `+1/+1` (equivalently a fresh pair scan).

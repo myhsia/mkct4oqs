@@ -67,6 +67,8 @@ def load_and_solve_bary(params, prefix, name, projection, tf, tfout, dt,
             raise ValueError(f"-nmax must lie in [{MIN_NMOM}, "
                              f"{moments.shape[0]}] for {prefix}, got {nmax}")
         moments = moments[:nmax]
+    if degree is None:
+        degree = params.get("Bary_degree")
     scale = params["scale"]
     fraction = bary_from_moments(moments, rescale = scale,
                                  tau_ref = tfout / scale, degree = degree)
