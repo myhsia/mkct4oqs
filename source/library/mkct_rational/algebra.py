@@ -89,8 +89,8 @@ def pade_denominator(seq: NDArray[np.complex128],
     M+degree``, a square system in ``q_1 .. q_degree``.  It is solved **directly**,
     not in the least-squares sense: the system is ill conditioned by construction
     (the tail coefficients decay), and the minimum-norm member of a truncated
-    solve is a different, much worse approximant — measured on
-    ``CF-verification`` at ``N_mom = 25``: the direct solve gives ``0.73 %``,
+    solve is a different, much worse approximant — measured at
+    ``N_mom = 25``: the direct solve gives ``0.73 %``,
     ``numpy.linalg.lstsq`` ``40.9 %``.  A structurally singular system (a series
     with zeros) falls back to the minimum-norm solution.
     """

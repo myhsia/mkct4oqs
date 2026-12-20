@@ -231,7 +231,10 @@ Conventions
 - Configurations in [`source/config`](./source/config) may inherit from a `base` and
   override parameters with relative factors (e.g. `wC: "*3"`). The `scale` entry is a
   **numerical device only**: the physical parameters are the raw YAML values, and the
-  reported time axis is the physical time.
+  reported time axis is the physical time.  Its value is parameter-only,
+  `scale = 0.04 / wC` (`0.01` at the base line; scenarios change it by the relative
+  `wC` factor), independent of the Padé pair and moment count; `python check_scale.py`
+  checks the rule, the full admissible-pair Padé build and scale invariance of the kernel.
 - The four dynamics cases are `QHM` (quantum harmonic), `QAH` (quantum anharmonic), `CHM`
   (classical harmonic) and `CAH` (classical anharmonic).
 - Each method stores its basis correlation matrix: surface hopping as

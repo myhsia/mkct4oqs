@@ -25,8 +25,8 @@ one element.
 
 Measured against the production method (matrix Frobenius error through the same
 march, same window): ``A-base_line`` 0.634 % against 0.600 %, ``C-fast_bath``
-0.727 % against 0.841 %, ``CF-verification`` 0.198 % against 0.256 % -- parity on the
-first, better on the other two, with the Pad\'e order pair and the polish gone.
+0.727 % against 0.841 % -- parity on the first, better on the second, with the
+Pad\'e order pair and the polish gone.
 
 Two conventions are load-bearing, both measured:
 

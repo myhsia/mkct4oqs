@@ -90,21 +90,21 @@ scripts in `./source`:
   without touching the production archive.  The degree ladder is not cached as a matrix at all:
   its numbers are in `bary_scan.{json,md}`, and the figure it once fed was retired.  `-degree L`
   pins the denominator instead of the rule `L = N - 11`, which is how a degree scan's best value
-  reaches the production archive; `-nmax` is the depth knob and `-moments symbolic` is needed for  `CF-verification`, whose archive
-  ships only `qhm` in the symbolic engine (`bary.py` filters the run list through
-  `mkct.cases_present`, or it raises `KeyError` on the second case).  Measured read back from the
-  archives at the production `dt = 1e-3`: `A-base_line` 0.951 %, `C-fast_bath` 1.317 %,
-  `CF-verification` 0.368 % (`CF` still carries the doubled convention, see *Convention
-  migration*), with `C(0) = I` exactly.  The fitted denominator these were once compared
-  with was retired; its 0.580 / 0.876 / 0.282 and its defects are in `REJECTED.md`.
+  reaches the production archive; a config may also carry `Bary_degree` (G-linear_quad does: 10) so
+  `bary.py` picks it without a flag.  `-nmax` is the depth knob and `-moments` selects the
+  moment archive (`block_sp` or `symbolic`; `bary.py` filters the run list through
+  `mkct.cases_present`, so an archive holding only `qhm` works).  Measured read back from the
+  archives at the production `dt = 1e-3`: `A-base_line` 0.856 %, `C-fast_bath` 1.605 %, with
+  `C(0) = I` exactly.  The fitted denominator these were once compared with was retired; its
+  numbers and defects are in `REJECTED.md`.
 - `bary_scan.py` — the scan of the shared barycentric denominator: the **degree ladder**
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
   scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Its `RUNLIST` is
-  the reference scenario alone (`A-base_line`): `C-fast_bath` and `CF-verification` were removed
-  from the scan on 2026-12-18, and `C-fast_bath`'s `corrmat_bary_orders.npz` and
-  `bary@C-fast_bath.pdf` with it.  Measured on the reference scenario (scan of 2026-12-18):
-  the ladder has an optimum (`A-base_line` 1.348 % at `L = 14`, archive 1.354 %), and past it the
+  the reference scenario alone (`A-base_line`): `C-fast_bath` was removed from the scan on
+  2026-12-18, and its `corrmat_bary_orders.npz` and `bary@C-fast_bath.pdf` with it.  Measured on the reference scenario (scan of 2026-12-18):
+  the ladder has an optimum (`A-base_line` 1.348 % at `L = 14`, scan of 2026-12-18 at
+  `dt = 1e-2`; the regenerated production archive at `dt = 1e-3` measures 0.856 %), and past it the
   error rises — more poles fit the samples and extrapolate worse.  The depth ladder falls from
   `1281 %` at `N = 20` to `2.402 %` at `N = 24` on the reference scenario while the chosen
   degree grows (`L = 9 -> 13`), and `1.348 %` at `N = 25` (`L = 14`).
@@ -328,54 +328,49 @@ Library in `./source/library`:
   `epsilon = 2`, `Delta = 1`, `lambd = 0.5` (the reorganization energy of this coupling).  Its
   moments, HEOM reference, Padé scan, barycentric ladders and figures are regenerated; the numbers
   quoted for it below are the new measurements.  The manuscript and its figures live in the
-  companion `talks` repository.  `A-base_line_tf6` and
-  `CF-verification` data still carry the doubled convention and their quoted numbers are the
-  pre-migration ones until those scenarios are regenerated; `CF-verification`'s config also moved
-  to `epsilon = 20` (see its bullet), so its existing archive is no longer what that config
-  produces.  Numbers in this guide that trace back to the old `E-fast_bath` run (the 0.763 / 0.727
+  companion `talks` repository.  `A-base_line_tf6` data still carry the doubled convention and
+  its quoted numbers are the pre-migration ones until that scenario is regenerated.  Numbers in
+  this guide that trace back to the old `E-fast_bath` run (the 0.763 / 0.727
   / 44.6 / 19.4 entries of the cross-method comparisons) are pre-migration measurements of what is
   now `C-fast_bath` and have not been re-taken.
 - **Every config's Padé pair is its own scan's best, verified at `dt = 1e-3`.**  Inheriting the
   base pair is wrong: `D-slow_bath` at the inherited `(6,11)` gives 7.75 %, `E-lowT` at `(4,9)`
   gives 5.02 % (and is ill-conditioned enough to raise on the CI's LAPACK), and the scan's own
-  `dt = 1e-2` ranking is not the `1e-3` ranking.  The measured set at `[0, 36]` with 25 moments is
+  `dt = 1e-2` ranking is not the `1e-3` ranking.  The current production archives (regenerated
+  2026-12-19/20 at the parameter-only scale rule, `dt = 1e-3`, each config's own window and pairs) give
 
-  | config | pair | Padé | bary |
-  |---|---|---:|---:|
-  | A-base_line | 7/13 | 2.071 % | 0.951 % |
-  | B-no_bias | 6/11 | 2.676 % | 0.939 % |
-  | C-fast_bath | 9/14 | 1.272 % | 1.317 % |
-  | D-slow_bath | 7/14 | 0.888 % | 0.861 % |
-  | E-lowT | 5/12 | 1.003 % | 1.053 % |
-  | F-highT | 7/14 | 0.169 % | 0.526 % |
-  | G-linear_quad | 5/10 | 0.721 % | 2.475 % |
+  | config | pair | window | Padé | bary |
+  |---|---|---:|---:|---:|
+  | A-base_line | 10/13 | [0, 32] | 1.922 % | 0.856 % |
+  | B-no_bias | 7/16 | [0, 32] | 3.565 % | 0.642 % |
+  | C-fast_bath | 9/14 | [0, 48] | 1.014 % | 1.605 % |
+  | D-slow_bath | 9/14 | [0, 32] | 1.033 % | 1.148 % |
+  | E-lowT | 8/15 | [0, 48] | 1.508 % | 1.143 % |
+  | F-highT | 10/13 | [0, 16] | 0.677 % | 0.402 % |
+  | G-linear_quad | 5/10 | cut to 36 | 1.186 % | 1.237 % |
 
-  All seven satisfy `m + n + 2 <= 25`.  `G-linear_quad` is the one config where bary loses to Padé
-  by a wide margin, so its barycentric curve should not be presented without its own degree scan.
-  **Drift, 2026-12-02.**  The table predates the configs as they now stand: the shipped pairs are
-  `A 10/13`, `B 7/16`, `C 9/14`, `D 9/14`, `E 8/15`, `F 10/13`, `G 5/10`, and the windows are no
-  longer `[0, 36]` (`A`, `B`, `D` `[0, 32]`; `C`, `E` `[0, 48]`; `F` `[0, 16]`; `G` `[0, 13.5]`).
-  Only the rows above were measured, at `dt = 1e-3`; the pairs in the table are those
-  measurements, not the configs' current values, and none of the rows was re-verified after the
-  configs moved.  `A-base_line`'s scan was re-taken for the convergence page (`dt = 1e-2`,
-  `[0, 32]`, 138 feasible pairs): its best pair is `[7/15]` at 1.108 %, and the page displays
-  `[7/15]`, `[6/14]` (2.955 %) and `[5/7]` (10.696 %) — what the manuscript's `fig:pade`
-  paragraph quotes.  That best pair is **not** the config's production `[10/13]`, so the
-  headline claim of this bullet no longer holds for `A-base_line`.
-- **The Padé kernel is singular in the classical channel for A–D, so their `corrmat_pade.npz` cannot be
-  built.**  Measured 2026-12-02 with scipy 1.18.1: at the shipped pairs the kernel Padé of `chm` raises
-  `LinAlgError` for `A` (`10/13`), `C` and `D` (`9/14`), and `B` (`7/16`) raises for `chm` and `cah`; `E`, `F`
-  and `G` are fine.  The offending object is one element of the 4x4 kernel matrix (element `(0,2)` for
-  `A`/`chm`), whose Toeplitz block is exactly singular.  scipy now raises on an exactly singular `solve`
-  where the version that produced the old archives only warned, which is why those files existed once and
-  are gone.  For `A`/`chm` the only admissible block-sparse pairs are low order — the best is `(5,7)` at
-  **10.7 %** against HEOM — so no high-order Padé exists for that channel.  The symbolic engine does run at
-  the same pair but returns **10.08 %** where `block_sp` gives **1.72 %** for `A`/`qhm` (the moments agree to
-  1e-8; the derived coefficients reach ~1e23), so it is not a substitute.  `pade_scan.py` scores **QHM only**,
-  so its `null` rows are not a four-case certificate and the scan never sees this failure.  Consequence:
-  `FIG0`/`FIG4` draw whichever archive exists, and the talk uses the **bary family for every scenario**
-  (`target-bary@A…G`, `corrmat-bary@A`) instead of mixing the two methods.  Measured bary against HEOM (QHM,
-  the displayed window): `A` 1.362, `B` 0.576, `C` 1.588, `D` 1.146, `E` 1.125, `F` 0.369, `G` 2.475 %.
+  `C(0) = I` exactly in every archive.  `G-linear_quad`'s bary needs the pinned
+  `Bary_degree: 10` (see the Padé bullet below); at the default degree 5 it blows up
+  (measured `6.0e66 %`), and its `dt = 1e-2` degree ladder minimum (L = 12, 2.04 %) is not the
+  `dt = 1e-3` minimum (L = 10, 1.237 %).  The earlier 2026-12-02 table measured different windows
+  and pre-regeneration pairs; the shipped pairs are now `A 10/13`, `B 7/16`, `C 9/14`, `D 9/14`,
+  `E 8/15`, `F 10/13`, `G 5/10`, all with `m + n + 2 <= 25` (G at N = 17).  `A-base_line`'s scan
+  was re-taken for the convergence page (`dt = 1e-2`, `[0, 32]`, 138 feasible pairs): its best
+  pair is `[7/15]` at 1.108 %, and the page displays `[7/15]`, `[6/14]` (2.955 %) and `[5/7]`
+  (10.696 %) — what the manuscript's `fig:pade` paragraph quotes; that best pair is **not** the
+  config's production `[10/13]`.
+- **The classical-channel Padé singularity was a scale artefact (resolved 2026-12-19).**  At the
+  old absolute scale (`A 0.25`, `E 0.4`, …) the stored order-25 moments reached `1e23` (`A`, `qhm`;
+  `1e34` for `qah`) and `1e39` (`E`), and the elementwise Padé of `chm` raised `LinAlgError` for
+  `A` (10/13), `C`/`D` (9/14), and `B` (7/16) also `cah`.  With the parameter-only scale rule (see the
+  `scale` bullet: `scale = 0.04 / wC`, independent of the Padé pair), every case's Padé builds on
+  every admissible `(m, n)` pair on every config and `corrmat_pade.npz` exists for all seven; the scipy
+  `LinAlgWarning` (rcond ~1e-40) is the inherent conditioning of the monomial Padé solve, not a
+  failure, and the kernel is invariant under rescaling (`check_scale.py`).  The `pade_scan.py` still
+  scores **QHM only**, so its rows are not a four-case certificate; all seven production
+  `corrmat_pade.npz` files were generated through the four physical cases plus the starred ones.
+  The talk still draws the **bary family for every scenario** (`target-bary@A…G`,
+  `corrmat-bary@A`); its regeneration is a separate step in `talks`.
 - **The engines agree on the matrix moments, and that is what the figures use.**  block_sp versus
   symbolic, per order and case: worst relative difference 1.2e-07 on `A`, 6.0e-07 on `C`,
   1.5e-08 on `D`, 2.3e-07 on `E`, 7.8e-08 on `F`, 5.9e-10 on `G`.  `B-no_bias` differs in the
@@ -417,10 +412,15 @@ Library in `./source/library`:
 - **The Padé Taylor vector's last coefficient is not normalised.**  `deriv_Kn_recursive` divides
   entries `0..m-1` by their factorial and leaves entry `m` as `K^(m)(0)`, which `scipy.pade` then
   reads as a coefficient `m!` too large (measured: `c_6 = 2.29e8` against `c_6/6! = 3.17e5`).  It is
-  load-bearing for the published order scan, so it is left alone: fixing it shifts the effective
-  order rather than improving it (`fixed(m, n)` reproduces `as-is(m-1, n-1)`), and any fix must be
-  paired with a regenerated `pade_scan.md`.  New code that builds its own Taylor series divides by
-  the factorial.
+  load-bearing for the published order scan, so it is left alone.  **Measured 2026-12-19 (270-row
+  scale probe, seven configs, as-is against factorial-corrected):** the two constructions are both
+  invariant under changing `scale` (the error is flat in `s` to printed precision), and the corrected
+  vector reproduces the as-is one at one higher each side, `fixed(m, n) == as-is(m+1, n+1)`
+  (`A: 1.714 %`, `B: 2.677 %`, `C: 0.965 %`, `D: 1.018 %`, `E: 1.593 %`, `F: 0.680 %`,
+  `G: 1.207 %`, every pair in the probe).  Fixing it is therefore not needed to make Padé work — the
+  scale rule alone removes the classical singularity on every config and case — and would only
+  relabel every pair and require a regenerated scan, so it stays as-is.  New code that builds its
+  own Taylor series divides by the factorial.
 - **`conv_domain = 'frequency'` is unusable for matrix moments.**  `GQMEConvolution` defaults to
   it, but on the reference scenario it returns a correlation matrix about `1e9` times too large
   where `'time'` gives `2.071 %`, and every driver passes `'time'` explicitly (`mkct.py`
@@ -454,25 +454,17 @@ Library in `./source/library`:
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.  `Nmax_Omega`
   (optional, no longer used by the shipped configs) is the moment budget; without it the order
-  follows `Pade_m + Pade_n + 2`.
+  follows `Pade_m + Pade_n + 2`.  `scale` is a numerical device and the rule is **parameter-only**:
+  `scale = 0.04 / wC` (`0.01` at the `wC = 4` base line), independent of `Pade_m`, `Pade_n`
+  and the moment count.  The YAMLs carry that calibration relatively: `A-base_line` sets
+  `0.01`, `C-fast_bath` carries `"/2"`, `D-slow_bath` `"*2"`, and `B`, `E`, `F`, `G` inherit the
+  base (temperature no longer drags the unit).  An optional `Bary_degree` pins the shared barycentric denominator degree for
+  one config (used by `G-linear_quad`: 10); `-degree` on `bary.py` still overrides it.
 - **`A-base_line_tf6`** is an out-of-band config, absent from every `RUNLIST`: it inherits
   `A-base_line` and cuts `xlims_calc` to `[[0, 6], 2]` for the converged MPS/tDMRG comparison.  The file
   records the reason: with that comparison's discrete bath (`wmax_factor = 6`, `w_max = 24`,
   `N = 32`) the recurrence sits at ~8.4, so `t <= 6` is safe.  Select it with `-prefix
   A-base_line_tf6`.
-- **`CF-verification`** is an out-of-band config, absent from every `RUNLIST` and from every
-  manuscript figure: it is the model of the published CF-MKCT article (coupling diagonal in the
-  energy basis, so the populations do not move), used only to show that the continued-fraction
-  machinery reaches a converged answer against the same solver's reference.  It inherits
-  `A-base_line` and overrides `wC = 1`, `epsilon = 20` (`epsilon/2 = 10` is the article's
-  `Delta/2`), `Delta = 0` (no tunnelling), `beta = 5` and `lambd = 1/pi` (the article's
-  `J = 2*gamma*omega*exp(-omega/omega_D)`).  Because this repository's `V = sigma_z/2` carries a
-  `1/2` that the article's `Q = sigma_x` does not, the model coupling is one quarter of the
-  article's at that `lambd`: the config is a self-consistent continued-fraction-versus-reference
-  check, not a quantitative reproduction of the article's curve.  Its moments come from the
-  symbolic engine (`-method symbolic`, about a minute for `qhm` at 25 moments) and its reference
-  from `reference.py`.  The diagonal Padé converges there and not on the reference scenario; the
-  numbers are in `REJECTED.md` at the repository root.
 - **`xlims_calc`** (the window block in each config): 2 entries `[[0, T], n]` give a single-window figure with
   `n` tick pieces; 4 entries `[[t0,t1], n0, [t2,t3], n1]` give a cut (two-window) figure. After reorder,
   `xlims_calc[0][1]` is the calculation/output time `tfout` used by `mkct.py`, so
@@ -495,10 +487,20 @@ Library in `./source/library`:
   `solve_pade`, whose engine truncates the result to `t <= tfout` (the GQME engine's time-domain march stops
   at `tfout`; the scalar engine runs the convolution to `tf` and cuts the output).
 - **`scale` is a numerical device only.** Physical parameters are the raw YAML values and the reported
-  time axis is physical; the solver internally rescales by `scale`. With `scale = s`, the stored moments and
-  kernels carry `Omega_n^s = s^n Omega_n` and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the solver recovers
-  physical values via `Omega/s` and `Kt/s^2` (i.e. `Omega_n = Omega_n^s / s^n`). Do not treat `scale` as a
-  physical parameter.
+  time axis is physical; the solver internally rescales by `scale`. With `scale = s`, the stored moments
+  (`Omega[k]`, array index `k = 0 .. N-1`) and kernels carry `Omega[k] ~ s^(k+1)` (equivalently
+  `Omega_n^s = s^n Omega_n` for moment order `n >= 1`) and `theta_n^s = eta_n^s = s^{n+2}(...)`, and the
+  solver recovers physical values via `Omega/s` and `Kt/s^2`. Do not treat `scale` as a physical
+  parameter.  Its value is **parameter-only**, `scale = 0.04 / wC` (`0.01` at the base line),
+  so changing `Pade_m`/`Pade_n` or consuming fewer moments reuses the same archived moments and
+  the same unit; the YAML factors track `wC` (`A` base `.01`, `C` `"/2"`, `D` `"*2"`,
+  `B`/`E`/`F`/`G` inherit).  At this fixed unit the stored order-25 moment growth is
+  `0.79`-`0.98` (`A .92`, `B .79`, `C .87`, `D .98`, `E .92`, `F .92`; `G .51` at N=17) and
+  **every admissible `(m, n)` pair builds for all four cases** (measured: 0 singular pairs over
+  the full ladder, 840 per A-F and 312 for G, gated by `check_scale.py`).  The old `s = 0.25`
+  fixed only `s*wC = 1` and left `A` at `1e23` and `E` at `1e39`, where the classical-channel
+  Padé went exactly singular.  If a future higher order ever needs preconditioning, that belongs
+  inside the Padé solve, never in the archived `scale`.
 - **Cayley moments: rejected.**  A third engine (moments of `U_gamma`, built from the Padé
   resolvent or by one shifted solve per order) and three descendants -- the thermally dressed
   hierarchy, the Hilbert-Schmidt metric, the star-to-chain MPS -- were implemented, measured and
@@ -851,6 +853,14 @@ Library in `./source/library`:
   `Omega_2` on (the quartic equilibrium shifts the second moment) and by `1.7e4` at `Omega_25`.
   G-linear_quad's `qah` (quadratic coupling) stays the Gaussian decoupling and equals
   its starred twin.
+  **Parameter-only scale (2026-12-19/20, regenerated on `douwj`).**  The dimensional rule above
+  is unchanged, and the absolute value is now `scale = 0.04 / wC` -- independent of the Padé
+  pair and the moment count (see `library/moment/params.py`); the YAMLs carry the `wC` factor
+  relatively.  The old hand-chosen values made the stored order-25 moments reach `1e23` (`A`,
+  `qhm`; `1e34` for `qah`) and `1e39` (`E`), and the classical-channel Padé Toeplitz block went
+  exactly singular there.  At the fixed rule, all admissible pairs build on all four cases
+  (`check_scale.py`), the stored moment arrays are multiplied by `(s_new/s_old)^(k+1)` to
+  1e-13, and every physical result is unchanged.
   - **The starred cases.**  `qah*`/`cah*` in the same archive are the Gaussian (Hartree)
     decoupling of the quartic residual (the block-sparse engine, `quantum=True/False` with
     `anharmon`): the historical treatment, kept only for the record.  `mkct.py`/`bary.py` solve
@@ -885,15 +895,6 @@ The converged MPS/tDMRG comparison uses the shorter window of `A-base_line_tf6`,
 ```bash
 python moments.py -prefix A-base_line_tf6     # -> output/data/A-base_line_tf6/ (t <= 6)
 ```
-
-The continued-fraction verification benchmark is out-of-band and verification-only: it is the
-published article's model, its populations do not move, and the symbolic engine is enough.
-
-```bash
-python moments.py -prefix CF-verification -case qhm -method symbolic   # ~1 min at 25 moments
-python reference.py -prefix CF-verification                            # HEOM reference
-```
-
 
 Block-sparse moments (the default engine) and their comparison with the symbolic moments:
 
@@ -967,7 +968,6 @@ The surviving method: the kernel, its ladders, its figures and the regressions.
 python check_bary.py --bary                                  # shared barycentric denominator
 python check_bary.py --jfraction                             # class correction: rotation, guarded Hankel
 python bary.py -prefix A-base_line                   # -> corrmat_bary.npz
-python bary.py -prefix CF-verification -moments symbolic
 python check_bary.py --bary-prefix A-base_line        # the written archive, C(0) and HEOM error
 python FIG0@corrmat.py -prefix A-base_line           # -> corrmat-bary@A-base_line.pdf (4x4 grid)
 python FIG4@robustness.py -prefix A-base_line        # -> target-bary@A-base_line.pdf (pop/cohe/corr)
@@ -987,6 +987,7 @@ The in-repository regressions, run from `./source`:
 ```bash
 python FIG5@stability.py                         # block_sp vs symbolic, drawn per order
 python check_bary.py --bary --jfraction            # the surviving method and the correction
+python check_scale.py                             # stored-moment scale rule + all-case Pade build + scale invariance
 python check_anharm.py --wick --lb --moments A-base_line   # the anharmonic weight family
 python check_y.py --algebra --merge --canonical --matching --discrete --classical --scale \
                   --table --kernels --moment --count    # the exact quartic bath
