@@ -828,7 +828,7 @@ Library in `./source/library`:
     truncated commutator violates them at the boundary by `13.4` at 6 levels) and `--matching`
     (the grouped sum against explicit enumeration).  Both at `1e-14`/`0`.
   - **Growth and cost, measured** (`A-base_line`): canonical strings grow **x1.39** per order at
-    `a = 0` (3 948 at order 18) and **x1.73** at the reference `a = 0.108` (89 943 at 18), against
+    `a = 0` (3 948 at order 18) and **x1.73** at the reference `a = 0.432` (89 943 at 18), against
     x2.15 / x2.5 in operator order (which capped the engine at `N ~ 15`).  Wall time on one core:
     2.0 s setup + 3.5 s for order 18 (`qah`, one projection); order 25 carries ~3.7e6 strings,
     which is the cluster regime and above `max_terms` (default 5e6, a memory guard).  Kernels are

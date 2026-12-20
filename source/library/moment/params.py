@@ -13,8 +13,8 @@ The quartic coefficient is **dimensionless**: ``H_B`` carries
 scales the quartic term and ``a`` must not move.  Equivalently the relative
 frequency shift ``3 a^2 <q^2> = (3 a^2 / 2) coth(beta w / 2)`` is invariant under
 the rescale — both factors are.  Scaling ``a`` by ``s`` (what this pipeline did
-before 2026-12-17) puts ``a^2 s^2`` into the stored anharmonic moments: for
-``A-base_line`` (``s = 0.25``, ``a = 0.432``) that is ``0.0117`` against the
+before 2026-12-17, with the former ``s = 0.25``) puts ``a^2 s^2`` into the
+stored anharmonic moments: for ``A-base_line`` that was ``0.0117`` against the
 manuscript's ``a^2 = 0.1867``, a 16-fold weaker quartic term whose result would
 also have depended on ``s`` at all.
 

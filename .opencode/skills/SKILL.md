@@ -253,7 +253,7 @@ this skill needs:
   factors; swapping an out-of-order pair adds the commutator, which is again one factor with
   `p -> p_1 + p_2`, so the sorted multiset is the unique normal form and equal factors are
   contiguous (the grouped matching sum is then valid again).  Measured growth: x1.39 per order at
-  `a = 0`, x1.73 at the reference `a = 0.108` (against x2.15 / x2.5 in operator order, which
+  `a = 0`, x1.73 at the reference `a = 0.432` (against x2.15 / x2.5 in operator order, which
   capped the engine at `N ~ 15`).  Order 25 carries ~3.7e6 strings: a cluster job, not a laptop
   run.
 
