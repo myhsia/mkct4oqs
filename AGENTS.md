@@ -110,13 +110,13 @@ scripts in `./source`:
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
   scalar autocorrelation at three orders.  Writes `output/bary_scan.json`.  Its `RUNLIST` is
   the reference scenario alone (`A-base_line`): `C-fast_bath` was removed from the scan on
-  2026-12-18, and its `corrmat_bary_orders.npz` and `bary@C-fast_bath.pdf` with it.  Measured on the reference scenario (scan of 2026-12-18):
-  the ladder has an optimum (`A-base_line` 1.348 % at `L = 14`, scan of 2026-12-18 at
+  2026-12-18, and its `corrmat_bary_orders.npz` and `bary@C-fast_bath.pdf` with it.  Measured on the reference scenario (regenerated scan of 2026-12-23 on the N = 24 archive):
+  the ladder has an optimum (`A-base_line` 1.049 % at `L = 14`, scan at
   `dt = 1e-2`; the regenerated production archive at `dt = 1e-3` with N = 24 and `L = 14`
   measures 1.045 %), and past it the
   error rises — more poles fit the samples and extrapolate worse.  The depth ladder falls from
-  `1281 %` at `N = 20` to `2.402 %` at `N = 24` on the reference scenario while the chosen
-  degree grows (`L = 9 -> 13`), and `1.348 %` at `N = 25` (`L = 14`).
+  `1281 %` at `N = 20` (degree rule `L = 9`) to `2.371 %` at `N = 24` (`L = 13`), while the
+  pinned degree `L = 14` gives the production 1.045 %.
 - `check_bary.py` — the surviving method's regressions and the class correction: `--bary` (a
   synthetic common-denominator matrix kernel with three poles and a quadratic numerator: every live
   element is found, one shared denominator reproduces the whole matrix, the recovered degree matches
@@ -346,7 +346,8 @@ Library in `./source/library`:
   base pair is wrong: `D-slow_bath` at the inherited `(6,11)` gives 7.75 %, `E-lowT` at `(4,9)`
   gives 5.02 % (and is ill-conditioned enough to raise on the CI's LAPACK), and the scan's own
   `dt = 1e-2` ranking is not the `1e-3` ranking.  The current production archives (regenerated
-  2026-12-19/20 at the parameter-only scale rule, `dt = 1e-3`, each config's own window and pairs) give
+  2026-12-23 after the clean reset, reproduces the 2026-12-19/20 values at the parameter-only
+  scale rule, `dt = 1e-3`, each config's own window and pairs) give
 
   | config | pair | N | L | window | Padé | bary |
   |---|---|---:|---:|---:|---:|---:|
@@ -359,10 +360,12 @@ Library in `./source/library`:
   | G-linear_quad | 5/11 | 21 | 11 | cut to 36 | 0.944 % | 1.074 % |
 
   The 2026-12-22 selection chose, per scenario, the most accurate pair and degree verified
-  at `dt = 1e-3` with at most 25 moments; an exhaustive `dt = 1e-3` scan of every admissible
-  pair under each archive's `Nmax_Omega` (1317 pairs total; `output/pade_verify_results.json`
-  and `output/pade_verify_summary.json`) then confirmed the selected pair is rank 1 for every
-  scenario (B was updated `8/13 -> 3/7`, G `5/10 -> 5/11`).  `Nmax_Omega` is the archive length needed by the
+  at `dt = 1e-3` with at most 25 moments; an exhaustive `dt = 1e-3` screening of every admissible
+  pair under each archive's `Nmax_Omega` (1317 pairs total; the temporary JSON was removed in
+  the clean 2026-12-23 data reset) confirmed the selected pair is rank 1 for every
+  scenario (B was updated `8/13 -> 3/7`, G `5/10 -> 5/11`).  All moments, Padé/bary matrices
+  and scans were then regenerated from scratch on the cluster (2026-12-23) with the fixed
+  timing binary and reproduce the same production errors.  `Nmax_Omega` is the archive length needed by the
   larger method, `Bary_nmax` the bary-centric depth when it differs, and all configs carry
   their `Bary_degree` explicitly because the child YAMLs inherit `A-base_line`.  `A`, `B`
   and `D` dropped from 25 to 24/24/23 moments; `G` rose from 17 to 21; `C`, `E` and `F` keep
@@ -371,10 +374,10 @@ Library in `./source/library`:
   `N - 11 = 10` at N = 21 measures 16.754 %, not the minimum 1.082 % at L = 11).  The earlier 2026-12-02
   table measured different windows and pre-regeneration pairs; the old pairs were
   `A 10/13`, `B 7/16`, `C 9/14`, `D 9/14`, `E 8/15`, `F 10/13`, `G 5/10`.  `A-base_line`'s
-  convergence-page scan (taken 2026-12-18 on the old N = 25 archive: `dt = 1e-2`, `[0, 32]`,
-  138 feasible pairs, best `[7/15]` at 1.108 %) predates the 2026-12-22 N = 24 archive and
-  production `[4/10]`; the page and the manuscript's `fig:pade` paragraph still carry that
-  earlier scan unless regenerated.
+  convergence-page scan was regenerated 2026-12-23 on the N = 24 archive (`dt = 1e-2`, `[0, 32]`,
+  169 feasible pairs, best `[7/15]` at 1.108 %; displayed `[5/7]` 10.696 %, `[5/12]` 3.438 %,
+  `[7/15]` 1.108 %); the page and the manuscript's `fig:pade` paragraph carry this scan, while
+  production uses `[4/10]` (the `dt = 1e-3` best).
 - **The classical-channel Padé singularity was a scale artefact (resolved 2026-12-19).**  At the
   old absolute scale (`A 0.25`, `E 0.4`, …) the stored order-25 moments reached `1e23` (`A`, `qhm`;
   `1e34` for `qah`) and `1e39` (`E`), and the elementwise Padé of `chm` raised `LinAlgError` for
@@ -687,7 +690,7 @@ Library in `./source/library`:
   T 40.8 / B 18.7 / sides 41.3 -- the same 435.8 x 264 pt box as `cpu@A`'s -- legend ink 5.8 pt
   below the top edge, lowest ink 1.4 pt.
 - **`bathker.npz` carries `n = 0 .. Pade_m + Pade_n + 1`**, so `moments.py` must be re-run when
-  a config's Padé order changes.  All seven configs were regenerated on 2026-12-22 with their
+  a config's Padé order changes.  All seven configs were regenerated on 2026-12-23 with their
   new pairs; the saved lengths are A 16, B 12, C 25, D 23, E 22, F 22, G 18.  The kernel
   figure's tick step is 3.
 - **The vertical legend column's frame is drawn in inches.**  `legend_column` builds its own

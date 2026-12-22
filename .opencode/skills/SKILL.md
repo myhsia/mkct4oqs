@@ -572,8 +572,8 @@ config (`A 14`, `B 14`, `C 9`, `D 13`, `E 14`, `F 15`, `G 11`), use at most 25 m
 pair under that budget (`A 4/10`, `B 3/7`, `C 9/14`, `D 8/13`, `E 6/14`, `F 7/13`, `G 5/11`),
 and `C-fast_bath` carries `Bary_nmax: 16` so bary consumes 16 of its 25 archived moments.
 An exhaustive `dt = 1e-3` scan of all admissible pairs under each `Nmax_Omega` (1317 pairs)
-confirmed rank 1 in every scenario; the results are `output/pade_verify_results.json` and
-`output/pade_verify_summary.json`.  Measured production QHM errors are in the table above (`A 1.749/1.045`, `B 2.435/0.577`,
+confirmed rank 1 in every scenario (the temporary JSON was removed in the clean 2026-12-23
+data reset).  The 2026-12-23 clean regeneration reproduced these production errors.  Measured production QHM errors are in the table above (`A 1.749/1.045`, `B 2.435/0.577`,
 `C 0.952/0.810`, `D 0.849/1.032`, `E 1.056/0.919`, `F 0.432/0.360`, `G 0.944/1.074` %,
 Padé/bary).
 
