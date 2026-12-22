@@ -295,8 +295,8 @@ re-run `source/tools/link_heom.sh`.
 
 `moments.py` evaluates the bath kernels incidentally; it also dumps the four families
 $\theta_n(0,0)$, $\eta_n^\text q(0,0)$, $\eta_n^\text q(0,1)$, $\eta_n^\text c(0,0)$ for
-$n = 0,\dots,\texttt{Nmax\_Omega}-1$ to `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`,
-`eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). The generic `GridPlt.semilog_page`
+$n = 0,\dots,\texttt{Pade\_m}+\texttt{Pade\_n}+1$ to `output/data/<prefix>/bathker.npz`
+(`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`; `eta_q_01[0] = NaN`, since it diverges). The generic `GridPlt.semilog_page`
 (the talks plotting library) draws a semilog page, with the values (including the $n{=}0$ divergence
 arrow) supplied by the caller; `talks` `FIG3@reference.py` renders it as page 7 of `compare@A-base_line.pdf`,
 which the manuscript includes in the appendix.
@@ -365,7 +365,8 @@ moments through a different representation and is validated against the symbolic
   `moments.block_sp.{scl,mat}.npz`. `K_max` is the bath-string truncation (`deg*Nmax_Omega` by
   default).
 - **Driver and validation**: `moments.py -method block_sp` (the default) uses the Ohmic
-  `J`, `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
+  `J`; the shipped configs set `Nmax_Omega` explicitly (A 24, B 24, C 25, D 23, E 25, F 25,
+  G 21); without that key `Nmax_Omega = Pade_m + Pade_n + 2`; it runs the four scalar then the
   four tensorial cases as `-nproc` processes (default 4, `min(nproc, #cases)` workers per
   group; inner `-njobs` workers, default share the cores over the group's cases
   (`cpu // min(nproc, #cases)`); `-njobs 1` is fastest); `talks` `FIG5@stability.py` compares
@@ -373,10 +374,15 @@ moments through a different representation and is validated against the symbolic
   one panel per case, using `||new-ref||/||ref||` per order (matrix projection). The
   observed agreement is `~1e-7` (harmonic) and `~1e-11`-`1e-13` (anharmonic/classical).
   Both engines accept a `timing` list and append a setup marker (`order = 0`, after the
-  one-time construction) and then `(order, cpu, wall)` after each order; `moments.py -time`
-  (which forces a serial engine) stores it as `timing_<case>` in the archive, and
-  `talks` `FIG1@cpu_time.py` uses it for the semilog figure of `A-base_line`, which accumulates
-  the per-order costs (setup excluded; the setup is reported separately).
+  one-time construction) and then `(order, cpu, wall)` after each order; every run (serial or
+  forked) records it as `timing_<case>` in every archive, with `cpu` the aggregate CPU of the
+  case process plus its inner joblib worker tasks (`library/moment/cpu_agg.py`), and
+  `timing_host`/`timing_start` on every archive (`save_moments` rejects anything incomplete).
+  `moments.py -time` still forces a serial engine; the `cpu@A_base_line` benchmark is generated
+  with `-nproc 4 -njobs 1 -inner_max_num_threads 1` (no worker overhead) while other configs may
+  use full cluster parallelism.  `talks` `FIG1@cpu_time.py` uses the timing for the semilog
+  figure of `A_base_line`, which accumulates the per-order costs (setup excluded; the setup is
+  reported separately).
 
   **Run cluster jobs from node-local scratch.** The drivers keep `joblib.Memory` under
   `./output/cache/<config>/` with one file per kernel and per bath string, so a run on the
@@ -558,9 +564,18 @@ rule is unavoidable.  What does grow monotonically is the chosen degree as the d
 (`L* = 5, 7, 9, 9, 10, 11, 12, 14` for `N_mom = 10 ... 25`) together with a fall of the
 error from `2.3e24 %` at `N = 10` to `0.953 %` at `N = 25`, with the intermediate excursions the fitted scan also has.
 The default degree is `n_coef - 10` (`L = N - 11`), at the remeasured A-base_line minimum
-(14) and at the C-fast_bath one.  `G-linear_quad` (17 moments) is the exception: the rule's
-degree 5 blows up (`6.0e66 %`), and the `dt = 1e-3` ladder over `L = 3..13` has its minimum at
-`L = 10` (`1.237 %`), which its config pins as `Bary_degree: 10`.
+(14) and at the C-fast_bath one.  `G-linear_quad` at N = 21 is the exception: the rule's
+degree 10 gives 16.754 %, and the full ladder has its minimum at `L = 11` (1.082 %), which
+its config pins as `Bary_degree: 11`.  The 2026-12-22 selections pin the degree for every
+config (`A 14`, `B 14`, `C 9`, `D 13`, `E 14`, `F 15`, `G 11`), use at most 25 moments
+(`Nmax_Omega` A 24, B 24, C 25, D 23, E 25, F 25, G 21), pick the best `dt = 1e-3` Padé
+pair under that budget (`A 4/10`, `B 3/7`, `C 9/14`, `D 8/13`, `E 6/14`, `F 7/13`, `G 5/11`),
+and `C-fast_bath` carries `Bary_nmax: 16` so bary consumes 16 of its 25 archived moments.
+An exhaustive `dt = 1e-3` scan of all admissible pairs under each `Nmax_Omega` (1317 pairs)
+confirmed rank 1 in every scenario; the results are `output/pade_verify_results.json` and
+`output/pade_verify_summary.json`.  Measured production QHM errors are in the table above (`A 1.749/1.045`, `B 2.435/0.577`,
+`C 0.952/0.810`, `D 0.849/1.032`, `E 1.056/0.919`, `F 0.432/0.360`, `G 0.944/1.074` %,
+Padé/bary).
 
 **The rule is calibrated at `N = 25` and must not be extrapolated (measured 2026-12-01).**
 With the moment budget raised (current convention: the first 25 moments of each regenerated
@@ -578,6 +593,18 @@ wanders inside a 1.1-1.6 % band.  The rule
 `L = N - 11` is wrong at the higher budgets (`L = 25` at N=36 gives 7.186 %) and the optimum
 tracks `L ~ 0.55 N` instead, keeping the V shape at every N.  Extending the budget therefore
 needs its own degree scan, and buys nothing net (`REJECTED.md` section 19).
+
+**All seven scenarios, measured 2026-12-22.**  Deeper cluster moments (`qhm` only) at
+`N = 42` (A/C also 46, G 21/29) reproduce the first 25 production moments exactly and leave
+the QHM-vs-HEOM plateau unchanged: best error at N = 25 / 42 for A 1.075/1.115 %,
+B 0.612/0.699 %, C 1.231/0.884 %, D 1.142/1.071 %, E 0.919/1.115 %, F 0.379/0.618 %
+(dt = 1e-2; G N21 1.082 %, N29 1.444 %).  The best degree at N = 42 is `L = 22-23` for all
+six linear scenarios, so it tracks `N` universally rather than the parameters or peak shape.
+A tightened reference (Nr = 6, separate = False, fit tlist 0-400; bath fit 3.3e-4 A,
+2.5e-3 C) shifts the stored reference by 0.158 / 0.338 % Frobenius only, and 50-digit
+mpmath Pade samples match double to `2.2e-15`; the floor is the moment-to-kernel rational
+reconstruction, not the moment budget.  `N = 25` is already at saturation (robust minimal
+~24-25); the archives are under `source/output/data/<prefix>_n{21,42,46}/`.
 
 **One knob, and the control-variable discipline.**  `N` (moments consumed) is the
 only free parameter; the denominator degree is a **deterministic function of it**,
@@ -698,8 +725,9 @@ remaining error is the information the moment sequence carries about the kernel 
   (`method`, projection): `moments.<method>.{mat,scl}.npz` (written by `moments.py`, with
   `method` = `block_sp`/`symbolic`) with one array per case under the
   case name: the matrix projection is a complex `(n_moments, d, d)` array (no flat-text trick), the
-  scalar projection `(n_moments,)`.  `-time` adds `timing_<case>`: `(n_orders+1, 3)` =
-  `[order, cpu_s, wall_s]`, order 0 the setup.
+  scalar projection `(n_moments,)`.  Every archive carries `timing_<case>` for every case:
+  `(n_orders+1, 3)` = `[order, cpu_s, wall_s]`, order 0 the setup (`cpu_s` includes the inner
+  joblib workers), plus `timing_host` and `timing_start`.
 - The block-sparse engine (`moments.py -method block_sp`, `moment/block_sp/`) writes the same schema; its projection is
   inferred by `detect_projection` (single `(d,d)` operator vs `(N,d,d)` list), and the bath
   strings are truncated at `K_max` (default `deg*Nmax_Omega`, exact for the first
@@ -755,7 +783,7 @@ python FIG5@stability.py -block "./output/data/A-base_line_hi/moments.block_sp.m
 ```
 
 CPU-time comparison of the two engines (`A-base_line`, matrix projection; `-time` stores
-the timing in the archives, then writes `output/figures/cpu@A-base_line.pdf`):
+the timing in the archives on every run (including forked ones), then writes `output/figures/cpu@A-base_line.pdf`):
 
 ```bash
 python moments.py -prefix A-base_line -time

@@ -61,6 +61,8 @@ def load_and_solve_bary(params, prefix, name, projection, tf, tfout, dt,
                          "kernel only; a scalar-only prefix has no bary path")
     moments = load_moments("./output/data/" + prefix + "/" +
                            moments_filename(moments_method, projection))[name]
+    if nmax is None:
+        nmax = params.get("Bary_nmax")
     if nmax is not None:
         nmax = int(nmax)
         if nmax < MIN_NMOM or nmax > moments.shape[0]:

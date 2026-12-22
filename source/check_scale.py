@@ -16,7 +16,9 @@ This script checks a checkout's local ``output/data``:
   and every case (production pairs are all in this range; the old N-dependent
   scale made the classical channel singular at the production pairs too);
 - Padé is invariant under rescaling the moments (``s`` is a unit, not physics):
-  the stored kernel ``K_s(t/s)/s**2`` agrees at ``s`` and ``0.5 s``.
+  the stored kernel ``K_s(t/s)/s**2`` agrees at ``s`` and ``0.5 s``;
+- the archive length equals ``Nmax_Omega`` and is fully used by the selected
+  reconstructions: ``N = max(Pade_m + Pade_n + 2, Bary_nmax or N)``.
 
 It reads the gitignored data archives, so it is local only (not part of CI).
 Run from ``./source`` with the ``mkct`` environment active.
@@ -60,6 +62,32 @@ def _pade_element(Om, pair, i, j, ts):
     return p(ts) / q(ts)
 
 
+def _check_timing(path):
+    """Every case of a moments archive carries host/start timing rows 0..N."""
+    bad = []
+    rel = os.path.relpath(path)
+    with np.load(path) as f:
+        keys = set(f.files)
+        for meta in ("timing_host", "timing_start"):
+            if meta not in keys:
+                bad.append(f"{rel}: missing {meta}")
+        for case in sorted(k for k in keys if not k.startswith("timing_")):
+            key = f"timing_{case}"
+            if key not in keys:
+                bad.append(f"{rel}: missing {key}")
+                continue
+            arr = np.asarray(f[key], dtype = float)
+            n = len(f[case])
+            if arr.shape != (n + 1, 3):
+                bad.append(f"{rel}: {key} has shape {arr.shape}, expected {(n + 1, 3)}")
+                continue
+            if not np.array_equal(arr[:, 0], np.arange(n + 1)):
+                bad.append(f"{rel}: {key} orders are not 0..{n}")
+            if not np.all(np.isfinite(arr[:, 1:])) or np.any(arr[:, 1:] < 0):
+                bad.append(f"{rel}: {key} has non-finite or negative times")
+    return bad
+
+
 def check(prefix):
     params = load_config(prefix)
     s0 = float(params["scale"])
@@ -71,10 +99,27 @@ def check(prefix):
     mom = load_moments(path)
     N = mom["qhm"].shape[0]
     bad = []
+    for method in ("block_sp", "symbolic"):
+        for projection in ("matrix", "scalar"):
+            mpath = os.path.join("./output/data", prefix,
+                                 moments_filename(method, projection))
+            if os.path.exists(mpath):
+                bad += _check_timing(mpath)
     if abs(s0 / rule - 1.0) > 1e-3:
         bad.append(f"{prefix}: scale {s0:.6g} != 0.04/wC {rule:.6g}")
     if N < pair[0] + pair[1] + 2:
         return [f"{prefix}: N={N} short of Pade pair {pair}"]
+    if params.get("Nmax_Omega") is not None and int(params["Nmax_Omega"]) != N:
+        bad.append(f"{prefix}: archive N={N} != Nmax_Omega "
+                   f"{int(params['Nmax_Omega'])}")
+    pade_n = pair[0] + pair[1] + 2
+    bary_n = int(params.get("Bary_nmax") or N)
+    used = max(pade_n, bary_n)
+    if bary_n > N:
+        bad.append(f"{prefix}: Bary_nmax {bary_n} exceeds archive N={N}")
+    if used != N:
+        bad.append(f"{prefix}: N={N} has {N - used} unused moments "
+                   f"(Pade needs {pade_n}, bary {bary_n})")
     rates = {}
     for case in CASES:
         if case not in mom:

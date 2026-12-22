@@ -3,6 +3,7 @@ import time
 import numpy as np
 
 from qutils import detect_projection
+from moment import cpu_agg
 from moment.block_sp.bath_basis import BathStringBasis, key_order, key_to_str
 from moment.block_sp.block_L import BlockLiouvillian
 from moment.block_sp.expval_bath_poly import expval_BathPoly
@@ -50,8 +51,12 @@ def block_moments(
     """
     projection = detect_projection(A, sigma_0)
     A = np.asarray(A)
+    cpu_agg.reset()
     t_cpu = time.process_time()
     t_wall = time.perf_counter()
+
+    def cpu_since():
+        return time.process_time() - t_cpu + cpu_agg.extra()
 
     if poly_coeffs is None:
         poly_coeffs = [1.0, 0.0]  # H_SB = V q
@@ -107,8 +112,7 @@ def block_moments(
         # iterate x_{n+1} = L x_n, Omega_n = phi . x_n
         # --------------------------------------------------------------
         if timing is not None:
-            timing.append((0, time.process_time() - t_cpu,
-                           time.perf_counter() - t_wall))
+            timing.append((0, cpu_since(), time.perf_counter() - t_wall))
         x = np.zeros(nb * m, dtype = np.complex128)
         x[i_empty * m:(i_empty + 1) * m] = A.astype(np.complex128).reshape(-1, order = 'F')
 
@@ -117,7 +121,7 @@ def block_moments(
             x = L_csr @ x
             moments.append(complex(np.dot(phi, x)))
             if timing is not None:
-                timing.append((order, time.process_time() - t_cpu,
+                timing.append((order, cpu_since(),
                                time.perf_counter() - t_wall))
 
         return moments
@@ -141,8 +145,7 @@ def block_moments(
     # stacks are just extra columns, which scipy multiplies in C; the state is
     # only mapped back to block form for the projection.
     if timing is not None:
-        timing.append((0, time.process_time() - t_cpu,
-                       time.perf_counter() - t_wall))
+        timing.append((0, cpu_since(), time.perf_counter() - t_wall))
     X = np.zeros((nb * m, dim), dtype = np.complex128)
     X[i_empty * m:(i_empty + 1) * m] = A.transpose(0, 2, 1).reshape(m, dim)
 
@@ -154,7 +157,7 @@ def block_moments(
         Y = np.einsum('b,bjdq->jdq', ev, blocks)
         moments.append(np.einsum('jdq,idq->ji', Y, conjA))
         if timing is not None:
-            timing.append((order, time.process_time() - t_cpu,
+            timing.append((order, cpu_since(),
                            time.perf_counter() - t_wall))
 
     return moments

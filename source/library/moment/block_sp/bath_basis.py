@@ -1,7 +1,9 @@
 import os
+import time
 import numpy as np
 from joblib import Parallel, delayed, parallel_config
 
+from moment import cpu_agg
 from moment.bath_mode import BathMode
 from moment.bath_polynomial import BathPolynomial
 from moment.block_sp.apply_iLv_blocks import Key, poly_key, apply_iLv_structured
@@ -41,8 +43,11 @@ def key_to_str(key: Key) -> str:
     return " ".join(parts)
 
 
-def _apply_chunk(keys: List[Key], apply_fn) -> List[dict]:
-    return [apply_fn(key) for key in keys]
+def _apply_chunk(keys: List[Key], apply_fn):
+    """Apply over a chunk; also return this task's CPU seconds for the aggregate."""
+    t0 = time.process_time()
+    out = [apply_fn(key) for key in keys]
+    return out, time.process_time() - t0
 
 
 def _apply_many(keys: List[Key], apply_fn, njobs: int = 1,
@@ -51,7 +56,8 @@ def _apply_many(keys: List[Key], apply_fn, njobs: int = 1,
 
     The results are returned in the input order, so the caller's sequential
     insertion yields an identical basis regardless of ``njobs``.  Small
-    frontiers run serially to avoid the joblib overhead.
+    frontiers run serially to avoid the joblib overhead.  A parallel chunk's
+    CPU time is returned by its worker process and added to ``cpu_agg``.
     """
     n_jobs = njobs if njobs and njobs > 0 else (os.cpu_count() or 1)
     if n_jobs == 1 or len(keys) < 2 * n_jobs:
@@ -66,7 +72,11 @@ def _apply_many(keys: List[Key], apply_fn, njobs: int = 1,
     with parallel_config(backend = "loky", inner_max_num_threads = innermax):
         parts = Parallel(n_jobs = njobs)(
             delayed(_apply_chunk)(chunk, apply_fn) for chunk in chunks)
-    return [item for part in parts for item in part]
+    out = []
+    for part, dt in parts:
+        cpu_agg.add(dt)
+        out.extend(part)
+    return out
 
 
 class BathStringBasis:

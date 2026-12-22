@@ -4,6 +4,7 @@ from typing import List, Callable, Optional
 from copy import deepcopy
 from fsutils import tab_str
 from qutils import detect_projection
+from moment import cpu_agg
 from moment.bath_polynomial import BathPolynomial
 from moment.symbolic.sb_general_term import SBGeneralTerm
 from moment.symbolic.apply_iLv import apply_iLv
@@ -65,8 +66,12 @@ def poly_moments(
     """
     # Define new Hs' = Hs + a_0 V
     Hsp = Hs + poly_coeffs[-1] * V
+    cpu_agg.reset()
     t_cpu = time.process_time()
     t_wall = time.perf_counter()
+
+    def cpu_since():
+        return time.process_time() - t_cpu + cpu_agg.extra()
 
     # Infer the projection mode from the shapes of A and sigma_0
     projection = detect_projection(A, sigma_0)
@@ -89,8 +94,7 @@ def poly_moments(
 
     start_prog = time.perf_counter()
     if timing is not None:
-        timing.append((0, time.process_time() - t_cpu,
-                       time.perf_counter() - t_wall))
+        timing.append((0, cpu_since(), time.perf_counter() - t_wall))
     case_str = {
         (True,  True):  "Quantum-Anharmonic Case"  ,
         (True,  False): "Quantum-Harmonic Case"    ,
@@ -112,7 +116,7 @@ def poly_moments(
             time_comm_and_project_Omega = time.perf_counter() - start
             OmegaWriter.write_line(Omega_n)
             if timing is not None:
-                timing.append((order, time.process_time() - t_cpu,
+                timing.append((order, cpu_since(),
                                time.perf_counter() - t_wall))
             # logging
             s = "Ω"                                                     \

@@ -53,11 +53,13 @@ scripts in `./source`:
   where bare names live (`./config` by default).  Two diagnostic overrides serve a high-order
   run: `-nmax N` replaces the Padé-derived moment order (the `K_max` default follows as `d*N`,
   and the bath-kernel archive keeps the Padé order) and `-outdir DIR` redirects the archives
-  (the run directory itself for one config, the root for several).  A config may also set
-  `Nmax_Omega` explicitly, but the shipped configs do not: the moment count follows from the
-  Padé pair (`N = Pade_m + Pade_n + 2`), and each pair is chosen so that this lands on 25,
-  the budget the barycentric degree rule is calibrated for.  `Nmax_Omega` remains available
-  for a one-off run that needs a different count.
+  (the run directory itself for one config, the root for several).  A config sets
+  `Nmax_Omega` explicitly: the archived moment count is the largest either reconstruction
+  consumes (`A 24`, `B 24`, `C 25`, `D 23`, `E 25`, `F 25`, `G 21`).  The Padé pair `(m, n)`
+  only reads its first `m + n + 2 <= Nmax_Omega` moments; the barycentric driver consumes
+  the whole archive unless the optional `Bary_nmax` caps it (`C-fast_bath`: archive 25,
+  `Bary_nmax: 16`), and `Bary_degree` pins the denominator degree where the `N - 11` rule
+  is not the optimum (`A 14`, `B 14`, `C 9`, `D 13`, `E 14`, `F 15`, `G 11`).
   The four scalar cases then the four tensorial cases run as
   `-nproc` independent processes (default 4; `min(nproc, #cases)` workers per group), each
   using `-njobs` inner joblib workers (default `-1`: share the cores over the cases in
@@ -67,19 +69,22 @@ scripts in `./source`:
   `tools/verify_binary.py`, which drives them through their normal flags.  Each worker returns its moments and the driver writes the
   two archives once, after both groups, so no two processes write the same file.  The per-order
   timing is stored as `timing_<case>` `(n_orders+1, 3)` = `[order, cpu_s, wall_s]` (order 0 the
-  setup) on **every run whose engine forks nothing** -- `n_inner == 1` and the threads pinned,
-  which `-njobs 1` gives and which is the fastest multi-case setting anyway -- so a moments
-  regeneration refreshes it as a by-product.  A forked run cannot see its workers' CPU, so it
-  keeps whatever `timing_<case>` the archive already holds, guarded by
-  `max(order) == len(moments)` (a run at a different `-nmax` inherits nothing) and printed as
-  `kept the timing of … (this run forked workers)`.  A timed run also records **which machine**
-  measured it and **when its run began**, as `timing_host` (`paths.cpu_model()`, verbatim, e.g.
+  setup) on **every run**, serial or forked, for **every case in every archive** (matrix and
+  scalar): `cpu_s` is the aggregate CPU of the case's own process (`process_time`) plus the CPU
+  returned by each inner joblib worker task (`library/moment/cpu_agg.py`), so a parallel run is
+  directly comparable to a serial one.  Every archive also records **which machine** measured it
+  and **when its run began**, as `timing_host` (`paths.cpu_model()`, verbatim, e.g.
   `AMD EPYC 7502 32-Core Processor, 8 cores`) and `timing_start` (ISO 8601 with the time zone);
   the start and not the end, because the four cases run in parallel and stop minutes to hours
   apart -- across midnight for a long config -- while they all begin together.
-  A keeping run keeps them with the timing, so a figure can label the benchmark rather than the
-  machine that draws it.  `-time` therefore only *forces* the serial
-  engine, which matters for a one-case run where the default `-njobs -1` would fork.  It also
+  `fsutils.save_moments` enforces this contract (every serialized case needs a complete timing
+  array 0..N, plus host and start; a missing/invalid one raises instead of inheriting an older
+  file's timing), and `source/tools/session_check.py` / `check_scale.py` audit it on the local
+  archives.  For the `cpu@A_base_line.pdf` benchmark the reference scenario is regenerated with
+  `-nproc 4 -njobs 1 -inner_max_num_threads 1` (single-threaded per case, no worker overhead);
+  other configs may use full cluster parallelism because their recorded CPU is the aggregate.
+  `-time` still *forces* the serial engine for a one-case run where the default `-njobs -1`
+  would fork.  It also
   writes the four bath-kernel families to
   `output/data/<prefix>/bathker.npz` (`n`, `theta`, `eta_q`, `eta_q_01`, `eta_c`).
 - `bary.py` — the **shared barycentric kernel driver**: a front end to `mkct.py` (`-method bary`,
@@ -90,13 +95,16 @@ scripts in `./source`:
   without touching the production archive.  The degree ladder is not cached as a matrix at all:
   its numbers are in `bary_scan.{json,md}`, and the figure it once fed was retired.  `-degree L`
   pins the denominator instead of the rule `L = N - 11`, which is how a degree scan's best value
-  reaches the production archive; a config may also carry `Bary_degree` (G-linear_quad does: 10) so
-  `bary.py` picks it without a flag.  `-nmax` is the depth knob and `-moments` selects the
-  moment archive (`block_sp` or `symbolic`; `bary.py` filters the run list through
+  reaches the production archive; a config may also carry `Bary_degree` (all shipped configs do:
+  `A 14`, `B 14`, `C 9`, `D 13`, `E 14`, `F 15`, `G 11`) so `bary.py` picks it without a flag.
+  `-nmax` is the depth knob and the optional config key `Bary_nmax` supplies its default when
+  the flag is absent (`C-fast_bath` consumes 16 of its 25 archived moments); `-moments` selects
+  the moment archive (`block_sp` or `symbolic`; `bary.py` filters the run list through
   `mkct.cases_present`, so an archive holding only `qhm` works).  Measured read back from the
-  archives at the production `dt = 1e-3`: `A-base_line` 0.856 %, `C-fast_bath` 1.605 %, with
-  `C(0) = I` exactly.  The fitted denominator these were once compared with was retired; its
-  numbers and defects are in `REJECTED.md`.
+  archives at the production `dt = 1e-3`, QHM vs HEOM matrix Frobenius: the shipped selections
+  are `A 1.045 %`, `B 0.577 %`, `C 0.810 %`, `D 1.032 %`, `E 0.919 %`, `F 0.360 %`,
+  `G 1.074 %`, with `C(0) = I` exactly.  The fitted denominator these were once compared with
+  was retired; its numbers and defects are in `REJECTED.md`.
 - `bary_scan.py` — the scan of the shared barycentric denominator: the **degree ladder**
   (`L` over the admissible range at the full moment set) and the **depth ladder** (`N_mom` with the
   degree rule applied), both through the production march and the matrix Frobenius metric, plus the
@@ -104,7 +112,8 @@ scripts in `./source`:
   the reference scenario alone (`A-base_line`): `C-fast_bath` was removed from the scan on
   2026-12-18, and its `corrmat_bary_orders.npz` and `bary@C-fast_bath.pdf` with it.  Measured on the reference scenario (scan of 2026-12-18):
   the ladder has an optimum (`A-base_line` 1.348 % at `L = 14`, scan of 2026-12-18 at
-  `dt = 1e-2`; the regenerated production archive at `dt = 1e-3` measures 0.856 %), and past it the
+  `dt = 1e-2`; the regenerated production archive at `dt = 1e-3` with N = 24 and `L = 14`
+  measures 1.045 %), and past it the
   error rises — more poles fit the samples and extrapolate worse.  The depth ladder falls from
   `1281 %` at `N = 20` to `2.402 %` at `N = 24` on the reference scenario while the chosen
   degree grows (`L = 9 -> 13`), and `1.348 %` at `N = 25` (`L = 14`).
@@ -339,26 +348,33 @@ Library in `./source/library`:
   `dt = 1e-2` ranking is not the `1e-3` ranking.  The current production archives (regenerated
   2026-12-19/20 at the parameter-only scale rule, `dt = 1e-3`, each config's own window and pairs) give
 
-  | config | pair | window | Padé | bary |
-  |---|---|---:|---:|---:|
-  | A-base_line | 10/13 | [0, 32] | 1.922 % | 0.856 % |
-  | B-no_bias | 7/16 | [0, 32] | 3.565 % | 0.642 % |
-  | C-fast_bath | 9/14 | [0, 48] | 1.014 % | 1.605 % |
-  | D-slow_bath | 9/14 | [0, 32] | 1.033 % | 1.148 % |
-  | E-lowT | 8/15 | [0, 48] | 1.508 % | 1.143 % |
-  | F-highT | 10/13 | [0, 16] | 0.677 % | 0.402 % |
-  | G-linear_quad | 5/10 | cut to 36 | 1.186 % | 1.237 % |
+  | config | pair | N | L | window | Padé | bary |
+  |---|---|---:|---:|---:|---:|---:|
+  | A-base_line | 4/10 | 24 | 14 | [0, 32] | 1.749 % | 1.045 % |
+  | B-no_bias | 3/7 | 24 | 14 | [0, 32] | 2.435 % | 0.577 % |
+  | C-fast_bath | 9/14 | 25 (16 bary) | 9 | [0, 48] | 0.952 % | 0.810 % |
+  | D-slow_bath | 8/13 | 23 | 13 | [0, 32] | 0.849 % | 1.032 % |
+  | E-lowT | 6/14 | 25 | 14 | [0, 48] | 1.056 % | 0.919 % |
+  | F-highT | 7/13 | 25 | 15 | [0, 16] | 0.432 % | 0.360 % |
+  | G-linear_quad | 5/11 | 21 | 11 | cut to 36 | 0.944 % | 1.074 % |
 
-  `C(0) = I` exactly in every archive.  `G-linear_quad`'s bary needs the pinned
-  `Bary_degree: 10` (see the Padé bullet below); at the default degree 5 it blows up
-  (measured `6.0e66 %`), and its `dt = 1e-2` degree ladder minimum (L = 12, 2.04 %) is not the
-  `dt = 1e-3` minimum (L = 10, 1.237 %).  The earlier 2026-12-02 table measured different windows
-  and pre-regeneration pairs; the shipped pairs are now `A 10/13`, `B 7/16`, `C 9/14`, `D 9/14`,
-  `E 8/15`, `F 10/13`, `G 5/10`, all with `m + n + 2 <= 25` (G at N = 17).  `A-base_line`'s scan
-  was re-taken for the convergence page (`dt = 1e-2`, `[0, 32]`, 138 feasible pairs): its best
-  pair is `[7/15]` at 1.108 %, and the page displays `[7/15]`, `[6/14]` (2.955 %) and `[5/7]`
-  (10.696 %) — what the manuscript's `fig:pade` paragraph quotes; that best pair is **not** the
-  config's production `[10/13]`.
+  The 2026-12-22 selection chose, per scenario, the most accurate pair and degree verified
+  at `dt = 1e-3` with at most 25 moments; an exhaustive `dt = 1e-3` scan of every admissible
+  pair under each archive's `Nmax_Omega` (1317 pairs total; `output/pade_verify_results.json`
+  and `output/pade_verify_summary.json`) then confirmed the selected pair is rank 1 for every
+  scenario (B was updated `8/13 -> 3/7`, G `5/10 -> 5/11`).  `Nmax_Omega` is the archive length needed by the
+  larger method, `Bary_nmax` the bary-centric depth when it differs, and all configs carry
+  their `Bary_degree` explicitly because the child YAMLs inherit `A-base_line`.  `A`, `B`
+  and `D` dropped from 25 to 24/24/23 moments; `G` rose from 17 to 21; `C`, `E` and `F` keep
+  the 25-moment archive while their Padé/bary settings changed.  `C(0) = I` exactly in every
+  archive.  `G-linear_quad`'s bary needs the pinned `Bary_degree: 11` (the default degree
+  `N - 11 = 10` at N = 21 measures 16.754 %, not the minimum 1.082 % at L = 11).  The earlier 2026-12-02
+  table measured different windows and pre-regeneration pairs; the old pairs were
+  `A 10/13`, `B 7/16`, `C 9/14`, `D 9/14`, `E 8/15`, `F 10/13`, `G 5/10`.  `A-base_line`'s
+  convergence-page scan (taken 2026-12-18 on the old N = 25 archive: `dt = 1e-2`, `[0, 32]`,
+  138 feasible pairs, best `[7/15]` at 1.108 %) predates the 2026-12-22 N = 24 archive and
+  production `[4/10]`; the page and the manuscript's `fig:pade` paragraph still carry that
+  earlier scan unless regenerated.
 - **The classical-channel Padé singularity was a scale artefact (resolved 2026-12-19).**  At the
   old absolute scale (`A 0.25`, `E 0.4`, …) the stored order-25 moments reached `1e23` (`A`, `qhm`;
   `1e34` for `qah`) and `1e39` (`E`), and the elementwise Padé of `chm` raised `LinAlgError` for
@@ -382,17 +398,37 @@ Library in `./source/library`:
   `douwj` at 64 cores (`-nproc 4 -njobs 16`): 9 m 36 s - 9 m 59 s per linear config (50 m at
   8 cores, a ~5x gain) and 2 h 31 m for `G-linear_quad` (`K_max = 75`); seven jobs at once ask for
   448 of the 640 free cores and cost nothing.
-- **The moment budget is the pair's, and 25 is the number to hit.**  With the degree chosen by a
-  scan, 21 moments reach 2.139 % on `A-base_line` while 25 reach 1.362 %, and the rule
-  `L = N - 11` lands on its optimum only at `N = 25` (`L = 10` at `N = 21` gives 8.515 %).  The
-  configs therefore state pairs with `m + n + 2 = 25` (`A [10/13]`, `B [7/16]`, `C [9/14]`,
-  `D [9/14]`, `E [8/15]`, `F [9/14]`) and no `Nmax_Omega`.
+- **The moment budget is per scenario, chosen at `N <= 25` (updated 2026-12-22).**  Each
+  shipped config sets its own `Nmax_Omega` (A 24, B 24, C 25, D 23, E 25, F 25, G 21), its
+  best `Pade_m`/`Pade_n` verified at `dt = 1e-3` under the budget, and its `Bary_degree`;
+  `C-fast_bath` carries `Bary_nmax: 16` because its 25-moment archive is needed by Padé while
+  bary saturates at 16.  The production QHM errors are in the table above.  The older statement
+  that every pair must land on 25 is superseded: with the old all-25 archive, the other
+  scenarios' best under-25 choices are A 24/14, B 24/14, D 23/13, and the deeper-moment runs
+  (N = 42/46) showed saturation rather than improvement.
   **The degree rule does not extrapolate (measured 2026-12-01).**  At `N = 36` (current
   convention, `-nmax 36`; the first 25 moments reproduce the production archive exactly)
   the `A-base_line`/`qhm` ladder is `5.478 % (L = 18)`, `1.0966 % (L = 20)`, `2.664 % (22)`,
   `6.111 % (24)`, and the inherited rule `L = N - 11 = 25` gives **7.186 %**.  So the budget
   buys little -- `1.3567 %` at `N = 25`/`L = 14` against `1.0966 %` at `N = 36`/`L = 20`, a
   19 % relative gain -- and an extended run needs its own degree scan.
+  **All seven scenarios, measured 2026-12-22 (block_sp, `-case qhm`, QHM vs HEOM,
+  `dt = 1e-2`, best degree of a ladder around `L = 0.55 N`).**  The first 25 moments of
+  every new archive reproduce the production archive exactly (`max rel diff 0.0`).
+  N = 42 (N = 46 for A/C) does not lower the plateau anywhere: A 1.075 -> 1.115 -> 1.156 %,
+  B 0.612 -> 0.699 %, C 1.231 -> 0.884 -> 0.976 %, D 1.142 -> 1.071 %,
+  E 0.919 -> 1.115 %, F 0.379 -> 0.618 % (N = 25 / 42 / 46; the common minimum degree at
+  N = 42 is `L = 22-23` for every scenario, not a parameter-dependent one).  `G-linear_quad`
+  at N = 21 reaches 1.082 % and N = 29 gives 1.444 %, so it too saturates near N = 21.
+  The residual is not the reference or double precision: a tightened linear HEOM bath
+  (`Nr = 6`, `separate = False`, fit tlist 0-400, 12 exponents, bath-fit max relative error
+  `3.3e-4` A / `2.5e-3` C) moves the stored reference by only 0.158 / 0.338 % Frobenius
+  (0.096 / 0.241 % population), and 50-digit mpmath Pade samples agree with the double
+  samples to `2.2e-15`; perturbing the moments at `1e-15` leaves the kernel coefficients at
+  `1e-15`.  Conclusion: the ~0.4-1.5 % floor is the moment-to-kernel rational reconstruction,
+  already saturated at `N = 25` (the robust universal minimum is about 24-25; lower N helps
+  only by noisy luck), and no parameter-sensitive moment-count rule exists in these data.
+  The new archives are gitignored under `source/output/data/<prefix>_n{21,42,46}/`.
 
 - **The classical coherence plateaus; it does not decay.**  `CHM`/`CAH` relax their populations but
   keep a finite imaginary coherence: `|Im cohe+| = 0.13` over the last two time units of `B-no_bias`
@@ -453,13 +489,15 @@ Library in `./source/library`:
   `FileNotFoundError`.  Re-run `source/tools/link_heom.sh` to relink.
 - **Configs** (`./source/config`): a config may set `base:` and override parameters with relative factors
   (`"*x"`, `"/x"`, `"+x"`, `"-x"`). `load_config` merges them relative to the base.  `Nmax_Omega`
-  (optional, no longer used by the shipped configs) is the moment budget; without it the order
-  follows `Pade_m + Pade_n + 2`.  `scale` is a numerical device and the rule is **parameter-only**:
+  is the archived moment count (all shipped configs set it; A 24, B 24, C 25, D 23, E 25,
+  F 25, G 21); without it the order follows `Pade_m + Pade_n + 2`.  `scale` is a numerical device and the rule is **parameter-only**:
   `scale = 0.04 / wC` (`0.01` at the `wC = 4` base line), independent of `Pade_m`, `Pade_n`
   and the moment count.  The YAMLs carry that calibration relatively: `A-base_line` sets
   `0.01`, `C-fast_bath` carries `"/2"`, `D-slow_bath` `"*2"`, and `B`, `E`, `F`, `G` inherit the
-  base (temperature no longer drags the unit).  An optional `Bary_degree` pins the shared barycentric denominator degree for
-  one config (used by `G-linear_quad`: 10); `-degree` on `bary.py` still overrides it.
+  base (temperature no longer drags the unit).  All shipped configs carry
+  `Bary_degree` (`A 14`, `B 14`, `C 9`, `D 13`, `E 14`, `F 15`, `G 11`); `-degree` on
+  `bary.py` still overrides it.  The optional `Bary_nmax` caps the moments bary consumes
+  inside a longer archive (`C-fast_bath`: 16); the CLI `-nmax` overrides it.
 - **`A-base_line_tf6`** is an out-of-band config, absent from every `RUNLIST`: it inherits
   `A-base_line` and cuts `xlims_calc` to `[[0, 6], 2]` for the converged MPS/tDMRG comparison.  The file
   records the reason: with that comparison's discrete bath (`wmax_factor = 6`, `w_max = 24`,
@@ -649,10 +687,9 @@ Library in `./source/library`:
   T 40.8 / B 18.7 / sides 41.3 -- the same 435.8 x 264 pt box as `cpu@A`'s -- legend ink 5.8 pt
   below the top edge, lowest ink 1.4 pt.
 - **`bathker.npz` carries `n = 0 .. Pade_m + Pade_n + 1`**, so `moments.py` must be re-run when
-  a config's Padé order changes: A's file stopped at 20 while its config allows 24 (25 points),
-  and the file was rebuilt with `moments.py -prefix A-base_line -nproc 8 -njobs -1
-  -inner_max_num_threads 1` (3 min 11 s wall on this Mac).  The tick step is 3, so the axis runs
-  0, 3, ..., 24.
+  a config's Padé order changes.  All seven configs were regenerated on 2026-12-22 with their
+  new pairs; the saved lengths are A 16, B 12, C 25, D 23, E 22, F 22, G 18.  The kernel
+  figure's tick step is 3.
 - **The vertical legend column's frame is drawn in inches.**  `legend_column` builds its own
   `FancyBboxPatch` (a legend frame cannot be forced to the panel band), and a boxstyle radius
   given in axes fractions is elliptical on a tall, narrow column.  The patch is therefore laid

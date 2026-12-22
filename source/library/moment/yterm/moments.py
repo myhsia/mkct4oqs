@@ -25,6 +25,7 @@ import time
 
 import numpy as np
 
+from moment import cpu_agg
 from moment.yterm.order import place
 from moment.yterm.string import StringMoments
 from moment.yterm.table import BathKernels
@@ -73,6 +74,7 @@ def y_moments(
     if jfunc is None:
         raise ValueError("y_moments needs the spectral density jfunc")
 
+    cpu_agg.reset()
     t_cpu, t_wall = time.process_time(), time.perf_counter()
     A = np.asarray(A, dtype = complex)
     Hs = np.asarray(Hs, dtype = complex) + poly_coeffs[-1] * np.asarray(V)
@@ -93,7 +95,7 @@ def y_moments(
     terms = {(): A.copy()}
     moments = []
     if timing is not None:
-        timing.append((0, time.process_time() - t_cpu,
+        timing.append((0, time.process_time() - t_cpu + cpu_agg.extra(),
                        time.perf_counter() - t_wall))
     for order in range(1, Nmax_Omega + 1):
         # the sorting and matching memo tables are per-order working sets: at
@@ -113,7 +115,8 @@ def y_moments(
         if verbose and (order % 5 == 0 or order == Nmax_Omega):
             print(f"  Y engine order {order}: {len(terms)} strings", flush = True)
         if timing is not None:
-            timing.append((order, time.process_time() - t_cpu,
+            timing.append((order,
+                           time.process_time() - t_cpu + cpu_agg.extra(),
                            time.perf_counter() - t_wall))
     if engine.dropped_terms:
         # the continuum pairing rule keeps only 1- or 2-coupling factors; the

@@ -11,7 +11,8 @@ is the same ``MoriGQMESolver``, and the result is written as ``corrmat_bary.npz`
 the usual grouped schema, so ``FIG0``/``FIG3``/``FIG4`` pick the method up unchanged
 once ``bary`` is in ``corrmat.METHODS``.
 
-The single parameter is ``-nmax``, the number of moments consumed; the denominator
+The single parameter is ``-nmax``, the number of moments consumed (or the
+config key ``Bary_nmax``; the flag overrides it), and the denominator
 degree is chosen inside the family (``n_coef - 10``, see
 :func:`mkct_rational.baryfit.default_degree`), or pinned for one config by the
 optional ``Bary_degree`` key in its YAML (``G-linear_quad`` uses 10; the rule's

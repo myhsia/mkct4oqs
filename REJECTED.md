@@ -749,6 +749,22 @@ after 23 min, at level 62 with `6.6e6` strings. On a 160 GiB node the ceiling is
 method here -- it is a route to a larger basis, more conditioning and a slightly worse
 number.
 
+**All seven scenarios (measured 2026-12-22).**  The same ladder was run for A-F at N = 42
+(A/C also N = 46) and G at N = 21/29, `-case qhm`, best degree of a ladder around
+`L = 0.55 N`; the first 25 moments of every archive reproduce production exactly
+(`max rel diff 0.0`).  Best matrix Frobenius error N = 25 / 42 (%): A 1.075 / 1.115,
+B 0.612 / 0.699, C 1.231 / 0.884, D 1.142 / 1.071, E 0.919 / 1.115, F 0.379 / 0.618;
+G N = 21 1.082, N = 29 1.444 (dt = 1e-2).  The optimal degree at N = 42 is `L = 22-23`
+for every linear scenario, independent of parameters.  Two controls rule out the obvious
+outsources: a tightened linear HEOM bath (Nr = 6, separate = False, fit tlist 0-400;
+bath-fit max relative error `3.3e-4` A, `2.5e-3` C) shifts the stored reference by only
+0.158 / 0.338 % Frobenius (0.096 / 0.241 % population), and 50-digit mpmath Pade samples
+agree with the double samples to `2.2e-15` (perturbing moments at `1e-15` leaves the kernel
+at `1e-15`).  So the 0.4-1.5 % floor is the moment-to-kernel rational reconstruction, not
+the moment count or the reference; `N = 25` is already saturated (robust universal minimum
+about 24-25), no parameter-sensitive moment-count rule exists, and deeper moments are not
+the lever.  Archives: `output/data/<prefix>_n{21,42,46}/` (gitignored).
+
 **How to regenerate.** `highn_test.py` (bary sweep + closure + gauss through the unchanged
 march) on any `moments.block_sp.mat.npz`; the archives are
 `output/data/A-base_line_n36/` and `..._n46/` (gitignored). The cluster scripts were
